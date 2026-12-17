@@ -26,7 +26,7 @@ Pillars:
 | **Tutorial: Bunny Hill** | 1 | A 2-minute guided run: steer, brake, jump, throw, kick, tackle, steal, each a prompt and a gate. Finishing it unlocks Mountain 1. Skippable. |
 | **Mountain Cup** (single player) | 1 + 5 AI | Each mountain is one downhill race against 5 AI racers. Finish in the top 3 to unlock the next mountain. Medals (gold/silver/bronze) by finishing time. |
 | **Time Trial** (single player) | 1 + ghost | Any unlocked mountain, no rivals, the best run as a ghost. Feeds the mountain's leaderboard. |
-| **Doubles** (single player, local) | 2 on one GT | One player pilots (steer, brake, jump), the other is the gunner (snowballs, kicks, tackles, steals). Same races as the Mountain Cup, shared screen. |
+| **Doubles** (single player, local) | 2 on one GT | One player pilots (steer, brake, jump), the other is the gunner (snowballs, kicks, tackles, steals). Same races as the Mountain Cup, shared screen. Needs two gamepads (one per player); the keyboard is for single player only. |
 | **Online Time Trial** | 2 to 8 | Everybody races the same mountain at once; collisions and attacks on; ranked by time; the times go to the leaderboard. |
 | **Last One Standing** | 2 to 16, singles or duos | An endless slope that keeps generating. Knocked off your GT and not back on one (yours or a stolen one) within 5 s: out. A slow avalanche chases the pack, so the last racer is the one who stays on and ahead. Duos share a GT (pilot + gunner) as in Doubles. |
 

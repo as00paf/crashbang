@@ -1,6 +1,6 @@
 # CrashBang! — game design note and vertical slice plan (CB-1)
 
-Status: **draft, awaiting approval** by the lead and the owner. Engine: Skate v0.46.0.1.19 (AI kit of the same
+Status: **approved** by the lead and the owner (2026-12-17); owner answers in §5. Engine: Skate v0.46.0.1.19 (AI kit of the same
 version). Everything marked *assumption* is a call the developer made to keep moving; the owner can overrule it
 (see *Questions for the owner* at the end).
 
@@ -243,3 +243,8 @@ user docs; reported to the lead as a `NEEDS` line.
 3. **Missed gate**: +5 s per gate (recommended) or disqualification?
 4. **Cosmetics only**: GT parts change looks only (recommended) or also stats (speed, grip)?
 5. **Last One Standing pressure**: an avalanche chasing the pack (recommended) or a shrinking time limit per segment?
+
+**Owner answers (2026-12-17):** 1. the leaderboard waits for online leaderboards (engine NET-22): the slice shows the
+run's time and medal, with no local leaderboard, initials or leaderboard storage (§3.2 steps 8-9 trimmed; CB-4 adds the
+online leaderboard later); 2. Doubles: pilot + gunner; 3. missed gate: +5 s; 4. cosmetics only; 5. Last One Standing:
+avalanche (recommended, accepted).

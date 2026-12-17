@@ -73,3 +73,14 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
 - Medals (properties, to tune after playtests): gold <= 50 s, silver <= 56 s, bronze <= 64 s. A GT held in tuck
   straight down the middle (no steering) takes about 46 s and misses 4 gates.
 - Scripts talk through events only (list at the top of each script); the HUD listens to `race.*`.
+
+## Snowballs (CB-2 step 6)
+
+- `Snowballs` entity (`Snowballs.kts`) owns a pool of 12 dynamic balls (`Snowball_01..12`, 0.3 kg, CCD, gravity
+  x0.6). Unused balls rest on `Snowballs/Shelf`, a static box hidden 40 m under the valley at x 300 (scripts cannot
+  spawn or hide entities, so balls are teleported there).
+- A throw (`snowball.throw` from `GtController`) aims at the nearest racer ahead within 45 m (player) or 25 m (AI,
+  which prefers the player and does not throw without a target), leading the target by its relative speed; no
+  target: straight ahead. Hits are checked every physics step with `overlapBox` (0.7 m) around each live ball;
+  a ball lives 2.5 s.
+- Ammo: 3 per racer; riding within 4.5 m of a powder pile refills it.

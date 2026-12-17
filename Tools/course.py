@@ -308,11 +308,28 @@ def content(b):
 
 
 POWDER_MAT = "Assets/Materials/powder.skmat"
+SNOWBALL_MAT = "Assets/Materials/snowball.skmat"
+SNOWBALLS = 12
+
+
+def snowballs(b, racers="Player,Racer_1,Racer_2,Racer_3"):
+    """The snowball pool, its manager script and the hidden shelf the unused balls rest on."""
+    material(b, SNOWBALL_MAT, "Snowball", [1.0, 1.0, 1.0, 1.0], roughness=0.9, surface="snow")
+    b.op("entity.create", name="Snowballs")
+    b.op("component.add", entity="Snowballs", type="ScriptComponent")
+    b.op("script.setPath", entity="Snowballs", path="Assets/Scripts/Snowballs.kts")
+    b.op("script.editProperties", entity="Snowballs", properties={"racers": racers})
+    prim(b, "CUBE", "Shelf", "12,0.5,2", parent="Snowballs", pos=v(306, -40, 0))
+    for i in range(1, SNOWBALLS + 1):
+        path = prim(b, "SPHERE", f"Snowball_{i:02d}", "0.2,0.2,0.2", parent="Snowballs",
+                    pos=v(300 + i * 1.2, -39, 0), body="DYNAMIC", mat=SNOWBALL_MAT)
+        b.op("component.set", entity=path, component="RigidBody3D",
+             fields={"mass": 0.3, "useCCD": True, "gravityScale": 0.6, "restitution": 0.1, "friction": 0.5})
 
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     b = Batch()
-    {"mountain": mountain, "player": player, "content": content}[section](b)
+    {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

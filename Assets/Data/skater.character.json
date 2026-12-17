@@ -1,0 +1,232 @@
+{
+    "startMounted": false,
+    "onFoot": {
+        "walkSpeed": 2.5,
+        "runSpeed": 7.5,
+        "acceleration": 20.0,
+        "rotationSpeed": 10.0,
+        "moveDeadZone": 0.15,
+        "runInputThreshold": 0.65,
+        "jumpHeight": 1.0,
+        "takeOffTime": 0.0,
+        "coyoteTime": 0.12,
+        "jumpBufferTime": 0.15,
+        "jumpReleaseScale": 0.5,
+        "minAirTime": 0.15,
+        "airControl": 0.3,
+        "ground": {
+            "footOffset": 0.0,
+            "probeStartHeight": 0.1,
+            "groundedDistance": 0.05,
+            "snapDistance": 0.3,
+            "sampleRadius": 0.15,
+            "maxSlopeDeg": 50.0,
+            "stepHeight": 0.3,
+            "stepProbeDistance": 0.4,
+            "maxSnapSpeed": 6.0,
+            "snapToGround": true,
+            "stepUp": true
+        },
+        "look": {
+            "stickSensitivity": 2.0,
+            "mouseSensitivity": 0.1
+        },
+        "animations": {
+            "IDLE": "idle",
+            "WALK": "walking",
+            "RUN": "running",
+            "TAKEOFF": "jump",
+            "AIR": "falling idle"
+        }
+    },
+    "mount": {
+        "range": 1.5,
+        "targetName": "Skateboard",
+        "offsetY": -0.05,
+        "rideHeight": 0.1,
+        "stanceOffsetX": 0.0,
+        "stanceOffsetZ": 0.0,
+        "walkCamera": { "distance": 4.0, "height": 1.4 },
+        "rideCamera": { "distance": 6.0, "height": 1.0 }
+    },
+    "input": {
+        "moveDeadZone": 0.15,
+        "pushStickThreshold": 0.6
+    },
+    "push": {
+        "acceleration": 4.0,
+        "maxSpeed": 6.0
+    },
+    "ride": {
+        "idleSpeed": 0.3,
+        "rollingDrag": 0.6,
+        "brakeDecel": 6.0,
+        "turnRateSlow": 3.0,
+        "turnRateFast": 1.2,
+        "slowSpeed": 1.0,
+        "fastSpeed": 10.0
+    },
+    "air": {
+        "ollieImpulse": 700.0,
+        "minAirTime": 0.15,
+        "coyoteTime": 0.1,
+        "airTurnRate": 1.5,
+        "landingToleranceDeg": 60.0,
+        "bailImpactSpeed": 8.5
+    },
+    "grind": {
+        "minEntrySpeed": 2.0,
+        "minHoldSpeed": 1.0,
+        "maxDurationSec": 4.0
+    },
+    "manual": {
+        "minSpeed": 2.0,
+        "balanceGain": 60.0,
+        "instability": 1.2,
+        "bailAngleDeg": 35.0
+    },
+    "bail": {
+        "recoverySec": 1.2,
+        "drag": 4.0
+    },
+    "tricks": {
+        "flipSec": 0.4,
+        "shoveItSec": 0.3,
+        "threeSixtyShoveItSec": 0.5,
+        "spinStickThreshold": 0.5,
+        "spinTurnRate": 8.0,
+        "leanThreshold": 0.5,
+        "boardslideMinDeg": 45.0
+    },
+    "combo": {
+        "linkWindowSec": 0.3
+    },
+    "preferredStance": "REGULAR",
+    "spotCamera": {
+        "cameraName": "SpotCamera",
+        "spotTag": "CameraSpot",
+        "minDistance": 3.0,
+        "maxDistance": 9.0,
+        "followSharpness": 3.0,
+        "aimHeight": 1.0
+    },
+    "prediction": {
+        "mass": 180.0,
+        "gravity": 9.81,
+        "groundY": 0.0
+    },
+    "animations": {
+        "IDLE": "ride_idle",
+        "PUSH": "push",
+        "RIDE": "ride",
+        "AIR": "ollie",
+        "GRIND": "grind",
+        "MANUAL": "manual",
+        "BAIL": "bail"
+    },
+    "blendTimes": {
+        "ride_idle": 0.2,
+        "push": 0.2,
+        "ride": 0.2,
+        "ollie": 0.05,
+        "land": 0.05,
+        "grind": 0.15,
+        "manual": 0.2,
+        "bail": 0.1
+    },
+    "controls": {
+        "flick_it": {
+            "flick": {
+                "windowSec": 0.45,
+                "endRadius": 0.8,
+                "deadZone": 0.25,
+                "minTravel": 0.6,
+                "minSpeed": 3.0,
+                "sectors": 8,
+                "quarterCircleDeg": 60.0,
+                "halfCircleDeg": 135.0,
+                "maxStepDeg": 100.0
+            },
+            "preload": 0.6,
+            "popThreshold": 0.8,
+            "popWindowSec": 0.3,
+            "shoveGraceSec": 0.1,
+            "turningDegPerFrame": 3.0,
+            "fullTurnDeg": 270.0,
+            "directionThreshold": 0.5,
+            "manualMin": 0.25,
+            "manualHoldSec": 0.12,
+            "ollieChargeSec": 0.35,
+            "ollieMinPop": 0.75
+        },
+        "feet": {
+            "flick": {
+                "windowSec": 0.45,
+                "endRadius": 0.8,
+                "deadZone": 0.25,
+                "minTravel": 0.6,
+                "minSpeed": 3.0,
+                "sectors": 8,
+                "quarterCircleDeg": 60.0,
+                "halfCircleDeg": 135.0,
+                "maxStepDeg": 100.0
+            },
+            "preload": 0.6,
+            "popThreshold": 0.8,
+            "popWindowSec": 0.3,
+            "shoveGraceSec": 0.1,
+            "turningDegPerFrame": 3.0,
+            "fullTurnDeg": 270.0,
+            "directionThreshold": 0.5,
+            "manualMin": 0.25,
+            "manualHoldSec": 0.12,
+            "ollieChargeSec": 0.35,
+            "ollieMinPop": 0.75
+        },
+        "buttons": {
+            "flick": {
+                "windowSec": 0.25,
+                "endRadius": 0.8,
+                "deadZone": 0.25,
+                "minTravel": 0.6,
+                "minSpeed": 3.0,
+                "sectors": 8,
+                "quarterCircleDeg": 60.0,
+                "halfCircleDeg": 135.0,
+                "maxStepDeg": 100.0
+            },
+            "preload": 0.6,
+            "popThreshold": 0.8,
+            "popWindowSec": 0.3,
+            "shoveGraceSec": 0.1,
+            "turningDegPerFrame": 3.0,
+            "fullTurnDeg": 270.0,
+            "directionThreshold": 0.5,
+            "manualMin": 0.25,
+            "manualHoldSec": 0.12,
+            "ollieChargeSec": 0.35,
+            "ollieMinPop": 0.75
+        }
+    },
+    "surfaceResponse": {
+        "enabled": true,
+        "rollingResistanceScale": 1.0,
+        "fullGrip": 0.8,
+        "slideRecovery": 20.0,
+        "stepOffSpeed": 1.2,
+        "stepOffResistance": 0.3,
+        "impactAbsorbPerMetre": 5.0,
+        "maxImpactAbsorb": 0.5,
+        "walkSlowPerMetre": 3.0,
+        "minWalkScale": 0.4,
+        "sinkScale": 1.0,
+        "particles": true,
+        "landingParticleImpact": 2.0,
+        "particleScalePerImpact": 0.25,
+        "maxParticleScale": 2.0,
+        "turnParticleAccel": 8.0,
+        "turnParticleInterval": 0.25,
+        "turnParticleScale": 0.4,
+        "bailParticleScale": 1.5
+    }
+}

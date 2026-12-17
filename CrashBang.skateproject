@@ -1,0 +1,143 @@
+{
+    "schema": 1,
+    "name": "CrashBang",
+    "version": "1.0.0",
+    "createdDate": 1797538021847,
+    "lastOpenedDate": 1797538021847,
+    "iconPath": "engine:Textures/app_icon.png",
+    "projectPath": "CrashBang.skateproject",
+    "description": "",
+    "defaultScene": "Scenes/MainScene.scene",
+    "scenesPath": [
+        "Scenes/MainScene.scene"
+    ],
+    "physicsFPS": 60,
+    "resolution": {
+        "x": 1920,
+        "y": 1080
+    },
+    "useFbo": true,
+    "gameplaySettings": {
+        "inputMappings": {
+            "deadZones": {
+                "leftStick": {
+                    "mode": "RADIAL",
+                    "inner": 0.15,
+                    "outer": 0.02,
+                    "curve": 1.0,
+                    "sensitivity": 1.0
+                },
+                "rightStick": {
+                    "mode": "RADIAL",
+                    "inner": 0.1,
+                    "outer": 0.02,
+                    "curve": 1.0,
+                    "sensitivity": 1.0
+                },
+                "leftTrigger": {
+                    "inner": 0.05,
+                    "outer": 0.02,
+                    "curve": 1.0,
+                    "pressThreshold": 0.5
+                },
+                "rightTrigger": {
+                    "inner": 0.05,
+                    "outer": 0.02,
+                    "curve": 1.0,
+                    "pressThreshold": 0.5
+                }
+            },
+            "bindings": {
+                "name": "Default",
+                "version": 1,
+                "overrides": {}
+            },
+            "actionsPath": "Assets/Data/input.actions.json",
+            "rumbleProfiles": []
+        },
+        "audio": {
+            "masterVolume": 1.0,
+            "musicVolume": 0.8,
+            "sfxVolume": 1.0,
+            "uiVolume": 1.0,
+            "masterMuted": false,
+            "musicMuted": false,
+            "sfxMuted": false,
+            "uiMuted": false,
+            "masterLowPass": 1.0,
+            "musicLowPass": 1.0,
+            "sfxLowPass": 1.0,
+            "uiLowPass": 1.0,
+            "musicReverbSend": 0.0,
+            "sfxReverbSend": 1.0,
+            "uiReverbSend": 0.0,
+            "outputDevice": "",
+            "underwaterEnabled": true,
+            "underwaterLowPass": 0.12,
+            "underwaterFade": 0.2,
+            "underwaterReverbSend": 0.3
+        }
+    },
+    "graphicsBackend": "OPENGL",
+    "randomSeed": 1048610188,
+    "graphicsQuality": "HIGH",
+    "msaaSamples": 4,
+    "textureQuality": "HIGH",
+    "shadowQuality": "MEDIUM",
+    "lodErrorScale": null,
+    "lodBias": null,
+    "fullscreen": false,
+    "vsync": true,
+    "supportedLanguages": [
+        "en"
+    ],
+    "startupLanguage": "en",
+    "splashPath": "",
+    "splashSeconds": 2.0,
+    "targetFps": 0,
+    "physicsBackend": "BULLET",
+    "physicsSolverIterations": 10,
+    "collisionLayers": {
+        "names": [],
+        "rows": []
+    },
+    "steamPublish": null,
+    "network": {
+        "tickRate": 60,
+        "snapshotRate": 20,
+        "interpolationDelayMs": 100,
+        "maxPlayers": 16,
+        "lagCompensationMs": 250,
+        "inputRedundancy": 3,
+        "maxPredictionMs": 3000,
+        "transport": "AUTO",
+        "port": 27015,
+        "lobbyVisibility": "FRIENDS_ONLY"
+    },
+    "steam": {
+        "enabled": false,
+        "appId": 0,
+        "achievements": []
+    },
+    "android": {
+        "packageId": "",
+        "keystorePath": "",
+        "keyAlias": ""
+    },
+    "postProcess": {
+        "ssaoEnabled": false,
+        "ssaoRadius": 1.5,
+        "ssaoIntensity": 0.8,
+        "bloomEnabled": true,
+        "bloomIntensity": 0.05,
+        "bloomThreshold": 1.0,
+        "tonemappingEnabled": false,
+        "tonemappingExposure": 1.0,
+        "sceneFilmicCurve": true,
+        "sceneExposure": 1.0,
+        "gammaEnabled": false,
+        "gammaValue": 2.2,
+        "fxaaEnabled": true,
+        "fxaaStrength": 0.9
+    }
+}

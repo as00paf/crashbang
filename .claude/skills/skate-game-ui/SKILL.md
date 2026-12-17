@@ -1,0 +1,179 @@
+---
+name: skate-game-ui
+description: "Runtime game UI: canvas, layout, widgets, focus and gamepad navigation, fonts, HUD, menus, the built-in pause menu and localization. Use for HUD, menus, strings and other in-game UI. Not for editor windows, which a game cannot change, or game rules (skate-scripting)."
+---
+
+# Skate Game UI
+
+Game UI is entities in the scene: a **canvas** entity (`UICanvasComponent`) with UI elements below it in the
+hierarchy (`UIElementComponent` plus one widget: text, image, button, slider, progress bar, list, map). It draws on
+top of the game camera's view, in the exported game and in editor Play. There is no separate UI file format.
+
+## Building UI
+
+- `entity.createUi --kind <KIND>` creates a ready-made element: `CANVAS`, `PANEL`, `TEXT`, `IMAGE`, `BUTTON`,
+  `SLIDER`, `PROGRESS_BAR`, `LIST`, `MAP`, `MAP_MARKER`. Without `--parent` it goes under the scene's first canvas
+  (a canvas is created when there is none). Pass `--parent Canvas/Panel` to nest.
+- New elements are named after their kind (`Canvas/Text`, `Canvas/Button`). Rename each one right after creating
+  it (`entity.rename`), because scripts find UI by name and two `Text` siblings are ambiguous.
+- `entity.setUiRect` places it; `component.set` sets widget fields (`UITextComponent` `key`, colours, font size).
+- `skate op scene.entities . --scene <scene>` lists the tree with paths, to check what you built.
+
+## Layout model
+
+- Canvas units, origin **top-left, y down**. The canvas scales a reference size (`referenceWidth` x
+  `referenceHeight`, default 1920 x 1080) to the window: `scaleMode` `SCALE_WITH_SCREEN` (default) with `match`
+  (0 follows width, 1 follows height, 0.5 both), or `CONSTANT_PIXEL`, `CONSTANT_PHYSICAL`.
+- **Anchors** (`anchorMinX/Y`, `anchorMaxX/Y`) are 0..1 fractions of the parent rect. Min = max anchors the element
+  to one point: `0,0` top-left, `0.5,0.5` centre, `1,1` bottom-right. Min < max stretches it.
+- **Pivot** (`pivotX/Y`, 0..1) is the point of the element placed at the anchor. Set it equal to the anchor for
+  corners: a score in the top-right corner has anchor `1,0` and pivot `1,0`.
+- `x`, `y` offset the pivot from the anchor. `width`, `height` are the size; on a stretched axis they are added to
+  the anchor span, so a negative value insets (`-40` = 20 units margin each side).
+- A **layout group** on a parent (`UIElementComponent.layout`: `kind` `VERTICAL`, `HORIZONTAL`, `GRID`, padding,
+  `spacing`, `alignX/Y`, `fillCross`, `columns`, `cellWidth/Height`) places the children; their anchors are ignored
+  and their size is the preferred size. Use it for menus and lists.
+- `zOrder` sorts siblings, `sortOrder` sorts canvases, `opacity` fades a subtree, `visible` hides it.
+- Check every screen at 16:9, 21:9 and 4:3: anchor HUD items to the corners they belong to, not to the centre.
+
+## Text and languages
+
+- A `UITextComponent` never holds the visible text. It holds a **key** into `Assets/strings.properties`
+  (`hud.score=Score  %s`) and its translations `Assets/strings_<lang>.properties` (`strings_fr.properties`).
+- `args` fill the `%s` placeholders in order. `quantity` picks a plural form: the key is then a base with
+  `.one`, `.other` (and `.few`, `.many` where the language has them) variants, and the count is the first argument.
+- New projects already have `Assets/strings.properties`. It is a plain text file the editor does not rewrite: add
+  your keys to it with your file tools (`file.create` only makes new files, such as `strings_fr.properties`).
+  A missing key draws the key itself, which is easy to spot in a check.
+- `project.setLanguages --languages en,fr --startup en` sets the languages the game offers and the one it starts
+  in. Offer a language only once its `strings_<lang>.properties` exists. `project.setGameLanguage --locale fr`
+  switches the game's current language in `game.settings.json`, to preview a translation.
+- `fontPath` takes a font asset (`Assets/Fonts/...` or `engine:Fonts/...`); `asset.setFontImport` (skate-project)
+  sets its import settings.
+
+## Making UI react
+
+From a script (skate-scripting), a text element is a `ScriptUiText`: set its `key`, `args`, `color` and `visible`.
+
+```kotlin
+fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
+
+onUpdate { ctx, dt ->
+    text(ctx, "ScoreText")?.args = listOf(ctx.state["score"]?.toString() ?: "0")
+}
+```
+
+## Menus: options and Continue
+
+Buttons talk to scripts: a click, a tap, or `ui.confirm` (Enter, gamepad A) on the focused button sends the
+`ui.clicked` event with the button's entity; arrows and the gamepad move the focus between buttons. Build the menu
+from `BUTTON` elements, name each one, set its `UIButtonComponent` `labelKey` to a string key, and react by name.
+`ctx.game` changes what the built-in pause menu changes: `masterVolume` (0 to 1, clamped), `setLanguage("fr")` (the
+text switches at once and the choice is kept for the next run; false for a bad code) and `quit()` (the exported
+game closes, editor Play stops).
+
+```kotlin
+// MainMenu scene: one script on the canvas.
+fun showVolume(ctx: ScriptContext) {
+    text(ctx, "VolumeText")?.args = listOf(Math.round(ctx.game.masterVolume * 100).toString())
+}
+
+onCreate { ctx ->
+    showVolume(ctx)
+    ctx.events.on("ui.clicked") { click ->
+        when ((click as ScriptUiClick).entity.name) {
+            "NewGameButton" -> { ctx.saves.data["at"] = null; ctx.scene.load("Level1") }
+            "ContinueButton" -> if (ctx.saves.load("slot1")) ctx.scene.load(ctx.saves.data["level"] as? String ?: "Level1")
+            "VolumeDownButton" -> { ctx.game.masterVolume -= 0.1f; showVolume(ctx) }
+            "VolumeUpButton" -> { ctx.game.masterVolume += 0.1f; showVolume(ctx) }
+            "LanguageButton" -> ctx.game.setLanguage(if (ctx.game.language == "fr") "en" else "fr")
+            "QuitButton" -> ctx.game.quit()
+        }
+    }
+}
+```
+
+`ctx.saves.data` is the game's own values (numbers, text, booleans, `Vector3f`, lists, maps), shared by every
+script across scenes, written into every slot (`ctx.saves.save` and the pause menu's Save) and put back by
+`ctx.saves.load` and the pause menu's Load. A slot does not remember the scene, so keep the level's name in the
+data. `ctx.saves.exists("slot1")` tells whether there is anything to continue. The level reads the data when it
+starts, and again on `saves.loaded` (sent after every load, the pause menu's too):
+
+```kotlin
+// Level1: the player's script. `save` is an action in the project's input actions.
+fun restore(ctx: ScriptContext) {
+    (ctx.saves.data["at"] as? Vector3f)?.let { ctx.entity.getComponent<ScriptRigidBody>()?.teleport(it) }
+}
+
+onCreate { ctx ->
+    ctx.saves.data["level"] = "Level1"
+    restore(ctx)
+    ctx.events.on("saves.loaded") { restore(ctx) }
+}
+onUpdate { ctx, dt ->
+    if (ctx.input.wasActionPressed("save")) {
+        ctx.saves.data["at"] = Vector3f(ctx.entity.transform.position)
+        ctx.saves.save("slot1")
+    }
+}
+```
+
+(`import org.joml.Vector3f` at the top.) Lua and TypeScript use `saves.get(key)`, `saves.set(key, value)`
+and `saves.remove(key)` for the data. Put the button labels and `VolumeText` (`options.volume=Volume  %s`)
+in `strings.properties` and `strings_fr.properties` like any other text.
+
+## The built-in pause menu
+
+Every game has a pause menu (Resume, Restart, Save/Load, Language, Volume, Quit), opened by the `ui.pause` action
+(Escape, gamepad Start) and translated by the engine. Hide rows the game does not want with
+`project.setPauseMenuEntryShown --entry SaveLoad --shown false` (`Restart`, `SaveLoad`, `Language`, `Volume`; Resume
+and Quit always show). Do not build a second pause menu unless the game needs a different one.
+
+## Other widgets
+
+- `UIProgressBarComponent` (`value` 0..1, `direction`): health, boost, loading.
+- `UISliderComponent` and `UIListComponent`: values and choices; gamepad and keyboard navigate them when focused.
+- `UIImageComponent`: a texture or a tinted rectangle; 9-slice with the `slice*` insets (scalable panels).
+- `UIMapComponent` with `UIMapMarkerComponent` children: a minimap that follows `target` (`follow` on) over the
+  world rectangle `minX..maxX`, `minZ..maxZ`.
+- A `modal` canvas takes all navigation input and traps the focus (a dialog over the game).
+
+## Worked example
+
+A score in the top-right corner and a centred title, in English and French. First add the strings to
+`Assets/strings.properties`:
+
+```properties
+hud.score=Score  %s
+menu.title=My Game
+```
+
+Then add the French strings, offer both languages and build the UI in one batch (`skate batch . hud.jsonl`):
+
+```jsonl
+{"op": "file.create", "args": {"path": "Assets/strings_fr.properties", "content": "hud.score=Score  %s\nmenu.title=Mon jeu\n"}}
+{"op": "project.setLanguages", "args": {"languages": "en,fr", "startup": "en"}}
+{"op": "entity.createUi", "args": {"scene": "MainScene", "kind": "TEXT"}}
+{"op": "entity.rename", "args": {"scene": "MainScene", "entity": "Canvas/Text", "name": "ScoreText"}}
+{"op": "entity.setUiRect", "args": {"scene": "MainScene", "entity": "Canvas/ScoreText", "anchorMinX": 1, "anchorMinY": 0, "anchorMaxX": 1, "anchorMaxY": 0, "pivotX": 1, "pivotY": 0, "x": -40, "y": 30, "width": 360, "height": 56}}
+{"op": "component.set", "args": {"scene": "MainScene", "entity": "Canvas/ScoreText", "component": "UITextComponent", "fields": {"key": "hud.score", "args": ["0"], "alignX": 1.0, "fontSize": 40.0}}}
+{"op": "entity.createUi", "args": {"scene": "MainScene", "kind": "TEXT"}}
+{"op": "entity.rename", "args": {"scene": "MainScene", "entity": "Canvas/Text", "name": "TitleText"}}
+{"op": "entity.setUiRect", "args": {"scene": "MainScene", "entity": "Canvas/TitleText", "anchorMinX": 0.5, "anchorMinY": 0.3, "anchorMaxX": 0.5, "anchorMaxY": 0.3, "pivotX": 0.5, "pivotY": 0.5, "x": 0, "y": 0, "width": 900, "height": 120}}
+{"op": "component.set", "args": {"scene": "MainScene", "entity": "Canvas/TitleText", "component": "UITextComponent", "fields": {"key": "menu.title", "alignX": 0.5, "fontSize": 96.0}}}
+```
+
+## Common mistakes
+
+- Literal text in `key`: it shows as is and cannot be translated. Always add a string key.
+- A `%d` placeholder: `args` are strings, so use `%s`.
+- Forgetting the canvas: an element outside any canvas is not drawn. `entity.createUi` handles it; moving an element
+  with `entity.reparent` out of the canvas breaks it.
+- Continue that loads the slot and stays in the menu: a slot holds the data, not the scene. Load the level named
+  in the data, and read the data in the level's `onCreate` (its `saves.loaded` handler does not exist yet).
+- Fixed pixel positions from the centre for HUD items: they drift off screen on other aspect ratios.
+
+## References
+
+- [`references/operations.md`](references/operations.md): Operations
+- [`references/components.md`](references/components.md): Components

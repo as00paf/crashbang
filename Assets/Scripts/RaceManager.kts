@@ -105,7 +105,10 @@ onCreate { ctx ->
     countdownLeft = prop(ctx, "countdown", 3f)
     ctx.log.info("RaceManager: ${racers.size} racers, ${gates.size} gates")
     ctx.events.emit("race.state", "countdown")
-    ctx.events.on("gt.knocked_off") { n -> racer(n)?.let { message(ctx, it, "hud.knocked_off") } }
+    ctx.events.on("gt.knocked_off") { n ->
+        ctx.log.info("RaceManager: $n knocked off")
+        racer(n)?.let { message(ctx, it, "hud.knocked_off") }
+    }
     ctx.events.on("gt.reset_manual") { n ->
         racer(n)?.let { if (it.finishTime < 0f) { it.resets++; message(ctx, it, "hud.reset") } }
     }

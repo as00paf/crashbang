@@ -47,7 +47,9 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
 - Gravity drives it (throttle always 0). `GtController.kts` adds air drag (`drag`, lower when tucking, higher when
   braking) so the top speed stays near 20 to 28 m/s, hops (`hopSpeed`), resets to the last gate, wobbles on a
   snowball hit and spins out for 2 s when knocked off (3 hits in 4 s, or losing more than `knockDecel` m/s in one
-  physics step above 10 m/s: an obstacle at speed).
+  physics step above 10 m/s: an obstacle at speed). Scripts get no collision callbacks, so a speed loss with another
+  GT within 3.5 m counts as a bump between racers, not a knock-off (the pack bumped the player off in the first
+  windowed plays).
 - The same script drives the AI racers (`ai = true`): steer toward the next gate with a random line offset, random
   tuck, a snowball every 6 to 10 s.
 - Look: placeholder boxes (yellow body, blue runners), a cylinder rider and a helmet; no colliders on the parts.

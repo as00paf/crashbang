@@ -9,6 +9,7 @@
 // @param steerAtSpeed: Float = 0.7
 // @param hopSpeed: Float = 4.5
 // @param knockDecel: Float = 9.0
+// @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param bigJumpAir: Float = 0.8
 // @param startPush: Float = 7.0
 // @param runnerGrip: Float = 3.0
@@ -37,6 +38,7 @@ var aiTuck = false
 var aiDecisionIn = 0f
 var aiOffset = 0f
 var gates = ArrayList<ScriptEntity>()
+val others = ArrayList<ScriptEntity>()
 var nextGate = 0
 var airTime = 0f
 var pushOff = false
@@ -61,6 +63,10 @@ onCreate { ctx ->
         gates.add(g); i++
     }
     ctx.scene.find("Finish")?.let { gates.add(it) }
+    for (n in (ctx.properties["racers"] ?: "Player,Racer_1,Racer_2,Racer_3").split(",")) {
+        val e = ctx.scene.find(n.trim())
+        if (e != null && e.name != ctx.entity.name) others.add(e)
+    }
     aiThrowIn = ctx.random.range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
     // Without a race manager (a test scene), race at once.
     if (ctx.scene.find("RaceManager") == null) racing = true
@@ -124,7 +130,13 @@ onFixedUpdate { ctx, dt ->
         return@onFixedUpdate
     }
     // Hitting an obstacle at speed knocks the rider off.
-    if (lastSpeed - speed > prop(ctx, "knockDecel", 9f) && lastSpeed > 10f) {
+    // (Scripts get no collision callbacks: a bump with another GT, which is close by, is not a knock-off.)
+    val me = ctx.entity.transform.position
+    val bumped = others.any {
+        val q = it.transform.position
+        (q.x - me.x) * (q.x - me.x) + (q.z - me.z) * (q.z - me.z) < 3.5f * 3.5f
+    }
+    if (!bumped && lastSpeed - speed > prop(ctx, "knockDecel", 9f) && lastSpeed > 10f) {
         spinTime = 2f
         ctx.events.emit("gt.knocked_off", ctx.entity.name)
         lastSpeed = 0f

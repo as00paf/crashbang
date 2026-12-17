@@ -53,3 +53,14 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
 - Look: placeholder boxes (yellow body, blue runners), a cylinder rider and a helmet; no colliders on the parts.
 - Not done: snow trails (`TrailWriterComponent` writes only on terrain, and the run is not terrain), powder spray.
 - Camera: the scene `Camera` has a `FollowCameraComponent` on `Player` (7 m, pitch 14, fov 60).
+
+## Course content (CB-2 step 4)
+
+- `Gates/Start` (z 296), `Gates/Gate_1..8` (12 m wide, alternating left and right of the centre line, yellow and
+  blue), `Gates/Finish` (z -250, full width). Markers sit on the snow; poles and banners have no collider.
+- `Course/Seg_xx/Kicker_1..3`: yellow boxes tilted 16 to 18 degrees, sunk in the slab (lips about 1.9 m, 1.9 m and
+  3 m for the big finale kicker before the finish).
+- `Pickups/Powder_1..2`: white mounds without collider at z 80 (left) and z -115 (right).
+- `Obstacles`: 18 pines (`Trunk` cylinder collider + `Crown` pine model), 8 rocks (`rock.skmat`), 4 crates and
+  3 barrels (built-in prefabs, stand-ins for snowmen and log piles). Fences line both sides.
+- A GT left alone reaches the bottom in about 45 s.

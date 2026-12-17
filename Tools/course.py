@@ -218,9 +218,101 @@ def player(b):
     b.op("component.set", entity="Camera", component="CameraComponent", fields={"fov": 60.0, "farPlane": 1500.0})
 
 
+GATES = [(8, 235), (-8, 165), (6, 110), (-6, 55), (8, -15), (-10, -90), (6, -150), (0, -185)]
+GATE_HALF = 6.0                      # a gate is 12 m wide
+START_LINE_Z = 296.0
+FINISH_Z = -250.0
+KICKERS = [(-10, 210, 3.0, 3.5, 16), (10, 5, 3.0, 3.5, 16), (0, -215, 6.0, 5.0, 18)]   # x, z, hx, hz, angle
+POWDER = [(-12, 80), (12, -115)]
+TREES = [(-17, 48), (16, 40), (-4, 30), (19, 22), (-19, 12), (0, -2), (-15, -8), (18, -30), (-20, -40),
+         (3, -48), (17, -60), (-8, -62), (20, -100), (-20, -130), (-21, 200), (21, 150), (20, 260), (-20, 250)]
+ROCKS = [(-15, 180, 1.4), (15, 120, 1.2), (-18, 100, 1.6), (14, -75, 1.3), (-14, -165, 1.5), (18, -200, 1.2),
+         (-6, 140, 0.9), (16, 190, 1.0)]
+CRATES = [(-16, 225), (13, 85), (-12, -110), (16, -170)]
+BARRELS = [(18, 215), (-19, 70), (10, -135)]
+KICKER_MAT = "Assets/Materials/kicker_yellow.skmat"
+GATE_BLUE = "Assets/Materials/gate_blue.skmat"
+GATE_YELLOW = "Assets/Materials/gate_yellow.skmat"
+TRUNK = "Assets/Materials/trunk.skmat"
+ROCK = "Assets/Materials/rock.skmat"
+
+
+def segment_of(z):
+    for i, ((z0, _), (z1, _)) in enumerate(zip(PROFILE, PROFILE[1:])):
+        if z1 <= z <= z0:
+            return i
+    raise ValueError(z)
+
+
+def arch(b, name, x, z, half, mat, height=3.6):
+    """A gate-like arch: a marker entity on the run with two poles and a banner (no colliders)."""
+    b.op("entity.create", name=name, parent="Gates", position=v(x, surface_y(z), z))
+    path = f"Gates/{name}"
+    for side, px in (("PoleL", -half), ("PoleR", half)):
+        prim(b, "CYLINDER", side, v(0.12, height / 2, 0.12), parent=path, pos=v(px, height / 2, 0), mat=mat,
+             collider=False, body="NONE")
+    prim(b, "CUBE", "Banner", v(half, 0.4, 0.05), parent=path, pos=v(0, height, 0), mat=mat, collider=False,
+         body="NONE")
+
+
+def content(b):
+    material(b, KICKER_MAT, "Kicker yellow", [1.0, 0.78, 0.17, 1.0], roughness=0.6, surface="wood")
+    material(b, GATE_BLUE, "Gate blue", [0.18, 0.44, 0.85, 1.0], roughness=0.5)
+    material(b, GATE_YELLOW, "Gate yellow", [1.0, 0.78, 0.17, 1.0], roughness=0.5)
+    material(b, TRUNK, "Pine trunk", [0.36, 0.26, 0.18, 1.0], roughness=0.9, surface="wood")
+    material(b, POWDER_MAT, "Powder", [1.0, 1.0, 1.0, 1.0], roughness=1.0, surface="snow")
+    b.op("entity.create", name="Gates")
+    arch(b, "Start", 0, START_LINE_Z, HALF_WIDTH, GATE_BLUE, height=5)
+    for i, (x, z) in enumerate(GATES, start=1):
+        arch(b, f"Gate_{i}", x, z, GATE_HALF, GATE_YELLOW if i % 2 else GATE_BLUE)
+    arch(b, "Finish", 0, FINISH_Z, HALF_WIDTH, GATE_YELLOW, height=5)
+    # Kickers: a yellow box tilted up toward -Z, sunk in the slab so its uphill edge meets the snow.
+    b.op("entity.create", name="Jumps")
+    for i, (x, z, hx, hz, ang) in enumerate(KICKERS, start=1):
+        seg = segment_of(z)
+        (z0, y0), (z1, y1) = PROFILE[seg], PROFILE[seg + 1]
+        pitch = math.radians(SEGMENTS[seg][1])
+        local_z = (z - (z0 + z1) / 2) / math.cos(pitch)
+        a = math.radians(ang)
+        y_c = -0.05 - (0.5 * math.cos(a) - hz * math.sin(a))
+        z_c = local_z - (0.5 * math.sin(a) + hz * math.cos(a))  # uphill edge at local_z
+        name = f"Kicker_{i}"
+        path = prim(b, "CUBE", name, v(hx, 0.5, hz), parent=f"Course/Seg_{seg:02d}", pos=v(x, y_c, z_c),
+                    rot=v(ang, 0, 0), mat=KICKER_MAT)
+        b.op("component.set", entity=path, component="RigidBody3D", fields={"friction": 0.15})
+    # Powder piles: a soft mound (no collider) the racers ride through to refill snowballs.
+    b.op("entity.create", name="Pickups")
+    for i, (x, z) in enumerate(POWDER, start=1):
+        b.op("entity.create", name=f"Powder_{i}", parent="Pickups", position=v(x, surface_y(z), z))
+        prim(b, "SPHERE", "Mound", "3.2,0.7,3.2", parent=f"Pickups/Powder_{i}", pos=v(0, 0, 0), mat=POWDER_MAT,
+             collider=False, body="NONE")
+    # Obstacles.
+    b.op("entity.create", name="Obstacles")
+    for i, (x, z) in enumerate(TREES, start=1):
+        name = f"Tree_{i:02d}"
+        b.op("entity.create", name=name, parent="Obstacles", position=v(x, surface_y(z), z))
+        path = f"Obstacles/{name}"
+        prim(b, "CYLINDER", "Trunk", "0.35,1.6,0.35", parent=path, pos=v(0, 1.6, 0), mat=TRUNK)
+        crown = prim(b, "CUBE", "Crown", "0.5,0.5,0.5", parent=path, pos=v(0, 0.5, 0), collider=False, body="NONE")
+        b.op("material.setModel", entity=crown, model="Assets/Models/Foliage/tree_pine_lod0.glb")
+        b.op("entity.transform", entity=crown, scale="1.6,1.6,1.6")
+    for i, (x, z, r) in enumerate(ROCKS, start=1):
+        prim(b, "SPHERE", f"Rock_{i}", v(r * 1.3, r * 0.8, r), parent="Obstacles", pos=v(x, surface_y(z) + r * 0.2, z),
+             rot=v(0, i * 37 % 180, 0), mat=ROCK)
+    for kind, items in (("CRATE", CRATES), ("BARREL", BARRELS)):
+        for i, (x, z) in enumerate(items, start=1):
+            b.op("prefab.spawn", prefab=kind, position={"x": x, "y": surface_y(z) + 0.6, "z": z})
+            name = f"{kind.title()}_{i}"
+            b.op("entity.rename", entity=kind.title(), name=name)
+            b.op("entity.reparent", entity=name, parent="Obstacles")
+
+
+POWDER_MAT = "Assets/Materials/powder.skmat"
+
+
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     b = Batch()
-    {"mountain": mountain, "player": player}[section](b)
+    {"mountain": mountain, "player": player, "content": content}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

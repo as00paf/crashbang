@@ -110,3 +110,11 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
 - `RaceManager` publishes the result once the other racers finished, or 10 s after the player: positions compare
   total times (penalties and bonuses in); a racer still on the course gets an estimated total.
 - No leaderboard, initials or leaderboard storage in the slice (owner decision): CB-4, online.
+
+## Title scene and pause menu (CB-2 step 10)
+
+- `MainScene` renamed `Title` (the default scene): title, Bluebird Bowl subtitle, Start race and Quit buttons, a
+  controls hint (`Title.kts`). Start race opens `Bluebird`; Quit calls `ctx.game.quit()`.
+- No button has the focus when a screen opens (no field or script call sets it): keyboard and gamepad players press
+  a direction first (`ui.down` / `ui.up`), then confirm. Mouse clicks work at once.
+- Pause menu: the engine's built-in one (Resume, Restart, Language, Volume, Quit); Save/Load hidden.

@@ -98,3 +98,15 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
   gate; the player rides 30 s but misses 7 gates. Medal times set to gold 33 s, silver 38 s, bronze 45 s:
   to tune once a person plays it.
 - `debug = true` on a GT logs its position, heading, steering and speed 4 times a second.
+
+## HUD and results (CB-2 step 8)
+
+- Race HUD (`Bluebird` `Canvas`, `Hud.kts`): time and gate top-left, position top-right, snowballs bottom-right,
+  countdown / GO / Finish! in the centre, short messages (missed gate, knocked off, back on track, refill, big air).
+- **Workaround**: a script can show or hide only UI text (`ScriptUiText.visible`), not a panel or a button, so the
+  results are a separate `Results` scene (panel, time, position, missed gates with their penalty, medal, and the
+  buttons Race again / Title screen). `Hud.kts` keeps the result in `ctx.saves.data["result"]` (shared across scene
+  loads) and opens `Results` 3 s after `race.finished`.
+- `RaceManager` publishes the result once the other racers finished, or 10 s after the player: positions compare
+  total times (penalties and bonuses in); a racer still on the course gets an estimated total.
+- No leaderboard, initials or leaderboard storage in the slice (owner decision): CB-4, online.

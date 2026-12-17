@@ -38,3 +38,18 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
   fences on both sides and a snow block under each slab for looks. A flat snow terrain (`Valley`) is the ground.
 - Two natural lips where the pitch jumps (Seg_02 -> 03: 15 -> 24 degrees, Seg_05 -> 06: 14 -> 23 degrees).
 - Each slab runs 1 m past its downhill end under the next slab, so there is no gap and no step facing uphill.
+
+## The GT (CB-2 step 3)
+
+- `Player` (and later `Racer_1..3`): a Dynamic chassis (box 1.1 x 0.44 x 2 m, 120 kg) with a `VehicleComponent`
+  whose 4 small wheels (radius 0.18 m, lower grip than a car) act as runners. The vehicle's forward is local +Z, so
+  GTs start with yaw 180 to face down the course (-Z). Steering +1 turns toward +X (screen right).
+- Gravity drives it (throttle always 0). `GtController.kts` adds air drag (`drag`, lower when tucking, higher when
+  braking) so the top speed stays near 20 to 28 m/s, hops (`hopSpeed`), resets to the last gate, wobbles on a
+  snowball hit and spins out for 2 s when knocked off (3 hits in 4 s, or losing more than `knockDecel` m/s in one
+  physics step above 10 m/s: an obstacle at speed).
+- The same script drives the AI racers (`ai = true`): steer toward the next gate with a random line offset, random
+  tuck, a snowball every 6 to 10 s.
+- Look: placeholder boxes (yellow body, blue runners), a cylinder rider and a helmet; no colliders on the parts.
+- Not done: snow trails (`TrailWriterComponent` writes only on terrain, and the run is not terrain), powder spray.
+- Camera: the scene `Camera` has a `FollowCameraComponent` on `Player` (7 m, pitch 14, fov 60).

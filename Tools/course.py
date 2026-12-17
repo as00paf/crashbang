@@ -148,9 +148,79 @@ def mountain(b):
     b.op("environment.set", property="sunIntensity", value=1.2)
 
 
+GRID_Z = 292.0
+GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0],
+             "Racer_2": [0.55, 0.59, 0.63, 1.0], "Racer_3": [0.95, 0.95, 0.97, 1.0]}
+GRID_X = {"Player": 3.0, "Racer_1": -3.0, "Racer_2": 9.0, "Racer_3": -9.0}
+
+
+def wheel(x, y, z, steer):
+    lat = [{"x": 0.0, "y": 0.0}, {"x": 3.0, "y": 0.9}, {"x": 20.0, "y": 0.6}]
+    lon = [{"x": 0.0, "y": 0.0}, {"x": 0.06, "y": 0.5}, {"x": 0.2, "y": 0.4}]
+    return {"offset": {"x": x, "y": y, "z": z}, "radius": 0.18, "steerable": steer, "driven": not steer,
+            "width": 0.1, "inertia": 0.2, "angularDamping": 0.02, "maxBrakeTorque": 120.0,
+            "maxHandBrakeTorque": 0.0, "suspensionMinLength": 0.1, "suspensionMaxLength": 0.3,
+            "suspensionFrequency": 2.0, "suspensionDampingRatio": 0.6,
+            "longitudinalFriction": lon, "lateralFriction": lat}
+
+
+def gt(b, name, ai):
+    """A GT: a Dynamic chassis with a VehicleComponent whose 4 small wheels act as runners, and its look."""
+    color = GT_COLORS[name]
+    mat = f"Assets/Materials/gt_{name.lower()}.skmat"
+    material(b, mat, f"GT {name}", color, roughness=0.4)
+    x, z = GRID_X[name], GRID_Z
+    b.op("entity.create", name=name, position=v(x, surface_y(z) + 0.7, z))
+    b.op("entity.transform", entity=name, rotation=v(0, 180, 0))
+    b.op("component.add", entity=name, type="BoxCollider3D")
+    b.op("component.set", entity=name, component="BoxCollider3D",
+         fields={"halfExtents": {"x": 0.55, "y": 0.22, "z": 1.0}})
+    b.op("component.add", entity=name, type="RigidBody3D")
+    b.op("component.set", entity=name, component="RigidBody3D",
+         fields={"mass": 120, "friction": 0.1, "angularDamping": 0.4, "linearDamping": 0.0})
+    b.op("component.add", entity=name, type="VehicleComponent")
+    wheels = [wheel(-0.5, -0.15, 0.75, True), wheel(0.5, -0.15, 0.75, True),
+              wheel(-0.5, -0.15, -0.75, False), wheel(0.5, -0.15, -0.75, False)]
+    b.op("component.set", entity=name, component="VehicleComponent",
+         fields={"wheels": wheels, "maxPitchRollAngle": 0.7, "maxSteerAngle": 0.35,
+                 "engine": {"maxTorque": 20.0, "minRpm": 1000.0, "maxRpm": 6000.0,
+                            "torqueCurve": [{"x": 0.0, "y": 0.8}, {"x": 0.66, "y": 1.0}, {"x": 1.0, "y": 0.8}],
+                            "inertia": 0.5, "angularDamping": 0.2},
+                 "antiRollBars": [{"leftWheel": 0, "rightWheel": 1, "stiffness": 300.0},
+                                  {"leftWheel": 2, "rightWheel": 3, "stiffness": 300.0}]})
+    b.op("component.add", entity=name, type="ScriptComponent")
+    b.op("script.setPath", entity=name, path="Assets/Scripts/GtController.kts")
+    b.op("script.editProperties", entity=name, properties={"ai": "true" if ai else "false"})
+    # Look: body, nose, two runners, the rider (body and helmet). No colliders: the chassis box is the collider.
+    prim(b, "CUBE", "Body", "0.5,0.18,0.9", parent=name, pos=v(0, 0.02, 0), mat=mat, collider=False, body="NONE")
+    prim(b, "CUBE", "Nose", "0.45,0.12,0.25", parent=name, pos=v(0, 0.12, 0.85), rot=v(-20, 0, 0), mat=mat,
+         collider=False, body="NONE")
+    for side, sx in (("RunnerL", -0.5), ("RunnerR", 0.5)):
+        prim(b, "CUBE", side, "0.05,0.04,1.1", parent=name, pos=v(sx, -0.3, 0), mat=FENCE, collider=False,
+             body="NONE")
+    prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent=name, pos=v(0, 0.55, -0.2), mat=RIDER,
+         collider=False, body="NONE")
+    prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent=name, pos=v(0, 1.05, -0.2), mat=mat, collider=False,
+         body="NONE")
+
+
+RIDER = "Assets/Materials/rider.skmat"
+
+
+def player(b):
+    material(b, RIDER, "Rider jacket", [0.18, 0.44, 0.85, 1.0], roughness=0.7)
+    gt(b, "Player", ai=False)
+    b.op("component.add", entity="Camera", type="FollowCameraComponent")
+    b.op("component.set", entity="Camera", component="FollowCameraComponent",
+         fields={"targetName": "Player", "distance": 7.0, "pivotHeight": 1.6, "pitch": 14.0,
+                 "usePlayerPresets": False, "followSharpness": 10.0, "autoAlignDelay": 0.3,
+                 "autoAlignSharpness": 4.0, "autoAlignMaxAngle": 120.0})
+    b.op("component.set", entity="Camera", component="CameraComponent", fields={"fov": 60.0, "farPlane": 1500.0})
+
+
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     b = Batch()
-    {"mountain": mountain}[section](b)
+    {"mountain": mountain, "player": player}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

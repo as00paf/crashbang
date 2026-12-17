@@ -178,9 +178,9 @@
                     "enabled": true,
                     "name": "CameraComponent",
                     "isOrthographic": false,
-                    "fov": 45.0,
+                    "fov": 60.0,
                     "nearPlane": 0.1,
-                    "farPlane": 1000.0,
+                    "farPlane": 1500.0,
                     "zoom": 1.0,
                     "isDefault": true
                 },
@@ -203,6 +203,40 @@
                         "y": 0.0,
                         "z": 0.0
                     }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.FollowCameraComponent",
+                    "enabled": true,
+                    "name": "FollowCameraComponent",
+                    "targetName": "Player",
+                    "distance": 7.0,
+                    "pivotHeight": 1.6,
+                    "pitch": 14.0,
+                    "minPitch": -20.0,
+                    "maxPitch": 70.0,
+                    "usePlayerPresets": false,
+                    "presetSharpness": 3.0,
+                    "followSharpness": 10.0,
+                    "orbitSensitivity": 1.0,
+                    "autoAlign": true,
+                    "autoAlignDelay": 0.3,
+                    "autoAlignSharpness": 4.0,
+                    "autoAlignMinSpeed": 0.5,
+                    "autoAlignMaxAngle": 120.0,
+                    "collision": true,
+                    "probeRadius": 0.25,
+                    "minDistance": 0.6,
+                    "returnSharpness": 4.0,
+                    "shakeDecay": 1.2,
+                    "shakeMaxOffset": 0.12,
+                    "shakeMaxRoll": 2.5,
+                    "shakeFrequency": 15.0,
+                    "impactShakeImpulse": 150.0,
+                    "impactShake": 0.5,
+                    "waterBand": 0.2,
+                    "swimPivotHeight": 0.6,
+                    "underwaterMinPitch": -70.0,
+                    "underwaterMaxPitch": 70.0
                 }
             ],
             "children": []
@@ -316,14 +350,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -333,7 +367,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -423,14 +457,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -440,7 +474,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -530,14 +564,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -547,7 +581,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -637,14 +671,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -654,7 +688,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -745,14 +779,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -762,7 +796,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -852,14 +886,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -869,7 +903,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -959,14 +993,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -976,7 +1010,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1066,14 +1100,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1083,7 +1117,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1174,14 +1208,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1191,7 +1225,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1281,14 +1315,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1298,7 +1332,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1388,14 +1422,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1405,7 +1439,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1495,14 +1529,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1512,7 +1546,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1603,14 +1637,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1620,7 +1654,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1710,14 +1744,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1727,7 +1761,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1817,14 +1851,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1834,7 +1868,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -1924,14 +1958,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -1941,7 +1975,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2032,14 +2066,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2049,7 +2083,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2139,14 +2173,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2156,7 +2190,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2246,14 +2280,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2263,7 +2297,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2353,14 +2387,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2370,7 +2404,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2461,14 +2495,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2478,7 +2512,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2568,14 +2602,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2585,7 +2619,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2675,14 +2709,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2692,7 +2726,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2782,14 +2816,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2799,7 +2833,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2890,14 +2924,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -2907,7 +2941,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -2997,14 +3031,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3014,7 +3048,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3104,14 +3138,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3121,7 +3155,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3211,14 +3245,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3228,7 +3262,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3319,14 +3353,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3336,7 +3370,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3426,14 +3460,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3443,7 +3477,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3533,14 +3567,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3550,7 +3584,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3640,14 +3674,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3657,7 +3691,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3748,14 +3782,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3765,7 +3799,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3855,14 +3889,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3872,7 +3906,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -3962,14 +3996,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -3979,7 +4013,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4069,14 +4103,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4086,7 +4120,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4177,14 +4211,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4194,7 +4228,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4284,14 +4318,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4301,7 +4335,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4391,14 +4425,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4408,7 +4442,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4498,14 +4532,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4515,7 +4549,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4606,14 +4640,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
+                                            "x": 0.93,
+                                            "y": 0.96,
                                             "z": 1.0,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.85,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4623,7 +4657,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4713,14 +4747,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4730,7 +4764,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4820,14 +4854,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.18,
+                                            "y": 0.44,
+                                            "z": 0.85,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.6,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4837,7 +4871,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "wood",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -4927,14 +4961,14 @@
                                         "aoTexture": null,
                                         "emissiveTexture": null,
                                         "baseColor": {
-                                            "x": 1.0,
-                                            "y": 1.0,
-                                            "z": 1.0,
+                                            "x": 0.8,
+                                            "y": 0.85,
+                                            "z": 0.92,
                                             "w": 1.0
                                         },
                                         "baseColorFactor": 1.0,
                                         "metallicFactor": 0.0,
-                                        "roughnessFactor": 0.5,
+                                        "roughnessFactor": 0.9,
                                         "emissiveFactor": {
                                             "x": 0.0,
                                             "y": 0.0,
@@ -4944,7 +4978,7 @@
                                         "alphaMode": "OPAQUE",
                                         "alphaCutoff": 0.5,
                                         "shader": null,
-                                        "surface": "concrete",
+                                        "surface": "snow",
                                         "name": ""
                                     },
                                     "textureScale": 1.0,
@@ -5251,6 +5285,777 @@
                 }
             ],
             "children": []
+        },
+        {
+            "name": "Player",
+            "guid": "80c031ab08774523bdf8172efc854be4",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 3.0,
+                        "y": 128.536,
+                        "z": 292.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                    "enabled": true,
+                    "name": "BoxCollider3D",
+                    "halfExtents": {
+                        "x": 0.55,
+                        "y": 0.22,
+                        "z": 1.0
+                    },
+                    "offset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "margin": 0.04
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                    "enabled": true,
+                    "name": "RigidBody3D",
+                    "mass": 120.0,
+                    "bodyType": "Dynamic",
+                    "useCCD": false,
+                    "friction": 0.1,
+                    "restitution": 0.0,
+                    "collisionLayer": 1,
+                    "collisionMask": -1,
+                    "isTrigger": false,
+                    "linearDamping": 0.0,
+                    "angularDamping": 0.4,
+                    "buoyancy": "AUTO",
+                    "gravityScale": 1.0
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.VehicleComponent",
+                    "enabled": true,
+                    "name": "VehicleComponent",
+                    "wheels": [
+                        {
+                            "offset": {
+                                "x": -0.5,
+                                "y": -0.15,
+                                "z": 0.75
+                            },
+                            "radius": 0.18,
+                            "steerable": true,
+                            "driven": false,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.1,
+                            "suspensionMaxLength": 0.3,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 0.9
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 0.6
+                                }
+                            ]
+                        },
+                        {
+                            "offset": {
+                                "x": 0.5,
+                                "y": -0.15,
+                                "z": 0.75
+                            },
+                            "radius": 0.18,
+                            "steerable": true,
+                            "driven": false,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.1,
+                            "suspensionMaxLength": 0.3,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 0.9
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 0.6
+                                }
+                            ]
+                        },
+                        {
+                            "offset": {
+                                "x": -0.5,
+                                "y": -0.15,
+                                "z": -0.75
+                            },
+                            "radius": 0.18,
+                            "steerable": false,
+                            "driven": true,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.1,
+                            "suspensionMaxLength": 0.3,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 0.9
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 0.6
+                                }
+                            ]
+                        },
+                        {
+                            "offset": {
+                                "x": 0.5,
+                                "y": -0.15,
+                                "z": -0.75
+                            },
+                            "radius": 0.18,
+                            "steerable": false,
+                            "driven": true,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.1,
+                            "suspensionMaxLength": 0.3,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 0.9
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 0.6
+                                }
+                            ]
+                        }
+                    ],
+                    "engine": {
+                        "maxTorque": 20.0,
+                        "minRpm": 1000.0,
+                        "maxRpm": 6000.0,
+                        "torqueCurve": [
+                            {
+                                "x": 0.0,
+                                "y": 0.8
+                            },
+                            {
+                                "x": 0.66,
+                                "y": 1.0
+                            },
+                            {
+                                "x": 1.0,
+                                "y": 0.8
+                            }
+                        ],
+                        "inertia": 0.5,
+                        "angularDamping": 0.2
+                    },
+                    "transmission": {
+                        "mode": "AUTO",
+                        "gearRatios": [
+                            2.66,
+                            1.78,
+                            1.3,
+                            1.0,
+                            0.74
+                        ],
+                        "reverseGearRatios": [
+                            -2.9
+                        ],
+                        "switchTime": 0.5,
+                        "clutchReleaseTime": 0.3,
+                        "switchLatency": 0.5,
+                        "shiftUpRpm": 4000.0,
+                        "shiftDownRpm": 2000.0,
+                        "clutchStrength": 10.0
+                    },
+                    "differentials": [],
+                    "differentialLimitedSlipRatio": 1.4,
+                    "antiRollBars": [
+                        {
+                            "leftWheel": 0,
+                            "rightWheel": 1,
+                            "stiffness": 300.0
+                        },
+                        {
+                            "leftWheel": 2,
+                            "rightWheel": 3,
+                            "stiffness": 300.0
+                        }
+                    ],
+                    "maxSteerAngle": 0.35,
+                    "maxPitchRollAngle": 0.7
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "Assets/Scripts/GtController.kts",
+                    "properties": {
+                        "ai": "false"
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Body",
+                    "guid": "d590d6cf1df247918c3c711b12a3b95b",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.02,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.5,
+                                "y": 0.18,
+                                "z": 0.9
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.5,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "concrete",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/gt_player.skmat"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Nose",
+                    "guid": "a99462060c624fc8b506531bbfb15f29",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.12,
+                                "z": 0.85
+                            },
+                            "scale": {
+                                "x": 0.45,
+                                "y": 0.12,
+                                "z": 0.25
+                            },
+                            "rotation": {
+                                "x": -20.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.5,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "concrete",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/gt_player.skmat"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerL",
+                    "guid": "e55108b3d51148d58edc8287c0e31b3b",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.05,
+                                "y": 0.04,
+                                "z": 1.1
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.5,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "concrete",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/fence_blue.skmat"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerR",
+                    "guid": "bfeb239cf11848d7859c523b43049f0e",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.05,
+                                "y": 0.04,
+                                "z": 1.1
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.5,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "concrete",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/fence_blue.skmat"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Rider",
+                    "guid": "7fae99654a894d09955d970f95150230",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.55,
+                                "z": -0.2
+                            },
+                            "scale": {
+                                "x": 0.28,
+                                "y": 0.35,
+                                "z": 0.28
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cylinder.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.5,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "concrete",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/rider.skmat"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Helmet",
+                    "guid": "f52659ef1a8e4e3a8443c880590d0a78",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 1.05,
+                                "z": -0.2
+                            },
+                            "scale": {
+                                "x": 0.3,
+                                "y": 0.3,
+                                "z": 0.3
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.5,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "concrete",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/gt_player.skmat"
+                        }
+                    ],
+                    "children": []
+                }
+            ]
         }
     ],
     "sceneName": "Bluebird"

@@ -130,3 +130,24 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
 - Scenarios: `bluebird-smoke`, `bluebird-finish`, `snowball-hit`, `title-start`, `results-smoke`. Both PASS tests
   were broken on purpose once (short timeouts) and failed as expected.
 - Manual play steps: `docs/testing/CB-2.md`.
+
+## Export (CB-2)
+
+- `skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene`
+  writes `Builds/` (`run-game.bat`, `skate-game.jar`, `game.bin`); `skate op project.play . --build Builds` plays it.
+- The default EXE launcher also exports (`Builds/CrashBang.exe`), but on the developer machine Windows Application
+  Control blocks the unsigned exe; a relative `--outputDir` makes the EXE export fail (doubled icon path).
+- The exported game shows the engine's default splash (a skateboard picture): CrashBang! needs its own splash
+  (`project.setSplash`) once there is art.
+
+## Engine gaps met in CB-2 (reported to the lead)
+
+- Kit `script-api.md` still lacks `ScriptUiText`, `ScriptAudioSource`, `ScriptMaterial` after `skate ai update`
+  (G3); `docs/scripting-api.md` has them, so the scripts follow the user doc.
+- `skate batch --dry-run` writes files (`scene.create` leaves the `.scene`, `terrain.stroke` a `.skterrain`,
+  `material.saveFile` the `.skmat`); `scene.saveAs` does not add the scene to the project list.
+- Terrain sculpting from the CLI has no visible effect in runs and captures; recipe steps, stamps and layer
+  surfaces are undocumented. Hence the slab course (no snow trails: trails need terrain).
+- Game UI: scripts can hide only text, not panels or buttons (results moved to a scene); no initial focus; the
+  focus actions (`ui.up`, `ui.down`) are not in the kit.
+- `project.play` warns that the timeline's `cb.*` actions are undefined although the game reads them.

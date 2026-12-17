@@ -84,3 +84,17 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
   target: straight ahead. Hits are checked every physics step with `overlapBox` (0.7 m) around each live ball;
   a ball lives 2.5 s.
 - Ammo: 3 per racer; riding within 4.5 m of a powder pile refills it.
+
+## AI racers and handling (CB-2 step 7)
+
+- `Racer_1..3` (blue, grey, near-black GTs) use `GtController.kts` with `ai = true`. They steer at the next gate
+  (with a random line offset), start turning toward the following gate once lined up and close, brake for sharp
+  turns, tuck at random on straights and throw a snowball every 6 to 10 s when a racer (the player first) is
+  within 25 m ahead.
+- Handling (all GTs): an arcade turn assist (`turnRate`, the yaw rate follows the steering on the snow), runner grip
+  (`runnerGrip`, sideways slide turns into speed along the heading), the yaw rate capped and damped in the air (a
+  lip no longer spins a GT round), and a push-off at GO (`startPush` 7 m/s).
+- Headless race with the player holding tuck only (seed of the project): AI totals 30 to 37 s with 0 or 1 missed
+  gate; the player rides 30 s but misses 7 gates. Medal times set to gold 33 s, silver 38 s, bronze 45 s:
+  to tune once a person plays it.
+- `debug = true` on a GT logs its position, heading, steering and speed 4 times a second.

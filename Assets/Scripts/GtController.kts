@@ -6,10 +6,15 @@
 // @param drag: Float = 0.0042
 // @param tuckDrag: Float = 0.0026
 // @param brakeDrag: Float = 0.012
-// @param steerAtSpeed: Float = 0.45
+// @param steerAtSpeed: Float = 0.7
 // @param hopSpeed: Float = 4.5
 // @param knockDecel: Float = 9.0
 // @param bigJumpAir: Float = 0.8
+// @param startPush: Float = 7.0
+// @param runnerGrip: Float = 3.0
+// @param maxYawRate: Float = 2.2
+// @param turnRate: Float = 1.3
+// @param debug: Bool = false
 // @param aiNoise: Float = 0.25
 // @param aiThrowMin: Float = 6.0
 // @param aiThrowMax: Float = 10.0
@@ -34,6 +39,8 @@ var aiOffset = 0f
 var gates = ArrayList<ScriptEntity>()
 var nextGate = 0
 var airTime = 0f
+var pushOff = false
+var debugIn = 0f
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun isAi(ctx: ScriptContext) = ctx.properties["ai"] == "true"
@@ -58,8 +65,10 @@ onCreate { ctx ->
     // Without a race manager (a test scene), race at once.
     if (ctx.scene.find("RaceManager") == null) racing = true
     ctx.events.on("race.state") { s ->
+        val wasRacing = racing
         racing = s == "racing"
         if (s == "finished") finished = true
+        if (racing && !wasRacing) pushOff = true
     }
     ctx.events.on("race.checkpoint") { m ->
         val map = m as? Map<*, *> ?: return@on
@@ -122,6 +131,14 @@ onFixedUpdate { ctx, dt ->
         return@onFixedUpdate
     }
     lastSpeed = speed
+    if (pushOff) {                          // GO: the rider pushes off the start line
+        pushOff = false
+        val f = car.forward
+        val push = prop(ctx, "startPush", 7f)
+        body.linearVelocity = Vector3f(f.x * push, v.y, f.z * push)
+        lastSpeed = push
+        return@onFixedUpdate
+    }
 
     var steer: Float
     var tuck: Boolean
@@ -131,7 +148,17 @@ onFixedUpdate { ctx, dt ->
     if (isAi(ctx)) {
         val pos = ctx.entity.transform.position
         while (nextGate < gates.size - 1 && gates[nextGate].transform.position.z > pos.z + 2f) nextGate++
-        val target = if (nextGate < gates.size) gates[nextGate].transform.position else Vector3f(pos.x, pos.y, pos.z - 50f)
+        var target = if (nextGate < gates.size) gates[nextGate].transform.position else Vector3f(pos.x, pos.y, pos.z - 50f)
+        // Look ahead: once lined up with the gate and close to it, start the turn toward the next one.
+        if (nextGate + 1 < gates.size) {
+            val g = gates[nextGate].transform.position
+            val n = gates[nextGate + 1].transform.position
+            val near = (pos.z - g.z) / max(speed * 0.7f, 4f)
+            if (near < 1f && abs(pos.x - g.x) < 4f) {
+                val t = clamp(1f - near, 0f, 0.6f)
+                target = Vector3f(g.x + (n.x - g.x) * t, g.y, g.z + (n.z - g.z) * t)
+            }
+        }
         aiDecisionIn -= dt
         if (aiDecisionIn <= 0f) {
             aiDecisionIn = ctx.random.range(1f, 3f)
@@ -145,7 +172,7 @@ onFixedUpdate { ctx, dt ->
         val ang = atan2(dx * -f.z + dz * f.x, dx * f.x + dz * f.z)
         steer = clamp(ang * 2.5f, -1f, 1f)
         tuck = aiTuck && abs(ang) < 0.2f
-        brake = speed > 26f
+        brake = speed > 26f || (abs(ang) > 0.5f && speed > 14f)
         jump = false
         reset = false
         aiThrowIn -= dt
@@ -171,7 +198,7 @@ onFixedUpdate { ctx, dt ->
     }
 
     // Steering: full lock at low speed, less at high speed; a wobble shakes it.
-    val atSpeed = prop(ctx, "steerAtSpeed", 0.45f)
+    val atSpeed = prop(ctx, "steerAtSpeed", 0.7f)
     val steerScale = 1f - (1f - atSpeed) * clamp(speed / 25f, 0f, 1f)
     if (wobbleTime > 0f) {
         wobbleTime -= dt
@@ -179,6 +206,17 @@ onFixedUpdate { ctx, dt ->
     }
     car.steering = clamp(steer * steerScale, -1f, 1f)
     car.brake = if (brake) 0.35f else 0f
+    if (ctx.properties["debug"] == "true") {
+        debugIn -= dt
+        if (debugIn <= 0f) {
+            debugIn = 0.25f
+            val pos = ctx.entity.transform.position
+            val f = car.forward
+            val w = body.angularVelocity
+            ctx.log.info("GT ${ctx.entity.name} pos=(%.1f, %.1f) fwd=(%.2f, %.2f) vel=(%.1f, %.1f) yawRate=%.2f steer=%.2f carSteer=%.2f speed=%.1f wheels=${car.groundedWheels} gate=$nextGate".format(
+                pos.x, pos.z, f.x, f.z, v.x, v.z, w.y, steer, car.steering, speed))
+        }
+    }
 
     // Air drag: what keeps a gravity-driven GT at a sane top speed. Tuck lowers it, braking raises it.
     val k = when {
@@ -194,9 +232,42 @@ onFixedUpdate { ctx, dt ->
         if (airTime >= prop(ctx, "bigJumpAir", 0.8f) && !finished) ctx.events.emit("gt.big_jump", ctx.entity.name)
         airTime = 0f
     }
+    // Runners: on the snow they turn sideways slide into speed along the heading (a sled carves); in the air
+    // and on the snow the yaw rate is capped so a lip or a bump does not spin the GT round.
+    val w = body.angularVelocity
+    val maxYaw = prop(ctx, "maxYawRate", 2.2f)
+    if (car.groundedWheels == 0) body.angularVelocity = Vector3f(w.x * 0.9f, w.y * 0.85f, w.z * 0.9f)
+    else {
+        // Arcade turn assist: the yaw rate follows the steering (steer +1 turns toward +X when facing -Z,
+        // a negative yaw rate), weaker at walking pace.
+        val want = -car.steering * prop(ctx, "turnRate", 1.3f) * clamp(speed / 6f, 0f, 1f)
+        val yaw = w.y + (want - w.y) * clamp(6f * dt, 0f, 1f)
+        body.angularVelocity = Vector3f(w.x, clamp(yaw, -maxYaw, maxYaw), w.z)
+    }
+    var vx = v.x * slow
+    var vz = v.z * slow
+    if (grounded) {
+        val f = car.forward
+        val fl = sqrt(f.x * f.x + f.z * f.z)
+        if (fl > 0.1f) {
+            val fx = f.x / fl
+            val fz = f.z / fl
+            val along = vx * fx + vz * fz
+            val latX = vx - fx * along
+            val latZ = vz - fz * along
+            val g = clamp(prop(ctx, "runnerGrip", 3f) * dt, 0f, 1f)
+            // The sideways part is turned into speed along the heading (sign of the current motion), not lost.
+            val latLen = sqrt(latX * latX + latZ * latZ)
+            val dir = if (along >= 0f) 1f else -1f
+            vx -= latX * g
+            vz -= latZ * g
+            vx += fx * dir * latLen * g * 0.7f
+            vz += fz * dir * latLen * g * 0.7f
+        }
+    }
     if (jump && grounded) {
-        body.linearVelocity = Vector3f(v.x * slow, max(v.y, 0f) + prop(ctx, "hopSpeed", 4.5f), v.z * slow)
+        body.linearVelocity = Vector3f(vx, max(v.y, 0f) + prop(ctx, "hopSpeed", 4.5f), vz)
     } else {
-        body.linearVelocity = Vector3f(v.x * slow, v.y * slow, v.z * slow)
+        body.linearVelocity = Vector3f(vx, v.y * slow, vz)
     }
 }

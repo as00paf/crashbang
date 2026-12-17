@@ -150,7 +150,7 @@ def mountain(b):
 
 GRID_Z = 292.0
 GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0],
-             "Racer_2": [0.55, 0.59, 0.63, 1.0], "Racer_3": [0.95, 0.95, 0.97, 1.0]}
+             "Racer_2": [0.55, 0.59, 0.63, 1.0], "Racer_3": [0.15, 0.15, 0.18, 1.0]}
 GRID_X = {"Player": 3.0, "Racer_1": -3.0, "Racer_2": 9.0, "Racer_3": -9.0}
 
 
@@ -327,9 +327,14 @@ def snowballs(b, racers="Player,Racer_1,Racer_2,Racer_3"):
              fields={"mass": 0.3, "useCCD": True, "gravityScale": 0.6, "restitution": 0.1, "friction": 0.5})
 
 
+def ai_racers(b):
+    for name in ("Racer_1", "Racer_2", "Racer_3"):
+        gt(b, name, ai=True)
+
+
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     b = Batch()
-    {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs}[section](b)
+    {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

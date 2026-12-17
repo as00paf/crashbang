@@ -12,9 +12,9 @@
 // @param missPenalty: Float = 5.0
 // @param resetPenalty: Float = 3.0
 // @param jumpBonus: Float = 0.5
-// @param gold: Float = 50.0
-// @param silver: Float = 56.0
-// @param bronze: Float = 64.0
+// @param gold: Float = 33.0
+// @param silver: Float = 38.0
+// @param bronze: Float = 45.0
 
 import kotlin.math.abs
 import kotlin.math.max
@@ -102,7 +102,11 @@ onUpdate { ctx, dt ->
                 while (r.nextGate < gates.size && p.z < gates[r.nextGate].transform.position.z) {
                     val g = gates[r.nextGate].transform.position
                     val missed = abs(p.x - g.x) > prop(ctx, "gateHalfWidth", 6.5f)
-                    if (missed) { r.missed++; message(ctx, r, "hud.missed_gate") }
+                    if (missed) {
+                        r.missed++
+                        message(ctx, r, "hud.missed_gate")
+                        ctx.log.info("RaceManager: ${r.entity.name} missed Gate_${r.nextGate + 1} at x %.1f (gate x %.1f)".format(p.x, g.x))
+                    }
                     r.nextGate++
                     ctx.events.emit("race.gate", mapOf("racer" to r.entity.name, "gate" to r.nextGate, "missed" to missed))
                     ctx.events.emit("race.checkpoint", mapOf("racer" to r.entity.name, "gate" to r.nextGate,
@@ -113,15 +117,15 @@ onUpdate { ctx, dt ->
                     r.finishTime = raceTime
                     r.nextGate = gates.size
                     ctx.events.emit("race.racer_finished", r.entity.name)
-                    ctx.log.info("RaceManager: ${r.entity.name} finished in ${formatTime(totalTime(ctx, r))}")
+                    ctx.log.info("RaceManager: ${r.entity.name} finished in ${formatTime(totalTime(ctx, r))} (ride ${formatTime(r.finishTime)}, missed ${r.missed}, resets ${r.resets}, jumps ${r.jumps})")
                     if (r.entity.name == playerName) {
                         state = "results"
                         val total = totalTime(ctx, r)
                         val position = ranking(ctx).indexOf(r) + 1
                         val medal = when {
-                            total <= prop(ctx, "gold", 50f) -> "gold"
-                            total <= prop(ctx, "silver", 56f) -> "silver"
-                            total <= prop(ctx, "bronze", 64f) -> "bronze"
+                            total <= prop(ctx, "gold", 33f) -> "gold"
+                            total <= prop(ctx, "silver", 38f) -> "silver"
+                            total <= prop(ctx, "bronze", 45f) -> "bronze"
                             else -> "none"
                         }
                         val penalty = r.missed * prop(ctx, "missPenalty", 5f) + r.resets * prop(ctx, "resetPenalty", 3f)

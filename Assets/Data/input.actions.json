@@ -1,5 +1,144 @@
 {
     "version": 1,
     "contexts": [],
-    "actions": []
+    "actions": [
+        {
+            "id": "cb.steer",
+            "name": "Steer",
+            "context": "gameplay",
+            "category": "",
+            "kind": "axis",
+            "defaults": [
+                {
+                    "type": "key",
+                    "key": 68
+                },
+                {
+                    "type": "key",
+                    "key": 65,
+                    "scale": -1.0
+                },
+                {
+                    "type": "key",
+                    "key": 262
+                },
+                {
+                    "type": "key",
+                    "key": 263,
+                    "scale": -1.0
+                },
+                {
+                    "type": "axis",
+                    "axis": 0
+                }
+            ],
+            "events": false
+        },
+        {
+            "id": "cb.tuck",
+            "name": "Tuck",
+            "context": "gameplay",
+            "category": "",
+            "kind": "button",
+            "defaults": [
+                {
+                    "type": "key",
+                    "key": 87
+                },
+                {
+                    "type": "key",
+                    "key": 265
+                },
+                {
+                    "type": "axis",
+                    "axis": 5
+                }
+            ],
+            "events": false
+        },
+        {
+            "id": "cb.brake",
+            "name": "Brake",
+            "context": "gameplay",
+            "category": "",
+            "kind": "button",
+            "defaults": [
+                {
+                    "type": "key",
+                    "key": 83
+                },
+                {
+                    "type": "key",
+                    "key": 264
+                },
+                {
+                    "type": "axis",
+                    "axis": 4
+                }
+            ],
+            "events": false
+        },
+        {
+            "id": "cb.jump",
+            "name": "Jump",
+            "context": "gameplay",
+            "category": "",
+            "kind": "button",
+            "defaults": [
+                {
+                    "type": "key",
+                    "key": 32
+                },
+                {
+                    "type": "pad",
+                    "button": 0
+                }
+            ],
+            "events": false
+        },
+        {
+            "id": "cb.throw",
+            "name": "Throw snowball",
+            "context": "gameplay",
+            "category": "",
+            "kind": "button",
+            "defaults": [
+                {
+                    "type": "key",
+                    "key": 74
+                },
+                {
+                    "type": "mouse",
+                    "button": 0
+                },
+                {
+                    "type": "pad",
+                    "button": 2
+                },
+                {
+                    "type": "pad",
+                    "button": 5
+                }
+            ],
+            "events": false
+        },
+        {
+            "id": "cb.reset",
+            "name": "Back on track",
+            "context": "gameplay",
+            "category": "",
+            "kind": "button",
+            "defaults": [
+                {
+                    "type": "key",
+                    "key": 82
+                },
+                {
+                    "type": "pad",
+                    "button": 6
+                }
+            ],
+            "events": false
+        }
+    ]
 }

@@ -1,0 +1,1897 @@
+{
+    "schema": 3,
+    "name": "Test_Snowball",
+    "guid": "d2cb751020a5458f942d0cf350ff512d",
+    "isDead": false,
+    "isEnabled": true,
+    "isVisible": true,
+    "isLocked": false,
+    "tag": "",
+    "layer": 0,
+    "components": [
+        {
+            "type": "com.pafoid.skate.engine.ecs.components.EnvironmentComponent",
+            "enabled": true,
+            "name": "EnvironmentComponent",
+            "skyColor": {
+                "x": 0.6,
+                "y": 0.7,
+                "z": 0.9
+            },
+            "skyTint": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "skyExposure": 1.0,
+            "skyRotation": 0.0,
+            "skyTexture": null,
+            "fogColor": {
+                "x": 0.8,
+                "y": 0.8,
+                "z": 0.8
+            },
+            "fogMode": "EXP2",
+            "fogDensity": 0.0,
+            "fogStart": 10.0,
+            "fogEnd": 150.0,
+            "fogHeight": 0.0,
+            "fogHeightFalloff": 0.0,
+            "renderSky": true,
+            "renderFog": true,
+            "ambientColor": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "ambientIntensity": 0.25,
+            "reflectionIntensity": 1.0,
+            "skyLightIntensity": 0.35,
+            "fogCycleButton": "",
+            "windDirection": 45.0,
+            "windSpeed": 3.0,
+            "windGustStrength": 0.4,
+            "windGustScale": 20.0,
+            "windTurbulence": 0.3,
+            "animateInEditor": true,
+            "windCycleButton": "",
+            "trailDecay": "SURFACE",
+            "snowCover": 0.0,
+            "freshSnowResetsTrails": false,
+            "streamingStatsOverlay": false
+        },
+        {
+            "type": "com.pafoid.skate.engine.ecs.components.DayNightCycleComponent",
+            "enabled": true,
+            "name": "DayNightCycleComponent",
+            "timeOfDay": 12.0,
+            "dayDuration": 300.0,
+            "shadowIntensity": 1.0,
+            "autoAmbient": true,
+            "timeScale": 1.0,
+            "noonColor": {
+                "x": 1.0,
+                "y": 0.95,
+                "z": 0.8
+            },
+            "duskColor": {
+                "x": 1.0,
+                "y": 0.6,
+                "z": 0.3
+            },
+            "nightColor": {
+                "x": 0.3,
+                "y": 0.4,
+                "z": 0.6
+            },
+            "dawnColor": {
+                "x": 1.0,
+                "y": 0.7,
+                "z": 0.5
+            },
+            "nightAmbient": {
+                "x": 0.05,
+                "y": 0.05,
+                "z": 0.1
+            },
+            "dayAmbient": {
+                "x": 0.3,
+                "y": 0.3,
+                "z": 0.35
+            }
+        }
+    ],
+    "children": [
+        {
+            "name": "Sun",
+            "guid": "4cbde69b1e1f41eea9dde3193030a1f8",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 10.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.DirectionalLightComponent",
+                    "enabled": true,
+                    "name": "DirectionalLightComponent",
+                    "direction": {
+                        "x": -1.0,
+                        "y": -1.0,
+                        "z": -1.0
+                    },
+                    "color": {
+                        "x": 1.0,
+                        "y": 0.95,
+                        "z": 0.8
+                    },
+                    "intensity": 1.0,
+                    "orthoLeft": -20.0,
+                    "orthoRight": 20.0,
+                    "orthoBottom": -20.0,
+                    "orthoTop": 20.0,
+                    "orthoNear": 0.1,
+                    "orthoFar": 100.0,
+                    "shadowDistance": 50.0,
+                    "autoCalculateBounds": true,
+                    "stabilizeProjection": true,
+                    "depthBias": 0.001,
+                    "slopeScaledBias": 0.002,
+                    "castShadows": true
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Camera",
+            "guid": "fdf4dbfaea3946848e5f7b536ec2b783",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
+                    "enabled": true,
+                    "name": "CameraComponent",
+                    "isOrthographic": false,
+                    "fov": 45.0,
+                    "nearPlane": 0.1,
+                    "farPlane": 1000.0,
+                    "zoom": 1.0,
+                    "isDefault": true
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 4.0,
+                        "z": 10.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 21.801407,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Floor",
+            "guid": "b3210a8e022c48b5920c1d5cea3ee2d9",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": -0.5,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 30.0,
+                        "y": 0.5,
+                        "z": 30.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                    "enabled": true,
+                    "name": "RenderComponent",
+                    "model": {
+                        "path": "engine:Models/cube.obj",
+                        "skeleton": null
+                    },
+                    "material": {
+                        "baseColorTexture": null,
+                        "normalMap": null,
+                        "metallicRoughnessTexture": null,
+                        "aoTexture": null,
+                        "emissiveTexture": null,
+                        "baseColor": {
+                            "x": 0.93,
+                            "y": 0.96,
+                            "z": 1.0,
+                            "w": 1.0
+                        },
+                        "baseColorFactor": 1.0,
+                        "metallicFactor": 0.0,
+                        "roughnessFactor": 0.85,
+                        "emissiveFactor": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "doubleSided": false,
+                        "alphaMode": "OPAQUE",
+                        "alphaCutoff": 0.5,
+                        "shader": null,
+                        "surface": "snow",
+                        "name": ""
+                    },
+                    "textureScale": 1.0,
+                    "renderMode": "MESH",
+                    "castShadow": true,
+                    "receiveShadow": true,
+                    "materialPath": "Assets/Materials/snow.skmat"
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                    "enabled": true,
+                    "name": "BoxCollider3D",
+                    "halfExtents": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "offset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "margin": 0.04
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                    "enabled": true,
+                    "name": "RigidBody3D",
+                    "mass": 1.0,
+                    "bodyType": "Static",
+                    "useCCD": false,
+                    "friction": 0.5,
+                    "restitution": 0.0,
+                    "collisionLayer": 1,
+                    "collisionMask": -1,
+                    "isTrigger": false,
+                    "linearDamping": 0.0,
+                    "angularDamping": 0.0,
+                    "buoyancy": "AUTO",
+                    "gravityScale": 1.0
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Thrower",
+            "guid": "410c77c1a8e841129ced51f48bcac75d",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 12.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Target",
+            "guid": "86b80b95a0ef4eb2986f1151345851dd",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.6,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 0.6,
+                        "y": 0.6,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                    "enabled": true,
+                    "name": "RenderComponent",
+                    "model": {
+                        "path": "engine:Models/cube.obj",
+                        "skeleton": null
+                    },
+                    "material": {
+                        "baseColorTexture": null,
+                        "normalMap": null,
+                        "metallicRoughnessTexture": null,
+                        "aoTexture": null,
+                        "emissiveTexture": null,
+                        "baseColor": {
+                            "x": 0.18,
+                            "y": 0.44,
+                            "z": 0.85,
+                            "w": 1.0
+                        },
+                        "baseColorFactor": 1.0,
+                        "metallicFactor": 0.0,
+                        "roughnessFactor": 0.4,
+                        "emissiveFactor": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "doubleSided": false,
+                        "alphaMode": "OPAQUE",
+                        "alphaCutoff": 0.5,
+                        "shader": null,
+                        "surface": "concrete",
+                        "name": ""
+                    },
+                    "textureScale": 1.0,
+                    "renderMode": "MESH",
+                    "castShadow": true,
+                    "receiveShadow": true,
+                    "materialPath": "Assets/Materials/gt_racer_1.skmat"
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                    "enabled": true,
+                    "name": "BoxCollider3D",
+                    "halfExtents": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "offset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "margin": 0.04
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                    "enabled": true,
+                    "name": "RigidBody3D",
+                    "mass": 1.0,
+                    "bodyType": "Static",
+                    "useCCD": false,
+                    "friction": 0.5,
+                    "restitution": 0.0,
+                    "collisionLayer": 1,
+                    "collisionMask": -1,
+                    "isTrigger": false,
+                    "linearDamping": 0.0,
+                    "angularDamping": 0.0,
+                    "buoyancy": "AUTO",
+                    "gravityScale": 1.0
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Snowballs",
+            "guid": "946cf4280e3444e79db34fd0ccf397f5",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "Assets/Scripts/Snowballs.kts",
+                    "properties": {
+                        "racers": "Thrower,Target"
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Shelf",
+                    "guid": "ddf736b804194901822b9c1b9e2371b3",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 306.0,
+                                "y": -40.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 12.0,
+                                "y": 0.5,
+                                "z": 2.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.5,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "concrete",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": null
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                            "enabled": true,
+                            "name": "BoxCollider3D",
+                            "halfExtents": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "margin": 0.04
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 1.0,
+                            "bodyType": "Static",
+                            "useCCD": false,
+                            "friction": 0.5,
+                            "restitution": 0.0,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 1.0
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_01",
+                    "guid": "63e875f95db145ba8cffaab705795273",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 301.2,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_02",
+                    "guid": "d42372e0cba74c87bea7c2e6090e958a",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 302.4,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_03",
+                    "guid": "b797d257183c451fbcdf4893aca3d395",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 303.6,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_04",
+                    "guid": "d17feeaa93044e9b8f83bef07d6aa4bb",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 304.8,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_05",
+                    "guid": "b3a36a31a4cc40d18c8cb7e6fa928bc6",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 306.0,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_06",
+                    "guid": "44dfd7a3b8514530967b5f23c5d07f70",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 307.2,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_07",
+                    "guid": "299cb217e32a4428ac20432a6af8d08d",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 308.4,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_08",
+                    "guid": "937ab474d0584d84993db86ab671d391",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 309.6,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_09",
+                    "guid": "49a9785106f54f75ae5ec49a29d75fca",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 310.8,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_10",
+                    "guid": "34e821e781fa487a8ccf411f80d14c0d",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 312.0,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_11",
+                    "guid": "cd767f5932d64c9c9211b467ade72944",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 313.2,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Snowball_12",
+                    "guid": "07e78b6a06c54c97906622809a0d800e",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 314.4,
+                                "y": -39.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.2,
+                                "y": 0.2,
+                                "z": 0.2
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj",
+                                "skeleton": null
+                            },
+                            "material": {
+                                "baseColorTexture": null,
+                                "normalMap": null,
+                                "metallicRoughnessTexture": null,
+                                "aoTexture": null,
+                                "emissiveTexture": null,
+                                "baseColor": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0,
+                                    "w": 1.0
+                                },
+                                "baseColorFactor": 1.0,
+                                "metallicFactor": 0.0,
+                                "roughnessFactor": 0.9,
+                                "emissiveFactor": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "doubleSided": false,
+                                "alphaMode": "OPAQUE",
+                                "alphaCutoff": 0.5,
+                                "shader": null,
+                                "surface": "snow",
+                                "name": ""
+                            },
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "Assets/Materials/snowball.skmat"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                            "enabled": true,
+                            "name": "CapsuleCollider3D",
+                            "radius": 0.7,
+                            "height": 0.01,
+                            "axis": 1,
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 0.3,
+                            "bodyType": "Dynamic",
+                            "useCCD": true,
+                            "friction": 0.5,
+                            "restitution": 0.1,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 0.6
+                        }
+                    ],
+                    "children": []
+                }
+            ]
+        },
+        {
+            "name": "SnowballHitTest",
+            "guid": "dba0306778cc463fa7a02e87fedc04d5",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "Assets/Scripts/Tests/SnowballHitTest.kts",
+                    "properties": {}
+                }
+            ],
+            "children": []
+        }
+    ],
+    "sceneName": "Test_Snowball"
+}

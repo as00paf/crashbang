@@ -118,3 +118,13 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
 - No button has the focus when a screen opens (no field or script call sets it): keyboard and gamepad players press
   a direction first (`ui.down` / `ui.up`), then confirm. Mouse clicks work at once.
 - Pause menu: the engine's built-in one (Resume, Restart, Language, Volume, Quit); Save/Load hidden.
+
+## Tests (CB-2 step 11)
+
+- Test scenes, never shipped (`--excludedScenes` on export): `Test_Race` (a copy of `Bluebird`, made with
+  `scene.saveAs`, plus `RaceFinishTest`; the HUD waits 30 s before Results there) and `Test_Snowball` (a floor, a
+  `Thrower` marker, a parked `Target` box, the snowball pool and `SnowballHitTest`). `Test_Race` is a copy: after a
+  change to `Bluebird`, make it again (delete it, `scene.saveAs`, `project.addScene`, add the test entity).
+- Scenarios: `bluebird-smoke`, `bluebird-finish`, `snowball-hit`, `title-start`, `results-smoke`. Both PASS tests
+  were broken on purpose once (short timeouts) and failed as expected.
+- Manual play steps: `docs/testing/CB-2.md`.

@@ -1,7 +1,7 @@
 // A GT snow racer: gravity drives it, the rider steers, tucks, brakes, hops and throws snowballs.
 // The same script drives the player (ai = false, input actions) and the AI racers (ai = true, gate line).
 // Events in: race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower).
-// Events out: snowball.throw (Map thrower), gt.knocked_off (String racer), gt.reset (String racer).
+// Events out: snowball.throw (Map thrower), gt.knocked_off, gt.reset, gt.reset_manual, gt.big_jump (racer name).
 // @param ai: Bool = false
 // @param drag: Float = 0.0042
 // @param tuckDrag: Float = 0.0026
@@ -9,6 +9,7 @@
 // @param steerAtSpeed: Float = 0.45
 // @param hopSpeed: Float = 4.5
 // @param knockDecel: Float = 9.0
+// @param bigJumpAir: Float = 0.8
 // @param aiNoise: Float = 0.25
 // @param aiThrowMin: Float = 6.0
 // @param aiThrowMax: Float = 10.0
@@ -32,6 +33,7 @@ var aiDecisionIn = 0f
 var aiOffset = 0f
 var gates = ArrayList<ScriptEntity>()
 var nextGate = 0
+var airTime = 0f
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun isAi(ctx: ScriptContext) = ctx.properties["ai"] == "true"
@@ -164,6 +166,7 @@ onFixedUpdate { ctx, dt ->
     if (reset) {
         resetToCheckpoint(ctx, body)
         ctx.events.emit("gt.reset", ctx.entity.name)
+        ctx.events.emit("gt.reset_manual", ctx.entity.name)
         return@onFixedUpdate
     }
 
@@ -185,6 +188,12 @@ onFixedUpdate { ctx, dt ->
     }
     val slow = clamp(1f - k * speed * dt, 0f, 1f)
     val grounded = car.groundedWheels >= 2
+    // A clean landing after a long air time is a big jump (a small time bonus).
+    if (car.groundedWheels == 0) airTime += dt
+    else if (grounded) {
+        if (airTime >= prop(ctx, "bigJumpAir", 0.8f) && !finished) ctx.events.emit("gt.big_jump", ctx.entity.name)
+        airTime = 0f
+    }
     if (jump && grounded) {
         body.linearVelocity = Vector3f(v.x * slow, max(v.y, 0f) + prop(ctx, "hopSpeed", 4.5f), v.z * slow)
     } else {

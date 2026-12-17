@@ -64,3 +64,12 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
 - `Obstacles`: 18 pines (`Trunk` cylinder collider + `Crown` pine model), 8 rocks (`rock.skmat`), 4 crates and
   3 barrels (built-in prefabs, stand-ins for snowmen and log piles). Fences line both sides.
 - A GT left alone reaches the bottom in about 45 s.
+
+## Race logic (CB-2 step 5)
+
+- `RaceManager` entity (`RaceManager.kts`): countdown 3-2-1-GO, then gates checked when a racer goes below a gate's
+  line (|x - gate x| > 6.5 m is a miss: +5 s), finish below `Gates/Finish`. Manual reset +3 s, big jump (0.8 s of
+  air, clean landing) -0.5 s. Positions: finished racers by total time, then the others by distance down the run.
+- Medals (properties, to tune after playtests): gold <= 50 s, silver <= 56 s, bronze <= 64 s. A GT held in tuck
+  straight down the middle (no steering) takes about 46 s and misses 4 gates.
+- Scripts talk through events only (list at the top of each script); the HUD listens to `race.*`.

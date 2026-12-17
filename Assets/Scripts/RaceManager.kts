@@ -1,0 +1,145 @@
+// Runs a Bluebird Bowl race: countdown, gates, penalties, positions, finish and the player's result.
+// Racers are entities named in `racers`; gates are Gate_1..n (by name), the finish line is Finish.
+// Events out: race.state ("countdown", "racing"), race.countdown (3, 2, 1, 0 = GO),
+//   race.checkpoint (Map racer/gate/x/y/z), race.gate (Map racer/gate/missed), race.racer_finished (racer),
+//   race.hud (Map time/gate/gates/position/racers, every frame), race.message (string key, player only),
+//   race.finished (Map timeMs/time/position/racers/penalties/penaltySeconds/bonusSeconds/medal, player only).
+// Events in: gt.knocked_off, gt.reset_manual, gt.big_jump (racer names).
+// @param racers: String = Player,Racer_1,Racer_2,Racer_3
+// @param player: String = Player
+// @param countdown: Float = 3.0
+// @param gateHalfWidth: Float = 6.5
+// @param missPenalty: Float = 5.0
+// @param resetPenalty: Float = 3.0
+// @param jumpBonus: Float = 0.5
+// @param gold: Float = 50.0
+// @param silver: Float = 56.0
+// @param bronze: Float = 64.0
+
+import kotlin.math.abs
+import kotlin.math.max
+
+class Racer(val entity: ScriptEntity) {
+    var nextGate = 0
+    var missed = 0
+    var resets = 0
+    var jumps = 0
+    var finishTime = -1f
+}
+
+var state = "countdown"
+var countdownLeft = 3f
+var lastCount = 4
+var raceTime = 0f
+val racers = ArrayList<Racer>()
+val gates = ArrayList<ScriptEntity>()
+var finish: ScriptEntity? = null
+var playerName = "Player"
+
+fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
+fun racer(name: Any?) = racers.firstOrNull { it.entity.name == name }
+
+fun formatTime(t: Float): String {
+    val cs = Math.round(max(t, 0f) * 100f)
+    return "%d:%02d.%02d".format(cs / 6000, (cs / 100) % 60, cs % 100)
+}
+
+fun totalTime(ctx: ScriptContext, r: Racer): Float =
+    r.finishTime + r.missed * prop(ctx, "missPenalty", 5f) + r.resets * prop(ctx, "resetPenalty", 3f) -
+        r.jumps * prop(ctx, "jumpBonus", 0.5f)
+
+// Finished racers first (by total time), then the others by how far down the course they are.
+fun ranking(ctx: ScriptContext): List<Racer> = racers.sortedWith(compareBy<Racer>(
+    { if (it.finishTime >= 0f) 0 else 1 },
+    { if (it.finishTime >= 0f) totalTime(ctx, it) else it.entity.transform.position.z }))
+
+fun message(ctx: ScriptContext, r: Racer, key: String) {
+    if (r.entity.name == playerName) ctx.events.emit("race.message", key)
+}
+
+onCreate { ctx ->
+    playerName = ctx.properties["player"] ?: "Player"
+    for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
+        val e = ctx.scene.find(name.trim())
+        if (e == null) ctx.log.warn("RaceManager: no racer named $name") else racers.add(Racer(e))
+    }
+    var i = 1
+    while (true) {
+        gates.add(ctx.scene.find("Gate_$i") ?: break); i++
+    }
+    finish = ctx.scene.find("Finish")
+    if (finish == null) ctx.log.error("RaceManager: no Finish entity")
+    countdownLeft = prop(ctx, "countdown", 3f)
+    ctx.log.info("RaceManager: ${racers.size} racers, ${gates.size} gates")
+    ctx.events.emit("race.state", "countdown")
+    ctx.events.on("gt.knocked_off") { n -> racer(n)?.let { message(ctx, it, "hud.knocked_off") } }
+    ctx.events.on("gt.reset_manual") { n ->
+        racer(n)?.let { if (it.finishTime < 0f) { it.resets++; message(ctx, it, "hud.reset") } }
+    }
+    ctx.events.on("gt.big_jump") { n ->
+        racer(n)?.let { if (it.finishTime < 0f) { it.jumps++; message(ctx, it, "hud.big_air") } }
+    }
+}
+
+onUpdate { ctx, dt ->
+    when (state) {
+        "countdown" -> {
+            countdownLeft -= dt
+            val n = kotlin.math.ceil(countdownLeft.toDouble()).toInt()
+            if (n < lastCount && n > 0) { lastCount = n; ctx.events.emit("race.countdown", n) }
+            if (countdownLeft <= 0f) {
+                state = "racing"
+                ctx.events.emit("race.countdown", 0)
+                ctx.events.emit("race.state", "racing")
+            }
+        }
+        "racing", "results" -> {
+            raceTime += dt
+            for (r in racers) {
+                if (r.finishTime >= 0f) continue
+                val p = r.entity.transform.position
+                // Gates are passed (or missed) when the racer goes below their line.
+                while (r.nextGate < gates.size && p.z < gates[r.nextGate].transform.position.z) {
+                    val g = gates[r.nextGate].transform.position
+                    val missed = abs(p.x - g.x) > prop(ctx, "gateHalfWidth", 6.5f)
+                    if (missed) { r.missed++; message(ctx, r, "hud.missed_gate") }
+                    r.nextGate++
+                    ctx.events.emit("race.gate", mapOf("racer" to r.entity.name, "gate" to r.nextGate, "missed" to missed))
+                    ctx.events.emit("race.checkpoint", mapOf("racer" to r.entity.name, "gate" to r.nextGate,
+                        "x" to g.x, "y" to g.y, "z" to g.z))
+                }
+                val f = finish ?: continue
+                if (p.z < f.transform.position.z) {
+                    r.finishTime = raceTime
+                    r.nextGate = gates.size
+                    ctx.events.emit("race.racer_finished", r.entity.name)
+                    ctx.log.info("RaceManager: ${r.entity.name} finished in ${formatTime(totalTime(ctx, r))}")
+                    if (r.entity.name == playerName) {
+                        state = "results"
+                        val total = totalTime(ctx, r)
+                        val position = ranking(ctx).indexOf(r) + 1
+                        val medal = when {
+                            total <= prop(ctx, "gold", 50f) -> "gold"
+                            total <= prop(ctx, "silver", 56f) -> "silver"
+                            total <= prop(ctx, "bronze", 64f) -> "bronze"
+                            else -> "none"
+                        }
+                        val penalty = r.missed * prop(ctx, "missPenalty", 5f) + r.resets * prop(ctx, "resetPenalty", 3f)
+                        ctx.events.emit("race.finished", mapOf(
+                            "timeMs" to Math.round(total * 1000f), "time" to formatTime(total),
+                            "position" to position, "racers" to racers.size, "penalties" to r.missed,
+                            "penaltySeconds" to penalty, "bonusSeconds" to r.jumps * prop(ctx, "jumpBonus", 0.5f),
+                            "medal" to medal))
+                        ctx.log.info("RaceManager: race finished, player ${formatTime(total)} position $position " +
+                            "of ${racers.size}, missed gates ${r.missed}, medal $medal")
+                    }
+                }
+            }
+            val player = racer(playerName)
+            if (player != null && state == "racing") {
+                ctx.events.emit("race.hud", mapOf("time" to formatTime(raceTime), "gate" to player.nextGate,
+                    "gates" to gates.size, "position" to ranking(ctx).indexOf(player) + 1, "racers" to racers.size))
+            }
+        }
+    }
+}

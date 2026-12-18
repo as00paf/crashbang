@@ -1,7 +1,7 @@
 # CrashBang! — game notes
 
 The design and the vertical slice plan are in [`docs/design.md`](docs/design.md) (CB-1, approved 2026-12-17).
-CB-2 builds the vertical slice (design §3).
+CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; milestone 1 (below) is done.
 
 ## Decisions
 
@@ -10,7 +10,7 @@ CB-2 builds the vertical slice (design §3).
 - GT customization is cosmetic only (owner).
 - **No local leaderboard in the slice** (owner, CB-2): no initials entry, no leaderboard storage. The results panel
   shows the time, the position, the gate penalties and the medal. The leaderboard comes with online play (CB-4).
-- Snowballs are a pool of pre-placed dynamic spheres (scripts cannot spawn entities at runtime).
+- ~~Snowballs are a pool of pre-placed dynamic spheres~~ (CB-2); CB-3: each throw spawns a ball (SCR-43).
 - Medal times for Bluebird Bowl are set in `RaceManager.kts` properties (tuned after playtests).
 
 ## Project setup (CB-2 step 1)
@@ -151,3 +151,89 @@ See section 5 of `docs/design.md` (all answered 2026-12-17).
 - Game UI: scripts can hide only text, not panels or buttons (results moved to a scene); no initial focus; the
   focus actions (`ui.up`, `ui.down`) are not in the kit.
 - `project.play` warns that the timeline's `cb.*` actions are undefined although the game reads them.
+
+## CB-3 milestone 1 (2026-12-17)
+
+Scope given by the lead: replace the CB-2 workarounds with the new engine features, a second mountain unlocked after
+the first, local doubles, GT looks. Not yet: online modes, the leaderboard (wait for `ctx.net` / `ctx.leaderboards`),
+the pause menu (GUI-44 lands next round: then add the Pause Menu to Bluebird and Greyrock with
+`entity.createUi --kind PAUSE_MENU`), kicks, tackles, steals, tutorial, Last One Standing.
+
+**Engine install**: the herd's `SKATE_DIST` pointed at `dist/qa` (built at 15:05, none of the new features). The
+rebuilt install is `dist/skate` (`dist.json` head 26bb8d6e7, not the 8c173e7bd the lead quoted); every command of
+this milestone ran with `SKATE_DIST=/mnt/c/Users/as00p/AppData/Local/skate-builder/dist/skate`.
+
+### Workarounds replaced
+
+| CB-2 workaround | CB-3 |
+|---|---|
+| 12 pre-placed snowballs parked on a hidden shelf, hits by `overlapBox` | `Snowballs.kts` spawns a sphere per throw (`ctx.scene.spawnPrimitive`), sets size, mass and colour, gives it its speed on the spawn frame (PHY-74), takes the hit from `physics.collision` (SCR-45) and destroys it on first contact or after 2.5 s. Gravity x0.6 is done by the script (no `gravityScale` / `useCCD` from scripts). |
+| Knock-off guessed from a speed loss, unless another GT was within 3.5 m | `onCollisionEnter` on the GT: an entity under `Obstacles` hit with an impulse over `knockImpulse` (900; a pine at speed is ~3000, a crate ~400). Bumps with GTs, fences, snow and kickers never knock off. |
+| 4 small car wheels as runners | PHY-72 runner wheels (`runner: true`, radius 0.1, suspension 0.05-0.2). They slide with the ground's friction, so the slabs and kickers went from friction 0.15 to 0.03 (`SLAB_FRICTION`), and the runners' lateral curve is x12 (`LAT`) to keep the sideways grip. AI times on Bluebird: 29 to 39 s, as in CB-2. Brake no longer acts on runners: braking is the script's drag only. |
+| Results in a separate `Results` scene | A hidden `ResultsPanel` in each race canvas, shown by `Hud.kts` (GUI-43 `ScriptUiElement.visible`) with Race again focused; Race again = `ctx.scene.restart()`. The Results scene is deleted. |
+| No focus on menus (press a direction first) | `initialFocus` on the first button of every menu and panel; `focus()` when a panel opens. |
+| `scene.saveAs` did not list the scene | It does now (CLI-32): `Test_Race` was remade with it. |
+
+Not replaced: vehicle presets (PHY-75 / CLI-38: no `physics.applyVehiclePreset` in this install).
+
+### Mountains and progression
+
+- `Tools/course.py` now builds any course from its `COURSES` table (`bluebird`, `greyrock`):
+  `python3 Tools/course.py scene g.jsonl greyrock` + `python3 Tools/ui.py hud h.jsonl Greyrock`, then `skate batch`.
+- **Greyrock Gulch** (`Greyrock`, mountain 2: obstacles and braking): 30 m wide gully between 3 m rock walls, 575 m of
+  slope with two steep drops (16 -> 27 and 17 -> 28 degrees), 9 gates, 2 kickers, 12 boulders, 4 log piles across the
+  line, cloudy afternoon. Medals (RaceManager properties) gold 36 s, silver 42 s, bronze 50 s: AI totals about 41 s
+  (ride 27 to 37 s); to tune after a person plays it.
+- AI racers ride round an obstacle ahead: an `overlapBox` probe 24 m along the heading; the dodge keeps its side
+  while the obstacle is ahead (it flipped and crashed otherwise).
+- `Progress.kts` (entity `Progress` in each race scene, properties `mountain`, `next`): on `race.finished` it keeps
+  the best time and best medal per mountain (`ctx.saves.data["progress"]`), unlocks `next` on a top-3 finish
+  (`ctx.saves.data["unlocked"]`) and saves the slot `profile`. Title loads `profile` when the game starts.
+- Stars = best medal per mountain (bronze 1, silver 2, gold 3); shown on Title and in the Garage.
+
+### Title, doubles
+
+- Title: Mountain Cup / Doubles / Garage / Quit, then the mountain list (locked ones greyed with the reason; best time
+  and medal on each). `ctx.saves.data["mode"]` = `solo` or `doubles` for the race.
+- **Doubles** (owner: pilot + gunner): needs two gamepads (`ctx.input.playerCount >= 2`, else a message). In the race
+  the player GT reads pad 1 (`ctx.input.player(0)`) for steer, tuck, brake, jump and reset, pad 2
+  (`ctx.input.player(1)`) for throw; the keyboard does nothing. A second rider (`Gunner`) sits behind the pilot. The
+  HUD shows the roles and warns while a pad is unplugged. Same races, medals and unlocks as the Mountain Cup.
+  *Assumption*: the gunner only throws until kicks/tackles/steals exist; the pair shares one ammo count.
+
+### GT looks (cosmetic only, owner)
+
+- `Garage` scene: the player's GT on a turntable; buttons cycle Paint, Runners, Jacket (7 colours) and Body (Classic,
+  Rocket 2 stars, Shark 4, Retro 6). A locked body is shown with its price but not kept. Back saves `profile`.
+- `GtLooks.kts` (on `Player/Looks` in Bluebird, Greyrock and Garage) applies `ctx.saves.data["looks"]` with
+  `ScriptMaterial.color` (per entity) and turns the shape parts (`Rocket_*`, `Shark_*`, `Retro_*`, off in the scene)
+  on with `entity.active`; the gunner shows in doubles. It publishes the catalogue for the Garage
+  (`ctx.saves.data["looks.catalog"]`). Rider customization (kids, hats) waits for real models.
+- Button labels cannot take arguments, so buttons whose label changes (mountains, garage rows) are blank buttons with
+  a UI text on top (`<Name>Label`, `Tools/ui.py label_button`).
+
+### Tests (CB-3)
+
+- New test scenes (never shipped): `Test_Doubles` (GT on a slope, `DoublesTest`: pad timeline with `"player": n`,
+  looks and gunner), `Test_Progress` (`ProgressTest`: 4th place unlocks nothing, 2nd unlocks Greyrock, the slot brings
+  it back). `Test_Race` remade from Bluebird; `RaceFinishTest` also checks the results panel and its focus.
+- Scenarios: `bluebird-smoke`, `bluebird-finish`, `greyrock-smoke`, `snowball-hit`, `doubles`, `progress-unlock`,
+  `garage-cycle`, `title-start`. `doubles` was run with keyboard-only input and failed as expected.
+- Export: `--excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene`;
+  the exported build plays Title -> Bluebird (`project.play`). Manual steps: `docs/testing/CB-3.md`.
+
+### Engine gaps met in CB-3 (reported to the lead)
+
+- Install: the herd's `SKATE_DIST` is `dist/qa`, not the rebuilt `dist/skate`; `project.export` warns that
+  `skate-game.jar` is older than the editor build (the exported game still ran the new APIs).
+- No operation creates a project prefab (`scene.saveAs` to `Assets/Prefabs/x.prefab` writes `x.prefab.scene`), so
+  `ctx.scene.spawn("Prefabs/...")` cannot be used for snowballs; `ScriptRigidBody` has no `gravityScale` / `useCCD`.
+- No `physics.applyVehiclePreset` (PHY-75 / CLI-38) in this install.
+- Button labels take no `args` and scripts cannot change them; UI text `args` are raw text (not string keys), so
+  colour, shape and mountain names shown through args are English only.
+- Runner wheels: a slab's body friction is the runners' ground friction (0.15 stops a sled on a 4 degree slope) and
+  lateral grip is `lateralFriction` x that friction: undocumented for non-terrain ground in skate-physics.
+- `project.export` (this install) writes a `.meta` beside every file of the project, also outside `Assets/`
+  (`docs/*.md`, `Scenarios/*`, `game.settings.json`). The asset metas are committed; the others are git-ignored.
+- A scenario cannot track an entity of a scene loaded during the run (`track` fails at once when the start scene
+  lacks it), so the Title -> race flow is checked by `noErrors` only.

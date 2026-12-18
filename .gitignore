@@ -33,3 +33,8 @@ Captures/
 # Local batch files of the developer
 .work/
 Tools/__pycache__/
+
+# .meta files the engine's export writes beside non-asset files (CB-3, reported as an engine gap)
+docs/**/*.meta
+Scenarios/*.meta
+game.settings.json.meta

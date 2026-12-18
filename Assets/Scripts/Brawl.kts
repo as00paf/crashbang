@@ -148,6 +148,7 @@ fun hop(ctx: ScriptContext, attacker: ScriptEntity) {
 onCreate { ctx ->
     playerName = ctx.properties["player"] ?: "Player"
     for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
+        if (ctx.saves.data["mode"] == "timetrial" && name.trim() != (ctx.properties["player"] ?: "Player")) continue
         val e = ctx.scene.find(name.trim())
         if (e == null) ctx.log.warn("Brawl: no racer named $name") else racers.add(e)
     }

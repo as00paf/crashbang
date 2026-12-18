@@ -43,7 +43,10 @@ fun place(ctx: ScriptContext) {
 }
 
 onCreate { ctx ->
-    for (name in (ctx.properties["racers"] ?: "Player").split(",")) ctx.scene.find(name.trim())?.let { racers.add(it) }
+    for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
+        if (ctx.saves.data["mode"] == "timetrial" && name.trim() != (ctx.properties["player"] ?: "Player")) continue
+        ctx.scene.find(name.trim())?.let { racers.add(it) }
+    }
     for (pair in (ctx.properties["profile"] ?: "").split(";")) {
         val parts = pair.split(":")
         if (parts.size == 2) profile.add(Pair(parts[0].toFloat(), parts[1].toFloat()))

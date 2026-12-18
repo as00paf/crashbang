@@ -86,7 +86,7 @@ COURSES = {
         "SEGMENTS": [(40, 4), (70, 13), (60, 16), (50, 12), (40, 22), (70, 12), (60, 15), (50, 11), (40, 20),
                      (60, 10), (60, 3)],
         "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 9.0,
-        "GATES": [(7, 245), (-7, 215), (0, 120), (8, 75), (-8, 35), (0, -105), (-8, -145), (6, -185)],
+        "GATES": [(7, 245), (-7, 215), (9, 118), (-6, 75), (-9, 35), (-9, -95), (6, -150), (0, -190)],
         "FINISH_Z": -240.0,
         "KICKERS": [(-11, 0, 3.0, 3.5, 16), (8, 100, 3.0, 3.0, 15)],
         "POWDER": [(12, 140), (-12, -125)],
@@ -95,8 +95,8 @@ COURSES = {
         # Tree islands: (x, z top, z bottom): a row of pines down the middle every 7 m.
         "ISLANDS": [(0, 200, 140), (1, 20, -70)],
         "ROCKS": [(-14, 180, 1.2), (14, 50, 1.3), (12, -20, 1.1), (-6, -165, 1.2)],
-        "CRATES": [(15, 225)], "BARRELS": [(-15, 90)], "LOGS": [(-6, -130, 2.4)],
-        "MEDALS": {"gold": 34.0, "silver": 40.0, "bronze": 48.0},
+        "CRATES": [(15, 225)], "BARRELS": [(-15, 90)], "LOGS": [(10, -122, 2.4)],
+        "MEDALS": {"gold": 38.0, "silver": 44.0, "bronze": 52.0},
     },
     # Frostbite Falls (mountain 4: ice, jumps over gaps): frozen waterfalls (steep ice), a gap to clear off a
     # full-width kicker, and an ice lake before the finish.
@@ -115,7 +115,7 @@ COURSES = {
         "TREES": [(-17, 280), (17, 260), (-17, 220), (17, 120), (-17, 0), (17, -60), (-17, -140)],
         "ROCKS": [(10, 215, 1.2), (-10, 130, 1.1), (8, -5, 1.2), (-12, -100, 1.3)],
         "CRATES": [], "BARRELS": [], "LOGS": [(9, 175, 2.2)],
-        "MEDALS": {"gold": 30.0, "silver": 36.0, "bronze": 44.0},
+        "MEDALS": {"gold": 32.0, "silver": 38.0, "bronze": 46.0},
     },
     # Mount CrashBang (mountain 5: everything): a steep night race under floodlights, ice, a tree island, log
     # piles, and an avalanche chasing the pack (Avalanche.kts).
@@ -136,9 +136,9 @@ COURSES = {
         "ROCKS": [(-14, 230, 1.3), (14, 185, 1.4), (-4, 150, 1.0), (16, 110, 1.2), (-15, 95, 1.3), (12, -20, 1.2),
                   (-13, -80, 1.4), (14, -110, 1.3), (-8, -170, 1.1)],
         "CRATES": [(-17, 170)], "BARRELS": [(17, -165)], "LOGS": [(-9, 60, 2.4), (9, -130, 2.4)],
-        "MEDALS": {"gold": 36.0, "silver": 42.0, "bronze": 50.0},
+        "MEDALS": {"gold": 40.0, "silver": 46.0, "bronze": 54.0},
         "NIGHT": True,
-        "AVALANCHE": {"delay": "6.0", "startSpeed": "10.0", "maxSpeed": "21.0", "accel": "0.5"},
+        "AVALANCHE": {"delay": "5.0", "startSpeed": "12.0", "maxSpeed": "22.0", "accel": "1.0"},
     },
 }
 
@@ -301,6 +301,10 @@ def mountain(b):
     if NIGHT:
         b.op("environment.set", property="ambientLight", value=[0.25, 0.3, 0.5])
         b.op("environment.set", property="ambientIntensity", value=0.35)
+        b.op("component.set", component="EnvironmentComponent",
+             fields={"skyColor": NIGHT_SKY, "fogColor": NIGHT_SKY, "renderFog": True, "fogDensity": 0.006,
+                     "skyLightIntensity": 0.15})
+        b.op("component.set", component="DayNightCycleComponent", fields={"timeScale": 0.0})
 
 
 GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0],
@@ -634,6 +638,10 @@ def brawl(b, racers="Player,Racer_1,Racer_2,Racer_3"):
     b.op("script.editProperties", entity="Brawl", properties={"racers": racers})
 
 
+FLOODLIGHT = {"color": {"x": 1.0, "y": 0.92, "z": 0.75}, "intensity": 4.0, "linear": 0.04, "quadratic": 0.004}
+NIGHT_SKY = {"x": 0.03, "y": 0.05, "z": 0.14}
+
+
 def floodlights(b):
     """Night races: a point light high over each gate, the start and the finish."""
     names = ["Start"] + [f"Gate_{i}" for i in range(1, len(GATES) + 1)] + ["Finish"]
@@ -642,6 +650,8 @@ def floodlights(b):
         b.op("entity.createLight", type="POINT", name=light)
         b.op("entity.reparent", entity=light, parent=f"Gates/{name}")
         b.op("entity.transform", entity=f"Gates/{name}/{light}", position=v(0, 9, 0))
+        b.op("component.set", entity=f"Gates/{name}/{light}", component="PointLightComponent",
+             fields=FLOODLIGHT)
 
 
 def avalanche(b):
@@ -662,6 +672,26 @@ def avalanche(b):
     b.op("script.editProperties", entity="Avalanche", properties=props)
 
 
+GHOST_MAT = "Assets/Materials/ghost.skmat"
+
+
+def ghost(b):
+    """CB-3 Time Trial: the ghost GT (looks only: no physics, no collider), driven by Ghost.kts."""
+    material(b, GHOST_MAT, "Ghost", [0.75, 0.88, 1.0, 1.0], roughness=0.3, emissive=[0.25, 0.35, 0.5])
+    x, z = GRID_X["Player"], GRID_Z
+    b.op("entity.create", name="Ghost", position=v(x, surface_y(z) + 0.7, z))
+    b.op("entity.transform", entity="Ghost", rotation=v(0, 180, 0))
+    prim(b, "CUBE", "Body", "0.5,0.18,0.9", parent="Ghost", pos=v(0, 0.02, 0), mat=GHOST_MAT, collider=False,
+         body="NONE")
+    prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent="Ghost", pos=v(0, 0.55, -0.2), mat=GHOST_MAT,
+         collider=False, body="NONE")
+    prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent="Ghost", pos=v(0, 1.05, -0.2), mat=GHOST_MAT, collider=False,
+         body="NONE")
+    b.op("component.add", entity="Ghost", type="ScriptComponent")
+    b.op("script.setPath", entity="Ghost", path="Assets/Scripts/Ghost.kts")
+    b.op("script.editProperties", entity="Ghost", properties={"mountain": MOUNTAIN})
+
+
 def whole_scene(b):
     """A new race scene for the current course: everything but the HUD (Tools/ui.py hud <out> <scene>)."""
     b.op("scene.create", name=SCENE)
@@ -679,6 +709,8 @@ def whole_scene(b):
         b.op("entity.create", name="Tutorial")
         b.op("component.add", entity="Tutorial", type="ScriptComponent")
         b.op("script.setPath", entity="Tutorial", path="Assets/Scripts/Tutorial.kts")
+    if not TUTORIAL:
+        ghost(b)
     if NIGHT:
         floodlights(b)
     if AVALANCHE:
@@ -695,7 +727,7 @@ if __name__ == "__main__":
     use(sys.argv[3] if len(sys.argv) > 3 else "bluebird")
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
-     "runners": runners, "looks": looks, "managers": managers, "brawl": brawl, "scene": whole_scene,
+     "runners": runners, "looks": looks, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
      "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

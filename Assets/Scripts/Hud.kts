@@ -2,7 +2,8 @@
 // seconds after the player's finish (time, position, gate penalties, medal, a mountain unlocked), with Race again
 // (focused) and Title screen. In doubles (ctx.saves.data["mode"] == "doubles") it shows the players' roles and warns
 // when a player's gamepad is unplugged.
-// Events in: race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
+// Time Trial: no position; the ghost's best time is shown at the start, "New best: ghost saved" after the finish.
+// Events in: ghost.info, ghost.saved, race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
 //   progress.updated, ui.clicked.
 // @param player: String = Player
 // @param messageSeconds: Float = 2.0
@@ -63,13 +64,27 @@ onCreate { ctx ->
     text(ctx, "MessageText")?.visible = false
     show(ctx, "SnowballText", "hud.snowballs", listOf("3"))
     show(ctx, "TimeText", "hud.time", listOf("0:00.00"))
+    val trial = ctx.saves.data["mode"] == "timetrial"
+    if (trial) ui(ctx, "PositionText")?.visible = false
+    ctx.events.on("ghost.info") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        val best = (map["bestMs"] as? Number)?.toLong() ?: -1L
+        if (map["has"] == true && best >= 0) {
+            val cs = best / 10
+            show(ctx, "MessageText", "hud.ghost", listOf("%d:%02d.%02d".format(cs / 6000, (cs / 100) % 60, cs % 100)))
+        } else show(ctx, "MessageText", "hud.no_ghost", listOf())
+        messageHide = 4f
+    }
+    ctx.events.on("ghost.saved") { _ ->
+        text(ctx, "ResultUnlock")?.let { it.key = "results.ghost_saved"; it.visible = true }
+    }
     ctx.events.on("race.hud") { m ->
         val map = m as? Map<*, *> ?: return@on
         text(ctx, "TimeText")?.args = listOf(map["time"].toString())
         val gates = (map["gates"] as Number).toInt()
         val gate = minOf((map["gate"] as Number).toInt() + 1, gates)
         text(ctx, "GateText")?.args = listOf(gate.toString(), gates.toString())
-        text(ctx, "PositionText")?.args = listOf(map["position"].toString(), map["racers"].toString())
+        if (!trial) text(ctx, "PositionText")?.args = listOf(map["position"].toString(), map["racers"].toString())
     }
     ctx.events.on("snowball.ammo") { m ->
         val map = m as? Map<*, *> ?: return@on

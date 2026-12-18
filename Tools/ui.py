@@ -160,29 +160,38 @@ def results_panel(u):
     u.button("MenuButton", "results.title_menu", corner(0.5, 1, 220, -50, 400, 90), parent=p)
 
 
+MOUNTAINS = ["bluebird", "greyrock", "yellowpine", "frostbite", "crashbang"]
+
+
 def title(u):
-    """The Title canvas: main menu, the mountain list (Mountain Cup or Doubles) and a message line (CB-3)."""
+    """The Title canvas (CB-3): main menu, the mountain list (Mountain Cup, Time Trial or Doubles), the tutorial offer
+    and a message line."""
     u.op("entity.delete", entity="Canvas")
     u.op("entity.createUi", kind="CANVAS")
     u.text("TitleText", "menu.title", corner(0.5, 0.15, 0, 0, 1400, 180), size=160, color=YELLOW, align=0.5)
     u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
-    m = u.panel("MainPanel", corner(0.5, 0.72, 0, 0, 600, 560), [0.06, 0.16, 0.38, 0.0])
-    for i, (name, key) in enumerate((("CupButton", "menu.cup"), ("DoublesButton", "menu.doubles"),
+    m = u.panel("MainPanel", corner(0.5, 0.62, 0, 0, 600, 640), [0.06, 0.16, 0.38, 0.0])
+    for i, (name, key) in enumerate((("CupButton", "menu.cup"), ("TrialButton", "menu.trial"),
+                                     ("DoublesButton", "menu.doubles"), ("TutorialButton", "menu.tutorial"),
                                      ("GarageButton", "menu.garage"), ("QuitButton", "menu.quit"))):
-        u.button(name, key, corner(0.5, 0, 0, 20 + i * 130, 520, 100), parent=m, focus=(i == 0))
-    mp = u.panel("MountainPanel", corner(0.5, 0.72, 0, 0, 1000, 560), [0.06, 0.16, 0.38, 0.85], visible=False)
+        u.button(name, key, corner(0.5, 0, 0, 10 + i * 105, 520, 90), parent=m, focus=(i == 0))
+    mp = u.panel("MountainPanel", corner(0.5, 0.58, 0, 0, 1000, 820), [0.06, 0.16, 0.38, 0.85], visible=False)
     u.text("MountainTitle", "menu.cup", corner(0.5, 0, 0, 20, 900, 70), size=52, color=YELLOW, align=0.5, parent=mp)
-    u.label_button("BluebirdButton", "menu.mountain_bluebird", corner(0.5, 0, 0, 120, 820, 100), parent=mp,
-                   focus=True, size=36, args=[""])
-    u.label_button("GreyrockButton", "menu.mountain_greyrock", corner(0.5, 0, 0, 250, 820, 100), parent=mp, size=36,
-                   args=[""])
-    u.text("LockText", "menu.locked", corner(0.5, 0, 0, 360, 900, 50), size=32, color=WHITE, align=0.5,
-           args=["-"], parent=mp)
+    for i, mountain in enumerate(MOUNTAINS):
+        name = mountain.capitalize() + "Button"
+        u.label_button(name, f"menu.mountain_{mountain}", corner(0.5, 0, 0, 100 + i * 92, 820, 80), parent=mp,
+                       focus=(i == 0), size=34, args=[""])
+    u.text("LockText", "menu.locked", corner(0.5, 0, 0, 570, 900, 50), size=30, color=WHITE, align=0.5,
+           args=["-", "-"], parent=mp)
     u.button("BackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=mp)
-    u.text("MessageText", "menu.need_pads", corner(0.5, 0.92, 0, 0, 1600, 60), size=36, color=YELLOW, align=0.5,
+    tp = u.panel("TutorialPanel", corner(0.5, 0.6, 0, 0, 1100, 400), [0.06, 0.16, 0.38, 0.92], visible=False)
+    u.text("TutorialOffer", "menu.tutorial_offer", corner(0.5, 0, 0, 50, 1000, 120), size=40, align=0.5, parent=tp)
+    u.button("PlayTutorialButton", "menu.play_tutorial", corner(0.5, 1, -240, -50, 420, 90), parent=tp, focus=True)
+    u.button("SkipTutorialButton", "menu.skip_tutorial", corner(0.5, 1, 240, -50, 420, 90), parent=tp)
+    u.text("MessageText", "menu.need_pads", corner(0.5, 0.92, 0, 0, 1600, 50), size=34, color=YELLOW, align=0.5,
            args=["0"])
     u.op("component.set", entity="Canvas/MessageText", component="UIElementComponent", fields={"visible": False})
-    u.text("HintText", "menu.hint", corner(0.5, 1, 0, -40, 1800, 50), size=28, color=WHITE, align=0.5)
+    u.text("HintText", "menu.hint", corner(0.5, 1, 0, -10, 1800, 40), size=26, color=WHITE, align=0.5)
     u.script("Canvas", "Assets/Scripts/Title.kts")
 
 

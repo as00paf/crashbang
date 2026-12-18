@@ -5,6 +5,7 @@
 //   race.hud (Map time/gate/gates/position/racers, every frame), race.message (string key, player only),
 //   race.finished (Map timeMs/time/position/racers/penalties/penaltySeconds/bonusSeconds/medal, player only,
 //   once the other racers finished or maxWait seconds after the player).
+// Time Trial (ctx.saves.data["mode"] == "timetrial"): the player races alone; the other racers are switched off.
 // Events in: gt.knocked_off, gt.reset_manual, gt.big_jump (racer names).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -92,9 +93,12 @@ fun publishResult(ctx: ScriptContext) {
 
 onCreate { ctx ->
     playerName = ctx.properties["player"] ?: "Player"
+    val trial = ctx.saves.data["mode"] == "timetrial"
     for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
         val e = ctx.scene.find(name.trim())
-        if (e == null) ctx.log.warn("RaceManager: no racer named $name") else racers.add(Racer(e))
+        if (e == null) ctx.log.warn("RaceManager: no racer named $name")
+        else if (trial && e.name != playerName) e.active = false
+        else racers.add(Racer(e))
     }
     var i = 1
     while (true) {

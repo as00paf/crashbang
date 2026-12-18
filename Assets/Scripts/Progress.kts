@@ -1,6 +1,6 @@
 // The player's progress on this mountain: best time and medal, and the next mountain unlocked by a top-3 finish.
 // Kept in ctx.saves.data["progress"] (a map: mountain id -> {medal, bestMs}) and ctx.saves.data["unlocked"] (list of
-// mountain ids), and written to the save slot `slot` after each race (Title loads it at start).
+// mountain ids; not in Time Trial), and written to the save slot `slot` after each race (Title loads it at start).
 // Events in: race.finished (Map timeMs/position/medal...).
 // Events out: progress.updated (Map mountain/medal/best/unlocked: the id of the mountain just unlocked, or "").
 // @param mountain: String = bluebird
@@ -32,11 +32,13 @@ onCreate { ctx ->
             "medal" to if ((medalRank[medal] ?: 0) > (medalRank[oldMedal] ?: 0)) medal else oldMedal)
         ctx.saves.data["progress"] = progress
         @Suppress("UNCHECKED_CAST")
-        val unlocked = ArrayList((ctx.saves.data["unlocked"] as? List<String>) ?: listOf("bluebird"))
+        val unlocked = ArrayList((ctx.saves.data["unlocked"] as? List<String>) ?: listOf())
         var newly = ""
         val next = ctx.properties["next"] ?: ""
         val position = (map["position"] as? Number)?.toInt() ?: 99
-        if (next.isNotEmpty() && position <= 3 && next !in unlocked) {
+        // Only a race against rivals unlocks (a Time Trial has no rivals: position 1 of 1).
+        val trial = ctx.saves.data["mode"] == "timetrial"
+        if (!trial && next.isNotEmpty() && position <= 3 && next !in unlocked) {
             unlocked.add(next)
             newly = next
         }

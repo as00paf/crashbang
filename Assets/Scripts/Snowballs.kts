@@ -105,6 +105,7 @@ fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
 onCreate { ctx ->
     playerName = ctx.properties["player"] ?: "Player"
     for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
+        if (ctx.saves.data["mode"] == "timetrial" && name.trim() != (ctx.properties["player"] ?: "Player")) continue
         ctx.scene.find(name.trim())?.let { racers.add(it); setAmmo(ctx, it.name, maxAmmo(ctx)) }
     }
     var i = 1

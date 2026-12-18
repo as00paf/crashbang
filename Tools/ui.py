@@ -160,7 +160,8 @@ def results_panel(u):
     u.button("MenuButton", "results.title_menu", corner(0.5, 1, 220, -50, 400, 90), parent=p)
 
 
-MOUNTAINS = ["bluebird", "greyrock", "yellowpine", "frostbite", "crashbang"]
+MOUNTAINS = [("bluebird", "Bluebird"), ("greyrock", "Greyrock"), ("yellowpine", "Yellowpine"),
+             ("frostbite", "Frostbite"), ("crashbang", "CrashBang")]     # (id, scene: buttons are <Scene>Button)
 
 
 def title(u):
@@ -177,15 +178,18 @@ def title(u):
         u.button(name, key, corner(0.5, 0, 0, 10 + i * 105, 520, 90), parent=m, focus=(i == 0))
     mp = u.panel("MountainPanel", corner(0.5, 0.58, 0, 0, 1000, 820), [0.06, 0.16, 0.38, 0.85], visible=False)
     u.text("MountainTitle", "menu.cup", corner(0.5, 0, 0, 20, 900, 70), size=52, color=YELLOW, align=0.5, parent=mp)
-    for i, mountain in enumerate(MOUNTAINS):
-        name = mountain.capitalize() + "Button"
+    for i, (mountain, scene) in enumerate(MOUNTAINS):
+        name = scene + "Button"
         u.label_button(name, f"menu.mountain_{mountain}", corner(0.5, 0, 0, 100 + i * 92, 820, 80), parent=mp,
                        focus=(i == 0), size=34, args=[""])
     u.text("LockText", "menu.locked", corner(0.5, 0, 0, 570, 900, 50), size=30, color=WHITE, align=0.5,
            args=["-", "-"], parent=mp)
     u.button("BackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=mp)
     tp = u.panel("TutorialPanel", corner(0.5, 0.6, 0, 0, 1100, 400), [0.06, 0.16, 0.38, 0.92], visible=False)
-    u.text("TutorialOffer", "menu.tutorial_offer", corner(0.5, 0, 0, 50, 1000, 120), size=40, align=0.5, parent=tp)
+    u.text("TutorialOffer", "menu.tutorial_offer", corner(0.5, 0, 0, 50, 1000, 60), size=44, color=YELLOW,
+           align=0.5, parent=tp)
+    u.text("TutorialOffer2", "menu.tutorial_offer2", corner(0.5, 0, 0, 130, 1000, 60), size=36, align=0.5,
+           parent=tp)
     u.button("PlayTutorialButton", "menu.play_tutorial", corner(0.5, 1, -240, -50, 420, 90), parent=tp, focus=True)
     u.button("SkipTutorialButton", "menu.skip_tutorial", corner(0.5, 1, 240, -50, 420, 90), parent=tp)
     u.text("MessageText", "menu.need_pads", corner(0.5, 0.92, 0, 0, 1600, 50), size=34, color=YELLOW, align=0.5,

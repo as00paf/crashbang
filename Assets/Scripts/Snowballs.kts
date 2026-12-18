@@ -1,6 +1,7 @@
-// Snowballs: a pool of pre-placed balls (Snowball_01..n under this entity), parked on a hidden shelf when unused.
+// Snowballs: each throw spawns a ball (a dynamic sphere) at the thrower's hand; a ball that touches a racer hits it,
+// and is removed on its first contact or after `lifetime` seconds.
 // Racers carry up to `maxAmmo` balls and refill by riding through a powder pile (Powder_1..n).
-// Events in: snowball.throw (Map thrower[, ai]).
+// Events in: snowball.throw (Map thrower[, ai]), physics.collision (engine).
 // Events out: snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -9,33 +10,32 @@
 // @param aiRange: Float = 25.0
 // @param aimRange: Float = 45.0
 // @param lifetime: Float = 2.5
-// @param hitRadius: Float = 0.7
+// @param size: Float = 0.4
+// @param mass: Float = 0.3
+// @param gravityScale: Float = 0.6
 // @param powderRadius: Float = 4.5
-// @param shelf: String = 300,-39,0
 
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-class Ball(val entity: ScriptEntity, val slot: Int) {
-    var live = false
+class Ball(val entity: ScriptEntity, val thrower: String) {
     var age = 0f
-    var thrower = ""
+    var done = false
 }
 
 val balls = ArrayList<Ball>()
 val racers = ArrayList<ScriptEntity>()
 val powder = ArrayList<ScriptEntity>()
 val ammo = HashMap<String, Int>()
-var shelf = Vector3f(300f, -39f, 0f)
 var playerName = "Player"
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun maxAmmo(ctx: ScriptContext) = ctx.properties["maxAmmo"]?.toIntOrNull() ?: 3
 
-fun park(b: Ball) {
-    b.live = false
-    b.entity.getComponent(ScriptRigidBody::class)?.teleport(
-        Vector3f(shelf.x + b.slot * 1.2f, shelf.y, shelf.z), Vector3f(0f, 0f, 0f))
+fun remove(ctx: ScriptContext, b: Ball) {
+    if (b.done) return
+    b.done = true
+    ctx.scene.destroy(b.entity)
 }
 
 fun setAmmo(ctx: ScriptContext, name: String, count: Int) {
@@ -67,7 +67,6 @@ fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
     if (left <= 0) return
     val target = pickTarget(ctx, thrower, if (ai) prop(ctx, "aiRange", 25f) else prop(ctx, "aimRange", 45f), ai)
     if (ai && target == null) return                   // AIs only throw at someone close ahead
-    val ball = balls.firstOrNull { !it.live } ?: balls.minByOrNull { -it.age } ?: return
     val tb = thrower.getComponent(ScriptRigidBody::class)
     val tv = tb?.linearVelocity ?: Vector3f()
     val p = thrower.transform.position
@@ -88,56 +87,62 @@ fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
         dir = Vector3f(f.x, 0.05f, f.z)
     }
     dir.normalize().mul(speed)
-    val body = ball.entity.getComponent(ScriptRigidBody::class) ?: return
-    body.teleport(start, Vector3f(0f, 0f, 0f))
-    body.linearVelocity = Vector3f(tv.x + dir.x, tv.y + dir.y + 1.5f, tv.z + dir.z)
-    ball.live = true
-    ball.age = 0f
-    ball.thrower = throwerName
+    val e = ctx.scene.spawnPrimitive("sphere", start, null, "dynamic") ?: return
+    val size = prop(ctx, "size", 0.4f)
+    e.name = "Snowball"
+    e.transform.scale.set(size, size, size)
+    e.getComponent(ScriptMaterial::class)?.color = Vector4f(1f, 1f, 1f, 1f)
+    val body = e.getComponent(ScriptRigidBody::class)
+    if (body != null) {
+        body.mass = prop(ctx, "mass", 0.3f)
+        body.linearVelocity = Vector3f(tv.x + dir.x, tv.y + dir.y + 1.5f, tv.z + dir.z)
+    }
+    balls.add(Ball(e, throwerName))
     setAmmo(ctx, throwerName, left - 1)
     ctx.log.info("Snowballs: $throwerName throws at ${target?.name ?: "nothing"}")
 }
 
 onCreate { ctx ->
     playerName = ctx.properties["player"] ?: "Player"
-    (ctx.properties["shelf"] ?: "300,-39,0").split(",").map { it.trim().toFloat() }.let { shelf = Vector3f(it[0], it[1], it[2]) }
-    var i = 1
-    while (true) {
-        val e = ctx.scene.find("Snowball_%02d".format(i)) ?: break
-        balls.add(Ball(e, i)); i++
-    }
     for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
         ctx.scene.find(name.trim())?.let { racers.add(it); setAmmo(ctx, it.name, maxAmmo(ctx)) }
     }
-    i = 1
+    var i = 1
     while (true) {
         powder.add(ctx.scene.find("Powder_$i") ?: break); i++
     }
-    ctx.log.info("Snowballs: ${balls.size} balls, ${racers.size} racers, ${powder.size} powder piles")
+    ctx.log.info("Snowballs: ${racers.size} racers, ${powder.size} powder piles")
     ctx.events.on("snowball.throw") { m ->
         val map = m as? Map<*, *> ?: return@on
         throwBall(ctx, map["thrower"] as? String ?: return@on, map["ai"] == true)
     }
+    // A ball's first contact: a racer other than the thrower is hit; anything else just stops the ball.
+    ctx.events.on("physics.collision") { m ->
+        val hit = m as? ScriptCollision ?: return@on
+        val b = balls.firstOrNull { it.entity.id == hit.self.id && !it.done } ?: return@on
+        val other = hit.other
+        if (other.name == b.thrower) return@on
+        if (racers.any { it.id == other.id }) {
+            ctx.events.emit("snowball.hit", mapOf("target" to other.name, "thrower" to b.thrower))
+            ctx.log.info("Snowballs: ${b.thrower} hits ${other.name}")
+        }
+        remove(ctx, b)
+    }
 }
 
-var parkedOnce = false
-
 onFixedUpdate { ctx, dt ->
-    if (!parkedOnce) { parkedOnce = true; for (b in balls) park(b) }
-    val r = prop(ctx, "hitRadius", 0.7f)
+    // Snowballs fall slower than rocks: gravity is scaled by `gravityScale` (no body field for it from scripts).
+    val lift = -ctx.physics.gravity.y * (1f - prop(ctx, "gravityScale", 0.6f)) * dt
     for (b in balls) {
-        if (!b.live) continue
+        if (b.done) continue
         b.age += dt
-        if (b.age > prop(ctx, "lifetime", 2.5f)) { park(b); continue }
-        val p = b.entity.transform.position
-        val hit = ctx.physics.overlapBox(Vector3f(p.x, p.y, p.z), Vector3f(r, r, r), 0f)
-            .firstOrNull { e -> e.name != b.thrower && racers.any { it.name == e.name } }
-        if (hit != null) {
-            ctx.events.emit("snowball.hit", mapOf("target" to hit.name, "thrower" to b.thrower))
-            ctx.log.info("Snowballs: ${b.thrower} hits ${hit.name}")
-            park(b)
+        if (b.age > prop(ctx, "lifetime", 2.5f)) { remove(ctx, b); continue }
+        if (b.age > dt * 1.5f) b.entity.getComponent(ScriptRigidBody::class)?.let {
+            val v = it.linearVelocity
+            it.linearVelocity = Vector3f(v.x, v.y + lift, v.z)
         }
     }
+    balls.removeAll { it.done }
     // Powder piles refill the racers riding through them.
     val pr = prop(ctx, "powderRadius", 4.5f)
     for (racer in racers) {

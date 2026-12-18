@@ -247,7 +247,11 @@ def gt(b, name, ai):
     b.op("component.add", entity=name, type="ScriptComponent")
     b.op("script.setPath", entity=name, path="Assets/Scripts/GtController.kts")
     b.op("script.editProperties", entity=name, properties={"ai": "true" if ai else "false"})
-    # Look: body, nose, two runners, the rider (body and helmet). No colliders: the chassis box is the collider.
+    gt_parts(b, name, mat)
+
+def gt_parts(b, name, mat):
+    """A GT's look: body, nose, two runners, the rider (body and helmet). No colliders: the chassis box is the
+    collider."""
     prim(b, "CUBE", "Body", "0.5,0.18,0.9", parent=name, pos=v(0, 0.02, 0), mat=mat, collider=False, body="NONE")
     prim(b, "CUBE", "Nose", "0.45,0.12,0.25", parent=name, pos=v(0, 0.12, 0.85), rot=v(-20, 0, 0), mat=mat,
          collider=False, body="NONE")
@@ -258,6 +262,54 @@ def gt(b, name, ai):
          collider=False, body="NONE")
     prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent=name, pos=v(0, 1.05, -0.2), mat=mat, collider=False,
          body="NONE")
+
+
+def garage(b):
+    """CB-3: the Garage scene: a snow floor, the player's GT on a turntable (no physics) and the camera."""
+    global SCENE
+    SCENE = "Garage"
+    b.op("scene.create", name="Garage")
+    material(b, SNOW, "Snow", [0.93, 0.96, 1.0, 1.0], roughness=0.85, surface="snow")
+    prim(b, "CYLINDER", "Turntable", "3,0.1,3", pos=v(1.4, -0.55, 0), mat=ROCK)
+    prim(b, "CUBE", "Floor", "30,0.5,30", pos=v(0, -1.15, 0), mat=SNOW)
+    b.op("entity.create", name="Player", position=v(1.4, 0, 0))
+    b.op("entity.transform", entity="Player", rotation=v(0, 150, 0))
+    gt_parts(b, "Player", "Assets/Materials/gt_player.skmat")
+    looks(b)
+    b.op("entity.transform", entity="Camera", position=v(-0.2, 2.0, 6.0), rotation=v(15, 0, 0))  # +x looks down
+    b.op("environment.applyPreset", preset="CLEAR_DAY")
+    b.op("environment.set", property="timeOfDay", value=11.0)
+
+
+def test_doubles(b):
+    """CB-3 test scene (not shipped): the player's GT on a long 8 degree snow slab, no race manager (it rides at
+    once), the snowball manager and DoublesTest (doubles input, gunner, looks)."""
+    global SCENE
+    SCENE = "Test_Doubles"
+    b.op("scene.create", name="Test_Doubles")
+    b.op("entity.create", name="Slope", position=v(0, 0, 0))
+    b.op("entity.transform", entity="Slope", rotation=v(-8, 0, 0))
+    p = prim(b, "CUBE", "Floor", v(40, 1, 200), parent="Slope", pos=v(0, -1, -150), mat=SNOW)
+    b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    gt(b, "Player", ai=False)
+    b.op("entity.transform", entity="Player", position=v(0, 0.8, 0))
+    looks(b)
+    snowballs(b, racers="Player")
+    b.op("entity.create", name="DoublesTest")
+    b.op("component.add", entity="DoublesTest", type="ScriptComponent")
+    b.op("script.setPath", entity="DoublesTest", path="Assets/Scripts/Tests/DoublesTest.kts")
+
+
+def test_progress(b):
+    """CB-3 test scene (not shipped): Progress (bluebird -> greyrock) and ProgressTest."""
+    global SCENE
+    SCENE = "Test_Progress"
+    b.op("scene.create", name="Test_Progress")
+    for name, path in (("Progress", "Assets/Scripts/Progress.kts"), ("ProgressTest", "Assets/Scripts/Tests/ProgressTest.kts")):
+        b.op("entity.create", name=name)
+        b.op("component.add", entity=name, type="ScriptComponent")
+        b.op("script.setPath", entity=name, path=path)
+    b.op("script.editProperties", entity="Progress", properties={"mountain": "bluebird", "next": "greyrock"})
 
 
 RIDER = "Assets/Materials/rider.skmat"
@@ -456,6 +508,7 @@ if __name__ == "__main__":
     use(sys.argv[3] if len(sys.argv) > 3 else "bluebird")
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
-     "runners": runners, "looks": looks, "managers": managers, "scene": whole_scene}[section](b)
+     "runners": runners, "looks": looks, "managers": managers, "scene": whole_scene,
+     "garage": garage, "test_doubles": test_doubles, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

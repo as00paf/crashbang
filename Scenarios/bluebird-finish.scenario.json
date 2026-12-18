@@ -1,14 +1,32 @@
 {
-  "name": "Tuck all the way down: the player finishes and the race publishes a result",
+  "name": "Tuck all the way down: the player finishes, the race publishes a result and the results panel shows",
   "scene": "Test_Race",
-  "frames": 2400,
+  "frames": 3600,
   "input": "tuck.jsonl",
-  "track": ["Racer_1", "Racer_2", "Racer_3"],
+  "track": [
+    "Racer_1",
+    "Racer_2",
+    "Racer_3"
+  ],
   "expect": {
     "positions": {
-      "Player": { "min": [-26, -1, -330], "max": [26, 5, -250] }
+      "Player": {
+        "min": [
+          -26,
+          -1,
+          -420
+        ],
+        "max": [
+          26,
+          5,
+          -250
+        ]
+      }
     },
     "noErrors": true,
-    "pass": ["TEST RaceFinish"]
+    "pass": [
+      "TEST RaceFinish",
+      "TEST ResultsPanel"
+    ]
   }
 }

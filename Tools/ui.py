@@ -56,6 +56,16 @@ class Ui:
             self.op("component.set", entity=path, component="UIElementComponent", fields={"initialFocus": True})
         return path
 
+    def label_button(self, name, key, rect, parent="Canvas", focus=False, size=40, args=None):
+        """A button whose label a script can change: a blank button with a UI text on top, named <Name>Label
+        (a button's own label takes no arguments and scripts cannot change it)."""
+        path = self.button(name, "", rect, parent, focus, size)
+        label = name[:-len("Button")] + "Label" if name.endswith("Button") else name + "Label"
+        stretch = {"anchorMinX": 0, "anchorMinY": 0, "anchorMaxX": 1, "anchorMaxY": 1, "pivotX": 0.5, "pivotY": 0.5,
+                   "x": 0, "y": 0, "width": 0, "height": 0}
+        self.text(label, key, stretch, size=size, color=WHITE, align=0.5, args=args or [], parent=path)
+        return path
+
     def panel(self, name, rect, tint, parent="Canvas", visible=True):
         path = self.element("PANEL", name, rect, parent)
         self.op("component.set", entity=path, component="UIImageComponent", fields={"tint": vec4(tint)})
@@ -125,17 +135,18 @@ def title(u):
     """The Title canvas: main menu, the mountain list (Mountain Cup or Doubles) and a message line (CB-3)."""
     u.op("entity.delete", entity="Canvas")
     u.op("entity.createUi", kind="CANVAS")
-    u.text("TitleText", "menu.title", corner(0.5, 0.2, 0, 0, 1400, 220), size=180, color=YELLOW, align=0.5)
+    u.text("TitleText", "menu.title", corner(0.5, 0.15, 0, 0, 1400, 180), size=160, color=YELLOW, align=0.5)
     u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
-    m = u.panel("MainPanel", corner(0.5, 0.62, 0, 0, 600, 560), [0.06, 0.16, 0.38, 0.0])
+    m = u.panel("MainPanel", corner(0.5, 0.72, 0, 0, 600, 560), [0.06, 0.16, 0.38, 0.0])
     for i, (name, key) in enumerate((("CupButton", "menu.cup"), ("DoublesButton", "menu.doubles"),
                                      ("GarageButton", "menu.garage"), ("QuitButton", "menu.quit"))):
         u.button(name, key, corner(0.5, 0, 0, 20 + i * 130, 520, 100), parent=m, focus=(i == 0))
-    mp = u.panel("MountainPanel", corner(0.5, 0.62, 0, 0, 1000, 600), [0.06, 0.16, 0.38, 0.85], visible=False)
+    mp = u.panel("MountainPanel", corner(0.5, 0.72, 0, 0, 1000, 560), [0.06, 0.16, 0.38, 0.85], visible=False)
     u.text("MountainTitle", "menu.cup", corner(0.5, 0, 0, 20, 900, 70), size=52, color=YELLOW, align=0.5, parent=mp)
-    u.button("BluebirdButton", "menu.mountain_bluebird", corner(0.5, 0, 0, 120, 820, 100), parent=mp, focus=True,
-             size=36)
-    u.button("GreyrockButton", "menu.mountain_greyrock", corner(0.5, 0, 0, 250, 820, 100), parent=mp, size=36)
+    u.label_button("BluebirdButton", "menu.mountain_bluebird", corner(0.5, 0, 0, 120, 820, 100), parent=mp,
+                   focus=True, size=36, args=[""])
+    u.label_button("GreyrockButton", "menu.mountain_greyrock", corner(0.5, 0, 0, 250, 820, 100), parent=mp, size=36,
+                   args=[""])
     u.text("LockText", "menu.locked", corner(0.5, 0, 0, 360, 900, 50), size=32, color=WHITE, align=0.5,
            args=["-"], parent=mp)
     u.button("BackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=mp)
@@ -153,8 +164,8 @@ def garage(u):
     u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
     p = u.panel("LooksPanel", corner(0, 0.5, 60, 0, 760, 640), [0.06, 0.16, 0.38, 0.8])
     for i, name in enumerate(("Paint", "Trim", "Jacket", "Shape")):
-        u.button(f"{name}Button", f"garage.{name.lower()}", corner(0.5, 0, 0, 30 + i * 125, 680, 100), parent=p,
-                 focus=(i == 0), size=36)
+        u.label_button(f"{name}Button", f"garage.{name.lower()}", corner(0.5, 0, 0, 30 + i * 125, 680, 100),
+                       parent=p, focus=(i == 0), size=36, args=["-"])
     u.text("LockText", "garage.locked", corner(0.5, 1, 0, -40, 700, 50), size=30, color=WHITE, align=0.5,
            args=["-", "-"], parent=p)
     u.op("component.set", entity="Canvas/LooksPanel/LockText", component="UIElementComponent",

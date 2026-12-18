@@ -346,6 +346,27 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
   created after it (the ghost's start message had to wait for the first update).
 - `project.play` writes `.skate/play/build` inside the project and the template's `.gitignore` does not ignore it.
 
+## CB-5: fullscreen (2026-12-18)
+
+- **Engine install**: `dist/skate` (rebuilt; `dist.json` head `2a8beb6a6`, version string still `v0.46.0.1.19`). The
+  herd's PATH wrapper still points `SKATE_DIST` at `dist/qa`, which has no `project.setDisplay`: export
+  `SKATE_DIST=/mnt/c/Users/as00p/AppData/Local/skate-builder/dist/skate` first. `skate ai update .` refreshed the kit.
+- `skate op project.setDisplay . --fullscreen true` (vsync stays on): `CrashBang.skateproject` has `"fullscreen": true`.
+  The exported game opens as a borderless window over the whole monitor (checked with the Win32 window rect while
+  `project.play` ran: 0,0-1920,1200 on a 1920x1200 screen).
+- The pause menu's **Display** row (Fullscreen / Windowed) and **Frame rate** row are added by the engine at run time:
+  they are not entities of `PauseMenu/Panel`, so the menus made under GUI-44 got them with no scene edit. With the
+  two extra rows the stock 760 px panel cut off the Volume slider: `PauseMenu/Panel` height is 860 in every scene with
+  a pause menu (`Tools/ui.py pause` sets it too). Its text comes from the engine (`display.*`).
+- Display row, F11 and Alt+Enter share the saved `engine.fullscreen` choice. **Known engine bug**: switching to
+  Windowed (Display row or F11) only moves the window to 100,100; it stays borderless and 1920x1200, half off the
+  screen, instead of a framed 1920x1080 window. Switching back to Fullscreen puts it back. Reported to the lead.
+- `ui.pause` now works in scenario timelines and `project.play` (no `unknownActions`): `Scenarios/pause-display`
+  (windowed; `skate test . Scenarios/pause-display.scenario.json --windowed`) pauses and flips Display twice.
+- `project.play` warns that every `pause.*` / `frameRate.*` key of ours is "defined in several tables" (the engine now
+  ships them in `hud.properties`); ours win, as the kit says. Kept: `pause.restart=Restart race` is ours on purpose.
+- Manual steps: `docs/testing/CB-5.md`.
+
 ## Questions for the human
 
 1. **Last One Standing offline**: build a local Last One Standing against AI racers now (endless slope spawned in

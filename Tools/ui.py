@@ -124,6 +124,8 @@ def pause(u):
     for n in ("Quit", "VolumeLabel", "Volume"):      # move them after the new button (the panel is a column)
         u.op("entity.reparent", entity=f"PauseMenu/Panel/{n}", parent="PauseMenu")
         u.op("entity.reparent", entity=f"PauseMenu/{n}", parent="PauseMenu/Panel")
+    # CB-5: the engine adds Frame rate and Display rows at run time; the stock 760 px panel then cuts off Volume.
+    u.op("component.set", entity="PauseMenu/Panel", component="UIElementComponent", fields={"height": 860.0})
 
 
 def tutorial(u):

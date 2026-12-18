@@ -278,6 +278,25 @@ Scene the game starts with
 |--------|------|----------|-------------|
 | `--scene` | path | yes | Scene file path, as listed in the project |
 
+### `project.setDisplay` (edit)
+
+Whether the exported game opens fullscreen (else windowed) and waits for vsync
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--fullscreen` | bool | no | true: fullscreen, false: windowed (default: the current one) |
+| `--vsync` | bool | no | true: wait for vsync (default: the current one) |
+
+### `project.setDisplayAspect` (edit)
+
+How the exported game fills its window: ADAPTIVE (the window's ratio) or a FIXED aspect with letterbox bars
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--mode` | string | yes | ADAPTIVE\|FIXED |
+| `--aspect` | string | no | FIXED ratio as 16:9, 21:9, 4:3 or a decimal (default: the current one, 16:9) |
+| `--barColor` | string | no | Colour of the bars as #RRGGBB (default: the current one, #000000) |
+
 ### `project.setGameLanguage` (edit)
 
 Language the game's UI starts in (game.settings.json)
@@ -338,11 +357,19 @@ Anti-aliasing samples (0 = window default, 1, 2, 4, 8)
 
 ### `project.setNetConfig` (edit)
 
-Multiplayer settings: tick rate, snapshots, interpolation, players
+Multiplayer settings: tick rate, snapshots, interpolation, players, owner limits, net actions
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
 | `--config` | json | yes | The whole network block, as in the .skateproject file |
+
+### `project.setOnlineSettings` (edit)
+
+Skate online service: service URL, game id, leaderboards and the leaderboard backend; refused with its problems when not usable
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--settings` | json | yes | The whole online block, as in the .skateproject file: serviceUrl, gameId, leaderboards[] ({id, order: ascending\|descending, minScore, maxScore, display: number\|timeMs}), leaderboardBackend: service\|steam |
 
 ### `project.setPauseMenuEntryShown` (edit)
 
@@ -350,7 +377,7 @@ Shows or hides a built-in pause menu row (game.settings.json)
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
-| `--entry` | string | yes | Restart\|SaveLoad\|Language\|Volume |
+| `--entry` | string | yes | Restart\|SaveLoad\|Language\|Display\|Volume |
 | `--shown` | bool | yes | false hides the row |
 
 ### `project.setPhysicsBackend` (edit)

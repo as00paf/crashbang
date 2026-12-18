@@ -102,6 +102,8 @@ def hud(u):
     u.text("CountdownText", "hud.countdown", corner(0.5, 0.4, 0, 0, 900, 200), size=150, color=YELLOW, align=0.5,
            args=["3"])
     u.text("MessageText", "hud.missed_gate", corner(0.5, 0.62, 0, 0, 1200, 80), size=52, color=WHITE, align=0.5)
+    for name in ("CountdownText", "MessageText"):     # shown by Hud.kts when needed
+        u.op("component.set", entity=f"Canvas/{name}", component="UIElementComponent", fields={"visible": False})
     u.script("Canvas", "Assets/Scripts/Hud.kts")
     roles(u)
     results_panel(u)

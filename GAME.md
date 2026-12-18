@@ -20,12 +20,13 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
   axes 5 (RT, tuck) and 4 (LT, brake).
 - Collision layers: `Terrain, GT, Rider, Snowball, Obstacle, Pickup`, every pair colliding for now (bodies stay on
   the default layer until a pair needs filtering).
-- Pause menu: Save/Load row hidden (the slice has no saves).
+- Pause menu: Save/Load row hidden (the slice has no saves). CB-3: since GUI-44 each race scene has its own
+  `PauseMenu` entity (below).
 - Strings: `menu.*` (Title), `hud.*` (race HUD), `results.*` (results panel) in `Assets/strings.properties`.
 
 ## Questions for the human
 
-See section 5 of `docs/design.md` (all answered 2026-12-17).
+See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end of this file (CB-3 milestone 2).
 
 ## Bluebird Bowl course (CB-2 step 2)
 
@@ -237,3 +238,117 @@ Not replaced: vehicle presets (PHY-75 / CLI-38: no `physics.applyVehiclePreset` 
   (`docs/*.md`, `Scenarios/*`, `game.settings.json`). The asset metas are committed; the others are git-ignored.
 - A scenario cannot track an entity of a scene loaded during the run (`track` fails at once when the start scene
   lacks it), so the Title -> race flow is checked by `noErrors` only.
+
+## CB-3 milestone 2 (2026-12-18)
+
+Scope given by the lead: the game's own Pause Menu in every playable scene (GUI-44), the tutorial, the next
+mountains unlocked in order, and the remaining local modes that need no online code. Not yet: online modes and the
+leaderboard (SCR-46/SCR-47 and the online service).
+
+**Engine install**: `SKATE_DIST=/mnt/c/Users/as00p/AppData/Local/skate-builder/dist/skate`; its `dist.json` says head
+`a627fca20` (installed 2026-12-18 10:46), not the `f5922c74a` the lead quoted; it has `PAUSE_MENU` (GUI-44).
+
+### Pause menu (GUI-44)
+
+- `entity.createUi --kind PAUSE_MENU` in every race scene (Bluebird, Greyrock, BunnyHill, Yellowpine, Frostbite,
+  CrashBang; `Tools/ui.py pause`, part of `hud`). Rows: Resume, Restart race, Language, Frame rate (the engine adds
+  it), **Title screen** (ours, `PauseTitleButton`, handled by `Hud.kts`), Quit game, Volume. Save/Load stays hidden
+  (`game.settings.json`).
+- The menu's labels are string keys the game must define: `pause.title|resume|restart|language|save|load|quit|volume`
+  and `frameRate.project|30|60|120|144|unlimited` (in `strings.properties`); without them the menu shows `!!key!!`.
+- **Known problem**: scripts are paused with the game, so a click on *Title screen* reaches `Hud.kts` only when the
+  menu closes (Resume or Esc). Kept because it still works (pick it, then resume); reported as an engine gap.
+- Title and Garage have no pause menu (they are menus themselves: Quit and Back).
+
+### Brawl: kick, tackle, steal (`Brawl.kts`, entity `Brawl` in each race scene)
+
+- New input actions `cb.kick` (K, pad B) and `cb.tackle` (L, pad Y); in Doubles they are the gunner's (pad 2).
+- Kick: the nearest racer beside you (3.2 m sideways, 2.8 m along); it wobbles 1.6 s and slows; a kick on a wobbling
+  racer (a second kick within 1.6 s, or after a snowball) knocks it off. Cooldown 1.5 s. AIs kick a racer beside them
+  now and then (35 % per try, every 4 s at most).
+- Tackle: the nearest racer ahead or beside (up to 2.5 m behind) within 7 m. Within 4.5 m: a **steal**; farther: both
+  fall; nobody: you fall. Cooldown 3 s. A hop (`cb.jump`) next to a wobbling or knocked-off racer is a steal too.
+- **Assumption (steal)**: a steal swaps the places: the thief lands where the target was, with its speed; the target is
+  thrown off where the thief was. Every racer keeps its own GT, looks and race record (no rider models to move between
+  sleds yet; no on-foot running). Owner may want real GT swapping once there are rider models.
+- Knock-offs shake the player's camera (`ScriptFollowCamera.shake`).
+
+### Tutorial: Bunny Hill (`BunnyHill`, `Tutorial.kts`)
+
+- A gentle, wide 650 m run (6 to 9 degrees), 2 gates, one slow blue dummy GT (`Racer_1`, AI, no throws or kicks).
+  Eight lessons, each a prompt (top centre) and a check: steer through gate 1, tuck 1 s, brake 1 s, hop, hit the dummy
+  with a snowball, kick it, tackle it (steal), finish. During the throw, kick and tackle lessons the dummy rides ahead
+  of or beside the player (`gt.pace` in `GtController.kts`). About 80 s.
+- Finishing it unlocks Bluebird Bowl (`Progress`: bunny -> bluebird) and marks `ctx.saves.data["tutorial"] = "done"`.
+  It gives no medal (medal times 0: no free stars).
+- **Skippable**: on a new profile (Bluebird Bowl not open), Mountain Cup, Time Trial and Doubles first offer *Play the
+  tutorial* / *Skip it*; Skip unlocks Bluebird Bowl. Title > Tutorial replays it any time.
+
+### Mountains 3 to 5 (unlocked in order: top 3 in a race on the one before)
+
+All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new course keys: `ICE`, `GAPS`, `ISLANDS`,
+`NIGHT`, `AVALANCHE`, `RACERS`, `AI_PROPS`, `GRID`, `TUTORIAL`).
+
+| # | Scene | Signature | Medals (gold/silver/bronze) | Headless AI totals |
+|---|---|---|---|---|
+| 3 | `Yellowpine` Yellowpine Pass | wide forest run, two tree islands split it in two lanes (no gate inside a split; the left lane of the second has a kicker), a log pile | 38 / 44 / 52 s | 36 to 55 s |
+| 4 | `Frostbite` Frostbite Falls | foggy; ice slabs (two frozen waterfalls at 28-30 degrees, an ice lake), a 14 m gap cleared off a full-width kicker | 32 / 38 / 46 s | 32 to 37 s |
+| 5 | `CrashBang` Mount CrashBang | night (dark sky, floodlight over each gate, clock frozen), steep, ice, a tree island, logs, and the avalanche | 40 / 46 / 54 s | 45 to 52 s |
+
+- **Ice**: slabs named `Ice` (friction 0.015, `ice.skmat`); `GtController` raycasts down every 0.1 s and on ice uses
+  `iceGrip` (x0.25 runner grip) and `iceTurn` (x0.6 turn rate): GTs slide wide.
+- **Gaps**: a segment with no slab. A racer airborne longer than `fallAir` (2.5 s) is put back at its last gate as a
+  knock-off (also covers flying over a wall).
+- **Avalanche** (`Avalanche.kts`): released 5 s after GO above the start, 12 m/s rising by 1 m/s each second to
+  22 m/s, following the run's profile; a racer inside it is knocked off (then 4 s to get clear); it stops at the
+  finish. It catches racers who crash, not a clean run (AI riding 31 s escape it).
+- Medal times are first guesses from AI runs: to tune once a person plays.
+
+### Time Trial (`Ghost.kts`, entity `Ghost` in each mountain)
+
+- Title > Time Trial > a mountain (`mode = "timetrial"`): the AI racers are switched off (`RaceManager`), no position
+  on the HUD; the ghost (a pale GT, no physics) replays your best run on that mountain; the run is recorded every
+  0.1 s; a faster finish replaces the ghost (`ctx.saves.data["ghost.<mountain>"] = {ms, frames}`, slot `profile`).
+- A Time Trial never unlocks a mountain (no rivals); it keeps the best time and medal. No leaderboard (online, later).
+- **Not done: Last One Standing** (design: 2 to 16 players, singles or duos): treated as an online mode, so it waits
+  with Online Time Trial. A local version against AI racers is possible with the avalanche and runtime spawning: see
+  *Questions for the human*.
+
+### Title
+
+- Main menu: Mountain Cup, Time Trial, Doubles, Tutorial, Garage, Quit. Mountain list: the five mountains (locked
+  ones greyed, the first locked one says why; best time and medal on the open ones).
+- Stars count only the five mountains' medals (the tutorial gives none).
+
+### Tests (CB-3 milestone 2)
+
+- New test scenes (never shipped): `Test_Brawl` (two GTs on a slab, `BrawlTest`), `Test_Tutorial` (copy of BunnyHill +
+  `TutorialTest`), `Test_Trial` (copy of Bluebird + `TrialTest`: switches to Time Trial and restarts the scene, races
+  alone, saves the ghost, restarts, checks the ghost replays). `Test_Race` remade from Bluebird (now with pause menu,
+  brawl and ghost).
+- New scenarios: `brawl`, `tutorial`, `trial-ghost`, `title-skip`, `yellowpine-smoke`, `frostbite-gap` (the AI racers
+  clear the gap and reach the valley), `crashbang-avalanche` (the avalanche comes down the run). 15 scenarios in all.
+  `brawl` and `tutorial` failed as expected before their timelines were right and with the kick left out.
+- The pause menu is checked with `project.play` (`Scenarios/pause-title.jsonl`, by hand): a scenario rejects `ui.pause`
+  (engine gap).
+- Export: `--excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene`.
+- `.skate/` (the `project.play` build) is git-ignored now; milestone 1 had committed it.
+
+### Engine gaps met in milestone 2 (reported to the lead)
+
+- `PAUSE_MENU` creates rows whose string keys (`pause.*`, `frameRate.*`) the project lacks and no doc lists; it adds
+  a Frame rate row nobody mentions; a game button in its panel gets `ui.clicked` only after the menu closes; the kit's
+  `skate-game-ui` still describes the built-in pause menu every game had before GUI-44; `entity.createUi --dry-run`
+  prints `null`.
+- Scenarios reject `ui.pause` ("unknown input actions"), and `project.play` lists it under `unknownActions`, although
+  the game handles it and the menu opens: pausing cannot be tested by a scenario.
+- Which script's `onCreate` runs first is not documented: an event emitted in one `onCreate` is missed by scripts
+  created after it (the ghost's start message had to wait for the first update).
+- `project.play` writes `.skate/play/build` inside the project and the template's `.gitignore` does not ignore it.
+
+## Questions for the human
+
+1. **Last One Standing offline**: build a local Last One Standing against AI racers now (endless slope spawned in
+   chunks, avalanche behind the pack; recommended: it needs no online code), or keep it for the online milestone with
+   Online Time Trial?
+2. **Steals**: keep the place swap (recommended until there are rider models), or move riders between GTs?

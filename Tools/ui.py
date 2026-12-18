@@ -1,6 +1,8 @@
-"""CrashBang! game UI as skate batch files (CB-2): the race HUD (Bluebird), the Results scene and the Title scene.
+"""CrashBang! game UI as skate batch files: the race HUD and results panel, the Title menus and the Garage.
 
-Usage: python3 Tools/ui.py <section> <out.jsonl>   (sections: hud, results, title)
+Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
+  sections: hud (a race scene's whole HUD), results_panel and roles (CB-3 additions to an existing race HUD),
+            title (rebuilds the Title canvas), garage (the Garage canvas)
 Then:  skate batch . <out.jsonl>
 """
 import json
@@ -45,11 +47,20 @@ class Ui:
         self.op("component.set", entity=path, component="UITextComponent", fields=fields)
         return path
 
-    def button(self, name, key, rect, parent="Canvas"):
+    def button(self, name, key, rect, parent="Canvas", focus=False, size=40):
         path = self.element("BUTTON", name, rect, parent)
         self.op("component.set", entity=path, component="UIButtonComponent",
-                fields={"labelKey": key, "fontSize": 40, "normalColor": vec4(BLUE), "focusColor": vec4(YELLOW),
+                fields={"labelKey": key, "fontSize": size, "normalColor": vec4(BLUE), "focusColor": vec4(YELLOW),
                         "hoverColor": vec4([0.3, 0.55, 0.95, 1.0]), "labelColor": vec4(WHITE)})
+        if focus:
+            self.op("component.set", entity=path, component="UIElementComponent", fields={"initialFocus": True})
+        return path
+
+    def panel(self, name, rect, tint, parent="Canvas", visible=True):
+        path = self.element("PANEL", name, rect, parent)
+        self.op("component.set", entity=path, component="UIImageComponent", fields={"tint": vec4(tint)})
+        if not visible:
+            self.op("component.set", entity=path, component="UIElementComponent", fields={"visible": False})
         return path
 
     def script(self, entity, path, props=None):
@@ -82,14 +93,19 @@ def hud(u):
            args=["3"])
     u.text("MessageText", "hud.missed_gate", corner(0.5, 0.62, 0, 0, 1200, 80), size=52, color=WHITE, align=0.5)
     u.script("Canvas", "Assets/Scripts/Hud.kts")
+    roles(u)
+    results_panel(u)
 
 
-def results(u):
-    u.op("scene.create", name="Results")
-    u.op("entity.createUi", kind="CANVAS")
-    panel = u.element("PANEL", "ResultsPanel", corner(0.5, 0.5, 0, 0, 1000, 760))
-    u.op("component.set", entity=panel, component="UIImageComponent", fields={"tint": vec4([0.18, 0.44, 0.85, 0.92])})
-    p = panel
+def roles(u):
+    """Doubles: who does what, top centre (Hud.kts shows it in doubles only)."""
+    path = u.text("RolesText", "hud.roles", corner(0.5, 0, 0, 30, 1000, 50), size=34, color=YELLOW, align=0.5)
+    u.op("component.set", entity=path, component="UIElementComponent", fields={"visible": False})
+
+
+def results_panel(u):
+    """The results panel of a race scene, hidden until Hud.kts shows it after the finish (CB-3, GUI-43)."""
+    p = u.panel("ResultsPanel", corner(0.5, 0.5, 0, 0, 1000, 820), [0.18, 0.44, 0.85, 0.92], visible=False)
     u.text("ResultsTitle", "results.title", corner(0.5, 0, 0, 40, 900, 120), size=96, color=YELLOW, align=0.5,
            parent=p)
     u.text("ResultTime", "results.time", corner(0.5, 0, 0, 190, 900, 70), size=56, align=0.5, args=["-"], parent=p)
@@ -99,26 +115,61 @@ def results(u):
            args=["0", "0"], parent=p)
     u.text("ResultMedal", "results.medal_none", corner(0.5, 0, 0, 420, 900, 80), size=64, color=YELLOW, align=0.5,
            parent=p)
-    u.button("RetryButton", "results.retry", corner(0.5, 1, -220, -50, 400, 90), parent=p)
+    u.text("ResultUnlock", "results.unlocked", corner(0.5, 0, 0, 510, 900, 60), size=40, color=WHITE, align=0.5,
+           args=["-"], parent=p)
+    u.button("RetryButton", "results.retry", corner(0.5, 1, -220, -50, 400, 90), parent=p, focus=True)
     u.button("MenuButton", "results.title_menu", corner(0.5, 1, 220, -50, 400, 90), parent=p)
-    u.script("Canvas", "Assets/Scripts/Results.kts")
-    u.op("environment.applyPreset", preset="CLEAR_DAY")
 
 
 def title(u):
+    """The Title canvas: main menu, the mountain list (Mountain Cup or Doubles) and a message line (CB-3)."""
+    u.op("entity.delete", entity="Canvas")
     u.op("entity.createUi", kind="CANVAS")
-    u.text("TitleText", "menu.title", corner(0.5, 0.25, 0, 0, 1400, 220), size=180, color=YELLOW, align=0.5)
-    u.text("SubtitleText", "menu.subtitle", corner(0.5, 0.25, 0, 150, 1000, 80), size=56, color=WHITE, align=0.5)
-    u.button("StartButton", "menu.start", corner(0.5, 0.55, 0, 0, 480, 100))
-    u.button("QuitButton", "menu.quit", corner(0.5, 0.55, 0, 130, 480, 100))
-    u.text("HintText", "menu.hint", corner(0.5, 1, 0, -50, 1800, 60), size=30, color=WHITE, align=0.5)
+    u.text("TitleText", "menu.title", corner(0.5, 0.2, 0, 0, 1400, 220), size=180, color=YELLOW, align=0.5)
+    u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
+    m = u.panel("MainPanel", corner(0.5, 0.62, 0, 0, 600, 560), [0.06, 0.16, 0.38, 0.0])
+    for i, (name, key) in enumerate((("CupButton", "menu.cup"), ("DoublesButton", "menu.doubles"),
+                                     ("GarageButton", "menu.garage"), ("QuitButton", "menu.quit"))):
+        u.button(name, key, corner(0.5, 0, 0, 20 + i * 130, 520, 100), parent=m, focus=(i == 0))
+    mp = u.panel("MountainPanel", corner(0.5, 0.62, 0, 0, 1000, 600), [0.06, 0.16, 0.38, 0.85], visible=False)
+    u.text("MountainTitle", "menu.cup", corner(0.5, 0, 0, 20, 900, 70), size=52, color=YELLOW, align=0.5, parent=mp)
+    u.button("BluebirdButton", "menu.mountain_bluebird", corner(0.5, 0, 0, 120, 820, 100), parent=mp, focus=True,
+             size=36)
+    u.button("GreyrockButton", "menu.mountain_greyrock", corner(0.5, 0, 0, 250, 820, 100), parent=mp, size=36)
+    u.text("LockText", "menu.locked", corner(0.5, 0, 0, 360, 900, 50), size=32, color=WHITE, align=0.5,
+           args=["-"], parent=mp)
+    u.button("BackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=mp)
+    u.text("MessageText", "menu.need_pads", corner(0.5, 0.92, 0, 0, 1600, 60), size=36, color=YELLOW, align=0.5,
+           args=["0"])
+    u.op("component.set", entity="Canvas/MessageText", component="UIElementComponent", fields={"visible": False})
+    u.text("HintText", "menu.hint", corner(0.5, 1, 0, -40, 1800, 50), size=28, color=WHITE, align=0.5)
     u.script("Canvas", "Assets/Scripts/Title.kts")
+
+
+def garage(u):
+    """The Garage canvas: one button per look (each press picks the next option), the stars and Back (CB-3)."""
+    u.op("entity.createUi", kind="CANVAS")
+    u.text("GarageTitle", "garage.title", corner(0, 0, 60, 40, 800, 100), size=84, color=YELLOW)
+    u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
+    p = u.panel("LooksPanel", corner(0, 0.5, 60, 0, 760, 640), [0.06, 0.16, 0.38, 0.8])
+    for i, name in enumerate(("Paint", "Trim", "Jacket", "Shape")):
+        u.button(f"{name}Button", f"garage.{name.lower()}", corner(0.5, 0, 0, 30 + i * 125, 680, 100), parent=p,
+                 focus=(i == 0), size=36)
+    u.text("LockText", "garage.locked", corner(0.5, 1, 0, -40, 700, 50), size=30, color=WHITE, align=0.5,
+           args=["-", "-"], parent=p)
+    u.op("component.set", entity="Canvas/LooksPanel/LockText", component="UIElementComponent",
+         fields={"visible": False})
+    u.button("BackButton", "menu.back", corner(0, 1, 60, -60, 400, 90))
+    u.text("HintText", "garage.hint", corner(0.5, 1, 200, -70, 1200, 50), size=28, color=WHITE, align=0.5)
+    u.script("Canvas", "Assets/Scripts/Garage.kts")
 
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
-    scene = {"hud": "Bluebird", "results": "Results", "title": "Title"}[section]
+    default = {"hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
+               "garage": "Garage"}[section]
+    scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"hud": hud, "results": results, "title": title}[section](u)
+    {"hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

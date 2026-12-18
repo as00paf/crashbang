@@ -1,0 +1,66 @@
+// The player GT's looks (cosmetic only): paint, runner colour, jacket colour and body shape, from
+// ctx.saves.data["looks"] (a map of option indexes: paint, trim, jacket, shape). Put it on a child of the GT (Looks):
+// it styles its parent's parts (Body, Nose, Helmet, RunnerL/R, Rider and the Rocket_/Shark_/Retro_ shape parts) and
+// shows the gunner (Gunner, GunnerHelmet) in doubles. It also publishes the catalogue the Garage shows, in
+// ctx.saves.data["looks.catalog"] (colors, shapes, shapeStars: the stars a shape needs).
+// Events in: looks.changed (re-apply after the Garage changed ctx.saves.data["looks"]).
+
+val colorNames = listOf("Yellow", "Blue", "Red", "Green", "White", "Black", "Grey")
+val colors = listOf(
+    Vector4f(1f, 0.78f, 0.17f, 1f), Vector4f(0.18f, 0.44f, 0.85f, 1f), Vector4f(0.86f, 0.2f, 0.18f, 1f),
+    Vector4f(0.2f, 0.7f, 0.3f, 1f), Vector4f(0.95f, 0.96f, 0.98f, 1f), Vector4f(0.08f, 0.09f, 0.11f, 1f),
+    Vector4f(0.55f, 0.59f, 0.63f, 1f))
+val shapeNames = listOf("Classic", "Rocket", "Shark", "Retro")
+val shapeStars = listOf(0, 2, 4, 6)
+val defaults = mapOf("paint" to 0, "trim" to 1, "jacket" to 1, "shape" to 0)
+val paintParts = listOf("Body", "Nose", "Helmet", "GunnerHelmet", "Rocket_Cone", "Rocket_FinL", "Rocket_FinR",
+    "Shark_Fin", "Retro_TailL", "Retro_TailR")
+val shapePrefixes = listOf("", "Rocket_", "Shark_", "Retro_")
+
+// A part of this GT: an entity with that name whose parent is the GT (other GTs have parts of the same names).
+fun part(ctx: ScriptContext, gt: ScriptEntity, name: String): ScriptEntity? =
+    ctx.scene.findAll(name).firstOrNull { it.parent?.id == gt.id }
+
+fun paint(ctx: ScriptContext, gt: ScriptEntity, name: String, c: Vector4f) {
+    part(ctx, gt, name)?.getComponent(ScriptMaterial::class)?.color = c
+}
+
+fun option(looks: Map<*, *>?, key: String, size: Int): Int {
+    val i = (looks?.get(key) as? Number)?.toInt() ?: defaults.getValue(key)
+    return if (i in 0 until size) i else defaults.getValue(key)
+}
+
+fun apply(ctx: ScriptContext) {
+    val gt = ctx.entity.parent ?: return
+    val looks = ctx.saves.data["looks"] as? Map<*, *>
+    val paintColor = colors[option(looks, "paint", colors.size)]
+    for (p in paintParts) paint(ctx, gt, p, paintColor)
+    val trim = colors[option(looks, "trim", colors.size)]
+    paint(ctx, gt, "RunnerL", trim)
+    paint(ctx, gt, "RunnerR", trim)
+    val jacket = colors[option(looks, "jacket", colors.size)]
+    paint(ctx, gt, "Rider", jacket)
+    paint(ctx, gt, "Gunner", jacket)
+    val shape = option(looks, "shape", shapeNames.size)
+    part(ctx, gt, "Nose")?.active = shape != 1
+    for (prefix in shapePrefixes.drop(1)) {
+        val on = prefix == shapePrefixes[shape]
+        for (n in listOf("Cone", "FinL", "FinR", "Fin", "Jaw", "TailL", "TailR", "Bumper")) {
+            part(ctx, gt, prefix + n)?.active = on
+        }
+    }
+    val doubles = ctx.saves.data["mode"] == "doubles"
+    part(ctx, gt, "Gunner")?.active = doubles
+    part(ctx, gt, "GunnerHelmet")?.active = doubles
+}
+
+onCreate { ctx ->
+    ctx.saves.data["looks.catalog"] = hashMapOf<String, Any?>(
+        "colors" to colorNames, "shapes" to shapeNames, "shapeStars" to shapeStars)
+    apply(ctx)
+    val gt = ctx.entity.parent
+    val looks = ctx.saves.data["looks"] as? Map<*, *>
+    ctx.log.info("GtLooks: ${gt?.name} paint ${colorNames[option(looks, "paint", colors.size)]}, " +
+        "shape ${shapeNames[option(looks, "shape", shapeNames.size)]}")
+    ctx.events.on("looks.changed") { _ -> apply(ctx) }
+}

@@ -1,4 +1,4 @@
-// Runs a Bluebird Bowl race: countdown, gates, penalties, positions, finish and the player's result.
+// Runs a downhill race (any mountain): countdown, gates, penalties, positions, finish and the player's result.
 // Racers are entities named in `racers`; gates are Gate_1..n (by name), the finish line is Finish.
 // Events out: race.state ("countdown", "racing"), race.countdown (3, 2, 1, 0 = GO),
 //   race.checkpoint (Map racer/gate/x/y/z), race.gate (Map racer/gate/missed), race.racer_finished (racer),
@@ -120,6 +120,10 @@ onCreate { ctx ->
 onUpdate { ctx, dt ->
     when (state) {
         "countdown" -> {
+            racer(playerName)?.let { player ->
+                ctx.events.emit("race.hud", mapOf("time" to formatTime(0f), "gate" to 0, "gates" to gates.size,
+                    "position" to racers.indexOf(player) + 1, "racers" to racers.size))
+            }
             countdownLeft -= dt
             val n = kotlin.math.ceil(countdownLeft.toDouble()).toInt()
             if (n < lastCount && n > 0) { lastCount = n; ctx.events.emit("race.countdown", n) }

@@ -1,24 +1,63 @@
-"""Bluebird Bowl course geometry and the skate batch files that build it (CB-2).
+"""The mountains' course geometry and the skate batch files that build them (CB-2, CB-3).
 
-The terrain cannot be sculpted from the CLI yet (see GAME.md, "Engine gaps"), so the run is a chain of static
-snow slabs going down -Z, with fences on both sides. This file is the single source of the course layout: the
-slabs (step 2), the GT start grid (step 3), gates, kickers, obstacles and powder piles (step 4).
+The terrain cannot be sculpted from the CLI yet (see GAME.md, "Engine gaps"), so a run is a chain of static
+snow slabs going down -Z, with fences (or rock walls) on both sides. This file is the single source of each
+course's layout: the slabs, the GT start grid, gates, kickers, obstacles and powder piles. COURSES holds one table
+per mountain; `bluebird` is the CB-2 layout as built.
 
-Usage: python3 Tools/course.py <section> <out.jsonl>   (sections: mountain, course)
+Usage: python3 Tools/course.py <section> <out.jsonl> [course]   (course: bluebird (default), greyrock)
+  sections: scene (a whole new race scene), mountain, player, looks, content, snowballs, ai, runners, managers
 Then:  skate batch . <out.jsonl>
 """
 import json
 import math
 import sys
 
-SCENE = "Bluebird"
-HALF_WIDTH = 25.0          # half width of the run (m)
-START_Z = 300.0            # top of the run
-# (slope length m, pitch degrees down): a natural lip where the pitch grows by 8 degrees or more.
-SEGMENTS = [
-    (40, 4), (70, 12), (60, 15), (40, 24), (70, 10), (60, 14),
-    (40, 23), (70, 11), (60, 13), (50, 8), (60, 3),
-]
+COURSES = {
+    "bluebird": {
+        "SCENE": "Bluebird", "MOUNTAIN": "bluebird", "NEXT": "greyrock",
+        "HALF_WIDTH": 25.0, "START_Z": 300.0,
+        # (slope length m, pitch degrees down): a natural lip where the pitch grows by 8 degrees or more.
+        "SEGMENTS": [(40, 4), (70, 12), (60, 15), (40, 24), (70, 10), (60, 14),
+                     (40, 23), (70, 11), (60, 13), (50, 8), (60, 3)],
+        "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 11.0,
+        "GATES": [(8, 235), (-8, 165), (6, 110), (-6, 55), (8, -15), (-10, -90), (6, -150), (0, -185)],
+        "FINISH_Z": -250.0,
+        "KICKERS": [(-10, 210, 3.0, 3.5, 16), (10, 5, 3.0, 3.5, 16), (0, -215, 6.0, 5.0, 18)],
+        "POWDER": [(-12, 80), (12, -115)],
+        "TREES": [(-17, 48), (16, 40), (-4, 30), (19, 22), (-19, 12), (0, -2), (-15, -8), (18, -30), (-20, -40),
+                  (3, -48), (17, -60), (-8, -62), (20, -100), (-20, -130), (-21, 200), (21, 150), (20, 260),
+                  (-20, 250)],
+        "ROCKS": [(-15, 180, 1.4), (15, 120, 1.2), (-18, 100, 1.6), (14, -75, 1.3), (-14, -165, 1.5),
+                  (18, -200, 1.2), (-6, 140, 0.9), (16, 190, 1.0)],
+        "CRATES": [(-16, 225), (13, 85), (-12, -110), (16, -170)],
+        "BARRELS": [(18, 215), (-19, 70), (10, -135)],
+        "LOGS": [],
+        "MEDALS": None,
+    },
+    # Greyrock Gulch (mountain 2: obstacles and braking): a narrow rocky gully between rock walls, two steep
+    # drops, boulders in the line and log piles to brake around.
+    "greyrock": {
+        "SCENE": "Greyrock", "MOUNTAIN": "greyrock", "NEXT": "",
+        "HALF_WIDTH": 15.0, "START_Z": 300.0,
+        "SEGMENTS": [(40, 5), (60, 14), (50, 16), (35, 27), (60, 12), (50, 17),
+                     (40, 28), (60, 12), (70, 15), (50, 9), (60, 3)],
+        "WALL": "rock", "WALL_HALF_H": 1.6, "PRESET": "CLOUDY", "TIME": 15.5,
+        "GATES": [(6, 240), (-6, 195), (5, 150), (-6, 100), (0, 55), (7, 5), (-6, -45), (6, -95), (-4, -150)],
+        "FINISH_Z": -205.0,
+        "KICKERS": [(0, 125, 3.0, 3.5, 16), (-4, -178, 4.5, 4.5, 18)],
+        "POWDER": [(-9, 75), (9, -70)],
+        "TREES": [(-13, 270), (13, 255), (-13, 215), (13, 170), (-13, 30), (13, -120)],
+        "ROCKS": [(3, 210, 1.3), (9, 175, 1.5), (-10, 160, 1.6), (3, 80, 1.1), (-11, 40, 1.4), (11, 60, 1.2),
+                  (-2, -20, 1.4), (10, -40, 1.6), (-11, -80, 1.3), (-5, -115, 1.2), (10, -165, 1.4),
+                  (-12, -135, 1.5)],
+        "CRATES": [],
+        "BARRELS": [],
+        # Log piles: (x, z, half length): three logs stacked across the line; ride round them or brake.
+        "LOGS": [(-8, 120, 2.6), (10, 25, 2.4), (-7, -20, 2.4), (7, -130, 2.4)],
+        "MEDALS": {"gold": 36.0, "silver": 42.0, "bronze": 50.0},
+    },
+}
 
 
 def _profile():
@@ -32,8 +71,17 @@ def _profile():
     return [(z, y + drop) for z, y in pts]
 
 
-PROFILE = _profile()
-END_Z = PROFILE[-1][0]
+def use(course):
+    """Makes `course` (a COURSES key) the current one: its values become this module's globals."""
+    g = globals()
+    g.update(COURSES[course])
+    g["PROFILE"] = _profile()
+    g["END_Z"] = g["PROFILE"][-1][0]
+    g["GRID_Z"] = g["START_Z"] - 8.0
+    g["START_LINE_Z"] = g["START_Z"] - 4.0
+
+
+use("bluebird")
 
 
 def surface_y(z):
@@ -64,7 +112,7 @@ class Batch:
 
     def op(self, op_name, **args):
         args.setdefault("scene", SCENE)
-        if op_name.startswith(("file.", "material.saveFile", "script.save", "project.")):
+        if op_name.startswith(("file.", "material.saveFile", "script.save", "project.", "scene.create")):
             args.pop("scene")
         self.ops.append({"op": op_name, "args": args})
 
@@ -131,8 +179,11 @@ def mountain(b):
         parent = f"Course/{seg}"
         p = prim(b, "CUBE", "Floor", v(HALF_WIDTH, 1, half_len), parent=parent, pos=v(0, -1, -0.5), mat=SNOW)
         b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
-        for side, x in (("FenceL", -HALF_WIDTH - 0.25), ("FenceR", HALF_WIDTH + 0.25)):
-            prim(b, "CUBE", side, v(0.25, 0.75, half_len), parent=parent, pos=v(x, 0.75, -0.5), mat=FENCE)
+        wall = FENCE if WALL == "fence" else ROCK
+        thick = 0.25 if WALL == "fence" else 1.2
+        for side, x in (("FenceL", -HALF_WIDTH - thick), ("FenceR", HALF_WIDTH + thick)):
+            prim(b, "CUBE", side, v(thick, WALL_HALF_H, half_len), parent=parent, pos=v(x, WALL_HALF_H, -0.5),
+                 mat=wall)
         # The mountain under the run: a wide snow block down to the valley (looks only, no collider).
         depth = ((y0 + y1) / 2 + 20) / 2
         prim(b, "CUBE", "Body", v(HALF_WIDTH + 60, depth, half_len), parent=parent, pos=v(0, -2 - depth, -0.5),
@@ -144,12 +195,11 @@ def mountain(b):
     layer = {"material": SNOW, "tilingMetres": 4.0, "triplanar": False, "surface": "snow"}
     b.op("component.set", entity="Valley", component="TerrainComponent",
          fields={"sizeMetres": 1024, "sampleSpacing": 4, "layers": [layer] * 4})
-    b.op("environment.applyPreset", preset="CLEAR_DAY")
-    b.op("environment.set", property="timeOfDay", value=11.0)
+    b.op("environment.applyPreset", preset=PRESET)
+    b.op("environment.set", property="timeOfDay", value=TIME)
     b.op("environment.set", property="sunIntensity", value=1.2)
 
 
-GRID_Z = 292.0
 GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0],
              "Racer_2": [0.55, 0.59, 0.63, 1.0], "Racer_3": [0.15, 0.15, 0.18, 1.0]}
 GRID_X = {"Player": 3.0, "Racer_1": -3.0, "Racer_2": 9.0, "Racer_3": -9.0}
@@ -211,6 +261,39 @@ def gt(b, name, ai):
 
 
 RIDER = "Assets/Materials/rider.skmat"
+CHROME = "Assets/Materials/chrome.skmat"
+RUNNER = "Assets/Materials/runner_player.skmat"
+# CB-3 looks: the player's GT body shapes (parts off by default; GtLooks.kts turns on the chosen shape's) and the
+# doubles gunner. (name, kind, half extents, position, rotation, material: "paint", "chrome" or "rider")
+SHAPE_PARTS = [
+    ("Rocket_Cone", "CYLINDER", "0.3,0.3,0.3", (0, 0.08, 1.15), (90, 0, 0), "paint"),
+    ("Rocket_FinL", "CUBE", "0.04,0.25,0.25", (-0.55, 0.25, -0.75), (0, 0, 20), "paint"),
+    ("Rocket_FinR", "CUBE", "0.04,0.25,0.25", (0.55, 0.25, -0.75), (0, 0, -20), "paint"),
+    ("Shark_Fin", "CUBE", "0.04,0.35,0.3", (0, 0.5, -0.55), (-30, 0, 0), "paint"),
+    ("Shark_Jaw", "CUBE", "0.4,0.05,0.12", (0, -0.08, 1.05), (0, 0, 0), "chrome"),
+    ("Retro_TailL", "CUBE", "0.05,0.22,0.3", (-0.45, 0.32, -0.75), (-15, 0, 0), "paint"),
+    ("Retro_TailR", "CUBE", "0.05,0.22,0.3", (0.45, 0.32, -0.75), (-15, 0, 0), "paint"),
+    ("Retro_Bumper", "CUBE", "0.56,0.06,0.06", (0, 0.0, 1.05), (0, 0, 0), "chrome"),
+    ("Gunner", "CYLINDER", "0.25,0.3,0.25", (0, 0.5, -0.75), (0, 0, 0), "rider"),
+    ("GunnerHelmet", "SPHERE", "0.27,0.27,0.27", (0, 0.95, -0.75), (0, 0, 0), "paint"),
+]
+
+
+def looks(b, name="Player"):
+    """CB-3: the player GT's optional parts (body shapes, gunner) and its own runner material."""
+    material(b, CHROME, "Chrome", [0.8, 0.82, 0.86, 1.0], roughness=0.2)
+    material(b, RUNNER, "Runner player", [0.18, 0.44, 0.85, 1.0], roughness=0.6)
+    for side in ("RunnerL", "RunnerR"):
+        b.op("material.assign", entity=f"{name}/{side}", kind="link", path=RUNNER)
+    paint = f"Assets/Materials/gt_{name.lower()}.skmat"
+    mats = {"paint": paint, "chrome": CHROME, "rider": RIDER}
+    for part, kind, half, pos, rot, mat in SHAPE_PARTS:
+        prim(b, kind, part, half, parent=name, pos=v(*pos), rot=v(*rot), mat=mats[mat], collider=False, body="NONE")
+        b.op("entity.setEnabled", entity=f"{name}/{part}", enabled=False)
+    # The script that applies the chosen looks sits on a child (the chassis already runs GtController).
+    b.op("entity.create", name="Looks", parent=name)
+    b.op("component.add", entity=f"{name}/Looks", type="ScriptComponent")
+    b.op("script.setPath", entity=f"{name}/Looks", path="Assets/Scripts/GtLooks.kts")
 
 
 def player(b):
@@ -224,18 +307,7 @@ def player(b):
     b.op("component.set", entity="Camera", component="CameraComponent", fields={"fov": 60.0, "farPlane": 1500.0})
 
 
-GATES = [(8, 235), (-8, 165), (6, 110), (-6, 55), (8, -15), (-10, -90), (6, -150), (0, -185)]
 GATE_HALF = 6.0                      # a gate is 12 m wide
-START_LINE_Z = 296.0
-FINISH_Z = -250.0
-KICKERS = [(-10, 210, 3.0, 3.5, 16), (10, 5, 3.0, 3.5, 16), (0, -215, 6.0, 5.0, 18)]   # x, z, hx, hz, angle
-POWDER = [(-12, 80), (12, -115)]
-TREES = [(-17, 48), (16, 40), (-4, 30), (19, 22), (-19, 12), (0, -2), (-15, -8), (18, -30), (-20, -40),
-         (3, -48), (17, -60), (-8, -62), (20, -100), (-20, -130), (-21, 200), (21, 150), (20, 260), (-20, 250)]
-ROCKS = [(-15, 180, 1.4), (15, 120, 1.2), (-18, 100, 1.6), (14, -75, 1.3), (-14, -165, 1.5), (18, -200, 1.2),
-         (-6, 140, 0.9), (16, 190, 1.0)]
-CRATES = [(-16, 225), (13, 85), (-12, -110), (16, -170)]
-BARRELS = [(18, 215), (-19, 70), (10, -135)]
 KICKER_MAT = "Assets/Materials/kicker_yellow.skmat"
 GATE_BLUE = "Assets/Materials/gate_blue.skmat"
 GATE_YELLOW = "Assets/Materials/gate_yellow.skmat"
@@ -305,6 +377,14 @@ def content(b):
     for i, (x, z, r) in enumerate(ROCKS, start=1):
         prim(b, "SPHERE", f"Rock_{i}", v(r * 1.3, r * 0.8, r), parent="Obstacles", pos=v(x, surface_y(z) + r * 0.2, z),
              rot=v(0, i * 37 % 180, 0), mat=ROCK)
+    # Log piles: three logs stacked across the line (two side by side, one on top).
+    for i, (x, z, half) in enumerate(LOGS, start=1):
+        name = f"Logs_{i}"
+        b.op("entity.create", name=name, parent="Obstacles", position=v(x, surface_y(z), z))
+        path = f"Obstacles/{name}"
+        for j, (dz, dy) in enumerate(((-0.32, 0.3), (0.32, 0.3), (0.0, 0.85))):
+            prim(b, "CYLINDER", f"Log_{j + 1}", v(0.3, half, 0.3), parent=path, pos=v(0, dy, dz), rot=v(0, 0, 90),
+                 mat=TRUNK)
     for kind, items in (("CRATE", CRATES), ("BARREL", BARRELS)):
         for i, (x, z) in enumerate(items, start=1):
             b.op("prefab.spawn", prefab=kind, position={"x": x, "y": surface_y(z) + 0.6, "z": z})
@@ -341,6 +421,31 @@ def runners(b):
         b.op("component.set", entity=name, component="VehicleComponent", fields={"wheels": wheels})
 
 
+def managers(b):
+    """The race manager (medal times per course) and the progress keeper (unlocks the next mountain)."""
+    b.op("entity.create", name="RaceManager")
+    b.op("component.add", entity="RaceManager", type="ScriptComponent")
+    b.op("script.setPath", entity="RaceManager", path="Assets/Scripts/RaceManager.kts")
+    if MEDALS:
+        b.op("script.editProperties", entity="RaceManager", properties={k: str(v_) for k, v_ in MEDALS.items()})
+    b.op("entity.create", name="Progress")
+    b.op("component.add", entity="Progress", type="ScriptComponent")
+    b.op("script.setPath", entity="Progress", path="Assets/Scripts/Progress.kts")
+    b.op("script.editProperties", entity="Progress", properties={"mountain": MOUNTAIN, "next": NEXT})
+
+
+def whole_scene(b):
+    """A new race scene for the current course: everything but the HUD (Tools/ui.py hud <out> <scene>)."""
+    b.op("scene.create", name=SCENE)
+    mountain(b)
+    player(b)
+    looks(b)
+    content(b)
+    snowballs(b)
+    ai_racers(b)
+    managers(b)
+
+
 def ai_racers(b):
     for name in ("Racer_1", "Racer_2", "Racer_3"):
         gt(b, name, ai=True)
@@ -348,8 +453,9 @@ def ai_racers(b):
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
+    use(sys.argv[3] if len(sys.argv) > 3 else "bluebird")
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
-     "runners": runners}[section](b)
+     "runners": runners, "looks": looks, "managers": managers, "scene": whole_scene}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

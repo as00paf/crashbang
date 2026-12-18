@@ -1,5 +1,7 @@
 // A GT snow racer: gravity drives it, the rider steers, tucks, brakes, hops and throws snowballs.
 // The same script drives the player (ai = false, input actions) and the AI racers (ai = true, gate line).
+// Doubles (ctx.saves.data["mode"] == "doubles", player GT only): player 1's gamepad pilots (steer, tuck, brake, jump,
+// reset) and player 2's gamepad is the gunner (throw); the keyboard is for single player only.
 // Events in: race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
@@ -20,6 +22,8 @@
 // @param aiNoise: Float = 0.25
 // @param aiThrowMin: Float = 6.0
 // @param aiThrowMax: Float = 10.0
+// @param aiLookAhead: Float = 24.0
+// @param aiDodge: Float = 5.0
 
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -43,6 +47,9 @@ var airTime = 0f
 var pushOff = false
 var debugIn = 0f
 var knockPending = false
+var dodge = 0f              // AI: sideways offset (m, + = right of the heading) to ride round an obstacle ahead
+var dodgeTime = 0f
+var probeIn = 0f
 
 fun underObstacles(e: ScriptEntity): Boolean {
     var p: ScriptEntity? = e
@@ -181,12 +188,38 @@ onFixedUpdate { ctx, dt ->
             aiTuck = ctx.random.chance(0.6f)
             aiOffset = ctx.random.range(-1f, 1f) * prop(ctx, "aiNoise", 0.25f) * 10f
         }
-        val dx = target.x + aiOffset - pos.x
-        val dz = target.z - pos.z
         val f = car.forward
+        // Obstacle ahead (a box along the heading): ride round it on the side away from it.
+        probeIn -= dt
+        if (probeIn <= 0f) {
+            probeIn = 0.1f
+            val look = prop(ctx, "aiLookAhead", 24f)
+            val fl = max(sqrt(f.x * f.x + f.z * f.z), 0.01f)
+            val hx = f.x / fl
+            val hz = f.z / fl
+            val center = Vector3f(pos.x + hx * (look / 2f + 1.5f), pos.y + 0.6f, pos.z + hz * (look / 2f + 1.5f))
+            val yaw = Math.toDegrees(atan2(hx.toDouble(), hz.toDouble())).toFloat()
+            val obstacle = ctx.physics.overlapBox(center, Vector3f(1.3f, 0.8f, look / 2f), yaw)
+                .firstOrNull { underObstacles(it) }
+            if (obstacle != null && dodgeTime <= 0f) {
+                val q = obstacle.transform.position
+                // Which side of the heading the obstacle is on (+ = right), then aim at the other side.
+                val side = (q.x - pos.x) * -hz + (q.z - pos.z) * hx
+                dodge = if (side > 0f) -prop(ctx, "aiDodge", 5f) else prop(ctx, "aiDodge", 5f)
+                dodgeTime = 0.8f
+                if (ctx.properties["debug"] == "true") ctx.log.info("GT ${ctx.entity.name} dodges ${obstacle.name} (side %.1f, dodge %.1f)".format(side, dodge))
+            } else if (obstacle != null) dodgeTime = 0.8f      // still ahead: keep riding round it, same side
+        }
+        if (dodgeTime > 0f) dodgeTime -= dt else dodge = 0f
+        // The dodge is sideways to the heading: turn it into world x/z.
+        val fl2 = max(sqrt(f.x * f.x + f.z * f.z), 0.01f)
+        val rx = -f.z / fl2
+        val rz = f.x / fl2
+        val dx = target.x + aiOffset + rx * dodge - pos.x
+        val dz = target.z + rz * dodge - pos.z
         // Signed angle from the GT's heading to the target, in the ground plane; positive = target to the right.
         val ang = atan2(dx * -f.z + dz * f.x, dx * f.x + dz * f.z)
-        steer = clamp(ang * 2.5f, -1f, 1f)
+        steer = clamp(ang * 2.5f + dodge * 0.12f, -1f, 1f)
         tuck = aiTuck && abs(ang) < 0.2f
         brake = speed > 26f || (abs(ang) > 0.5f && speed > 14f)
         jump = false
@@ -197,12 +230,15 @@ onFixedUpdate { ctx, dt ->
             ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name, "ai" to true))
         }
     } else {
-        steer = ctx.input.action("cb.steer")
-        tuck = ctx.input.isActionDown("cb.tuck")
-        brake = ctx.input.isActionDown("cb.brake")
-        jump = ctx.input.wasActionPressed("cb.jump")
-        reset = ctx.input.wasActionPressed("cb.reset")
-        if (ctx.input.wasActionPressed("cb.throw")) ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name))
+        val doubles = ctx.saves.data["mode"] == "doubles"
+        val pilot = if (doubles) ctx.input.player(0) else ctx.input
+        val gunner = if (doubles) ctx.input.player(1) else ctx.input
+        steer = pilot.action("cb.steer")
+        tuck = pilot.isActionDown("cb.tuck")
+        brake = pilot.isActionDown("cb.brake")
+        jump = pilot.wasActionPressed("cb.jump")
+        reset = pilot.wasActionPressed("cb.reset")
+        if (gunner.wasActionPressed("cb.throw")) ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name))
     }
     if (finished) { steer = 0f; tuck = false; brake = true; jump = false }
 

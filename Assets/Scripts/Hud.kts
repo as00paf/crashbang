@@ -1,16 +1,48 @@
-// The race HUD: time, gate, position, snowballs, the countdown and short messages. On the player's finish it keeps
-// the result in ctx.saves.data["result"] and opens the Results scene.
-// Events in: race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo.
+// The race HUD: time, gate, position, snowballs, the countdown and short messages; the results panel `resultsDelay`
+// seconds after the player's finish (time, position, gate penalties, medal, a mountain unlocked), with Race again
+// (focused) and Title screen. In doubles (ctx.saves.data["mode"] == "doubles") it shows the players' roles and warns
+// when a player's gamepad is unplugged.
+// Events in: race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
+//   progress.updated, ui.clicked.
 // @param player: String = Player
 // @param messageSeconds: Float = 2.0
 // @param resultsDelay: Float = 3.0
-// @param resultsScene: String = Results
+// @param titleScene: String = Title
 
 var countdownHide = 0f
 var messageHide = 0f
 var resultsIn = -1f
 
+var doubles = false
+var padLost = -1
+val medalColors = mapOf(
+    "gold" to Vector4f(1f, 0.78f, 0.17f, 1f),
+    "silver" to Vector4f(0.75f, 0.8f, 0.85f, 1f),
+    "bronze" to Vector4f(0.85f, 0.55f, 0.3f, 1f),
+    "none" to Vector4f(1f, 1f, 1f, 0.7f))
+val mountainNames = mapOf("bluebird" to "Bluebird Bowl", "greyrock" to "Greyrock Gulch")
+
 fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
+fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
+
+fun showResults(ctx: ScriptContext) {
+    val r = ctx.saves.data["result"] as? Map<*, *>
+    fun v(key: String) = r?.get(key)?.toString() ?: "-"
+    text(ctx, "ResultTime")?.args = listOf(v("time"))
+    text(ctx, "ResultPosition")?.args = listOf(v("position"), v("racers"))
+    val seconds = (r?.get("penaltySeconds") as? Number)?.let { Math.round(it.toFloat()).toString() } ?: "0"
+    text(ctx, "ResultPenalties")?.args = listOf(v("penalties"), seconds)
+    val medal = r?.get("medal")?.toString() ?: "none"
+    text(ctx, "ResultMedal")?.let {
+        it.key = "results.medal_$medal"
+        it.color = medalColors[medal] ?: medalColors.getValue("none")
+    }
+    text(ctx, "CountdownText")?.visible = false
+    text(ctx, "MessageText")?.visible = false
+    ui(ctx, "ResultsPanel")?.visible = true
+    ui(ctx, "RetryButton")?.focus()
+    ctx.log.info("Hud: results ${v("time")} position ${v("position")} of ${v("racers")}, medal $medal")
+}
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 
 fun show(ctx: ScriptContext, name: String, key: String, args: List<String>) {
@@ -22,6 +54,10 @@ fun show(ctx: ScriptContext, name: String, key: String, args: List<String>) {
 
 onCreate { ctx ->
     val player = ctx.properties["player"] ?: "Player"
+    doubles = ctx.saves.data["mode"] == "doubles"
+    ui(ctx, "RolesText")?.visible = doubles
+    ui(ctx, "ResultsPanel")?.visible = false
+    text(ctx, "ResultUnlock")?.visible = false
     text(ctx, "CountdownText")?.visible = false
     text(ctx, "MessageText")?.visible = false
     show(ctx, "SnowballText", "hud.snowballs", listOf("3"))
@@ -63,6 +99,25 @@ onCreate { ctx ->
         messageHide = 0f
         resultsIn = prop(ctx, "resultsDelay", 3f)
     }
+    ctx.events.on("progress.updated") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        val id = map["unlocked"]?.toString() ?: ""
+        val t = text(ctx, "ResultUnlock") ?: return@on
+        if (id.isNotEmpty()) {
+            t.key = "results.unlocked"
+            t.args = listOf(mountainNames[id] ?: id)
+            t.visible = true
+        } else if (map["best"] == true) {
+            t.key = "results.best"
+            t.visible = true
+        }
+    }
+    ctx.events.on("ui.clicked") { click ->
+        when ((click as ScriptUiClick).entity.name) {
+            "RetryButton" -> ctx.scene.restart()
+            "MenuButton" -> ctx.scene.load(ctx.properties["titleScene"] ?: "Title")
+        }
+    }
 }
 
 onUpdate { ctx, dt ->
@@ -76,9 +131,16 @@ onUpdate { ctx, dt ->
     }
     if (resultsIn > 0f) {
         resultsIn -= dt
-        if (resultsIn <= 0f) {
-            val scene = ctx.properties["resultsScene"] ?: "Results"
-            if (!ctx.scene.load(scene)) ctx.log.warn("Hud: cannot open scene $scene")
+        if (resultsIn <= 0f) showResults(ctx)
+    }
+    // Doubles: a player whose gamepad is unplugged gets a warning until it is back (their input is neutral).
+    if (doubles) {
+        val lost = (0..1).firstOrNull { !ctx.input.player(it).isConnected } ?: -1
+        if (lost != padLost) {
+            padLost = lost
+            if (lost >= 0) show(ctx, "MessageText", "hud.pad_lost", listOf((lost + 1).toString()))
+            else text(ctx, "MessageText")?.visible = false
+            messageHide = if (lost >= 0) 0f else messageHide
         }
     }
 }

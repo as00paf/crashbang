@@ -3,7 +3,10 @@
 // Doubles (ctx.saves.data["mode"] == "doubles", player GT only): player 1's gamepad pilots (steer, tuck, brake, jump,
 // reset) and player 2's gamepad is the gunner (throw); the keyboard is for single player only.
 // Kick (cb.kick) and tackle (cb.tackle) are the gunner's in doubles; Brawl.kts settles who they hit.
-// Events in: race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower),
+// Ice: on a slab named Ice (a raycast down every 0.1 s) the runners grip `iceGrip` times less and turn slower.
+// Falling: airborne longer than `fallAir` seconds (off the run, into a gap) puts the GT back at the last gate.
+// Pacing (tutorial, AI only): on gt.pace the GT rides at an offset (dx, dz m) from a target racer, matching its speed.
+// Events in: gt.pace (Map racer/target/dx/dz), avalanche.caught (racer name), race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower),
 //   gt.kicked (Map target/attacker), gt.knock (Map target/by).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
@@ -28,6 +31,9 @@
 // @param aiLookAhead: Float = 24.0
 // @param aiDodge: Float = 5.0
 // @param aiKickEvery: Float = 0.5
+// @param iceGrip: Float = 0.25
+// @param iceTurn: Float = 0.6
+// @param fallAir: Float = 2.5
 
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -55,6 +61,11 @@ var dodge = 0f              // AI: sideways offset (m, + = right of the heading)
 var dodgeTime = 0f
 var probeIn = 0f
 var aiKickIn = 1f
+var onIce = false
+var pace: ScriptEntity? = null
+var paceDx = 0f
+var paceDz = 0f
+var iceProbeIn = 0f
 
 fun underObstacles(e: ScriptEntity): Boolean {
     var p: ScriptEntity? = e
@@ -133,6 +144,17 @@ onCreate { ctx ->
         wobbleTime = 1.6f
         if (!isAi(ctx)) ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.shake(0.25f)
     }
+    ctx.events.on("gt.pace") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        if (map["racer"] != ctx.entity.name) return@on
+        val t = map["target"]?.toString() ?: ""
+        pace = if (t.isEmpty()) null else ctx.scene.find(t)
+        paceDx = (map["dx"] as? Number)?.toFloat() ?: 0f
+        paceDz = (map["dz"] as? Number)?.toFloat() ?: 0f
+    }
+    ctx.events.on("avalanche.caught") { n ->
+        if (n == ctx.entity.name && spinTime <= 0f && racing && !finished) knockPending = true
+    }
     // Thrown off by a tackle or a steal (applied at the next physics step).
     ctx.events.on("gt.knock") { m ->
         val map = m as? Map<*, *> ?: return@on
@@ -208,6 +230,11 @@ onFixedUpdate { ctx, dt ->
                 target = Vector3f(g.x + (n.x - g.x) * t, g.y, g.z + (n.z - g.z) * t)
             }
         }
+        pace?.let { pt ->
+            val pp = pt.transform.position
+            val side = if (pp.x > 0f) -paceDx else paceDx
+            target = Vector3f(pp.x + side, pp.y, pp.z + paceDz - 12f)
+        }
         aiDecisionIn -= dt
         if (aiDecisionIn <= 0f) {
             aiDecisionIn = ctx.random.range(1f, 3f)
@@ -276,6 +303,23 @@ onFixedUpdate { ctx, dt ->
     }
     if (finished) { steer = 0f; tuck = false; brake = true; jump = false }
 
+    // Fell off the run (a gap, over a wall): back at the last gate, as a knock-off.
+    if (airTime > prop(ctx, "fallAir", 2.5f) && !finished) {
+        airTime = 0f
+        ctx.log.info("GT ${ctx.entity.name} fell off the run")
+        resetToCheckpoint(ctx, body)
+        ctx.events.emit("gt.knocked_off", ctx.entity.name)
+        ctx.events.emit("gt.reset", ctx.entity.name)
+        return@onFixedUpdate
+    }
+    iceProbeIn -= dt
+    if (iceProbeIn <= 0f) {
+        iceProbeIn = 0.1f
+        val pos = ctx.entity.transform.position
+        val hit = ctx.physics.raycastHit(Vector3f(pos.x, pos.y + 0.2f, pos.z), Vector3f(pos.x, pos.y - 2f, pos.z))
+        onIce = hit?.entity?.name == "Ice"
+    }
+
     if (reset) {
         resetToCheckpoint(ctx, body)
         ctx.events.emit("gt.reset", ctx.entity.name)
@@ -326,7 +370,8 @@ onFixedUpdate { ctx, dt ->
     else {
         // Arcade turn assist: the yaw rate follows the steering (steer +1 turns toward +X when facing -Z,
         // a negative yaw rate), weaker at walking pace.
-        val want = -car.steering * prop(ctx, "turnRate", 1.3f) * clamp(speed / 6f, 0f, 1f)
+        val turn = prop(ctx, "turnRate", 1.3f) * if (onIce) prop(ctx, "iceTurn", 0.6f) else 1f
+        val want = -car.steering * turn * clamp(speed / 6f, 0f, 1f)
         val yaw = w.y + (want - w.y) * clamp(6f * dt, 0f, 1f)
         body.angularVelocity = Vector3f(w.x, clamp(yaw, -maxYaw, maxYaw), w.z)
     }
@@ -341,7 +386,8 @@ onFixedUpdate { ctx, dt ->
             val along = vx * fx + vz * fz
             val latX = vx - fx * along
             val latZ = vz - fz * along
-            val g = clamp(prop(ctx, "runnerGrip", 3f) * dt, 0f, 1f)
+            val grip = prop(ctx, "runnerGrip", 3f) * if (onIce) prop(ctx, "iceGrip", 0.25f) else 1f
+            val g = clamp(grip * dt, 0f, 1f)
             // The sideways part is turned into speed along the heading (sign of the current motion), not lost.
             val latLen = sqrt(latX * latX + latZ * latZ)
             val dir = if (along >= 0f) 1f else -1f
@@ -350,6 +396,19 @@ onFixedUpdate { ctx, dt ->
             vx += fx * dir * latLen * g * 0.7f
             vz += fz * dir * latLen * g * 0.7f
         }
+    }
+    // Pacing: head for the spot at (dx, dz) from the target, at the target's speed (no faster than it + 8 m/s).
+    val pt = pace
+    if (pt != null && isAi(ctx) && !finished) {
+        val pp = pt.transform.position
+        val pv = pt.getComponent(ScriptRigidBody::class)?.linearVelocity ?: Vector3f()
+        val side = if (pp.x > 0f) -paceDx else paceDx          // the side nearer the middle of the run
+        val pos = ctx.entity.transform.position
+        val wx = pv.x + clamp((pp.x + side - pos.x) * 1.5f, -8f, 8f)
+        val wz = pv.z + clamp((pp.z + paceDz - pos.z) * 1.5f, -8f, 8f)
+        val b = clamp(4f * dt, 0f, 1f)
+        vx += (wx - vx) * b
+        vz += (wz - vz) * b
     }
     if (jump && grounded) {
         body.linearVelocity = Vector3f(vx, max(v.y, 0f) + prop(ctx, "hopSpeed", 4.5f), vz)

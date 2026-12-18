@@ -20,7 +20,8 @@ val medalColors = mapOf(
     "silver" to Vector4f(0.75f, 0.8f, 0.85f, 1f),
     "bronze" to Vector4f(0.85f, 0.55f, 0.3f, 1f),
     "none" to Vector4f(1f, 1f, 1f, 0.7f))
-val mountainNames = mapOf("bluebird" to "Bluebird Bowl", "greyrock" to "Greyrock Gulch")
+val mountainNames = mapOf("bluebird" to "Bluebird Bowl", "greyrock" to "Greyrock Gulch",
+    "yellowpine" to "Yellowpine Pass", "frostbite" to "Frostbite Falls", "crashbang" to "Mount CrashBang")
 
 fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)

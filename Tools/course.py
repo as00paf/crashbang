@@ -57,7 +57,94 @@ COURSES = {
         "LOGS": [(-8, 120, 2.6), (10, 25, 2.4), (-7, -20, 2.4), (7, -130, 2.4)],
         "MEDALS": {"gold": 36.0, "silver": 42.0, "bronze": 50.0},
     },
+    # CB-3 milestone 2. Bunny Hill (tutorial): gentle, wide, one slow dummy GT to practise on (Tutorial.kts).
+    "bunny": {
+        "SCENE": "BunnyHill", "MOUNTAIN": "bunny", "NEXT": "bluebird",
+        "HALF_WIDTH": 30.0, "START_Z": 300.0,
+        "SEGMENTS": [(40, 6), (80, 7), (80, 8), (80, 6), (80, 9), (80, 7), (80, 8), (80, 6), (60, 3)],
+        "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 10.5,
+        # Gate 1 teaches steering (far right), gate 2 brings the player back to the middle.
+        "GATES": [(9, 210), (0, 150)],
+        "FINISH_Z": -320.0,
+        "KICKERS": [(-6, 60, 4.0, 3.5, 14)],
+        "POWDER": [(-6, 175)],
+        "TREES": [(-27, 270), (27, 240), (-27, 120), (27, 20), (-27, -80), (27, -200)],
+        "ROCKS": [], "CRATES": [], "BARRELS": [], "LOGS": [],
+        "MEDALS": {"gold": 0.0, "silver": 0.0, "bronze": 0.0},     # the tutorial gives no medal (no free stars)
+        "RACERS": ["Racer_1"],
+        # The dummy: a slow AI GT that starts ahead and never throws or kicks.
+        "AI_PROPS": {"drag": "0.03", "tuckDrag": "0.03", "aiThrowMin": "999", "aiThrowMax": "999",
+                     "aiNoise": "0.0"},
+        "GRID": {"Player": (0.0, 0.0), "Racer_1": (-4.0, -60.0)},
+        "TUTORIAL": True,
+    },
+    # Yellowpine Pass (mountain 3: kicks and tackles, shortcuts): a wide forest run split in two lanes by tree
+    # islands (no gate inside a split: pick a lane; the left lane of the second split has a kicker).
+    "yellowpine": {
+        "SCENE": "Yellowpine", "MOUNTAIN": "yellowpine", "NEXT": "frostbite",
+        "HALF_WIDTH": 22.0, "START_Z": 300.0,
+        "SEGMENTS": [(40, 4), (70, 13), (60, 16), (50, 12), (40, 22), (70, 12), (60, 15), (50, 11), (40, 20),
+                     (60, 10), (60, 3)],
+        "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 9.0,
+        "GATES": [(7, 245), (-7, 215), (0, 120), (8, 75), (-8, 35), (0, -105), (-8, -145), (6, -185)],
+        "FINISH_Z": -240.0,
+        "KICKERS": [(-11, 0, 3.0, 3.5, 16), (8, 100, 3.0, 3.0, 15)],
+        "POWDER": [(12, 140), (-12, -125)],
+        "TREES": [(-19, 280), (19, 265), (-18, 230), (18, 100), (-19, 60), (19, 10), (-19, -90), (18, -160),
+                  (-17, -200), (19, -215)],
+        # Tree islands: (x, z top, z bottom): a row of pines down the middle every 7 m.
+        "ISLANDS": [(0, 200, 140), (1, 20, -70)],
+        "ROCKS": [(-14, 180, 1.2), (14, 50, 1.3), (12, -20, 1.1), (-6, -165, 1.2)],
+        "CRATES": [(15, 225)], "BARRELS": [(-15, 90)], "LOGS": [(-6, -130, 2.4)],
+        "MEDALS": {"gold": 34.0, "silver": 40.0, "bronze": 48.0},
+    },
+    # Frostbite Falls (mountain 4: ice, jumps over gaps): frozen waterfalls (steep ice), a gap to clear off a
+    # full-width kicker, and an ice lake before the finish.
+    "frostbite": {
+        "SCENE": "Frostbite", "MOUNTAIN": "frostbite", "NEXT": "crashbang",
+        "HALF_WIDTH": 20.0, "START_Z": 300.0,
+        "SEGMENTS": [(40, 4), (60, 12), (50, 15), (35, 30), (50, 10), (30, 14), (14, 25), (50, 12), (40, 28),
+                     (60, 8), (70, 3)],
+        "ICE": [3, 4, 8, 9], "GAPS": [6],
+        "WALL": "rock", "WALL_HALF_H": 1.4, "PRESET": "FOGGY", "TIME": 13.0,
+        "GATES": [(6, 240), (-6, 200), (0, 160), (5, 95), (0, 60), (-6, 10), (6, -40), (-5, -80), (0, -120)],
+        "FINISH_Z": -150.0,
+        # The gap kicker spans the whole run, its lip at the end of segment 5 (z 44.5).
+        "KICKERS": [(0, 52, 20.0, 3.6, 16), (-8, 140, 3.0, 3.0, 15)],
+        "POWDER": [(-10, 180), (10, -15)],
+        "TREES": [(-17, 280), (17, 260), (-17, 220), (17, 120), (-17, 0), (17, -60), (-17, -140)],
+        "ROCKS": [(10, 215, 1.2), (-10, 130, 1.1), (8, -5, 1.2), (-12, -100, 1.3)],
+        "CRATES": [], "BARRELS": [], "LOGS": [(9, 175, 2.2)],
+        "MEDALS": {"gold": 30.0, "silver": 36.0, "bronze": 44.0},
+    },
+    # Mount CrashBang (mountain 5: everything): a steep night race under floodlights, ice, a tree island, log
+    # piles, and an avalanche chasing the pack (Avalanche.kts).
+    "crashbang": {
+        "SCENE": "CrashBang", "MOUNTAIN": "crashbang", "NEXT": "",
+        "HALF_WIDTH": 24.0, "START_Z": 300.0,
+        "SEGMENTS": [(40, 5), (60, 15), (50, 20), (35, 30), (60, 14), (50, 18), (40, 26), (60, 14), (50, 20),
+                     (60, 12), (40, 8), (60, 3)],
+        "ICE": [6],
+        "WALL": "rock", "WALL_HALF_H": 1.6, "PRESET": "NO_FOG", "TIME": 21.5,
+        "GATES": [(8, 245), (-8, 205), (6, 165), (-6, 130), (8, 90), (0, 45), (-8, -5), (8, -60), (-6, -100),
+                  (0, -150), (6, -185)],
+        "FINISH_Z": -235.0,
+        "KICKERS": [(9, 110, 3.0, 3.5, 16), (-9, -30, 3.0, 3.5, 17), (0, -205, 6.0, 5.0, 18)],
+        "POWDER": [(-12, 180), (12, 60), (-12, -120)],
+        "TREES": [(-21, 280), (21, 255), (-21, 215), (21, 150), (-21, 70), (21, 20), (-21, -40), (21, -130)],
+        "ISLANDS": [(0, 35, -25)],
+        "ROCKS": [(-14, 230, 1.3), (14, 185, 1.4), (-4, 150, 1.0), (16, 110, 1.2), (-15, 95, 1.3), (12, -20, 1.2),
+                  (-13, -80, 1.4), (14, -110, 1.3), (-8, -170, 1.1)],
+        "CRATES": [(-17, 170)], "BARRELS": [(17, -165)], "LOGS": [(-9, 60, 2.4), (9, -130, 2.4)],
+        "MEDALS": {"gold": 36.0, "silver": 42.0, "bronze": 50.0},
+        "NIGHT": True,
+        "AVALANCHE": {"delay": "6.0", "startSpeed": "10.0", "maxSpeed": "21.0", "accel": "0.5"},
+    },
 }
+
+# Optional course keys and their defaults (use() resets them for each course).
+DEFAULTS = {"ICE": [], "GAPS": [], "ISLANDS": [], "NIGHT": False, "AVALANCHE": None,
+            "RACERS": ["Racer_1", "Racer_2", "Racer_3"], "AI_PROPS": {}, "GRID": None, "TUTORIAL": False}
 
 
 def _profile():
@@ -74,6 +161,7 @@ def _profile():
 def use(course):
     """Makes `course` (a COURSES key) the current one: its values become this module's globals."""
     g = globals()
+    g.update(DEFAULTS)
     g.update(COURSES[course])
     g["PROFILE"] = _profile()
     g["END_Z"] = g["PROFILE"][-1][0]
@@ -165,8 +253,14 @@ FENCE = "Assets/Materials/fence_blue.skmat"
 SNOW_SIDE = "Assets/Materials/snow_side.skmat"
 
 
+ICE_MAT = "Assets/Materials/ice.skmat"
+ICE_FRICTION = 0.015
+
+
 def mountain(b):
     material(b, SNOW, "Snow", [0.93, 0.96, 1.0, 1.0], roughness=0.85, surface="snow")
+    if ICE:
+        material(b, ICE_MAT, "Ice", [0.62, 0.82, 0.95, 1.0], roughness=0.15, surface="ice")
     material(b, SNOW_SIDE, "Snow side", [0.80, 0.85, 0.92, 1.0], roughness=0.9, surface="snow")
     material(b, FENCE, "Fence blue", [0.18, 0.44, 0.85, 1.0], roughness=0.6, surface="wood")
     b.op("entity.create", name="Course")
@@ -177,8 +271,14 @@ def mountain(b):
         # Each slab runs 1 m past its downhill end, buried under the next one (no gap, no step uphill).
         half_len = (length + 1) / 2
         parent = f"Course/{seg}"
-        p = prim(b, "CUBE", "Floor", v(HALF_WIDTH, 1, half_len), parent=parent, pos=v(0, -1, -0.5), mat=SNOW)
-        b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+        if i in GAPS:           # a gap to jump: no slab, no walls, nothing under it (a racer who falls is reset)
+            continue
+        ice = i in ICE
+        floor = "Ice" if ice else "Floor"           # GtController grips less on a slab named Ice
+        p = prim(b, "CUBE", floor, v(HALF_WIDTH, 1, half_len), parent=parent, pos=v(0, -1, -0.5),
+                 mat=ICE_MAT if ice else SNOW)
+        b.op("component.set", entity=p, component="RigidBody3D",
+             fields={"friction": ICE_FRICTION if ice else SLAB_FRICTION})
         wall = FENCE if WALL == "fence" else ROCK
         thick = 0.25 if WALL == "fence" else 1.2
         for side, x in (("FenceL", -HALF_WIDTH - thick), ("FenceR", HALF_WIDTH + thick)):
@@ -197,7 +297,10 @@ def mountain(b):
          fields={"sizeMetres": 1024, "sampleSpacing": 4, "layers": [layer] * 4})
     b.op("environment.applyPreset", preset=PRESET)
     b.op("environment.set", property="timeOfDay", value=TIME)
-    b.op("environment.set", property="sunIntensity", value=1.2)
+    b.op("environment.set", property="sunIntensity", value=0.25 if NIGHT else 1.2)
+    if NIGHT:
+        b.op("environment.set", property="ambientLight", value=[0.25, 0.3, 0.5])
+        b.op("environment.set", property="ambientIntensity", value=0.35)
 
 
 GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0],
@@ -226,6 +329,8 @@ def gt(b, name, ai):
     mat = f"Assets/Materials/gt_{name.lower()}.skmat"
     material(b, mat, f"GT {name}", color, roughness=0.4)
     x, z = GRID_X[name], GRID_Z
+    if GRID and name in GRID:
+        x, z = GRID[name][0], GRID_Z + GRID[name][1]
     b.op("entity.create", name=name, position=v(x, surface_y(z) + 0.7, z))
     b.op("entity.transform", entity=name, rotation=v(0, 180, 0))
     b.op("component.add", entity=name, type="BoxCollider3D")
@@ -246,7 +351,10 @@ def gt(b, name, ai):
                                   {"leftWheel": 2, "rightWheel": 3, "stiffness": 300.0}]})
     b.op("component.add", entity=name, type="ScriptComponent")
     b.op("script.setPath", entity=name, path="Assets/Scripts/GtController.kts")
-    b.op("script.editProperties", entity=name, properties={"ai": "true" if ai else "false"})
+    props = {"ai": "true" if ai else "false"}
+    if ai:
+        props.update(AI_PROPS)
+    b.op("script.editProperties", entity=name, properties=props)
     gt_parts(b, name, mat)
 
 def gt_parts(b, name, mat):
@@ -447,6 +555,20 @@ def content(b):
         crown = prim(b, "CUBE", "Crown", "0.5,0.5,0.5", parent=path, pos=v(0, 0.5, 0), collider=False, body="NONE")
         b.op("material.setModel", entity=crown, model="Assets/Models/Foliage/tree_pine_lod0.glb")
         b.op("entity.transform", entity=crown, scale="1.6,1.6,1.6")
+    n = len(TREES)
+    for ix, z_top, z_bottom in ISLANDS:          # tree islands: a row of pines splitting the run in two lanes
+        z = z_top
+        while z >= z_bottom:
+            n += 1
+            name = f"Tree_{n:02d}"
+            b.op("entity.create", name=name, parent="Obstacles", position=v(ix, surface_y(z), z))
+            path = f"Obstacles/{name}"
+            prim(b, "CYLINDER", "Trunk", "0.35,1.6,0.35", parent=path, pos=v(0, 1.6, 0), mat=TRUNK)
+            crown = prim(b, "CUBE", "Crown", "0.5,0.5,0.5", parent=path, pos=v(0, 0.5, 0), collider=False,
+                         body="NONE")
+            b.op("material.setModel", entity=crown, model="Assets/Models/Foliage/tree_pine_lod0.glb")
+            b.op("entity.transform", entity=crown, scale="1.6,1.6,1.6")
+            z -= 7.0
     for i, (x, z, r) in enumerate(ROCKS, start=1):
         prim(b, "SPHERE", f"Rock_{i}", v(r * 1.3, r * 0.8, r), parent="Obstacles", pos=v(x, surface_y(z) + r * 0.2, z),
              rot=v(0, i * 37 % 180, 0), mat=ROCK)
@@ -472,18 +594,11 @@ SNOWBALLS = 12
 
 
 def snowballs(b, racers="Player,Racer_1,Racer_2,Racer_3"):
-    """The snowball pool, its manager script and the hidden shelf the unused balls rest on."""
-    material(b, SNOWBALL_MAT, "Snowball", [1.0, 1.0, 1.0, 1.0], roughness=0.9, surface="snow")
+    """The snowball manager (CB-3: each throw spawns its ball; no pool)."""
     b.op("entity.create", name="Snowballs")
     b.op("component.add", entity="Snowballs", type="ScriptComponent")
     b.op("script.setPath", entity="Snowballs", path="Assets/Scripts/Snowballs.kts")
     b.op("script.editProperties", entity="Snowballs", properties={"racers": racers})
-    prim(b, "CUBE", "Shelf", "12,0.5,2", parent="Snowballs", pos=v(306, -40, 0))
-    for i in range(1, SNOWBALLS + 1):
-        path = prim(b, "SPHERE", f"Snowball_{i:02d}", "0.2,0.2,0.2", parent="Snowballs",
-                    pos=v(300 + i * 1.2, -39, 0), body="DYNAMIC", mat=SNOWBALL_MAT)
-        b.op("component.set", entity=path, component="RigidBody3D",
-             fields={"mass": 0.3, "useCCD": True, "gravityScale": 0.6, "restitution": 0.1, "friction": 0.5})
 
 
 def runners(b):
@@ -499,8 +614,12 @@ def managers(b):
     b.op("entity.create", name="RaceManager")
     b.op("component.add", entity="RaceManager", type="ScriptComponent")
     b.op("script.setPath", entity="RaceManager", path="Assets/Scripts/RaceManager.kts")
-    if MEDALS:
-        b.op("script.editProperties", entity="RaceManager", properties={k: str(v_) for k, v_ in MEDALS.items()})
+    props = {k: str(v_) for k, v_ in (MEDALS or {}).items()}
+    racers = ",".join(["Player"] + RACERS)
+    if racers != "Player,Racer_1,Racer_2,Racer_3":
+        props["racers"] = racers
+    if props:
+        b.op("script.editProperties", entity="RaceManager", properties=props)
     b.op("entity.create", name="Progress")
     b.op("component.add", entity="Progress", type="ScriptComponent")
     b.op("script.setPath", entity="Progress", path="Assets/Scripts/Progress.kts")
@@ -515,6 +634,34 @@ def brawl(b, racers="Player,Racer_1,Racer_2,Racer_3"):
     b.op("script.editProperties", entity="Brawl", properties={"racers": racers})
 
 
+def floodlights(b):
+    """Night races: a point light high over each gate, the start and the finish."""
+    names = ["Start"] + [f"Gate_{i}" for i in range(1, len(GATES) + 1)] + ["Finish"]
+    for name in names:
+        light = f"Light_{name}"
+        b.op("entity.createLight", type="POINT", name=light)
+        b.op("entity.reparent", entity=light, parent=f"Gates/{name}")
+        b.op("entity.transform", entity=f"Gates/{name}/{light}", position=v(0, 9, 0))
+
+
+def avalanche(b):
+    """Mount CrashBang's avalanche: a wall of snow across the run above the start (Avalanche.kts moves it)."""
+    depth = 8.0
+    z = START_Z + depth + 6
+    b.op("entity.create", name="Avalanche", position=v(0, surface_y(z), z))
+    prim(b, "CUBE", "Wall", v(HALF_WIDTH + 1, 7, depth), parent="Avalanche", pos=v(0, 5, 0), mat=SNOW_SIDE,
+         collider=False, body="NONE")
+    prim(b, "SPHERE", "Cloud", v(HALF_WIDTH + 4, 6, depth + 2), parent="Avalanche", pos=v(0, 10, 2), mat=SNOW,
+         collider=False, body="NONE")
+    b.op("component.add", entity="Avalanche", type="ScriptComponent")
+    b.op("script.setPath", entity="Avalanche", path="Assets/Scripts/Avalanche.kts")
+    profile = ";".join(f"{zz:.1f}:{yy:.2f}" for zz, yy in PROFILE)
+    props = {"profile": profile, "depth": str(depth), "stopZ": str(FINISH_Z),
+             "racers": ",".join(["Player"] + RACERS)}
+    props.update(AVALANCHE)
+    b.op("script.editProperties", entity="Avalanche", properties=props)
+
+
 def whole_scene(b):
     """A new race scene for the current course: everything but the HUD (Tools/ui.py hud <out> <scene>)."""
     b.op("scene.create", name=SCENE)
@@ -522,14 +669,24 @@ def whole_scene(b):
     player(b)
     looks(b)
     content(b)
-    snowballs(b)
+    snowballs(b, racers=",".join(["Player"] + RACERS))
     ai_racers(b)
     managers(b)
-    brawl(b)
+    racers = ",".join(["Player"] + RACERS)
+    brawl(b, racers=racers)
+    if TUTORIAL:          # the dummy never kicks back
+        b.op("script.editProperties", entity="Brawl", properties={"racers": racers, "aiKickChance": "0"})
+        b.op("entity.create", name="Tutorial")
+        b.op("component.add", entity="Tutorial", type="ScriptComponent")
+        b.op("script.setPath", entity="Tutorial", path="Assets/Scripts/Tutorial.kts")
+    if NIGHT:
+        floodlights(b)
+    if AVALANCHE:
+        avalanche(b)
 
 
 def ai_racers(b):
-    for name in ("Racer_1", "Racer_2", "Racer_3"):
+    for name in RACERS:
         gt(b, name, ai=True)
 
 

@@ -126,6 +126,16 @@ def pause(u):
         u.op("entity.reparent", entity=f"PauseMenu/{n}", parent="PauseMenu/Panel")
 
 
+def tutorial(u):
+    """Bunny Hill: the lesson prompt (top centre, under the roles line) and the lesson count (Tutorial.kts)."""
+    for name, key, rect, size in (
+            ("TutorialText", "tut.steer", corner(0.5, 0, 0, 160, 1500, 120), 44),
+            ("StepText", "tut.step", corner(0.5, 0, 0, 110, 600, 50), 32)):
+        path = u.text(name, key, rect, size=size, color=YELLOW if name == "StepText" else WHITE, align=0.5,
+                      args=["1", "8"] if name == "StepText" else None)
+        u.op("component.set", entity=path, component="UIElementComponent", fields={"visible": False})
+
+
 def roles(u):
     """Doubles: who does what, top centre (Hud.kts shows it in doubles only)."""
     path = u.text("RolesText", "hud.roles", corner(0.5, 0, 0, 30, 1000, 50), size=34, color=YELLOW, align=0.5)
@@ -196,10 +206,10 @@ def garage(u):
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
-    default = {"pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
+    default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
                "garage": "Garage"}[section]
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
+    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

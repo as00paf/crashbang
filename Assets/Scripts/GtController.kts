@@ -1,6 +1,8 @@
 // A GT snow racer: gravity drives it, the rider steers, tucks, brakes, hops and throws snowballs.
 // The same script drives the player (ai = false, input actions) and the AI racers (ai = true, gate line).
 // Events in: race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower).
+// Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
+//   bumps with other GTs, the fences, the snow and the kickers do not.
 // Events out: snowball.throw (Map thrower), gt.knocked_off, gt.reset, gt.reset_manual, gt.big_jump (racer name).
 // @param ai: Bool = false
 // @param drag: Float = 0.0042
@@ -8,8 +10,7 @@
 // @param brakeDrag: Float = 0.012
 // @param steerAtSpeed: Float = 0.7
 // @param hopSpeed: Float = 4.5
-// @param knockDecel: Float = 9.0
-// @param racers: String = Player,Racer_1,Racer_2,Racer_3
+// @param knockImpulse: Float = 900.0
 // @param bigJumpAir: Float = 0.8
 // @param startPush: Float = 7.0
 // @param runnerGrip: Float = 3.0
@@ -28,7 +29,6 @@ import kotlin.math.sqrt
 
 var racing = false
 var finished = false
-var lastSpeed = 0f
 var spinTime = 0f          // > 0 while knocked off (spinning out)
 var wobbleTime = 0f        // > 0 while wobbling after a snowball hit
 val hitTimes = ArrayList<Float>()
@@ -38,11 +38,20 @@ var aiTuck = false
 var aiDecisionIn = 0f
 var aiOffset = 0f
 var gates = ArrayList<ScriptEntity>()
-val others = ArrayList<ScriptEntity>()
 var nextGate = 0
 var airTime = 0f
 var pushOff = false
 var debugIn = 0f
+var knockPending = false
+
+fun underObstacles(e: ScriptEntity): Boolean {
+    var p: ScriptEntity? = e
+    while (p != null) {
+        if (p.name == "Obstacles") return true
+        p = p.parent
+    }
+    return false
+}
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun isAi(ctx: ScriptContext) = ctx.properties["ai"] == "true"
@@ -63,10 +72,6 @@ onCreate { ctx ->
         gates.add(g); i++
     }
     ctx.scene.find("Finish")?.let { gates.add(it) }
-    for (n in (ctx.properties["racers"] ?: "Player,Racer_1,Racer_2,Racer_3").split(",")) {
-        val e = ctx.scene.find(n.trim())
-        if (e != null && e.name != ctx.entity.name) others.add(e)
-    }
     aiThrowIn = ctx.random.range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
     // Without a race manager (a test scene), race at once.
     if (ctx.scene.find("RaceManager") == null) racing = true
@@ -101,6 +106,16 @@ onCreate { ctx ->
     }
 }
 
+// An obstacle hit hard enough knocks the rider off (applied at the next physics step).
+onCollisionEnter { ctx, hit ->
+    if (!racing || finished || spinTime > 0f || !underObstacles(hit.other)) return@onCollisionEnter
+    if (ctx.properties["debug"] == "true") ctx.log.info("GT ${ctx.entity.name} hit ${hit.other.name} impulse %.0f".format(hit.impulse))
+    if (hit.impulse > prop(ctx, "knockImpulse", 900f)) {
+        knockPending = true
+        ctx.log.info("GT ${ctx.entity.name} knocked off by ${hit.other.name} (impulse %.0f)".format(hit.impulse))
+    }
+}
+
 onFixedUpdate { ctx, dt ->
     val body = ctx.entity.getComponent(ScriptRigidBody::class) ?: return@onFixedUpdate
     val car = ctx.entity.getComponent(ScriptVehicle::class) ?: return@onFixedUpdate
@@ -112,7 +127,6 @@ onFixedUpdate { ctx, dt ->
         car.brake = 1f
         car.steering = 0f
         body.linearVelocity = Vector3f(0f, min(v.y, 0f), 0f)
-        lastSpeed = 0f
         return@onFixedUpdate
     }
 
@@ -126,29 +140,19 @@ onFixedUpdate { ctx, dt ->
             resetToCheckpoint(ctx, body)
             ctx.events.emit("gt.reset", ctx.entity.name)
         }
-        lastSpeed = 0f
         return@onFixedUpdate
     }
-    // Hitting an obstacle at speed knocks the rider off.
-    // (Scripts get no collision callbacks: a bump with another GT, which is close by, is not a knock-off.)
-    val me = ctx.entity.transform.position
-    val bumped = others.any {
-        val q = it.transform.position
-        (q.x - me.x) * (q.x - me.x) + (q.z - me.z) * (q.z - me.z) < 3.5f * 3.5f
-    }
-    if (!bumped && lastSpeed - speed > prop(ctx, "knockDecel", 9f) && lastSpeed > 10f) {
+    if (knockPending) {
+        knockPending = false
         spinTime = 2f
         ctx.events.emit("gt.knocked_off", ctx.entity.name)
-        lastSpeed = 0f
         return@onFixedUpdate
     }
-    lastSpeed = speed
     if (pushOff) {                          // GO: the rider pushes off the start line
         pushOff = false
         val f = car.forward
         val push = prop(ctx, "startPush", 7f)
         body.linearVelocity = Vector3f(f.x * push, v.y, f.z * push)
-        lastSpeed = push
         return@onFixedUpdate
     }
 

@@ -112,6 +112,7 @@ def prim(b, kind, name, half, parent=None, pos=None, rot=None, body=None, mat=No
 
 
 SNOW = "Assets/Materials/snow.skmat"
+SLAB_FRICTION = 0.03        # snow slabs and kickers: what the runner wheels slide on (CB-3)
 FENCE = "Assets/Materials/fence_blue.skmat"
 SNOW_SIDE = "Assets/Materials/snow_side.skmat"
 
@@ -129,7 +130,7 @@ def mountain(b):
         half_len = (length + 1) / 2
         parent = f"Course/{seg}"
         p = prim(b, "CUBE", "Floor", v(HALF_WIDTH, 1, half_len), parent=parent, pos=v(0, -1, -0.5), mat=SNOW)
-        b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": 0.15})
+        b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
         for side, x in (("FenceL", -HALF_WIDTH - 0.25), ("FenceR", HALF_WIDTH + 0.25)):
             prim(b, "CUBE", side, v(0.25, 0.75, half_len), parent=parent, pos=v(x, 0.75, -0.5), mat=FENCE)
         # The mountain under the run: a wide snow block down to the valley (looks only, no collider).
@@ -154,12 +155,17 @@ GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0
 GRID_X = {"Player": 3.0, "Racer_1": -3.0, "Racer_2": 9.0, "Racer_3": -9.0}
 
 
+LAT = 12.0                 # runner grip: lateralFriction x the slab friction (0.03)
+
+
 def wheel(x, y, z, steer):
-    lat = [{"x": 0.0, "y": 0.0}, {"x": 3.0, "y": 0.9}, {"x": 20.0, "y": 0.6}]
+    """A sled runner (PHY-72 runner wheel): never spins, slides along its length with the ground's friction."""
+    lat = [{"x": 0.0, "y": 0.0}, {"x": 3.0, "y": LAT * 0.9}, {"x": 20.0, "y": LAT * 0.6}]
     lon = [{"x": 0.0, "y": 0.0}, {"x": 0.06, "y": 0.5}, {"x": 0.2, "y": 0.4}]
-    return {"offset": {"x": x, "y": y, "z": z}, "radius": 0.18, "steerable": steer, "driven": not steer,
+    return {"offset": {"x": x, "y": y - 0.15, "z": z}, "radius": 0.1, "steerable": steer, "driven": not steer,
+            "runner": True,
             "width": 0.1, "inertia": 0.2, "angularDamping": 0.02, "maxBrakeTorque": 120.0,
-            "maxHandBrakeTorque": 0.0, "suspensionMinLength": 0.1, "suspensionMaxLength": 0.3,
+            "maxHandBrakeTorque": 0.0, "suspensionMinLength": 0.05, "suspensionMaxLength": 0.2,
             "suspensionFrequency": 2.0, "suspensionDampingRatio": 0.6,
             "longitudinalFriction": lon, "lateralFriction": lat}
 
@@ -279,7 +285,7 @@ def content(b):
         name = f"Kicker_{i}"
         path = prim(b, "CUBE", name, v(hx, 0.5, hz), parent=f"Course/Seg_{seg:02d}", pos=v(x, y_c, z_c),
                     rot=v(ang, 0, 0), mat=KICKER_MAT)
-        b.op("component.set", entity=path, component="RigidBody3D", fields={"friction": 0.15})
+        b.op("component.set", entity=path, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
     # Powder piles: a soft mound (no collider) the racers ride through to refill snowballs.
     b.op("entity.create", name="Pickups")
     for i, (x, z) in enumerate(POWDER, start=1):
@@ -327,6 +333,14 @@ def snowballs(b, racers="Player,Racer_1,Racer_2,Racer_3"):
              fields={"mass": 0.3, "useCCD": True, "gravityScale": 0.6, "restitution": 0.1, "friction": 0.5})
 
 
+def runners(b):
+    """CB-3: the GTs' wheels become runner wheels (PHY-72)."""
+    wheels = [wheel(-0.5, -0.15, 0.75, True), wheel(0.5, -0.15, 0.75, True),
+              wheel(-0.5, -0.15, -0.75, False), wheel(0.5, -0.15, -0.75, False)]
+    for name in GT_COLORS:
+        b.op("component.set", entity=name, component="VehicleComponent", fields={"wheels": wheels})
+
+
 def ai_racers(b):
     for name in ("Racer_1", "Racer_2", "Racer_3"):
         gt(b, name, ai=True)
@@ -335,6 +349,7 @@ def ai_racers(b):
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     b = Batch()
-    {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers}[section](b)
+    {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
+     "runners": runners}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

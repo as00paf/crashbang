@@ -161,9 +161,45 @@
         "barColor": "#000000"
     },
     "online": {
-        "serviceUrl": "",
-        "gameId": "",
-        "leaderboards": [],
+        "serviceUrl": "https://skate-online.onrender.com",
+        "gameId": "crashbang",
+        "leaderboards": [
+            {
+                "id": "bluebird.time",
+                "order": "ascending",
+                "minScore": 15000,
+                "maxScore": 600000,
+                "display": "timeMs"
+            },
+            {
+                "id": "greyrock.time",
+                "order": "ascending",
+                "minScore": 15000,
+                "maxScore": 600000,
+                "display": "timeMs"
+            },
+            {
+                "id": "yellowpine.time",
+                "order": "ascending",
+                "minScore": 15000,
+                "maxScore": 600000,
+                "display": "timeMs"
+            },
+            {
+                "id": "frostbite.time",
+                "order": "ascending",
+                "minScore": 15000,
+                "maxScore": 600000,
+                "display": "timeMs"
+            },
+            {
+                "id": "crashbang.time",
+                "order": "ascending",
+                "minScore": 15000,
+                "maxScore": 600000,
+                "display": "timeMs"
+            }
+        ],
         "leaderboardBackend": "service"
     },
     "postProcess": {

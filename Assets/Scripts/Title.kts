@@ -4,7 +4,8 @@
 // one before it was finished in the top 3 of a race (Progress.kts). Each shows its best time and medal.
 // Loads the save slot `slot` at start (progress, unlocks, looks, ghosts), shows the stars earned.
 // Sets ctx.saves.data["mode"] ("solo", "timetrial" or "doubles") for the race scenes.
-// Events in: ui.clicked.
+// Leaderboards (CB-4): BoardPanel, driven by its own Leaderboard.kts; this script opens it (event board.open).
+// Events in: ui.clicked. Events out: board.open.
 // @param slot: String = profile
 
 val mountains = listOf(
@@ -33,7 +34,7 @@ fun formatTime(ms: Long): String {
 }
 
 fun panels(ctx: ScriptContext, shown: String) {
-    for (p in listOf("MainPanel", "MountainPanel", "TutorialPanel")) ui(ctx, p)?.visible = p == shown
+    for (p in listOf("MainPanel", "MountainPanel", "TutorialPanel", "BoardPanel")) ui(ctx, p)?.visible = p == shown
     text(ctx, "TitleText")?.visible = shown == "MainPanel"
     text(ctx, "MessageText")?.visible = false
 }
@@ -126,9 +127,14 @@ onCreate { ctx ->
                 ctx.log.info("Title: tutorial skipped, unlocked $list")
                 showMountains(ctx, pendingMode)
             }
+            "BoardButton" -> {
+                panels(ctx, "BoardPanel")
+                ui(ctx, "NextBoardButton")?.focus()
+                ctx.events.emit("board.open", mapOf<String, Any?>())
+            }
             "GarageButton" -> ctx.scene.load("Garage")
             "QuitButton" -> ctx.game.quit()
-            "BackButton" -> showMain(ctx)
+            "BackButton", "BoardBackButton" -> showMain(ctx)
             else -> {
                 val i = buttons.indexOf(click.entity.name)
                 if (i >= 0 && mountains[i].first in unlocked(ctx)) {

@@ -1,5 +1,5 @@
 {
-  "name": "Tuck all the way down: the player finishes, the race publishes a result and the results panel shows",
+  "name": "Tuck all the way down: the player finishes, the race publishes a result, the results panel and the leaderboard (fake board) show",
   "scene": "Test_Race",
   "frames": 3600,
   "input": "tuck.jsonl",
@@ -26,7 +26,10 @@
     "noErrors": true,
     "pass": [
       "TEST RaceFinish",
-      "TEST ResultsPanel"
+      "TEST ResultsPanel",
+      "TEST BoardSubmit: PASS submitted",
+      "TEST BoardSubmit: PASS top 10",
+      "TEST BoardPanel"
     ]
   }
 }

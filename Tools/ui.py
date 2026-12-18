@@ -2,7 +2,9 @@
 
 Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
   sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel and roles (CB-3 additions to an existing race HUD),
-            title (rebuilds the Title canvas), garage (the Garage canvas)
+            title (rebuilds the Title canvas), garage (the Garage canvas),
+            board_title (CB-4: Leaderboards button and board panel on an existing Title canvas),
+            board_results (CB-4: the board panel beside an existing race scene's results panel; needs the mountain id)
 Then:  skate batch . <out.jsonl>
 """
 import json
@@ -33,7 +35,7 @@ class Ui:
     def element(self, kind, name, rect, parent="Canvas"):
         """Creates a UI element under parent, names it and places it (rect: anchor/pivot/x/y/width/height)."""
         self.op("entity.createUi", kind=kind, parent=parent)
-        default = {"TEXT": "Text", "BUTTON": "Button", "PANEL": "Panel", "IMAGE": "Image"}[kind]
+        default = {"TEXT": "Text", "BUTTON": "Button", "PANEL": "Panel", "IMAGE": "Image", "TEXT_INPUT": "Text Input"}[kind]
         self.op("entity.rename", entity=f"{parent}/{default}", name=name)
         path = f"{parent}/{name}"
         self.op("entity.setUiRect", entity=path, **rect)
@@ -201,6 +203,57 @@ def title(u):
     u.script("Canvas", "Assets/Scripts/Title.kts")
 
 
+def board_rows(u, p, top, row_h=52, size=34, status_y=-210):
+    """The texts Leaderboard.kts fills: source (Online / Local), 10 rows, an empty line and a status line."""
+    u.text("BoardSource", "board.loading", corner(0.5, 0, 0, top, 900, 44), size=30, color=WHITE, align=0.5, parent=p)
+    for i in range(1, 11):
+        u.text(f"BoardRow{i}", "board.row", corner(0, 0, 40, top + 50 + (i - 1) * row_h, 900, row_h - 4), size=size,
+               align=0.0, args=[str(i), "-", "-"], parent=p)
+    u.text("BoardEmpty", "board.empty", corner(0.5, 0, 0, top + 60, 900, 50), size=32, align=0.5, parent=p)
+    u.text("BoardStatus", "board.sending", corner(0.5, 1, 0, status_y, 900, 44), size=30, color=YELLOW, align=0.5,
+           parent=p)
+
+
+def board_title(u):
+    """CB-4: a Leaderboards button in the Title main menu (7 buttons, a bit tighter) and the board panel: the
+    mountain, Online / Local, the top 10, previous / next mountain, the player's name and Back."""
+    u.op("entity.setUiRect", entity="Canvas/MainPanel", **corner(0.5, 0.62, 0, 0, 600, 690))
+    names = ("CupButton", "TrialButton", "DoublesButton", "TutorialButton", "BoardButton", "GarageButton", "QuitButton")
+    u.button("BoardButton", "menu.leaderboards", corner(0.5, 0, 0, 0, 520, 84), parent="Canvas/MainPanel")
+    for i, name in enumerate(names):
+        u.op("entity.setUiRect", entity=f"Canvas/MainPanel/{name}", **corner(0.5, 0, 0, 6 + i * 97, 520, 84))
+    p = u.panel("BoardPanel", corner(0.5, 0.56, 0, 0, 1000, 900), [0.06, 0.16, 0.38, 0.9], visible=False)
+    u.text("BoardTitle", "board.title", corner(0.5, 0, 0, 14, 900, 50), size=40, color=YELLOW, align=0.5, parent=p)
+    u.label_button("PrevBoardButton", "board.prev", corner(0, 0, 30, 70, 120, 70), parent=p, size=40)
+    u.text("BoardMountain", "board.mountain", corner(0.5, 0, 0, 80, 640, 60), size=48, align=0.5, args=["-"],
+           parent=p)
+    u.label_button("NextBoardButton", "board.next", corner(1, 0, -30, 70, 120, 70), parent=p, size=40)
+    board_rows(u, p, 150)
+    u.text("NameLabel", "board.name", corner(0, 1, 40, -150, 330, 56), size=32, align=0.0, parent=p)
+    u.element("TEXT_INPUT", "NameInput", corner(0, 1, 380, -150, 420, 56), parent=p)
+    u.op("component.set", entity=f"{p}/NameInput", component="UITextInputComponent",
+         fields={"maxLength": 16, "fontSize": 34, "placeholderKey": "board.name_hint"})
+    u.button("BoardBackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 84), parent=p)
+    u.script(p, "Assets/Scripts/Leaderboard.kts")
+
+
+def board_results(u, mountain):
+    """CB-4: the results panel moves left and a board panel (hidden until the results show) sits on its right."""
+    u.op("entity.setUiRect", entity="Canvas/ResultsPanel", **corner(0.5, 0.5, -280, 0, 1000, 820))
+    p = u.panel("BoardPanel", corner(0.5, 0.5, 500, 0, 540, 820), [0.06, 0.16, 0.38, 0.92], visible=False)
+    u.text("BoardTitle", "board.title", corner(0.5, 0, 0, 20, 500, 50), size=40, color=YELLOW, align=0.5, parent=p)
+    u.text("BoardMountain", "board.mountain", corner(0.5, 0, 0, 74, 500, 50), size=36, align=0.5, args=["-"],
+           parent=p)
+    u.text("BoardSource", "board.loading", corner(0.5, 0, 0, 130, 500, 40), size=28, align=0.5, parent=p)
+    for i in range(1, 11):
+        u.text(f"BoardRow{i}", "board.row", corner(0, 0, 30, 180 + (i - 1) * 52, 490, 48), size=30, align=0.0,
+               args=[str(i), "-", "-"], parent=p)
+    u.text("BoardEmpty", "board.empty", corner(0.5, 0, 0, 190, 500, 50), size=30, align=0.5, parent=p)
+    u.text("BoardStatus", "board.sending", corner(0.5, 1, 0, -40, 500, 44), size=28, color=YELLOW, align=0.5,
+           parent=p)
+    u.script(p, "Assets/Scripts/Leaderboard.kts", {"mountain": mountain})
+
+
 def garage(u):
     """The Garage canvas: one button per look (each press picks the next option), the stars and Back (CB-3)."""
     u.op("entity.createUi", kind="CANVAS")
@@ -222,9 +275,16 @@ def garage(u):
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
-               "garage": "Garage"}[section]
+               "garage": "Garage", "board_title": "Title"}.get(section)
+    if section == "board_results":
+        scene, mountain = sys.argv[3], sys.argv[4]
+        u = Ui(scene)
+        board_results(u, mountain)
+        u.write(out)
+        print(f"{len(u.ops)} operations for {scene}")
+        sys.exit(0)
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
+    {"board_title": board_title, "tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

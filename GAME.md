@@ -10,6 +10,9 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
 - GT customization is cosmetic only (owner).
 - **No local leaderboard in the slice** (owner, CB-2): no initials entry, no leaderboard storage. The results panel
   shows the time, the position, the gate penalties and the medal. The leaderboard comes with online play (CB-4).
+- CB-4: **online leaderboard**, one board per mountain: every finish of the player (Mountain Cup, Time Trial,
+  Doubles) submits its total time (penalties and bonuses included); the service keeps each install's best
+  (assumption: one board for all modes, details `[missed gates, mode 0 cup / 1 trial / 2 doubles]`). Not the tutorial.
 - ~~Snowballs are a pool of pre-placed dynamic spheres~~ (CB-2); CB-3: each throw spawns a ball (SCR-43).
 - Medal times for Bluebird Bowl are set in `RaceManager.kts` properties (tuned after playtests).
 
@@ -366,6 +369,36 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
 - `project.play` warns that every `pause.*` / `frameRate.*` key of ours is "defined in several tables" (the engine now
   ships them in `hud.properties`); ours win, as the kit says. Kept: `pause.restart=Restart race` is ours on purpose.
 - Manual steps: `docs/testing/CB-5.md`.
+
+## CB-4: online leaderboards (2026-12-18)
+
+- **Engine install**: `dist/skate` (`dist.json` head `2a8beb6a6`, not the `8915ef1e4` the lead quoted); the PATH
+  wrapper still points at `dist/qa`, which has no `project.setOnlineSettings`: export
+  `SKATE_DIST=/mnt/c/Users/as00p/AppData/Local/skate-builder/dist/skate` first.
+- **Online settings** (`project.setOnlineSettings`): service `https://skate-online.onrender.com`, game id `crashbang`,
+  boards `bluebird.time`, `greyrock.time`, `yellowpine.time`, `frostbite.time`, `crashbang.time`: ascending, `timeMs`,
+  15 000 to 600 000 ms (no course is near 15 s even with jump bonuses; 10 min covers a slow run with every gate
+  missed). The human sends them with `skate online sync-boards` (he holds the admin token; agents never do).
+- `Leaderboard.kts` on a `BoardPanel` (Title, and beside the results panel in the five mountains; the results panel
+  moved 280 px left). Race scenes: on `race.finished` it submits (`ctx.leaderboards.submit`), shows *New best! Online
+  rank n* / *Online rank n* / *Saved on this computer* (the engine keeps the time and sends it later) and loads the top
+  10; the panel shows with the results (`results.shown`, new event from `Hud.kts`). Title: main menu **Leaderboards**
+  (between Tutorial and Garage), `<` / `>` cycle the mountains, *Your name* field (Enter: `ctx.leaderboards.setName`;
+  the engine gives a new install a name like `Player-7SG5`). Rows: `rank. name time`, the player's own in yellow;
+  *Online* or *Local* (the engine's local board answers when the service does not).
+- `source = fake` (script property) answers from an in-script board seeded with 11 rivals: the game tests use it, so
+  they never reach the live service. `Test_Race` (bluebird-finish: `TEST BoardSubmit`, `TEST BoardPanel`) and
+  `Test_Board` (a copy of Title, `BoardTest`, scenario `board-title`) use it. Export: exclude `Scenes/Test_Board.scene`
+  too.
+- **Headless runs never answer `ctx.leaderboards`**: in `scene.run` (and so `skate test`) no request leaves and the
+  callback never runs, not even from the local board (checked against a fake service for 9 s of wall time). So the
+  real client is only checked in the exported game: `Tools/fake_online.py` (a fake of the service's `/v1` routes,
+  in memory) and `Tools/board_check.sh title|race` (switches the service URL to `http://localhost:8765` for one
+  `project.play`, then back). Both passed: install, boards, top, submit (rank 4 behind three seeded rivals), the
+  results board (screenshot `Captures/board-check-race/shot-66s.png`). Windows reaches a server in WSL on localhost.
+- Each `project.play` export on this computer reuses the same install (same name across runs): two installs need two
+  computers (or two Windows users), hence the manual check in `docs/testing/CB-4.md`.
+- Not done: the live service was not contacted (asleep / client address being fixed; and no admin token).
 
 ## Questions for the human
 

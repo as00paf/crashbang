@@ -4,7 +4,7 @@
 // when a player's gamepad is unplugged.
 // Time Trial: no position; the ghost's best time is shown at the start, "New best: ghost saved" after the finish.
 // Events in: ghost.info, ghost.saved, race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
-//   progress.updated, ui.clicked.
+//   progress.updated, ui.clicked. Events out: results.shown (the online board beside the panel shows with it, CB-4).
 // @param player: String = Player
 // @param messageSeconds: Float = 2.0
 // @param resultsDelay: Float = 3.0
@@ -43,6 +43,7 @@ fun showResults(ctx: ScriptContext) {
     text(ctx, "MessageText")?.visible = false
     ui(ctx, "ResultsPanel")?.visible = true
     ui(ctx, "RetryButton")?.focus()
+    ctx.events.emit("results.shown", r)
     ctx.log.info("Hud: results ${v("time")} position ${v("position")} of ${v("racers")}, medal $medal")
 }
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def

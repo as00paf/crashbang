@@ -115,7 +115,7 @@ onCreate { ctx ->
     ctx.events.on("ui.clicked") { click ->
         when ((click as ScriptUiClick).entity.name) {
             "RetryButton" -> ctx.scene.restart()
-            "MenuButton" -> ctx.scene.load(ctx.properties["titleScene"] ?: "Title")
+            "MenuButton", "PauseTitleButton" -> ctx.scene.load(ctx.properties["titleScene"] ?: "Title")
         }
     }
 }

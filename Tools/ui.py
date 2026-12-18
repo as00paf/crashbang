@@ -1,7 +1,7 @@
 """CrashBang! game UI as skate batch files: the race HUD and results panel, the Title menus and the Garage.
 
 Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
-  sections: hud (a race scene's whole HUD), results_panel and roles (CB-3 additions to an existing race HUD),
+  sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel and roles (CB-3 additions to an existing race HUD),
             title (rebuilds the Title canvas), garage (the Garage canvas)
 Then:  skate batch . <out.jsonl>
 """
@@ -107,6 +107,23 @@ def hud(u):
     u.script("Canvas", "Assets/Scripts/Hud.kts")
     roles(u)
     results_panel(u)
+    pause(u)
+
+
+def pause(u):
+    """CB-3: the engine's pause menu (GUI-44: the game adds its own), plus a Title screen button before Quit
+    (Hud.kts handles it)."""
+    u.op("entity.createUi", kind="PAUSE_MENU")
+    u.op("entity.createUi", kind="BUTTON", parent="PauseMenu/Panel")
+    u.op("entity.rename", entity="PauseMenu/Panel/Button", name="PauseTitleButton")
+    path = "PauseMenu/Panel/PauseTitleButton"
+    u.op("component.set", entity=path, component="UIButtonComponent",
+         fields={"labelKey": "menu.to_title", "fontSize": 44.0})
+    u.op("entity.setUiRect", entity=path, anchorMinX=0, anchorMinY=0, anchorMaxX=0, anchorMaxY=0, pivotX=0,
+         pivotY=0, width=100, height=80)
+    for n in ("Quit", "VolumeLabel", "Volume"):      # move them after the new button (the panel is a column)
+        u.op("entity.reparent", entity=f"PauseMenu/Panel/{n}", parent="PauseMenu")
+        u.op("entity.reparent", entity=f"PauseMenu/{n}", parent="PauseMenu/Panel")
 
 
 def roles(u):
@@ -179,10 +196,10 @@ def garage(u):
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
-    default = {"hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
+    default = {"pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
                "garage": "Garage"}[section]
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
+    {"pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

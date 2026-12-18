@@ -300,6 +300,27 @@ def test_doubles(b):
     b.op("script.setPath", entity="DoublesTest", path="Assets/Scripts/Tests/DoublesTest.kts")
 
 
+def test_brawl(b):
+    """CB-3 test scene (not shipped): the player and Racer_1 side by side on a long slab, the brawl manager (AI
+    kicks off) and BrawlTest."""
+    global SCENE
+    SCENE = "Test_Brawl"
+    b.op("scene.create", name="Test_Brawl")
+    b.op("entity.create", name="Slope", position=v(0, 0, 0))
+    b.op("entity.transform", entity="Slope", rotation=v(-8, 0, 0))
+    p = prim(b, "CUBE", "Floor", v(40, 1, 200), parent="Slope", pos=v(0, -1, -150), mat=SNOW)
+    b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    gt(b, "Player", ai=False)
+    b.op("entity.transform", entity="Player", position=v(0, 0.8, 0))
+    gt(b, "Racer_1", ai=True)
+    b.op("entity.transform", entity="Racer_1", position=v(2.4, 0.8, 0))
+    brawl(b, racers="Player,Racer_1")
+    b.op("script.editProperties", entity="Brawl", properties={"racers": "Player,Racer_1", "aiKickChance": "0"})
+    b.op("entity.create", name="BrawlTest")
+    b.op("component.add", entity="BrawlTest", type="ScriptComponent")
+    b.op("script.setPath", entity="BrawlTest", path="Assets/Scripts/Tests/BrawlTest.kts")
+
+
 def test_progress(b):
     """CB-3 test scene (not shipped): Progress (bluebird -> greyrock) and ProgressTest."""
     global SCENE
@@ -486,6 +507,14 @@ def managers(b):
     b.op("script.editProperties", entity="Progress", properties={"mountain": MOUNTAIN, "next": NEXT})
 
 
+def brawl(b, racers="Player,Racer_1,Racer_2,Racer_3"):
+    """CB-3: the brawl manager (kicks, tackles, steals)."""
+    b.op("entity.create", name="Brawl")
+    b.op("component.add", entity="Brawl", type="ScriptComponent")
+    b.op("script.setPath", entity="Brawl", path="Assets/Scripts/Brawl.kts")
+    b.op("script.editProperties", entity="Brawl", properties={"racers": racers})
+
+
 def whole_scene(b):
     """A new race scene for the current course: everything but the HUD (Tools/ui.py hud <out> <scene>)."""
     b.op("scene.create", name=SCENE)
@@ -496,6 +525,7 @@ def whole_scene(b):
     snowballs(b)
     ai_racers(b)
     managers(b)
+    brawl(b)
 
 
 def ai_racers(b):
@@ -508,7 +538,7 @@ if __name__ == "__main__":
     use(sys.argv[3] if len(sys.argv) > 3 else "bluebird")
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
-     "runners": runners, "looks": looks, "managers": managers, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_progress": test_progress}[section](b)
+     "runners": runners, "looks": looks, "managers": managers, "brawl": brawl, "scene": whole_scene,
+     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

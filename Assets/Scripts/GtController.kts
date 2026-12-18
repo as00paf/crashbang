@@ -2,10 +2,13 @@
 // The same script drives the player (ai = false, input actions) and the AI racers (ai = true, gate line).
 // Doubles (ctx.saves.data["mode"] == "doubles", player GT only): player 1's gamepad pilots (steer, tuck, brake, jump,
 // reset) and player 2's gamepad is the gunner (throw); the keyboard is for single player only.
-// Events in: race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower).
+// Kick (cb.kick) and tackle (cb.tackle) are the gunner's in doubles; Brawl.kts settles who they hit.
+// Events in: race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower),
+//   gt.kicked (Map target/attacker), gt.knock (Map target/by).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
-// Events out: snowball.throw (Map thrower), gt.knocked_off, gt.reset, gt.reset_manual, gt.big_jump (racer name).
+// Events out: snowball.throw (Map thrower), gt.kick, gt.tackle, gt.hop (Map attacker[, ai]),
+//   gt.knocked_off, gt.reset, gt.reset_manual, gt.big_jump (racer name).
 // @param ai: Bool = false
 // @param drag: Float = 0.0042
 // @param tuckDrag: Float = 0.0026
@@ -24,6 +27,7 @@
 // @param aiThrowMax: Float = 10.0
 // @param aiLookAhead: Float = 24.0
 // @param aiDodge: Float = 5.0
+// @param aiKickEvery: Float = 0.5
 
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -50,6 +54,7 @@ var knockPending = false
 var dodge = 0f              // AI: sideways offset (m, + = right of the heading) to ride round an obstacle ahead
 var dodgeTime = 0f
 var probeIn = 0f
+var aiKickIn = 1f
 
 fun underObstacles(e: ScriptEntity): Boolean {
     var p: ScriptEntity? = e
@@ -63,6 +68,13 @@ fun underObstacles(e: ScriptEntity): Boolean {
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun isAi(ctx: ScriptContext) = ctx.properties["ai"] == "true"
 fun clamp(v: Float, lo: Float, hi: Float) = max(lo, min(hi, v))
+
+fun knockOff(ctx: ScriptContext) {
+    spinTime = 2f
+    wobbleTime = 0f
+    ctx.events.emit("gt.knocked_off", ctx.entity.name)
+    if (!isAi(ctx)) ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.shake(0.5f)
+}
 
 fun resetToCheckpoint(ctx: ScriptContext, body: ScriptRigidBody) {
     body.teleport(Vector3f(checkpoint.x, checkpoint.y + 0.8f, checkpoint.z), Vector3f(0f, 180f, 0f))
@@ -107,9 +119,24 @@ onCreate { ctx ->
         wobbleTime = 1f
         if (hitTimes.size >= 3) {
             hitTimes.clear()
-            spinTime = 2f
-            ctx.events.emit("gt.knocked_off", ctx.entity.name)
+            knockOff(ctx)
         }
+    }
+    // A kick: a hard wobble and a speed loss; a kick on a wobbling racer knocks it off.
+    ctx.events.on("gt.kicked") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        if (map["target"] != ctx.entity.name || spinTime > 0f || !racing || finished) return@on
+        if (wobbleTime > 0f) { knockOff(ctx); return@on }
+        val body = ctx.entity.getComponent(ScriptRigidBody::class) ?: return@on
+        val v = body.linearVelocity
+        body.linearVelocity = Vector3f(v.x * 0.85f, v.y, v.z * 0.85f)
+        wobbleTime = 1.6f
+        if (!isAi(ctx)) ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.shake(0.25f)
+    }
+    // Thrown off by a tackle or a steal (applied at the next physics step).
+    ctx.events.on("gt.knock") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        if (map["target"] == ctx.entity.name && spinTime <= 0f && racing && !finished) knockPending = true
     }
 }
 
@@ -151,8 +178,7 @@ onFixedUpdate { ctx, dt ->
     }
     if (knockPending) {
         knockPending = false
-        spinTime = 2f
-        ctx.events.emit("gt.knocked_off", ctx.entity.name)
+        knockOff(ctx)
         return@onFixedUpdate
     }
     if (pushOff) {                          // GO: the rider pushes off the start line
@@ -229,6 +255,12 @@ onFixedUpdate { ctx, dt ->
             aiThrowIn = ctx.random.range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
             ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name, "ai" to true))
         }
+        // Kick a racer beside now and then (Brawl.kts decides whether someone is there).
+        aiKickIn -= dt
+        if (aiKickIn <= 0f && !finished) {
+            aiKickIn = prop(ctx, "aiKickEvery", 0.5f)
+            ctx.events.emit("gt.kick", mapOf("attacker" to ctx.entity.name, "ai" to true))
+        }
     } else {
         val doubles = ctx.saves.data["mode"] == "doubles"
         val pilot = if (doubles) ctx.input.player(0) else ctx.input
@@ -239,6 +271,8 @@ onFixedUpdate { ctx, dt ->
         jump = pilot.wasActionPressed("cb.jump")
         reset = pilot.wasActionPressed("cb.reset")
         if (gunner.wasActionPressed("cb.throw")) ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name))
+        if (!finished && gunner.wasActionPressed("cb.kick")) ctx.events.emit("gt.kick", mapOf("attacker" to ctx.entity.name))
+        if (!finished && gunner.wasActionPressed("cb.tackle")) ctx.events.emit("gt.tackle", mapOf("attacker" to ctx.entity.name))
     }
     if (finished) { steer = 0f; tuck = false; brake = true; jump = false }
 
@@ -319,6 +353,7 @@ onFixedUpdate { ctx, dt ->
     }
     if (jump && grounded) {
         body.linearVelocity = Vector3f(vx, max(v.y, 0f) + prop(ctx, "hopSpeed", 4.5f), vz)
+        ctx.events.emit("gt.hop", mapOf("attacker" to ctx.entity.name))
     } else {
         body.linearVelocity = Vector3f(vx, v.y * slow, vz)
     }

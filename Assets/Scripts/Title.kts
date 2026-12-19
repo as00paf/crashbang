@@ -3,7 +3,8 @@
 // the tutorial is finished or skipped (a new profile is offered the tutorial first); every other mountain once the
 // one before it was finished in the top 3 of a race (Progress.kts). Each shows its best time and medal.
 // Loads the save slot `slot` at start (progress, unlocks, looks, ghosts), shows the stars earned.
-// Sets ctx.saves.data["mode"] ("solo", "timetrial" or "doubles") for the race scenes.
+// Last One Standing opens its scene at once (mode "standing": the avalanche and the pack, no mountain to unlock).
+// Sets ctx.saves.data["mode"] ("solo", "timetrial", "doubles" or "standing") for the race scenes.
 // Leaderboards (CB-4): BoardPanel, driven by its own Leaderboard.kts; this script opens it (event board.open).
 // Events in: ui.clicked. Events out: board.open.
 // @param slot: String = profile
@@ -112,6 +113,11 @@ onCreate { ctx ->
                         it.visible = true
                     }
                 } else choose(ctx, "doubles")
+            }
+            "StandingButton" -> {
+                ctx.saves.data["mode"] = "standing"
+                ctx.log.info("Title: Last One Standing")
+                ctx.scene.load("LastStanding")
             }
             "TutorialButton", "PlayTutorialButton" -> {
                 ctx.saves.data["mode"] = "solo"

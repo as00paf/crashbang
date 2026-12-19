@@ -103,24 +103,32 @@ Each opens after a top-3 finish on the one before (Mountain Cup or Doubles, not 
    and a pale GT rides your best run beside you. Beat it to replace it.
 3. A Time Trial never unlocks a mountain. Quit and restart the game: the ghost is still there.
 
+## Last One Standing (milestone 3, new)
+
+1. Title > **Last One Standing**: a long slope, you and five AI racers, the countdown, GO.
+2. The HUD shows your time, *Lives 3* and *In play n/6*. About 8 s after GO the avalanche is released at the top.
+3. Ride straight down (tuck W). A knock-off costs a life; the avalanche catching you (or a third knock-off) puts you out.
+4. Out: *You are out!* with how long you lasted and your place; the pack plays on. Last racer in play wins.
+5. Beat the avalanche to the bottom (it tops out at 22 m/s): *Made it down!* / *Last one standing!*.
+
 ## Not in this milestone
 
-Online Time Trial, Last One Standing and the leaderboard (online, later), rider customization, real GT swapping on a
-steal, on-foot running after a knock-off.
+Online Time Trial and online Last One Standing (the online service, no second install to test with), duos in Last
+One Standing, rider customization, real GT swapping on a steal, on-foot running after a knock-off.
 
 ## Automated checks
 
 ```
 skate validate .
-skate test .        # 15 scenarios: bluebird-smoke, bluebird-finish, greyrock-smoke, yellowpine-smoke,
+skate test .        # 18 scenarios (+ pause-display, --windowed): bluebird-smoke, bluebird-finish, greyrock-smoke, yellowpine-smoke,
                     # frostbite-gap, crashbang-avalanche, snowball-hit, brawl, doubles, progress-unlock,
-                    # garage-cycle, title-start, title-skip, tutorial, trial-ghost
+                    # garage-cycle, title-start, title-skip, tutorial, trial-ghost, standing-run, standing-title
 skate op project.play . --seconds 16 --input Scenarios/pause-title.jsonl --shotEvery 1   # pause menu, by eye
 ```
 
 ## Exported build
 
 ```
-skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene
+skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene,Scenes/Test_Standing.scene
 skate op project.play . --build Builds --seconds 30
 ```

@@ -3,6 +3,7 @@
 Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
   sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel and roles (CB-3 additions to an existing race HUD),
             title (rebuilds the Title canvas), garage (the Garage canvas),
+            standing_title (CB-3: the Last One Standing button on an existing Title canvas),
             board_title (CB-4: Leaderboards button and board panel on an existing Title canvas),
             board_results (CB-4: the board panel beside an existing race scene's results panel; needs the mountain id)
 Then:  skate batch . <out.jsonl>
@@ -203,6 +204,17 @@ def title(u):
     u.script("Canvas", "Assets/Scripts/Title.kts")
 
 
+def standing_title(u):
+    """CB-3: a Last One Standing button in the Title main menu, after Doubles (8 buttons, tighter again)."""
+    u.op("entity.setUiRect", entity="Canvas/MainPanel", **corner(0.5, 0.6, 0, 0, 600, 740))
+    names = ("CupButton", "TrialButton", "DoublesButton", "StandingButton", "TutorialButton", "BoardButton",
+             "GarageButton", "QuitButton")
+    u.button("StandingButton", "menu.standing", corner(0.5, 0, 0, 0, 520, 76), parent="Canvas/MainPanel")
+    for i, name in enumerate(names):
+        u.op("entity.setUiRect", entity=f"Canvas/MainPanel/{name}", **corner(0.5, 0, 0, 6 + i * 88, 520, 76))
+    u.op("entity.reparent", entity="Canvas/MainPanel/StandingButton", parent="Canvas/MainPanel")
+
+
 def board_rows(u, p, top, row_h=52, size=34, status_y=-210):
     """The texts Leaderboard.kts fills: source (Online / Local), 10 rows, an empty line and a status line."""
     u.text("BoardSource", "board.loading", corner(0.5, 0, 0, top, 900, 44), size=30, color=WHITE, align=0.5, parent=p)
@@ -275,7 +287,7 @@ def garage(u):
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
-               "garage": "Garage", "board_title": "Title"}.get(section)
+               "garage": "Garage", "board_title": "Title", "standing_title": "Title"}.get(section)
     if section == "board_results":
         scene, mountain = sys.argv[3], sys.argv[4]
         u = Ui(scene)
@@ -285,6 +297,6 @@ if __name__ == "__main__":
         sys.exit(0)
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"board_title": board_title, "tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
+    {"standing_title": standing_title, "board_title": board_title, "tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

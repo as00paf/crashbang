@@ -2,6 +2,8 @@
 // seconds after the player's finish (time, position, gate penalties, medal, a mountain unlocked), with Race again
 // (focused) and Title screen. In doubles (ctx.saves.data["mode"] == "doubles") it shows the players' roles and warns
 // when a player's gamepad is unplugged.
+// Last One Standing (mode "standing"): lives instead of gates, racers still in play instead of the position, the
+// results show how long the player lasted.
 // Time Trial: no position; the ghost's best time is shown at the start, "New best: ghost saved" after the finish.
 // Events in: ghost.info, ghost.saved, race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
 //   progress.updated, ui.clicked. Events out: results.shown (the online board beside the panel shows with it, CB-4).
@@ -15,6 +17,7 @@ var messageHide = 0f
 var resultsIn = -1f
 
 var doubles = false
+var standing = false
 var padLost = -1
 val medalColors = mapOf(
     "gold" to Vector4f(1f, 0.78f, 0.17f, 1f),
@@ -27,14 +30,25 @@ val mountainNames = mapOf("bluebird" to "Bluebird Bowl", "greyrock" to "Greyrock
 fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
 
+// Survival.kts sets the mode too (a scene run on its own never went through the Title), so look again when it matters.
+fun syncMode(ctx: ScriptContext) {
+    if (standing || ctx.saves.data["mode"] != "standing") return
+    standing = true
+    text(ctx, "PositionText")?.key = "hud.alive"
+    text(ctx, "GateText")?.key = "hud.lives"
+}
+
 fun showResults(ctx: ScriptContext) {
     val r = ctx.saves.data["result"] as? Map<*, *>
     fun v(key: String) = r?.get(key)?.toString() ?: "-"
-    text(ctx, "ResultTime")?.args = listOf(v("time"))
+    text(ctx, "ResultTime")?.let { it.key = if (standing) "results.lasted" else "results.time"; it.args = listOf(v("time")) }
     text(ctx, "ResultPosition")?.args = listOf(v("position"), v("racers"))
     val seconds = (r?.get("penaltySeconds") as? Number)?.let { Math.round(it.toFloat()).toString() } ?: "0"
     text(ctx, "ResultPenalties")?.args = listOf(v("penalties"), seconds)
     val medal = r?.get("medal")?.toString() ?: "none"
+    if (standing) text(ctx, "ResultsTitle")?.key = "results.${v("outcome")}"
+    text(ctx, "ResultPenalties")?.visible = !standing
+    text(ctx, "ResultMedal")?.visible = !standing
     text(ctx, "ResultMedal")?.let {
         it.key = "results.medal_$medal"
         it.color = medalColors[medal] ?: medalColors.getValue("none")
@@ -58,6 +72,7 @@ fun show(ctx: ScriptContext, name: String, key: String, args: List<String>) {
 onCreate { ctx ->
     val player = ctx.properties["player"] ?: "Player"
     doubles = ctx.saves.data["mode"] == "doubles"
+    syncMode(ctx)
     ui(ctx, "RolesText")?.visible = doubles
     ui(ctx, "ResultsPanel")?.visible = false
     text(ctx, "ResultUnlock")?.visible = false
@@ -80,11 +95,12 @@ onCreate { ctx ->
         text(ctx, "ResultUnlock")?.let { it.key = "results.ghost_saved"; it.visible = true }
     }
     ctx.events.on("race.hud") { m ->
+        syncMode(ctx)
         val map = m as? Map<*, *> ?: return@on
         text(ctx, "TimeText")?.args = listOf(map["time"].toString())
         val gates = (map["gates"] as Number).toInt()
-        val gate = minOf((map["gate"] as Number).toInt() + 1, gates)
-        text(ctx, "GateText")?.args = listOf(gate.toString(), gates.toString())
+        val gate = if (standing) (map["gate"] as Number).toInt() else minOf((map["gate"] as Number).toInt() + 1, gates)
+        text(ctx, "GateText")?.args = if (standing) listOf(gate.toString()) else listOf(gate.toString(), gates.toString())
         if (!trial) text(ctx, "PositionText")?.args = listOf(map["position"].toString(), map["racers"].toString())
     }
     ctx.events.on("snowball.ammo") { m ->
@@ -102,15 +118,17 @@ onCreate { ctx ->
         messageHide = prop(ctx, "messageSeconds", 2f)
     }
     ctx.events.on("race.racer_finished") { r ->
-        if (r != player) return@on
+        if (r != player || standing) return@on
         show(ctx, "CountdownText", "results.title", listOf())
         countdownHide = 0f
     }
     ctx.events.on("race.finished") { m ->
+        syncMode(ctx)
         val map = m as? Map<*, *> ?: return@on
         ctx.saves.data["result"] = HashMap(map.mapKeys { it.key.toString() })
-        show(ctx, "CountdownText", "results.title", listOf())
-        show(ctx, "MessageText", "results.time", listOf(map["time"].toString()))
+        val banner = if (standing) "results.${map["outcome"]}" else "results.title"
+        show(ctx, "CountdownText", banner, listOf())
+        show(ctx, "MessageText", if (standing) "results.lasted" else "results.time", listOf(map["time"].toString()))
         text(ctx, "TimeText")?.args = listOf(map["time"].toString())
         countdownHide = 0f
         messageHide = 0f

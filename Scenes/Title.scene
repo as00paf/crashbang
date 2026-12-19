@@ -452,15 +452,15 @@
                             "enabled": true,
                             "name": "UIElementComponent",
                             "anchorMinX": 0.5,
-                            "anchorMinY": 0.62,
+                            "anchorMinY": 0.6,
                             "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.62,
+                            "anchorMaxY": 0.6,
                             "pivotX": 0.5,
-                            "pivotY": 0.62,
+                            "pivotY": 0.6,
                             "x": 0.0,
                             "y": 0.0,
                             "width": 600.0,
-                            "height": 690.0,
+                            "height": 740.0,
                             "layout": {
                                 "kind": "NONE",
                                 "paddingLeft": 0.0,
@@ -542,7 +542,7 @@
                                     "x": 0.0,
                                     "y": 6.0,
                                     "width": 520.0,
-                                    "height": 84.0,
+                                    "height": 76.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -651,9 +651,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 103.0,
+                                    "y": 94.0,
                                     "width": 520.0,
-                                    "height": 84.0,
+                                    "height": 76.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -762,9 +762,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 200.0,
+                                    "y": 182.0,
                                     "width": 520.0,
-                                    "height": 84.0,
+                                    "height": 76.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -873,9 +873,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 297.0,
+                                    "y": 358.0,
                                     "width": 520.0,
-                                    "height": 84.0,
+                                    "height": 76.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -984,9 +984,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 491.0,
+                                    "y": 534.0,
                                     "width": 520.0,
-                                    "height": 84.0,
+                                    "height": 76.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -1095,9 +1095,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 588.0,
+                                    "y": 622.0,
                                     "width": 520.0,
-                                    "height": 84.0,
+                                    "height": 76.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -1206,9 +1206,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 394.0,
+                                    "y": 446.0,
                                     "width": 520.0,
-                                    "height": 84.0,
+                                    "height": 76.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -1234,6 +1234,117 @@
                                     "enabled": true,
                                     "name": "UIButtonComponent",
                                     "labelKey": "menu.leaderboards",
+                                    "normalColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.3,
+                                        "y": 0.55,
+                                        "z": 0.95,
+                                        "w": 1.0
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.78,
+                                        "z": 0.17,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 40.0,
+                                    "labelArgs": []
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "StandingButton",
+                            "guid": "2d88b1b1e34c42a9831022a2ef1aead0",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "layer": 0,
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.5,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.5,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.5,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 270.0,
+                                    "width": 520.0,
+                                    "height": 76.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "menu.standing",
                                     "normalColor": {
                                         "x": 0.18,
                                         "y": 0.44,

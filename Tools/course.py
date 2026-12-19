@@ -11,6 +11,7 @@ Then:  skate batch . <out.jsonl>
 """
 import json
 import math
+import random
 import sys
 
 COURSES = {
@@ -142,9 +143,53 @@ COURSES = {
     },
 }
 
+def _standing():
+    """Last One Standing (CB-3): a long wide slope (about 1.9 km, 7 pitches repeated) with obstacles, kickers and
+    powder piles scattered by a seeded generator; the avalanche from the top is what ends the race."""
+    pattern = [(60, 10), (55, 14), (45, 18), (60, 9), (50, 13), (40, 20), (60, 11)]
+    segments = pattern * 5 + [(60, 3)]
+    rnd = random.Random(61)
+    half, start = 22.0, 300.0
+    z, zs = start, [start]
+    for length, pitch in segments:
+        z -= length * math.cos(math.radians(pitch))
+        zs.append(z)
+    end = zs[-1]
+    zone = [zz for zz in range(int(start - 90), int(end + 60), -1)]
+    pick = lambda n, gap: sorted(rnd.sample(range(len(zone) // gap), min(n, len(zone) // gap)))
+    def at(i, gap):
+        return zone[min(i * gap + rnd.randrange(gap), len(zone) - 1)]
+    trees = [(rnd.choice((-1, 1)) * rnd.uniform(4, half - 3), at(i, 20)) for i in pick(55, 20)]
+    rocks = [(rnd.choice((-1, 1)) * rnd.uniform(3, half - 4), at(i, 25), round(rnd.uniform(1.0, 1.6), 1))
+             for i in pick(36, 25)]
+    logs = [(rnd.uniform(-half + 6, half - 6), at(i, 140), 2.4) for i in pick(10, 140)]
+    # Kickers sit inside one segment (a 3.5 m deep box at the lip): keep them 20 m from a junction.
+    kickers = []
+    for i in pick(14, 120):
+        kz = at(i, 120)
+        seg = next(k for k in range(len(segments)) if zs[k + 1] <= kz <= zs[k])
+        if kz - zs[seg + 1] > 20 and zs[seg] - kz > 20 and segments[seg][1] <= 14:
+            kickers.append((round(rnd.uniform(-half + 6, half - 6), 1), kz, 3.0, 3.5, 16))
+    powder = [(rnd.uniform(-half + 8, half - 8), at(i, 150)) for i in pick(12, 150)]
+    return {
+        "SCENE": "LastStanding", "MOUNTAIN": "standing", "NEXT": "",
+        "HALF_WIDTH": half, "START_Z": start, "SEGMENTS": segments,
+        "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 16.0,
+        "GATES": [], "FINISH_Z": end + 30.0,
+        "KICKERS": kickers, "POWDER": powder, "TREES": trees, "ROCKS": rocks, "CRATES": [], "BARRELS": [],
+        "LOGS": logs, "MEDALS": None,
+        "RACERS": ["Racer_1", "Racer_2", "Racer_3", "Racer_4", "Racer_5"],
+        "STANDING": True,
+        "AVALANCHE": {"delay": "8.0", "startSpeed": "12.0", "maxSpeed": "22.0", "accel": "0.3"},
+    }
+
+
+COURSES["standing"] = _standing()
+
 # Optional course keys and their defaults (use() resets them for each course).
 DEFAULTS = {"ICE": [], "GAPS": [], "ISLANDS": [], "NIGHT": False, "AVALANCHE": None,
-            "RACERS": ["Racer_1", "Racer_2", "Racer_3"], "AI_PROPS": {}, "GRID": None, "TUTORIAL": False}
+            "RACERS": ["Racer_1", "Racer_2", "Racer_3"], "AI_PROPS": {}, "GRID": None, "TUTORIAL": False,
+            "STANDING": False}
 
 
 def _profile():
@@ -308,8 +353,9 @@ def mountain(b):
 
 
 GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0],
-             "Racer_2": [0.55, 0.59, 0.63, 1.0], "Racer_3": [0.15, 0.15, 0.18, 1.0]}
-GRID_X = {"Player": 3.0, "Racer_1": -3.0, "Racer_2": 9.0, "Racer_3": -9.0}
+             "Racer_2": [0.55, 0.59, 0.63, 1.0], "Racer_3": [0.15, 0.15, 0.18, 1.0],
+             "Racer_4": [0.92, 0.95, 0.98, 1.0], "Racer_5": [0.06, 0.16, 0.38, 1.0]}
+GRID_X = {"Player": 3.0, "Racer_1": -3.0, "Racer_2": 9.0, "Racer_3": -9.0, "Racer_4": 15.0, "Racer_5": -15.0}
 
 
 LAT = 12.0                 # runner grip: lateralFriction x the slab friction (0.03)
@@ -489,7 +535,7 @@ def player(b):
          fields={"targetName": "Player", "distance": 7.0, "pivotHeight": 1.6, "pitch": 14.0,
                  "usePlayerPresets": False, "followSharpness": 10.0, "autoAlignDelay": 0.3,
                  "autoAlignSharpness": 4.0, "autoAlignMaxAngle": 120.0})
-    b.op("component.set", entity="Camera", component="CameraComponent", fields={"fov": 60.0, "farPlane": 1500.0})
+    b.op("component.set", entity="Camera", component="CameraComponent", fields={"fov": 60.0, "farPlane": 2500.0 if STANDING else 1500.0})
 
 
 GATE_HALF = 6.0                      # a gate is 12 m wide
@@ -609,8 +655,16 @@ def runners(b):
     """CB-3: the GTs' wheels become runner wheels (PHY-72)."""
     wheels = [wheel(-0.5, -0.15, 0.75, True), wheel(0.5, -0.15, 0.75, True),
               wheel(-0.5, -0.15, -0.75, False), wheel(0.5, -0.15, -0.75, False)]
-    for name in GT_COLORS:
+    for name in ["Player"] + RACERS:
         b.op("component.set", entity=name, component="VehicleComponent", fields={"wheels": wheels})
+
+
+def standing_managers(b):
+    """Last One Standing: the survival manager plays the race manager's part (entity RaceManager)."""
+    b.op("entity.create", name="RaceManager")
+    b.op("component.add", entity="RaceManager", type="ScriptComponent")
+    b.op("script.setPath", entity="RaceManager", path="Assets/Scripts/Survival.kts")
+    b.op("script.editProperties", entity="RaceManager", properties={"racers": ",".join(["Player"] + RACERS)})
 
 
 def managers(b):
@@ -701,7 +755,7 @@ def whole_scene(b):
     content(b)
     snowballs(b, racers=",".join(["Player"] + RACERS))
     ai_racers(b)
-    managers(b)
+    (standing_managers if STANDING else managers)(b)
     racers = ",".join(["Player"] + RACERS)
     brawl(b, racers=racers)
     if TUTORIAL:          # the dummy never kicks back
@@ -709,7 +763,7 @@ def whole_scene(b):
         b.op("entity.create", name="Tutorial")
         b.op("component.add", entity="Tutorial", type="ScriptComponent")
         b.op("script.setPath", entity="Tutorial", path="Assets/Scripts/Tutorial.kts")
-    if not TUTORIAL:
+    if not TUTORIAL and not STANDING:
         ghost(b)
     if NIGHT:
         floodlights(b)

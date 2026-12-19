@@ -27,6 +27,33 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
   `PauseMenu` entity (below).
 - Strings: `menu.*` (Title), `hud.*` (race HUD), `results.*` (results panel) in `Assets/strings.properties`.
 
+## CB-3 milestone 3: Last One Standing (2026-12-18)
+
+- **Offline, against AI** (answer to the old question 1: the recommended option; no reply came). Title > Last One
+  Standing opens `LastStanding` (built by `Tools/rebuild.sh standing LastStanding`; course key `standing` in
+  `Tools/course.py`: 36 segments, about 1.9 km down, seeded obstacles, kickers and powder piles, 6 racers = player +
+  `Racer_1..5`). Not a generated-forever slope: it is long enough that the avalanche decides the race.
+- `Survival.kts` (entity `RaceManager`, so `GtController` waits for its `race.state`): countdown, a checkpoint event
+  every 40 m (a knock-off puts the racer back up to 40 m up the slope), **eliminations**, the player's result
+  (`race.finished` with `outcome` winner / survived / out, the position = racers still in play when you went out).
+  An eliminated racer is sent `race.racer_finished`: it stops and leaves the brawl.
+- Rules (**assumption**: the design's "5 s off a GT" needs rider models and on-foot running, which the game lacks; a
+  knock-off always puts the racer back on its own GT after 2 s): the avalanche catching you = out; every other
+  knock-off (obstacle, snowball, kick, tackle, a fall) costs one of 3 lives (`lives`), the third puts you out.
+  Reaching the finish line at the bottom = made it down (counts as in play for ever). Avalanche: released 8 s
+  after GO, 12 m/s rising 0.3 m/s per second to 22 m/s.
+- Headless run (idle player): racers go out one by one, the last at 1:23; the idle player is out at about 0:44.
+  Whether a person can win (beat 22 m/s for 90 s) is **not checked**: play it and tune `maxSpeed` / `accel` in
+  `Tools/course.py` (`AVALANCHE`).
+- `Hud.kts` shows *Lives n* and *In play n/6* and *Lasted m:ss.cc* in this mode (mode `standing`, also set by
+  `Survival.kts`). No leaderboard, medal or unlock for it.
+- Tests: `Test_Standing` (copy of `LastStanding` + `StandingTest`: scenario `standing-run`, the idle player is put out,
+  the results panel shows) and `standing-title` (Title button opens the scene). 18 scenarios pass (`pause-display`
+  needs `--windowed`). Export: exclude `Scenes/Test_Standing.scene` too.
+- **Not done**: duos in Last One Standing (Doubles needs two gamepads and there is no way to test it here), Online
+  Time Trial and online Last One Standing (`ctx.net` hosts and joins, but one computer cannot check a session with
+  two installs, and the live service is not up), rider customization beyond the GT garage.
+
 ## Questions for the human
 
 See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end of this file (CB-3 milestone 2).
@@ -402,7 +429,6 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
 
 ## Questions for the human
 
-1. **Last One Standing offline**: build a local Last One Standing against AI racers now (endless slope spawned in
-   chunks, avalanche behind the pack; recommended: it needs no online code), or keep it for the online milestone with
-   Online Time Trial?
+1. ~~Last One Standing offline~~ built (milestone 3). Next: keep it AI-only, or add the online mode with Online Time
+   Trial (needs two installs to check)?
 2. **Steals**: keep the place swap (recommended until there are rider models), or move riders between GTs?

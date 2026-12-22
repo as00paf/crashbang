@@ -4,7 +4,9 @@
 // when a player's gamepad is unplugged.
 // Last One Standing (mode "standing"): lives instead of gates, racers still in play instead of the position, the
 // results show how long the player lasted.
+// Online (CB-6): the player's GT is their crew's; the results panel stays hidden, NetRace.kts shows the standings instead.
 // Time Trial: no position; the ghost's best time is shown at the start, "New best: ghost saved" after the finish.
+// race.message is a string key, or Map key/args.
 // Events in: ghost.info, ghost.saved, race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
 //   progress.updated, ui.clicked. Events out: results.shown (the online board beside the panel shows with it, CB-4).
 // @param player: String = Player
@@ -30,13 +32,20 @@ fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(Sc
 
 // Survival.kts sets the mode too (a scene run on its own never went through the Title), so look again when it matters.
 fun syncMode(ctx: ScriptContext) {
-    if (standing || ctx.saves.data["mode"] != "standing") return
+    val match = if (ctx.net.isOnline) ctx.net.shared["match"] as? Map<*, *> else null
+    if (standing || (if (match != null) match["mode"] == "trial" else ctx.saves.data["mode"] != "standing")) return
     standing = true
     text(ctx, "PositionText")?.key = "hud.alive"
     text(ctx, "GateText")?.key = "hud.lives"
 }
 
 fun showResults(ctx: ScriptContext) {
+    if (ctx.net.isOnline) {
+        text(ctx, "CountdownText")?.visible = false
+        text(ctx, "MessageText")?.visible = false
+        ctx.events.emit("results.shown", ctx.saves.data["result"])
+        return
+    }
     val r = ctx.saves.data["result"] as? Map<*, *>
     fun v(key: String) = r?.get(key)?.toString() ?: "-"
     text(ctx, "ResultTime")?.let { it.key = if (standing) "results.lasted" else "results.time"; it.args = listOf(v("time")) }
@@ -60,6 +69,13 @@ fun showResults(ctx: ScriptContext) {
 }
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 
+// This player's GT: online the one of their crew (NetRace.kts).
+fun myName(ctx: ScriptContext): String {
+    val crews = if (ctx.net.isOnline) (ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*> else null
+    val i = crews?.indexOfFirst { c -> (c as List<*>).any { (it as? Number)?.toInt() == ctx.net.localPlayer.id } } ?: -1
+    return if (i >= 0) "Net_${i + 1}" else ctx.properties["player"] ?: "Player"
+}
+
 fun show(ctx: ScriptContext, name: String, key: String, args: List<String>) {
     val t = text(ctx, name) ?: return
     t.key = key
@@ -68,8 +84,8 @@ fun show(ctx: ScriptContext, name: String, key: String, args: List<String>) {
 }
 
 onCreate { ctx ->
-    val player = ctx.properties["player"] ?: "Player"
-    doubles = ctx.saves.data["mode"] == "doubles"
+    val player = myName(ctx)
+    doubles = ctx.saves.data["mode"] == "doubles" && !ctx.net.isOnline
     syncMode(ctx)
     ui(ctx, "RolesText")?.visible = doubles
     ui(ctx, "ResultsPanel")?.visible = false
@@ -78,7 +94,7 @@ onCreate { ctx ->
     text(ctx, "MessageText")?.visible = false
     show(ctx, "SnowballText", "hud.snowballs", listOf("3"))
     show(ctx, "TimeText", "hud.time", listOf("0:00.00"))
-    val trial = ctx.saves.data["mode"] == "timetrial"
+    val trial = ctx.saves.data["mode"] == "timetrial" && !ctx.net.isOnline
     if (trial) ui(ctx, "PositionText")?.visible = false
     ctx.events.on("ghost.info") { m ->
         val map = m as? Map<*, *> ?: return@on
@@ -112,7 +128,9 @@ onCreate { ctx ->
         countdownHide = 1f
     }
     ctx.events.on("race.message") { key ->
-        show(ctx, "MessageText", key.toString(), listOf())
+        val map = key as? Map<*, *>                  // a key, or Map key/args
+        val args = (map?.get("args") as? List<*>)?.map { it.toString() } ?: listOf()
+        show(ctx, "MessageText", (map?.get("key") ?: key).toString(), args)
         messageHide = prop(ctx, "messageSeconds", 2f)
     }
     ctx.events.on("race.racer_finished") { r ->
@@ -148,7 +166,7 @@ onCreate { ctx ->
     ctx.events.on("ui.clicked") { click ->
         when ((click as ScriptUiClick).entity.name) {
             "RetryButton" -> ctx.scene.restart()
-            "MenuButton", "PauseTitleButton" -> ctx.scene.load(ctx.properties["titleScene"] ?: "Title")
+            "MenuButton", "PauseTitleButton" -> if (!ctx.net.isOnline) ctx.scene.load(ctx.properties["titleScene"] ?: "Title")
         }
     }
 }

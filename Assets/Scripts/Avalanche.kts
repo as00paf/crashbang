@@ -1,7 +1,8 @@
 // Mount CrashBang's finale (CB-3): an avalanche that starts at the top `delay` seconds after GO and chases the pack
 // down the run, faster and faster (from `startSpeed` up to `maxSpeed` m/s). A racer inside it (between its front
 // and its back) is knocked off; it stops at the finish. Its height follows the run's profile.
-// Events in: race.state, race.racer_finished.
+// Online it runs on the match clock, the same on every game, and each game judges only its own player's GT.
+// Events in: race.state, race.racer_finished, racer.gone.
 // Events out: avalanche.caught (racer name), race.message (player only: hud.avalanche, hud.avalanche_caught).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -26,6 +27,32 @@ var stopped = false
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 
+// Who races. Online (NetRace.kts) the match's crews ride Net_1..n and this player's GT is the one of their crew.
+fun crews(ctx: ScriptContext) = if (!ctx.net.isOnline) null else
+    ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>)?.map { it as List<*> }
+fun racerNames(ctx: ScriptContext) = crews(ctx)?.indices?.map { "Net_${it + 1}" }
+    ?: (ctx.properties["racers"] ?: "Player").split(",").map { it.trim() }
+fun myName(ctx: ScriptContext): String {
+    val i = crews(ctx)?.indexOfFirst { c -> c.any { (it as? Number)?.toInt() == ctx.net.localPlayer.id } } ?: -1
+    return if (i >= 0) "Net_${i + 1}" else ctx.properties["player"] ?: "Player"
+}
+// Whether this game rides that GT: online the first player of its crew who is still here does.
+fun rides(ctx: ScriptContext, name: String): Boolean {
+    val crew = (crews(ctx) ?: return true).getOrNull((name.removePrefix("Net_").toIntOrNull() ?: 0) - 1) ?: return false
+    return (crew.firstOrNull { ctx.net.player((it as Number).toInt()) != null } as? Number)?.toInt() == ctx.net.localPlayer.id
+}
+
+// Online: how far it is after `s` seconds of moving (the sum the offline steps make).
+fun travelled(ctx: ScriptContext, s: Float): Float {
+    val v0 = prop(ctx, "startSpeed", 10f)
+    val top = prop(ctx, "maxSpeed", 21f)
+    val a = maxOf(prop(ctx, "accel", 0.5f), 0.001f)
+    val rise = (top - v0) / a
+    return if (s <= rise) v0 * s + a * s * s / 2f else v0 * rise + a * rise * rise / 2f + top * (s - rise)
+}
+var startZ = 0f
+var me = "Player"
+
 fun surfaceY(z: Float): Float {
     if (profile.isEmpty()) return 0f
     if (z >= profile[0].first) return profile[0].second
@@ -43,25 +70,29 @@ fun place(ctx: ScriptContext) {
 }
 
 onCreate { ctx ->
-    for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
-        if (ctx.saves.data["mode"] == "timetrial" && name.trim() != (ctx.properties["player"] ?: "Player")) continue
-        ctx.scene.find(name.trim())?.let { racers.add(it) }
+    me = myName(ctx)
+    for (name in racerNames(ctx)) {
+        if ((ctx.saves.data["mode"] == "timetrial" || ctx.net.isOnline) && name != me) continue
+        ctx.scene.find(name)?.let { racers.add(it) }
     }
     for (pair in (ctx.properties["profile"] ?: "").split(";")) {
         val parts = pair.split(":")
         if (parts.size == 2) profile.add(Pair(parts[0].toFloat(), parts[1].toFloat()))
     }
     z = ctx.entity.transform.position.z
+    startZ = z
     place(ctx)
     ctx.entity.visible = false
     ctx.log.info("Avalanche: ${racers.size} racers, ${profile.size} profile points, waits ${prop(ctx, "delay", 6f)} s")
     ctx.events.on("race.state") { s -> racing = s == "racing" }
     ctx.events.on("race.racer_finished") { n -> done.add(n.toString()) }
+    ctx.events.on("racer.gone") { n -> done.add(n.toString()) }
 }
 
 onUpdate { ctx, dt ->
     if (!racing || stopped) return@onUpdate
-    t += dt
+    val go = if (ctx.net.isOnline) (ctx.net.shared["go"] as? Number)?.toDouble() else null
+    t = if (go != null) (ctx.net.time - go).toFloat() else t + dt
     if (!moving) {
         if (t < prop(ctx, "delay", 6f)) return@onUpdate
         moving = true
@@ -71,7 +102,7 @@ onUpdate { ctx, dt ->
         ctx.log.info("Avalanche: released")
     }
     speed = minOf(speed + prop(ctx, "accel", 0.5f) * dt, prop(ctx, "maxSpeed", 21f))
-    z -= speed * dt
+    z = if (go != null) startZ - travelled(ctx, t - prop(ctx, "delay", 6f)) else z - speed * dt
     place(ctx)
     val half = prop(ctx, "depth", 8f)
     val front = z - half
@@ -82,14 +113,14 @@ onUpdate { ctx, dt ->
         return@onUpdate
     }
     // A racer inside the avalanche (between its front and its back) is caught; then it has 4 s to get clear.
-    val player = ctx.properties["player"] ?: "Player"
     for (r in racers) {
+        if (!rides(ctx, r.name)) continue
         if (r.name in done || t < (immuneUntil[r.name] ?: 0f)) continue
         val rz = r.transform.position.z
         if (rz <= z + half && rz >= front) {
             immuneUntil[r.name] = t + 4f
             ctx.events.emit("avalanche.caught", r.name)
-            if (r.name == player) ctx.events.emit("race.message", "hud.avalanche_caught")
+            if (r.name == me) ctx.events.emit("race.message", "hud.avalanche_caught")
             ctx.log.info("Avalanche: caught ${r.name}")
         }
     }

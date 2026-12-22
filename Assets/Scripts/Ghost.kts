@@ -24,7 +24,7 @@ fun key(ctx: ScriptContext) = "ghost." + (ctx.properties["mountain"] ?: "bluebir
 fun num(v: Any?) = (v as? Number)?.toFloat() ?: 0f
 
 onCreate { ctx ->
-    active = ctx.saves.data["mode"] == "timetrial"
+    active = ctx.saves.data["mode"] == "timetrial" && !ctx.net.isOnline
     player = ctx.scene.find(ctx.properties["player"] ?: "Player")
     val stored = ctx.saves.data[key(ctx)] as? Map<*, *>
     replay = (stored?.get("frames") as? List<*>) ?: listOf<Any?>()

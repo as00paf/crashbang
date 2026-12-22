@@ -1,6 +1,7 @@
 // The home menu (CB-7), the scene the game starts in. Pages, one visible at a time:
 //   Main (Play, Garage, Leaderboards, Options, Quit)
-//     Play (Mountain Cup, Time Trial, Doubles, Last One Standing, Tutorial, Back)
+//     Play (Mountain Cup, Time Trial, Doubles, Last One Standing, Online, Tutorial, Back)
+//       Online (host, join), Lobby (Online.kts drives both: it opens the lobby with menu.show; Back leaves the game)
 //       Mountains (the five mountains of the chosen mode, Back)
 //       Tutorial (offered to a new profile before its first race: play it, skip it, Back)
 //     Board (the online top 10, driven by Leaderboard.kts), Options, Controls (opened from Options)
@@ -13,7 +14,8 @@
 // Mountains: Bluebird Bowl opens once the tutorial is finished or skipped, every other one once the one before it was
 // finished in the top 3 of a race (Progress.kts). Loads the save slot `slot` at start (progress, unlocks, looks, ghosts).
 // Sets ctx.saves.data["mode"] ("solo", "timetrial", "doubles" or "standing") for the race scenes.
-// Events in: ui.clicked, game.pause_requested (Android back). Events out: board.open, title.page (Map page/focus).
+// Starts on the Lobby when an online race brought the players back, on Online when it was lost ("net.notice").
+// Events in: ui.clicked, menu.show (Map page[, focus]), game.pause_requested (Android back). Events out: board.open, title.page (Map page/focus).
 // @param slot: String = profile
 // @param turnSpeed: Float = 20.0
 
@@ -22,8 +24,9 @@ val pages = mapOf(
     "Main" to ("MainPanel" to "PlayButton"), "Play" to ("PlayPanel" to "CupButton"),
     "Mountains" to ("MountainPanel" to "BluebirdButton"), "Tutorial" to ("TutorialPanel" to "PlayTutorialButton"),
     "Board" to ("BoardPanel" to "NextBoardButton"), "Options" to ("PauseMenu" to "Resume"),
-    "Controls" to ("ControlsPanel" to "ControlsBackButton"))
-val parents = mapOf("Play" to "Main", "Mountains" to "Play", "Tutorial" to "Play", "Board" to "Main",
+    "Controls" to ("ControlsPanel" to "ControlsBackButton"),
+    "Online" to ("OnlinePanel" to "HostButton"), "Lobby" to ("LobbyPanel" to "LobbyLeaveButton"))
+val parents = mapOf("Play" to "Main", "Online" to "Play", "Lobby" to "Online", "Mountains" to "Play", "Tutorial" to "Play", "Board" to "Main",
     "Options" to "Main", "Controls" to "Options")
 val modeButtons = mapOf("solo" to "CupButton", "timetrial" to "TrialButton", "doubles" to "DoublesButton")
 val languageNames = mapOf("en" to "English", "fr" to "Français")
@@ -89,6 +92,7 @@ fun back(ctx: ScriptContext) {
         "Mountains", "Tutorial" -> modeButtons[pendingMode]
         "Board" -> "BoardButton"
         "Options" -> "OptionsButton"
+        "Online" -> "OnlineButton"
         else -> null
     }
     show(ctx, parents[page] ?: return, opener)
@@ -194,7 +198,15 @@ onCreate { ctx ->
     val total = countStars(ctx)
     text(ctx, "StarsText")?.args = listOf(total.toString())
     ctx.log.info("Title: unlocked ${unlocked(ctx)}, $total stars, ${ctx.input.playerCount} gamepads")
-    show(ctx, "Main")
+    when {
+        ctx.net.isOnline -> show(ctx, "Lobby", if (ctx.net.isHost) "LobbyModeButton" else "LobbyLeaveButton")
+        ctx.saves.data["net.notice"] != null -> show(ctx, "Online")
+        else -> show(ctx, "Main")
+    }
+    ctx.events.on("menu.show") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        show(ctx, map["page"].toString(), map["focus"]?.toString())
+    }
     ctx.events.on("game.pause_requested") { r ->       // Android back; Esc and B come through ui.cancel
         if ((r as? Map<*, *>)?.get("source") == "back" || r.toString().contains("source=back")) back(ctx)
     }
@@ -202,6 +214,7 @@ onCreate { ctx ->
         when ((click as ScriptUiClick).entity.name) {
             "PlayButton" -> show(ctx, "Play")
             "OptionsButton" -> show(ctx, "Options")
+            "OnlineButton" -> show(ctx, "Online")
             "ControlsButton" -> show(ctx, "Controls")
             "VolumeDownButton" -> changeVolume(ctx, -1)
             "VolumeUpButton" -> changeVolume(ctx, 1)
@@ -242,7 +255,8 @@ onCreate { ctx ->
             }
             "GarageButton" -> ctx.scene.load("Garage")
             "QuitButton" -> ctx.game.quit()
-            "PlayBackButton", "BackButton", "TutorialBackButton", "BoardBackButton", "ControlsBackButton" -> back(ctx)
+            "PlayBackButton", "BackButton", "TutorialBackButton", "BoardBackButton", "ControlsBackButton",
+            "OnlineBackButton", "LobbyLeaveButton" -> back(ctx)
             else -> {
                 val i = buttons.indexOf(click.entity.name)
                 if (i >= 0 && mountains[i].first in unlocked(ctx)) {
@@ -256,7 +270,8 @@ onCreate { ctx ->
 
 onUpdate { ctx, dt ->
     ctx.scene.find("Player")?.let { it.transform.rotation.y += (ctx.properties["turnSpeed"]?.toFloatOrNull() ?: 20f) * dt }
-    val keyboardOpen = ctx.scene.find("NameInput")?.getComponent(ScriptUiTextInput::class)?.keyboardOpen == true
+    val keyboardOpen = listOf("NameInput", "CodeInput").any {
+        ctx.scene.find(it)?.getComponent(ScriptUiTextInput::class)?.keyboardOpen == true }
     if (page == "Options") {
         if (optionsIn > 0) { if (--optionsIn == 0) openEngineMenu(ctx) }
         else if (ui(ctx, "PauseMenu")?.visible != true) back(ctx)       // its Back row, Esc or B closed it

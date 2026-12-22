@@ -54,6 +54,37 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
   Time Trial and online Last One Standing (`ctx.net` hosts and joins, but one computer cannot check a session with
   two installs, and the live service is not up), rider customization beyond the GT garage.
 
+## CB-6: online (2026-12-22)
+
+### Design
+
+- **Way in**: Play > **Online** (host, or join with a code or an address) > **Lobby** (code, mode, mountain, players;
+  the host chooses and starts) > the race > standings > back to the lobby. `Online.kts` (Title) runs the pages,
+  `NetRace.kts` (every race scene) the race. A failed join, a full or started game and a lost host end on the Online
+  page with a message (`net.notice` carries it out of a race scene).
+- **One session, scenes change under it**: `ctx.net.shared["match"]` = {mode, mountain, crews}; crew *i* rides `Net_<i+1>`,
+  a GT of the pool each race scene keeps parked under the map. The offline GTs are parked during an online race.
+- **Who decides**: each player's game rides and judges its own GT (gates, obstacles, avalanche, finish). An attack is
+  judged by the attacker's screen, checked by the host (own GT, reach, rate) and then told to everyone. The host checks
+  a finish against its own clock and writes the results. Good for games between friends, no protection from a cheater.
+- **Poses go as the game's messages** (20 a second, through the host, shown a little behind and interpolated), not by the
+  engine's replication (`NetworkIdentity`): in the exported game it never starts in a scene loaded with
+  `ctx.net.loadScene` ("setOwner refused: ... is not replicated"), though a `--clients` run does it. Reported.
+- The start is a shared match time (`go`), so 3-2-1 is the same everywhere; it waits for the slowest to load (20 s most).
+- Pausing does not stop an online race (the engine would freeze the host's clock for everyone).
+- **Assumptions**: 8 GTs at most in Time Trial; the host may choose the mountains they unlocked (Bluebird Bowl always);
+  an online race unlocks nothing and saves no ghost, but its time counts on the leaderboard; attacks are on.
+
+### Tests
+
+- `Tools/net_test.py` plays the lobby and a race with a host and clients (`scene.run` with `clients`, 60 ms, 3 % loss) and
+  reads `NetLobbyTest` and `NetRaceTest` on every game: `skate test` cannot, a scenario has no `clients`. It failed as
+  it should with the poses switched off. `Tools/test_scenes.sh` makes the test scenes again.
+- Two and three copies of the exported game on this computer (each with its own `APPDATA`, so its own install): joined by
+  address and by a real code, raced, same results, back to the lobby; started game, unreachable host, host left, host
+  killed: the right message each time.
+- The engine's text draws no line break (`\\n` shows as `?`): messages are one line.
+
 ## Questions for the human
 
 See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end of this file (CB-3 milestone 2).

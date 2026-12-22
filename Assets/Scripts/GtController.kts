@@ -5,9 +5,11 @@
 // Kick (cb.kick) and tackle (cb.tackle) are the gunner's in doubles; Brawl.kts settles who they hit.
 // Ice: on a slab named Ice (a raycast down every 0.1 s) the runners grip `iceGrip` times less and turn slower.
 // Falling: airborne longer than `fallAir` seconds (off the run, into a gap) puts the GT back at the last gate.
+// Online (NetRace.kts): each player's game rides its own GT; everything here is that GT's only. NetRace moves every other
+//   GT along the poses its own game sends.
 // Pacing (tutorial, AI only): on gt.pace the GT rides at an offset (dx, dz m) from a target racer, matching its speed.
 // Events in: gt.pace (Map racer/target/dx/dz), avalanche.caught (racer name), race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower),
-//   gt.kicked (Map target/attacker), gt.knock (Map target/by).
+//   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (online: Map thief/target/to/from, see Brawl.kts).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
 // Events out: snowball.throw (Map thrower), gt.kick, gt.tackle, gt.hop (Map attacker[, ai]),
@@ -78,6 +80,10 @@ fun underObstacles(e: ScriptEntity): Boolean {
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun isAi(ctx: ScriptContext) = ctx.properties["ai"] == "true"
+
+// Whether this game rides this GT: always offline, online when this player is the first of its crew who is still here.
+var crew: List<Int>? = null
+fun mine(ctx: ScriptContext) = crew?.let { c -> c.firstOrNull { ctx.net.player(it) != null } == ctx.net.localPlayer.id } ?: true
 fun clamp(v: Float, lo: Float, hi: Float) = max(lo, min(hi, v))
 
 fun knockOff(ctx: ScriptContext) {
@@ -96,6 +102,10 @@ fun resetToCheckpoint(ctx: ScriptContext, body: ScriptRigidBody) {
 onCreate { ctx ->
     val p = ctx.entity.transform.position
     checkpoint = Vector3f(p.x, p.y, p.z)
+    if (ctx.net.isOnline && ctx.entity.name.startsWith("Net_")) {
+        val crews = (ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>
+        crew = (crews?.getOrNull(ctx.entity.name.removePrefix("Net_").toInt() - 1) as? List<*>)?.map { (it as Number).toInt() } ?: listOf()
+    }
     var i = 1
     while (true) {
         val g = ctx.scene.find("Gate_$i") ?: break
@@ -120,7 +130,7 @@ onCreate { ctx ->
     ctx.events.on("race.racer_finished") { r -> if (r == ctx.entity.name) finished = true }
     ctx.events.on("snowball.hit") { m ->
         val map = m as? Map<*, *> ?: return@on
-        if (map["target"] != ctx.entity.name || spinTime > 0f) return@on
+        if (map["target"] != ctx.entity.name || spinTime > 0f || !mine(ctx) || finished) return@on
         val now = ctx.time.elapsed
         hitTimes.add(now)
         hitTimes.removeAll { now - it > 4f }
@@ -136,7 +146,7 @@ onCreate { ctx ->
     // A kick: a hard wobble and a speed loss; a kick on a wobbling racer knocks it off.
     ctx.events.on("gt.kicked") { m ->
         val map = m as? Map<*, *> ?: return@on
-        if (map["target"] != ctx.entity.name || spinTime > 0f || !racing || finished) return@on
+        if (map["target"] != ctx.entity.name || spinTime > 0f || !racing || finished || !mine(ctx)) return@on
         if (wobbleTime > 0f) { knockOff(ctx); return@on }
         val body = ctx.entity.getComponent(ScriptRigidBody::class) ?: return@on
         val v = body.linearVelocity
@@ -153,18 +163,33 @@ onCreate { ctx ->
         paceDz = (map["dz"] as? Number)?.toFloat() ?: 0f
     }
     ctx.events.on("avalanche.caught") { n ->
-        if (n == ctx.entity.name && spinTime <= 0f && racing && !finished) knockPending = true
+        if (n == ctx.entity.name && spinTime <= 0f && racing && !finished && mine(ctx)) knockPending = true
     }
     // Thrown off by a tackle or a steal (applied at the next physics step).
     ctx.events.on("gt.knock") { m ->
         val map = m as? Map<*, *> ?: return@on
-        if (map["target"] == ctx.entity.name && spinTime <= 0f && racing && !finished) knockPending = true
+        if (map["target"] == ctx.entity.name && spinTime <= 0f && racing && !finished && mine(ctx)) knockPending = true
+    }
+    // Online, a steal the host allowed: the thief's game puts its GT in the target's place, the target's game throws the
+    // target off where the thief was.
+    ctx.events.on("gt.steal") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        if (!mine(ctx) || !racing || finished) return@on
+        val thief = map["thief"] == ctx.entity.name
+        if (!thief && map["target"] != ctx.entity.name) return@on
+        val p = (map[if (thief) "to" else "from"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return@on
+        if (p.size < 9) return@on
+        val body = ctx.entity.getComponent(ScriptRigidBody::class) ?: return@on
+        body.teleport(Vector3f(p[0], p[1] + 0.1f, p[2]), Vector3f(p[3], p[4], p[5]))
+        val k = if (thief) 1f else 0.5f
+        body.linearVelocity = Vector3f(p[6] * k, p[7], p[8] * k)
+        if (!thief && spinTime <= 0f) knockPending = true
     }
 }
 
 // An obstacle hit hard enough knocks the rider off (applied at the next physics step).
 onCollisionEnter { ctx, hit ->
-    if (!racing || finished || spinTime > 0f || !underObstacles(hit.other)) return@onCollisionEnter
+    if (!racing || finished || spinTime > 0f || !mine(ctx) || !underObstacles(hit.other)) return@onCollisionEnter
     if (ctx.properties["debug"] == "true") ctx.log.info("GT ${ctx.entity.name} hit ${hit.other.name} impulse %.0f".format(hit.impulse))
     if (hit.impulse > prop(ctx, "knockImpulse", 900f)) {
         knockPending = true
@@ -173,6 +198,7 @@ onCollisionEnter { ctx, hit ->
 }
 
 onFixedUpdate { ctx, dt ->
+    if (!mine(ctx)) return@onFixedUpdate      // another player's GT: its owner's game rides it
     val body = ctx.entity.getComponent(ScriptRigidBody::class) ?: return@onFixedUpdate
     val car = ctx.entity.getComponent(ScriptVehicle::class) ?: return@onFixedUpdate
     car.throttle = 0f
@@ -289,7 +315,7 @@ onFixedUpdate { ctx, dt ->
             ctx.events.emit("gt.kick", mapOf("attacker" to ctx.entity.name, "ai" to true))
         }
     } else {
-        val doubles = ctx.saves.data["mode"] == "doubles"
+        val doubles = ctx.saves.data["mode"] == "doubles" && !ctx.net.isOnline
         val pilot = if (doubles) ctx.input.player(0) else ctx.input
         val gunner = if (doubles) ctx.input.player(1) else ctx.input
         steer = pilot.action("cb.steer")

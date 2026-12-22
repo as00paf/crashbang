@@ -1,0 +1,213 @@
+// The online session's menu (CB-6), on the Online page of Title: host or join (a code, or an address on the same
+// network), then the lobby. The lobby page shows on every player's screen: the code, the mode, the mountain, who is in.
+// The host picks the mode and the mountain and starts; the race scene loads for everyone (ctx.net.loadScene) and
+// NetRace.kts takes over there. After a race the host brings everyone back here (Title.kts opens the lobby).
+// Leaving the lobby page leaves the game (the host's leaving ends it for everyone). A failed join, a full or started
+// game and a lost host show a message on the Online page.
+// Shared state (the host writes): "lobby" {mode, mountain}; at the start "match" {mode, mountain, crews}: crews is a
+// list of GTs, each the player ids on it; crew i rides Net_<i+1>. "go", "results" and "standing" are NetRace's.
+// Player data (each player writes their own): "name" (the leaderboard name: the engine's own is the computer's user
+// name), "looks" (GtLooks.kts).
+// Events in: ui.clicked, ui.text_submitted, title.page, net.*. Events out: menu.show (Map page[, focus]).
+// `scene.<mountain>` properties replace a mountain's scene (the game tests' copies).
+// @param maxPlayers: Int = 16
+// @param scene.bluebird: String =
+
+val mountains = listOf("bluebird" to "Bluebird", "greyrock" to "Greyrock", "yellowpine" to "Yellowpine",
+    "frostbite" to "Frostbite", "crashbang" to "CrashBang")
+// mode -> most GTs, players per GT
+val modes = linkedMapOf("trial" to (8 to 1))
+var page = "Main"
+var handlers = false
+var saidStatus = ""
+
+fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
+fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
+fun label(ctx: ScriptContext, name: String, key: String, args: List<String> = listOf()) {
+    ctx.scene.find(name)?.getComponent(ScriptUiButton::class)?.let { it.labelKey = key; it.labelArgs = args }
+}
+
+fun lobby(ctx: ScriptContext) = ctx.net.shared["lobby"] as? Map<*, *>
+fun mode(ctx: ScriptContext) = lobby(ctx)?.get("mode")?.toString() ?: "trial"
+fun mountain(ctx: ScriptContext) = lobby(ctx)?.get("mountain")?.toString() ?: "bluebird"
+
+// The mountains this player may host: the ones they unlocked, Bluebird Bowl always.
+fun open(ctx: ScriptContext): List<String> {
+    val unlocked = (ctx.saves.data["unlocked"] as? List<*>)?.map { it.toString() } ?: listOf()
+    return mountains.map { it.first }.filter { it == "bluebird" || it in unlocked }
+}
+
+fun message(ctx: ScriptContext, key: String, args: List<String> = listOf()) {
+    text(ctx, "OnlineMessage")?.let { it.key = key; it.args = args; it.visible = key.isNotEmpty() }
+    if (key.isNotEmpty()) ctx.log.info("Online: message $key")
+}
+
+// The engine gives its reasons as English sentences: the game's own text for each one it knows.
+fun reasonKey(reason: String): String {
+    val r = reason.lowercase()
+    return when {
+        "full" in r -> "online.full"
+        "accepting" in r -> "online.started"
+        "forward" in r || "reach" in r -> "online.unreachable"
+        "code" in r || "no game" in r -> "online.bad_code"
+        "version" in r || "protocol" in r -> "online.version"
+        "host left" in r -> "online.host_left"
+        else -> "online.lost"
+    }
+}
+
+fun reason(e: Any?) = (e as? Map<*, *>)?.get("reason")?.toString() ?: ""
+
+fun publishMe(ctx: ScriptContext) {
+    ctx.net.setPlayerData("name", ctx.leaderboards.name.take(16))
+    (ctx.saves.data["looks"] as? Map<*, *>)?.let { looks ->
+        ctx.net.setPlayerData("looks", looks.entries.associate { it.key.toString() to it.value })
+    }
+}
+
+fun setLobby(ctx: ScriptContext, mode: String, mountain: String) {
+    ctx.net.shared["lobby"] = mapOf("mode" to mode, "mountain" to mountain)
+}
+
+fun playerName(p: ScriptNetPlayer) = (p.data["name"]?.toString() ?: "Player ${p.id + 1}").take(16)
+
+// The crews of the next match, in join order.
+fun crews(ctx: ScriptContext): List<List<Int>> = ctx.net.players.map { listOf(it.id) }
+
+// Why the host cannot start yet (a string key), or null.
+fun blocked(ctx: ScriptContext): Pair<String, List<String>>? {
+    val c = crews(ctx)
+    val most = modes.getValue(mode(ctx)).first
+    return when {
+        c.size < 2 -> "lobby.need_players" to listOf()
+        c.size > most -> "lobby.too_many" to listOf(most.toString())
+        else -> null
+    }
+}
+
+fun start(ctx: ScriptContext) {
+    if (!ctx.net.isHost || !ctx.net.isOnline || blocked(ctx) != null) return
+    val m = mountain(ctx)
+    val scene = ctx.properties["scene.$m"]?.takeIf { it.isNotEmpty() } ?: mountains.first { it.first == m }.second
+    ctx.net.acceptingPlayers = false
+    ctx.net.shared["go"] = null
+    ctx.net.shared["results"] = null
+    ctx.net.shared["standing"] = null
+    ctx.net.shared["match"] = mapOf("mode" to mode(ctx), "mountain" to m, "crews" to crews(ctx))
+    ctx.log.info("Online: start ${mode(ctx)} on $scene, crews ${crews(ctx)}")
+    if (!ctx.net.loadScene(scene)) message(ctx, "online.lost")
+}
+
+fun refresh(ctx: ScriptContext) {
+    if (page != "Lobby") return
+    val host = ctx.net.isHost
+    val code = ctx.net.code
+    text(ctx, "LobbyCode")?.let {
+        when {
+            !host -> { it.key = "lobby.joined"; it.args = listOf(ctx.net.players.firstOrNull()?.let { p -> playerName(p) } ?: "") }
+            code != null -> { it.key = "lobby.code"; it.args = listOf(code) }
+            else -> { it.key = "lobby.address"; it.args = listOf(ctx.net.addresses.firstOrNull() ?: "-") }
+        }
+    }
+    label(ctx, "LobbyModeButton", "lobby.mode_${mode(ctx)}")
+    label(ctx, "LobbyMountainButton", "lobby.mountain", listOf("@mountain.${mountain(ctx)}"))
+    for (b in listOf("LobbyModeButton", "LobbyMountainButton")) ui(ctx, b)?.interactable = host
+    val why = blocked(ctx)
+    ui(ctx, "LobbyStartButton")?.interactable = host && why == null
+    label(ctx, "LobbyStartButton", if (host) "lobby.start" else "lobby.wait_host")
+    text(ctx, "LobbyStatus")?.let {
+        it.key = if (why != null) why.first else "lobby.players"
+        it.args = if (why != null) why.second else listOf(ctx.net.players.size.toString())
+    }
+    val players = ctx.net.players
+    for (i in 1..16) {
+        val t = text(ctx, "LobbyPlayer$i") ?: continue
+        val p = players.getOrNull(i - 1)
+        t.visible = p != null
+        if (p != null) {
+            t.key = if (p.isHost) "lobby.player_host" else "lobby.player"
+            t.args = listOf(playerName(p), p.pingMs.toString())
+            t.color = if (p.isLocal) Vector4f(1f, 0.78f, 0.17f, 1f) else Vector4f(1f, 1f, 1f, 1f)
+        }
+    }
+}
+
+fun showLobby(ctx: ScriptContext) {
+    message(ctx, "")
+    ctx.events.emit("menu.show", mapOf("page" to "Lobby", "focus" to if (ctx.net.isHost) "LobbyModeButton" else "LobbyLeaveButton"))
+}
+
+fun showOnline(ctx: ScriptContext, key: String) {
+    if (page != "Online") ctx.events.emit("menu.show", mapOf("page" to "Online"))
+    message(ctx, key)
+}
+
+fun host(ctx: ScriptContext) {
+    if (ctx.net.status == "joining") return
+    message(ctx, "online.hosting")
+    val most = ctx.properties["maxPlayers"]?.toIntOrNull() ?: 16
+    if (!ctx.net.host(mapOf("maxPlayers" to most, "visibility" to "code", "name" to ctx.leaderboards.name)))
+        message(ctx, "online.host_failed")
+}
+
+// A code such as 7KQ2MX (spaces and case do not matter), or an address such as 192.168.1.20.
+fun join(ctx: ScriptContext) {
+    val typed = ctx.scene.find("CodeInput")?.getComponent(ScriptUiTextInput::class)?.text?.trim() ?: ""
+    if (typed.isEmpty()) { message(ctx, "online.type_code"); ui(ctx, "CodeInput")?.focus(); return }
+    if (ctx.net.status == "joining") return
+    message(ctx, "online.joining")
+    val address = '.' in typed || ':' in typed
+    val ok = if (address) ctx.net.joinAddress(typed) else ctx.net.join(typed)
+    if (!ok) message(ctx, if (address) "online.bad_address" else "online.bad_code")
+}
+
+onCreate { ctx ->
+    ctx.events.on("title.page") { m ->
+        val next = (m as? Map<*, *>)?.get("page")?.toString() ?: return@on
+        val before = page
+        page = next
+        if (next == "Online" && before == "Play") message(ctx, "")
+        // Every way out of the lobby, or of a join under way, leaves the game.
+        if (next != "Lobby" && before == "Lobby" && ctx.net.isOnline) ctx.net.leave()
+        if (next == "Play" && ctx.net.status == "joining") ctx.net.leave()
+        if (next == "Lobby") refresh(ctx)
+    }
+    ctx.events.on("net.hosted") { _ ->
+        setLobby(ctx, "trial", "bluebird")
+        publishMe(ctx)
+        showLobby(ctx)
+    }
+    ctx.events.on("net.connected") { _ -> publishMe(ctx); showLobby(ctx) }
+    ctx.events.on("net.failed") { e -> showOnline(ctx, reasonKey(reason(e))); ctx.log.info("Online: failed: ${reason(e)}") }
+    ctx.events.on("net.disconnected") { e -> showOnline(ctx, reasonKey(reason(e))); ctx.log.info("Online: disconnected: ${reason(e)}") }
+    for (n in listOf("net.code", "net.playerJoined", "net.playerLeft", "net.playerChanged", "net.shared"))
+        ctx.events.on(n) { _ -> refresh(ctx) }
+    ctx.events.on("ui.text_submitted") { e -> if ((e as? ScriptUiTextSubmit)?.entity?.name == "CodeInput") join(ctx) }
+    ctx.events.on("ui.clicked") { click ->
+        when ((click as ScriptUiClick).entity.name) {
+            "HostButton" -> host(ctx)
+            "JoinButton" -> join(ctx)
+            "LobbyModeButton" -> if (ctx.net.isHost) {
+                val keys = modes.keys.toList()
+                setLobby(ctx, keys[(keys.indexOf(mode(ctx)) + 1) % keys.size], mountain(ctx))
+                refresh(ctx)
+            }
+            "LobbyMountainButton" -> if (ctx.net.isHost) {
+                val list = open(ctx)
+                setLobby(ctx, mode(ctx), list[(list.indexOf(mountain(ctx)) + 1) % list.size])
+                refresh(ctx)
+            }
+            "LobbyStartButton" -> start(ctx)
+        }
+    }
+    // Back from a race: Title.kts opens the lobby page; let new players in again.
+    if (ctx.net.isOnline && ctx.net.isHost) ctx.net.acceptingPlayers = true
+}
+
+var pingIn = 1f
+onUpdate { ctx, dt ->
+    // Why the last race ended (NetRace.kts): Title.kts opened the Online page for it.
+    ctx.saves.data["net.notice"]?.toString()?.let { ctx.saves.data["net.notice"] = null; showOnline(ctx, it) }
+    pingIn -= dt
+    if (pingIn <= 0f) { pingIn = 1f; refresh(ctx) }     // the pings
+}

@@ -189,7 +189,8 @@ COURSES["standing"] = _standing()
 # Optional course keys and their defaults (use() resets them for each course).
 DEFAULTS = {"ICE": [], "GAPS": [], "ISLANDS": [], "NIGHT": False, "AVALANCHE": None,
             "RACERS": ["Racer_1", "Racer_2", "Racer_3"], "AI_PROPS": {}, "GRID": None, "TUTORIAL": False,
-            "STANDING": False}
+            "STANDING": False,
+            "NET_POOL": 8}
 
 
 def _profile():
@@ -373,11 +374,12 @@ def wheel(x, y, z, steer):
             "longitudinalFriction": lon, "lateralFriction": lat}
 
 
-def gt(b, name, ai):
+def gt(b, name, ai, mat=None):
     """A GT: a Dynamic chassis with a VehicleComponent whose 4 small wheels act as runners, and its look."""
     color = GT_COLORS[name]
-    mat = f"Assets/Materials/gt_{name.lower()}.skmat"
-    material(b, mat, f"GT {name}", color, roughness=0.4)
+    if not mat:
+        mat = f"Assets/Materials/gt_{name.lower()}.skmat"
+        material(b, mat, f"GT {name}", color, roughness=0.4)
     x, z = GRID_X[name], GRID_Z
     if GRID and name in GRID:
         x, z = GRID[name][0], GRID_Z + GRID[name][1]
@@ -458,6 +460,36 @@ def test_doubles(b):
     b.op("script.setPath", entity="DoublesTest", path="Assets/Scripts/Tests/DoublesTest.kts")
 
 
+def net_gt(b, name, x, z):
+    """One GT of the online pool: the player's GT with its looks parts (NetRace.kts: its player's game simulates it, the
+    others show it)."""
+    GRID_X[name], GT_COLORS[name] = x, GT_COLORS["Player"]
+    gt(b, name, ai=False, mat="Assets/Materials/gt_net.skmat")
+    looks(b, name, paint="Assets/Materials/gt_net.skmat")
+    b.op("entity.transform", entity=name, position=v(x, 0.7, z))
+
+
+def net_grid():
+    """The start places of the online GTs (x, z offset from the grid line): rows of `per` GTs, the next row 4.5 m uphill
+    (behind) the first."""
+    per, gap = (8, 5.0) if STANDING else (4, 6.0)
+    return [((i % per - (per - 1) / 2) * gap, (i // per) * 4.5) for i in range(NET_POOL)]
+
+
+def net(b):
+    """CB-6: what an online race adds to a race scene: the pool of GTs Net_1..n (parked in a row in the valley until
+    NetRace.kts needs them) and NetRace itself."""
+    material(b, "Assets/Materials/gt_net.skmat", "GT Net", GT_COLORS["Player"], roughness=0.4)
+    for i in range(NET_POOL):
+        net_gt(b, f"Net_{i + 1}", 300 + i * 5, 0)
+    b.op("entity.create", name="NetRace")
+    b.op("component.add", entity="NetRace", type="ScriptComponent")
+    b.op("script.setPath", entity="NetRace", path="Assets/Scripts/NetRace.kts")
+    grid = ";".join(f"{x:.2f}:{surface_y(GRID_Z + dz) + 0.7:.2f}:{GRID_Z + dz:.2f}" for x, dz in net_grid())
+    b.op("script.editProperties", entity="NetRace",
+         properties={"offline": ",".join(["Player"] + RACERS), "pool": str(NET_POOL), "grid": grid})
+
+
 def test_brawl(b):
     """CB-3 test scene (not shipped): the player and Racer_1 side by side on a long slab, the brawl manager (AI
     kicks off) and BrawlTest."""
@@ -510,13 +542,13 @@ SHAPE_PARTS = [
 ]
 
 
-def looks(b, name="Player"):
+def looks(b, name="Player", paint=None):
     """CB-3: the player GT's optional parts (body shapes, gunner) and its own runner material."""
     material(b, CHROME, "Chrome", [0.8, 0.82, 0.86, 1.0], roughness=0.2)
     material(b, RUNNER, "Runner player", [0.18, 0.44, 0.85, 1.0], roughness=0.6)
     for side in ("RunnerL", "RunnerR"):
         b.op("material.assign", entity=f"{name}/{side}", kind="link", path=RUNNER)
-    paint = f"Assets/Materials/gt_{name.lower()}.skmat"
+    paint = paint or f"Assets/Materials/gt_{name.lower()}.skmat"
     mats = {"paint": paint, "chrome": CHROME, "rider": RIDER}
     for part, kind, half, pos, rot, mat in SHAPE_PARTS:
         prim(b, kind, part, half, parent=name, pos=v(*pos), rot=v(*rot), mat=mats[mat], collider=False, body="NONE")
@@ -769,6 +801,8 @@ def whole_scene(b):
         floodlights(b)
     if AVALANCHE:
         avalanche(b)
+    if not TUTORIAL:
+        net(b)
 
 
 def ai_racers(b):
@@ -782,6 +816,6 @@ if __name__ == "__main__":
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
      "runners": runners, "looks": looks, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_progress": test_progress}[section](b)
+     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

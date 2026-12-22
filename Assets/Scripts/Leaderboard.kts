@@ -5,6 +5,7 @@
 // - Race scene (`mountain` set): on race.finished it submits the player's total time (ms, penalties included) to
 //   `<mountain>.time`, then loads the top 10; the panel shows with the results (results.shown from Hud.kts).
 //   Not in the tutorial (no Leaderboard entity in BunnyHill).
+//   Online (CB-6) every game submits its own player's time (details mode 3).
 // - Title (`mountain` empty): board.open shows the first mountain; PrevBoardButton / NextBoardButton cycle the five
 //   mountains; NameInput (Enter) sets the player's name on the boards (ctx.leaderboards.setName).
 // `source = fake` answers from an in-memory board in this script instead of ctx.leaderboards: for the game tests,
@@ -135,7 +136,7 @@ onCreate { ctx ->
             val map = m as? Map<*, *> ?: return@on
             val ms = (map["timeMs"] as? Number)?.toInt() ?: return@on
             val missed = (map["penalties"] as? Number)?.toInt() ?: 0
-            val mode = modes[ctx.saves.data["mode"]?.toString() ?: "solo"] ?: 0
+            val mode = if (ctx.net.isOnline) 3 else modes[ctx.saves.data["mode"]?.toString() ?: "solo"] ?: 0
             submit(ctx, mountain, ms, listOf(missed, mode))
         }
         ctx.events.on("results.shown") { _ -> ui(ctx, "BoardPanel")?.visible = true }
@@ -155,7 +156,8 @@ onCreate { ctx ->
         }
     }
     ctx.events.on("ui.text_submitted") { e ->
-        val name = (e as? ScriptUiTextSubmit)?.text?.trim() ?: return@on
+        if ((e as? ScriptUiTextSubmit)?.entity?.name != "NameInput") return@on       // not the Online page's code
+        val name = e.text.trim()
         if (name.isEmpty()) return@on
         if (fakeMode(ctx)) {
             val ok = name.length in 3..16

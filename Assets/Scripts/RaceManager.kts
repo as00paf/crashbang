@@ -6,7 +6,10 @@
 //   race.finished (Map timeMs/time/position/racers/penalties/penaltySeconds/bonusSeconds/medal, player only,
 //   once the other racers finished or maxWait seconds after the player).
 // Time Trial (ctx.saves.data["mode"] == "timetrial"): the player races alone; the other racers are switched off.
-// Events in: gt.knocked_off, gt.reset_manual, gt.big_jump (racer names).
+// Online (NetRace.kts): the racers are the match's crews, GO comes at the shared match time "go", this player's own finish
+// is measured here and sent to the host ("race.result" ride/missed/extra), and the shared "results" (host) say when the
+// others finished and with what total. Everyone is told to wait until "go" is known.
+// Events in: gt.knocked_off, gt.reset_manual, gt.big_jump, racer.gone (racer names), net.shared.
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
 // @param countdown: Float = 3.0
@@ -28,6 +31,7 @@ class Racer(val entity: ScriptEntity) {
     var resets = 0
     var jumps = 0
     var finishTime = -1f
+    var total = -1f            // online: the total the host published
 }
 
 var state = "countdown"
@@ -41,6 +45,19 @@ var waitTime = 0f
 var playerName = "Player"
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
+
+// Who races. Online (NetRace.kts) the match's crews ride Net_1..n and this player's GT is the one of their crew.
+fun crews(ctx: ScriptContext) = if (!ctx.net.isOnline) null else
+    ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>)?.map { it as List<*> }
+fun racerNames(ctx: ScriptContext) = crews(ctx)?.indices?.map { "Net_${it + 1}" }
+    ?: (ctx.properties["racers"] ?: "Player").split(",").map { it.trim() }
+fun myName(ctx: ScriptContext): String {
+    val i = crews(ctx)?.indexOfFirst { c -> c.any { (it as? Number)?.toInt() == ctx.net.localPlayer.id } } ?: -1
+    return if (i >= 0) "Net_${i + 1}" else ctx.properties["player"] ?: "Player"
+}
+var online = false
+var waitingShown = false
+fun matchGo(ctx: ScriptContext) = (ctx.net.shared["go"] as? Number)?.toDouble()
 fun racer(name: Any?) = racers.firstOrNull { it.entity.name == name }
 
 fun formatTime(t: Float): String {
@@ -48,7 +65,7 @@ fun formatTime(t: Float): String {
     return "%d:%02d.%02d".format(cs / 6000, (cs / 100) % 60, cs % 100)
 }
 
-fun totalTime(ctx: ScriptContext, r: Racer): Float =
+fun totalTime(ctx: ScriptContext, r: Racer): Float = if (r.total >= 0f) r.total else
     r.finishTime + r.missed * prop(ctx, "missPenalty", 5f) + r.resets * prop(ctx, "resetPenalty", 3f) -
         r.jumps * prop(ctx, "jumpBonus", 0.5f)
 
@@ -92,12 +109,20 @@ fun publishResult(ctx: ScriptContext) {
 }
 
 onCreate { ctx ->
-    playerName = ctx.properties["player"] ?: "Player"
-    val trial = ctx.saves.data["mode"] == "timetrial"
-    for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
-        val e = ctx.scene.find(name.trim())
+    online = crews(ctx) != null
+    playerName = myName(ctx)
+    val trial = ctx.saves.data["mode"] == "timetrial" && !online
+    for (name in racerNames(ctx)) {
+        val e = ctx.scene.find(name)
         if (e == null) ctx.log.warn("RaceManager: no racer named $name")
-        else if (trial && e.name != playerName) e.active = false
+        else if (trial && e.name != playerName) {
+            // Away from the run first: the engine keeps simulating a disabled entity's body (CB-6).
+            e.getComponent(ScriptRigidBody::class)?.let {
+                it.gravityScale = 0f
+                it.teleport(Vector3f(400f + 6f * racers.size + 20f * name.last().code, -300f, 0f), null)
+            }
+            e.active = false
+        }
         else racers.add(Racer(e))
     }
     var i = 1
@@ -116,6 +141,22 @@ onCreate { ctx ->
     ctx.events.on("gt.reset_manual") { n ->
         racer(n)?.let { if (it.finishTime < 0f) { it.resets++; message(ctx, it, "hud.reset") } }
     }
+    ctx.events.on("racer.gone") { n -> racers.removeAll { it.entity.name == n } }
+    if (online) ctx.events.on("net.shared") { m ->
+        if ((m as? Map<*, *>)?.get("key") != "results") return@on
+        for (row in (ctx.net.shared["results"] as? List<*>) ?: listOf<Any?>()) {
+            val v = (row as? List<*>)?.map { (it as? Number)?.toInt() ?: 0 } ?: continue
+            val r = racer("Net_${v[0] + 1}") ?: continue
+            if (r.total >= 0f) continue
+            r.total = v[1] / 1000f
+            r.missed = v[2]
+            if (r.finishTime < 0f) {
+                r.finishTime = raceTime
+                r.nextGate = gates.size
+                ctx.events.emit("race.racer_finished", r.entity.name)
+            }
+        }
+    }
     ctx.events.on("gt.big_jump") { n ->
         racer(n)?.let { if (it.finishTime < 0f) { it.jumps++; message(ctx, it, "hud.big_air") } }
     }
@@ -128,7 +169,14 @@ onUpdate { ctx, dt ->
                 ctx.events.emit("race.hud", mapOf("time" to formatTime(0f), "gate" to 0, "gates" to gates.size,
                     "position" to racers.indexOf(player) + 1, "racers" to racers.size))
             }
-            countdownLeft -= dt
+            if (online) {
+                val go = matchGo(ctx)
+                if (go == null) {
+                    if (!waitingShown) { waitingShown = true; ctx.events.emit("race.message", "hud.waiting") }
+                    return@onUpdate
+                }
+                countdownLeft = (go - ctx.net.time).toFloat()
+            } else countdownLeft -= dt
             val n = kotlin.math.ceil(countdownLeft.toDouble()).toInt()
             if (n < lastCount && n > 0) { lastCount = n; ctx.events.emit("race.countdown", n) }
             if (countdownLeft <= 0f) {
@@ -138,7 +186,7 @@ onUpdate { ctx, dt ->
             }
         }
         "racing", "waiting", "results" -> {
-            raceTime += dt
+            raceTime = matchGo(ctx)?.takeIf { online }?.let { (ctx.net.time - it).toFloat() } ?: (raceTime + dt)
             for (r in racers) {
                 if (r.finishTime >= 0f) continue
                 val p = r.entity.transform.position
@@ -157,11 +205,13 @@ onUpdate { ctx, dt ->
                         "x" to g.x, "y" to g.y, "z" to g.z))
                 }
                 val f = finish ?: continue
-                if (p.z < f.transform.position.z) {
+                if (p.z < f.transform.position.z && (!online || r.entity.name == playerName)) {
                     r.finishTime = raceTime
                     r.nextGate = gates.size
                     ctx.events.emit("race.racer_finished", r.entity.name)
                     ctx.log.info("RaceManager: ${r.entity.name} finished in ${formatTime(totalTime(ctx, r))} (ride ${formatTime(r.finishTime)}, missed ${r.missed}, resets ${r.resets}, jumps ${r.jumps})")
+                    if (online) ctx.events.emit("race.result", mapOf("ride" to r.finishTime, "missed" to r.missed,
+                        "extra" to r.resets * prop(ctx, "resetPenalty", 3f) - r.jumps * prop(ctx, "jumpBonus", 0.5f)))
                     if (r.entity.name == playerName) {
                         state = "waiting"
                         waitTime = 0f

@@ -1,0 +1,70 @@
+"""Online tests (CB-6): plays the lobby and a race with a host and clients in one process (scene.run with clients, no
+sockets, with latency and loss) and checks the PASS lines of the test scripts on every game. `skate test` cannot run
+these: a scenario has no clients.
+
+Usage: python3 Tools/net_test.py [name...] [-v]      (no name: all; -v prints every game's log lines)
+Exits 1 when a run fails, logs an ERROR, or a game misses a PASS line.
+"""
+import json
+import os
+import subprocess
+import sys
+
+START = [{"frame": 150, "action": "ui.down", "tap": True}, {"frame": 165, "action": "ui.confirm", "tap": True}]
+# name -> scene, clients, latency ms, loss, frames, host's input, lines every game must log
+TESTS = {
+    "trial": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=6600,
+                  input=START + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
+                  every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetMoves: PASS", "TEST NetFinish: PASS",
+                         "TEST NetReturn: PASS"]),
+}
+
+
+def run(name, verbose):
+    t = TESTS[name]
+    args = {k: t[k] for k in ("scene", "clients", "latencyMs", "loss", "frames")}
+    args["input"] = json.dumps(t["input"])
+    os.makedirs(".work", exist_ok=True)
+    with open(".work/net-test.jsonl", "w") as f:
+        f.write(json.dumps({"op": "scene.run", "args": args}) + "\n")
+        f.write(json.dumps({"op": "logs.list", "args": {"limit": 20000}}) + "\n")
+    p = subprocess.run(["skate", "batch", ".", ".work/net-test.jsonl"], capture_output=True, text=True)
+    logs, net = [], None
+    for line in p.stdout.splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and "net" in d:
+            net = d["net"]
+        for e in d if isinstance(d, list) else d.get("entries", d.get("logs", [])):
+            logs.append((e["level"], e["message"]))
+    bad = []
+    if p.returncode or not net or not net["passed"]:
+        bad.append(f"run failed: {[c for c in (net or {}).get('checks', []) if 'FAIL' in c]} {p.stderr[-1500:] if not net else ''}")
+    bad += [m for level, m in logs if level == "ERROR"]
+    peers = ["[Host]"] + [f"[Client {i + 1}]" for i in range(t["clients"])]
+    for peer in peers:
+        mine = [m for _, m in logs if m.startswith(peer)]
+        for want in t["every"]:
+            if not any(want in m for m in mine):
+                bad.append(f"{peer} never logged '{want}'")
+        # What the host published and every game read: the same on all of them.
+    finals = {m.split("PASS ")[1].split(", last row")[0] for _, m in logs if "TEST NetFinish: PASS" in m}
+    if len(finals) > 1:
+        bad.append(f"the games disagree on the results: {finals}")
+    for level, m in logs:
+        if verbose and any(m.startswith(x) for x in peers) or "PASS" in m or level == "ERROR":
+            print("  ", level[0], m.replace("C:\\workspace\\kotlin\\crashbang\\Assets\\Scripts\\", "")[:260])
+    if net:
+        for peer in net["peers"]:
+            for line in peer["log"][:20]:
+                print("   net", peer["name"], line)
+    print(f"{'FAIL' if bad else 'PASS'} {name}")
+    for b in bad:
+        print("   ", b[:400])
+    return not bad
+
+
+names = [a for a in sys.argv[1:] if a != "-v"] or list(TESTS)
+sys.exit(0 if all([run(n, "-v" in sys.argv) for n in names]) else 1)

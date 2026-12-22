@@ -6,6 +6,9 @@
 // - Steal: the thief takes the target's place on the run and its speed (lands in its seat); the target is thrown
 //   off where the thief was. Also by a hop (cb.jump) next to a racer who is wobbling or knocked off.
 //   (A steal swaps the places, not the GT entities: every racer keeps its own GT, looks and race record.)
+// Online (NetRace.kts): only this player's attacks are judged here, on what this player sees; the outcome goes through
+// net.act, the host decides, and gt.kicked, gt.knock and gt.steal (Map thief/target/to/from: each a pose x,y,z, turn
+// x,y,z, speed x,y,z) then happen in every game.
 // Events in: gt.kick, gt.tackle, gt.hop (Map attacker[, ai]), snowball.hit, gt.kicked, gt.knocked_off, gt.reset,
 //   race.racer_finished.
 // Events out: gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.stolen (Map thief/target),
@@ -35,6 +38,36 @@ val done = HashSet<String>()                // racers past the finish: out of th
 var now = 0f
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
+
+// Who races. Online (NetRace.kts) the match's crews ride Net_1..n and this player's GT is the one of their crew.
+fun crews(ctx: ScriptContext) = if (!ctx.net.isOnline) null else
+    ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>)?.map { it as List<*> }
+fun racerNames(ctx: ScriptContext) = crews(ctx)?.indices?.map { "Net_${it + 1}" }
+    ?: (ctx.properties["racers"] ?: "Player").split(",").map { it.trim() }
+fun myName(ctx: ScriptContext): String {
+    val i = crews(ctx)?.indexOfFirst { c -> c.any { (it as? Number)?.toInt() == ctx.net.localPlayer.id } } ?: -1
+    return if (i >= 0) "Net_${i + 1}" else ctx.properties["player"] ?: "Player"
+}
+// Whether this game rides that GT: online the first player of its crew who is still here does.
+fun rides(ctx: ScriptContext, name: String): Boolean {
+    val crew = (crews(ctx) ?: return true).getOrNull((name.removePrefix("Net_").toIntOrNull() ?: 0) - 1) ?: return false
+    return (crew.firstOrNull { ctx.net.player((it as Number).toInt()) != null } as? Number)?.toInt() == ctx.net.localPlayer.id
+}
+
+// What an attack does: at once offline; online the host decides and tells every game.
+fun act(ctx: ScriptContext, event: String, data: Map<String, Any?>) {
+    if (ctx.net.isOnline) ctx.events.emit("net.act", mapOf("event" to event, "data" to data))
+    else ctx.events.emit(event, data)
+}
+
+val lastSeen = HashMap<String, Pair<Float, Vector3f>>()
+val speeds = HashMap<String, Vector3f>()             // online: another player's GT reports no velocity here
+fun pose(ctx: ScriptContext, e: ScriptEntity): List<Float> {
+    val p = e.transform.position
+    val r = e.transform.rotation
+    val v = if (rides(ctx, e.name)) e.getComponent(ScriptRigidBody::class)?.linearVelocity ?: Vector3f() else speeds[e.name] ?: Vector3f()
+    return listOf(p.x, p.y, p.z, r.x, r.y, r.z, v.x, v.y, v.z)
+}
 fun racer(name: Any?) = racers.firstOrNull { it.name == name && it.name !in done }
 fun targets(attacker: ScriptEntity) = racers.filter { it.name != attacker.name && it.name !in done }
 
@@ -61,6 +94,12 @@ fun ready(ctx: ScriptContext, who: String) = now >= (cooldown[who] ?: 0f)
 
 // The thief lands on the target's GT spot with its speed; the target is thrown off where the thief was.
 fun steal(ctx: ScriptContext, thief: ScriptEntity, target: ScriptEntity) {
+    if (ctx.net.isOnline) {
+        act(ctx, "gt.steal", mapOf("thief" to thief.name, "target" to target.name,
+            "to" to pose(ctx, target), "from" to pose(ctx, thief)))
+        message(ctx, thief.name, "hud.steal")
+        return
+    }
     val tb = thief.getComponent(ScriptRigidBody::class) ?: return
     val ob = target.getComponent(ScriptRigidBody::class) ?: return
     val tp = Vector3f(thief.transform.position)
@@ -99,9 +138,9 @@ fun kick(ctx: ScriptContext, attacker: ScriptEntity, ai: Boolean) {
         result(ctx, attacker.name, "kick", "miss", null)
         return
     }
-    ctx.events.emit("gt.kicked", mapOf("target" to target.name, "attacker" to attacker.name))
+    act(ctx, "gt.kicked", mapOf("target" to target.name, "attacker" to attacker.name))
     message(ctx, attacker.name, "hud.kick_hit")
-    message(ctx, target.name, "hud.kicked")
+    if (!ctx.net.isOnline) message(ctx, target.name, "hud.kicked")
     result(ctx, attacker.name, "kick", "hit", target.name)
 }
 
@@ -114,7 +153,7 @@ fun tackle(ctx: ScriptContext, attacker: ScriptEntity) {
     }.minByOrNull { dist(attacker, it) }
     when {
         target == null -> {
-            ctx.events.emit("gt.knock", mapOf("target" to attacker.name, "by" to attacker.name))
+            act(ctx, "gt.knock", mapOf("target" to attacker.name, "by" to attacker.name))
             message(ctx, attacker.name, "hud.tackle_miss")
             result(ctx, attacker.name, "tackle", "miss", null)
         }
@@ -123,10 +162,10 @@ fun tackle(ctx: ScriptContext, attacker: ScriptEntity) {
             result(ctx, attacker.name, "tackle", "steal", target.name)
         }
         else -> {
-            ctx.events.emit("gt.knock", mapOf("target" to attacker.name, "by" to attacker.name))
-            ctx.events.emit("gt.knock", mapOf("target" to target.name, "by" to attacker.name))
+            act(ctx, "gt.knock", mapOf("target" to attacker.name, "by" to attacker.name))
+            act(ctx, "gt.knock", mapOf("target" to target.name, "by" to attacker.name))
             message(ctx, attacker.name, "hud.tackle_both")
-            message(ctx, target.name, "hud.tackled")
+            if (!ctx.net.isOnline) message(ctx, target.name, "hud.tackled")
             result(ctx, attacker.name, "tackle", "both", target.name)
         }
     }
@@ -146,10 +185,10 @@ fun hop(ctx: ScriptContext, attacker: ScriptEntity) {
 }
 
 onCreate { ctx ->
-    playerName = ctx.properties["player"] ?: "Player"
-    for (name in (ctx.properties["racers"] ?: "Player").split(",")) {
-        if (ctx.saves.data["mode"] == "timetrial" && name.trim() != (ctx.properties["player"] ?: "Player")) continue
-        val e = ctx.scene.find(name.trim())
+    playerName = myName(ctx)
+    for (name in racerNames(ctx)) {
+        if (ctx.saves.data["mode"] == "timetrial" && !ctx.net.isOnline && name != playerName) continue
+        val e = ctx.scene.find(name)
         if (e == null) ctx.log.warn("Brawl: no racer named $name") else racers.add(e)
     }
     ctx.log.info("Brawl: ${racers.size} racers")
@@ -162,6 +201,27 @@ onCreate { ctx ->
     ctx.events.on("gt.knocked_off") { n -> knocked.add(n.toString()) }
     ctx.events.on("gt.reset") { n -> knocked.remove(n.toString()) }
     ctx.events.on("race.racer_finished") { n -> done.add(n.toString()) }
+    ctx.events.on("racer.gone") { n -> racers.removeAll { it.name == n } }
+    if (!ctx.net.isOnline) return@onCreate
+    // The victim's messages, once the host said so.
+    ctx.events.on("gt.kicked") { m -> message(ctx, (m as? Map<*, *>)?.get("target").toString(), "hud.kicked") }
+    ctx.events.on("gt.steal") { m -> message(ctx, (m as? Map<*, *>)?.get("target").toString(), "hud.stolen") }
+    ctx.events.on("gt.knock") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        if (map["by"] != map["target"]) message(ctx, map["target"].toString(), "hud.tackled")
+    }
 }
 
-onUpdate { _, dt -> now += dt }
+onUpdate { ctx, dt ->
+    now += dt
+    if (!ctx.net.isOnline) return@onUpdate
+    for (r in racers) {
+        val p = r.transform.position
+        val old = lastSeen[r.name]
+        if (old != null && now - old.first < 0.2f) continue
+        if (old != null) (now - old.first).let { s ->
+            speeds[r.name] = Vector3f((p.x - old.second.x) / s, (p.y - old.second.y) / s, (p.z - old.second.z) / s)
+        }
+        lastSeen[r.name] = now to Vector3f(p)
+    }
+}

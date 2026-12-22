@@ -3,7 +3,9 @@
 // it styles its parent's parts (Body, Nose, Helmet, RunnerL/R, Rider and the Rocket_/Shark_/Retro_ shape parts) and
 // shows the gunner (Gunner, GunnerHelmet) in doubles. It also publishes the catalogue the Garage shows, in
 // ctx.saves.data["looks.catalog"] (colors, shapes, shapeStars: the stars a shape needs).
-// Events in: looks.changed (re-apply after the Garage changed ctx.saves.data["looks"]).
+// Online (CB-6), on a GT of the pool (Net_1..n): the looks its pilot sent ("looks" in their player data), or, for a
+// player who never opened the Garage, a paint of the GT's own so the pack can be told apart.
+// Events in: net.playerChanged, looks.changed (re-apply after the Garage changed ctx.saves.data["looks"]).
 
 val colorNames = listOf("Yellow", "Blue", "Red", "Green", "White", "Black", "Grey")
 val colors = listOf(
@@ -30,9 +32,22 @@ fun option(looks: Map<*, *>?, key: String, size: Int): Int {
     return if (i in 0 until size) i else defaults.getValue(key)
 }
 
+// The crew of an online GT (player ids), or null for the offline player's.
+fun crew(ctx: ScriptContext, gt: ScriptEntity): List<Int>? {
+    val i = gt.name.removePrefix("Net_").toIntOrNull()?.takeIf { gt.name.startsWith("Net_") } ?: return null
+    val crews = (ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>
+    return (crews?.getOrNull(i - 1) as? List<*>)?.map { (it as Number).toInt() } ?: listOf()
+}
+
+fun looksOf(ctx: ScriptContext, gt: ScriptEntity): Map<*, *>? {
+    val crew = crew(ctx, gt) ?: return ctx.saves.data["looks"] as? Map<*, *>
+    val sent = crew.firstOrNull()?.let { ctx.net.player(it) }?.data?.get("looks") as? Map<*, *>
+    return sent ?: mapOf("paint" to (gt.name.removePrefix("Net_").toInt() - 1) % colors.size)
+}
+
 fun apply(ctx: ScriptContext) {
     val gt = ctx.entity.parent ?: return
-    val looks = ctx.saves.data["looks"] as? Map<*, *>
+    val looks = looksOf(ctx, gt)
     val paintColor = colors[option(looks, "paint", colors.size)]
     for (p in paintParts) paint(ctx, gt, p, paintColor)
     val trim = colors[option(looks, "trim", colors.size)]
@@ -49,7 +64,7 @@ fun apply(ctx: ScriptContext) {
             part(ctx, gt, prefix + n)?.active = on
         }
     }
-    val doubles = ctx.saves.data["mode"] == "doubles"
+    val doubles = (crew(ctx, gt)?.size ?: if (ctx.saves.data["mode"] == "doubles") 2 else 1) > 1
     part(ctx, gt, "Gunner")?.active = doubles
     part(ctx, gt, "GunnerHelmet")?.active = doubles
 }
@@ -59,8 +74,9 @@ onCreate { ctx ->
         "colors" to colorNames, "shapes" to shapeNames, "shapeStars" to shapeStars)
     apply(ctx)
     val gt = ctx.entity.parent
-    val looks = ctx.saves.data["looks"] as? Map<*, *>
+    val looks = gt?.let { looksOf(ctx, it) }
     ctx.log.info("GtLooks: ${gt?.name} paint ${colorNames[option(looks, "paint", colors.size)]}, " +
         "shape ${shapeNames[option(looks, "shape", shapeNames.size)]}")
     ctx.events.on("looks.changed") { _ -> apply(ctx) }
+    if (gt != null && gt.name.startsWith("Net_")) ctx.events.on("net.playerChanged") { _ -> apply(ctx) }
 }

@@ -3,6 +3,7 @@
 Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
   sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel and roles (CB-3 additions to an existing race HUD),
             title (CB-7: rebuilds the home menu: the Title canvas and its Options menu), garage (the Garage canvas),
+            net_results (CB-6: the online standings panel of a race scene),
             board_results (CB-4: the board panel beside an existing race scene's results panel; needs the mountain id)
 Then:  skate batch . <out.jsonl>
 """
@@ -189,9 +190,9 @@ def title(u):
     m = u.panel("MainPanel", corner(0, 0.5, 100, 110, 560, 510), clear)
     column(u, m, (("PlayButton", "menu.play"), ("GarageButton", "menu.garage"), ("BoardButton", "menu.leaderboards"),
                   ("OptionsButton", "menu.options"), ("QuitButton", "menu.quit")))
-    m = u.panel("PlayPanel", corner(0, 0.5, 100, 130, 560, 620), clear, visible=False)
+    m = u.panel("PlayPanel", corner(0, 0.5, 100, 130, 560, 722), clear, visible=False)
     column(u, m, (("CupButton", "menu.cup"), ("TrialButton", "menu.trial"), ("DoublesButton", "menu.doubles"),
-                  ("StandingButton", "menu.standing"), ("TutorialButton", "menu.tutorial"),
+                  ("StandingButton", "menu.standing"), ("OnlineButton", "menu.online"), ("TutorialButton", "menu.tutorial"),
                   ("PlayBackButton", "menu.back")))
     mp = u.panel("MountainPanel", corner(0.5, 0.5, 0, 0, 1100, 820), navy, visible=False)
     u.text("MountainTitle", "menu.cup", corner(0.5, 0, 0, 20, 1000, 70), size=52, color=YELLOW, align=0.5, parent=mp)
@@ -208,11 +209,42 @@ def title(u):
     u.button("SkipTutorialButton", "menu.skip_tutorial", corner(0.5, 0, 260, 220, 480, 90), parent=tp)
     u.button("TutorialBackButton", "menu.back", corner(0.5, 1, 0, -40, 400, 90), parent=tp)
     controls_page(u, navy)
+    online_pages(u, navy)
     u.text("MessageText", "menu.need_pads", corner(0.5, 1, 0, -30, 1700, 50), size=34, color=INK, align=0.5, args=["0"])
     u.op("component.set", entity="Canvas/MessageText", component="UIElementComponent", fields={"visible": False})
     board_page(u)
     u.script("Canvas", "Assets/Scripts/Title.kts")
     options_page(u)
+
+
+def online_pages(u, tint):
+    """CB-6: Online (host, or join with a code or an address) and the lobby; Online.kts drives both."""
+    p = u.panel("OnlinePanel", corner(0.5, 0.5, 0, 0, 1200, 760), tint, visible=False)
+    u.text("OnlineTitle", "online.title", corner(0.5, 0, 0, 24, 1100, 70), size=52, color=YELLOW, align=0.5, parent=p)
+    u.button("HostButton", "online.host", corner(0.5, 0, 0, 120, 560, 90), parent=p, focus=True)
+    u.text("OnlineHostHint", "online.host_hint", corner(0.5, 0, 0, 220, 1140, 40), size=26, align=0.5, parent=p)
+    u.text("CodeLabel", "online.code", corner(0.5, 0, 0, 300, 1100, 50), size=36, align=0.5, parent=p)
+    u.element("TEXT_INPUT", "CodeInput", corner(0.5, 0, -150, 360, 480, 80), parent=p)
+    u.op("component.set", entity=f"{p}/CodeInput", component="UITextInputComponent",
+         fields={"maxLength": 45, "fontSize": 40, "placeholderKey": "online.code_hint"})
+    u.button("JoinButton", "online.join", corner(0.5, 0, 250, 360, 280, 80), parent=p)
+    # One line (the engine draws no line breaks): the longest French message fits at this size.
+    u.text("OnlineMessage", "online.joining", corner(0.5, 0, 0, 500, 1140, 60), size=28, color=YELLOW, align=0.5, parent=p)
+    u.op("component.set", entity=f"{p}/OnlineMessage", component="UIElementComponent", fields={"visible": False})
+    u.button("OnlineBackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=p)
+
+    p = u.panel("LobbyPanel", corner(0.5, 0.5, 0, 0, 1300, 900), tint, visible=False)
+    u.text("LobbyCode", "lobby.code", corner(0.5, 0, 0, 20, 1240, 80), size=56, color=YELLOW, align=0.5, args=["-"], parent=p)
+    u.button("LobbyModeButton", "lobby.mode_trial", corner(0.5, 0, -315, 120, 610, 80), parent=p, focus=True, size=34)
+    u.button("LobbyMountainButton", "lobby.mountain", corner(0.5, 0, 315, 120, 610, 80), parent=p, size=34)
+    for i in range(16):
+        u.text(f"LobbyPlayer{i + 1}", "lobby.player", corner(0, 0, 50 + (i // 8) * 620, 230 + (i % 8) * 54, 590, 48),
+               size=32, args=["-", "0"], parent=p)
+    u.text("LobbyStatus", "lobby.players", corner(0.5, 1, 0, -150, 1240, 50), size=32, color=YELLOW, align=0.5, args=["1"],
+           parent=p)
+    u.button("LobbyStartButton", "lobby.start", corner(0.5, 1, -315, -36, 610, 90), parent=p)
+    u.button("LobbyLeaveButton", "lobby.leave", corner(0.5, 1, 315, -36, 610, 90), parent=p)
+    u.script("Canvas/OnlinePanel", "Assets/Scripts/Online.kts")
 
 
 CONTROLS = ("steer", "tuck", "brake", "jump", "throw", "kick", "tackle", "reset")
@@ -302,6 +334,19 @@ def board_results(u, mountain):
     u.script(p, "Assets/Scripts/Leaderboard.kts", {"mountain": mountain})
 
 
+def net_results(u):
+    """CB-6: the standings of an online race, in place of the results panel (NetRace.kts), hidden until the finish."""
+    p = u.panel("OnlineResults", corner(0.5, 0.5, -280, 0, 1000, 820), [0.18, 0.44, 0.85, 0.92], visible=False)
+    u.text("StandingTitle", "online.standings", corner(0.5, 0, 0, 24, 940, 80), size=60, color=YELLOW, align=0.5, parent=p)
+    for i in range(1, 17):
+        u.text(f"StandingRow{i}", "online.standing_row", corner(0, 0, 50, 116 + (i - 1) * 33, 900, 32), size=28,
+               args=[str(i), "-", "-"], parent=p)
+    u.text("StandingStatus", "online.still_riding", corner(0.5, 1, 0, -128, 940, 36), size=26, color=YELLOW, align=0.5,
+           parent=p)
+    u.button("OnlineLobbyButton", "online.to_lobby", corner(0.5, 1, -235, -26, 450, 88), parent=p, size=36)
+    u.button("OnlineLeaveButton", "lobby.leave", corner(0.5, 1, 235, -26, 450, 88), parent=p, size=36)
+
+
 def garage(u):
     """The Garage canvas: one button per look (each press picks the next option), the stars and Back (CB-3)."""
     u.op("entity.createUi", kind="CANVAS")
@@ -333,6 +378,6 @@ if __name__ == "__main__":
         sys.exit(0)
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
+    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "net_results": net_results, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

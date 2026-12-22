@@ -361,11 +361,17 @@ def garage(u):
     u.op("entity.createUi", kind="CANVAS")
     u.text("GarageTitle", "garage.title", corner(0, 0, 60, 40, 800, 100), size=84, color=YELLOW)
     u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
-    p = u.panel("LooksPanel", corner(0, 0.5, 60, 0, 760, 640), [0.06, 0.16, 0.38, 0.8])
-    for i, name in enumerate(("Paint", "Trim", "Jacket", "Shape")):
-        u.label_button(f"{name}Button", f"garage.{name.lower()}", corner(0.5, 0, 0, 30 + i * 125, 680, 100),
-                       parent=p, focus=(i == 0), size=36, args=["-"])
-    u.text("LockText", "garage.locked", corner(0.5, 1, 0, -40, 700, 50), size=30, color=WHITE, align=0.5,
+    p = u.panel("LooksPanel", corner(0, 0.5, 60, 0, 760, 780), [0.06, 0.16, 0.38, 0.8])
+    y = 14
+    for group, names in (("GtText", ("Paint", "Trim", "Shape")), ("RiderText", ("Jacket", "Helmet", "Hat", "Gear"))):
+        u.text(group, f"garage.{group[:-4].lower()}", corner(0.5, 0, 0, y, 680, 44), size=32, color=YELLOW, parent=p)
+        y += 48
+        for name in names:
+            u.label_button(f"{name}Button", f"garage.{name.lower()}", corner(0.5, 0, 0, y, 680, 78), parent=p,
+                           focus=(name == "Paint"), size=34, args=["-"])
+            y += 86
+        y += 6
+    u.text("LockText", "garage.locked", corner(0.5, 1, 0, -10, 740, 40), size=26, color=WHITE, align=0.5,
            args=["-", "-"], parent=p)
     u.op("component.set", entity="Canvas/LooksPanel/LockText", component="UIElementComponent",
          fields={"visible": False})

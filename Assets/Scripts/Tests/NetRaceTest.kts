@@ -1,5 +1,6 @@
 // TEST NetRace (Test_NetRace: a copy of Bluebird whose online GTs ride by themselves): on every game of the session
 // - NetRoster: the offline GTs are away, each crew's GT is on the grid, this player's GT is theirs and followed;
+// - NetLooks: every GT and rider shows its player's looks (set by NetLobbyTest);
 // - NetMoves: every other player's GT really moves down the run here, without jumping back and forth;
 // - NetFinish: every crew has a result, the same list on every game, and the standings panel shows them;
 // - NetAct (when an attack happened): both sides of it are GTs of the match.
@@ -7,6 +8,7 @@
 
 var t = 0f
 var roster = false
+var looked = false
 var moves = false
 var finish = false
 var shown = false
@@ -42,6 +44,18 @@ onUpdate { ctx, dt ->
         if (n >= 2 && mine.size == 1 && cam == mine[0].name && away && z.all { it > 280f && it < 302f })
             ctx.log.info("TEST NetRoster: PASS $n GTs on the grid, mine ${mine[0].name}")
         else ctx.log.error("TEST NetRoster: FAIL $n crews, mine ${mine.map { it.name }}, camera $cam, away $away, z $z")
+    }
+    if (!looked && t > 3f) {
+        looked = true
+        val hats = listOf("Beanie_Pom", "Viking_HornL", "Crown_Band")
+        val wrong = gts.withIndex().filter { (i, g) ->
+            val id = ((crews(ctx)[i] as List<*>)[0] as Number).toInt()
+            fun child(n: String) = ctx.scene.findAll(n).firstOrNull { it.parent?.id == g.id }
+            fun color(n: String) = child(n)?.getComponent(ScriptMaterial::class)?.color
+            hats.withIndex().any { (h, n) -> child(n)?.active != (h == id % 3) } || color("Helmet") == color("Body")
+        }.map { it.value.name }
+        if (wrong.isEmpty()) ctx.log.info("TEST NetLooks: PASS each of the $n riders wears their own looks")
+        else ctx.log.error("TEST NetLooks: FAIL wrong looks on $wrong")
     }
     for (g in gts) {
         val z = g.transform.position.z

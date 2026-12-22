@@ -62,7 +62,15 @@ players can only ride against each other):
    only the gunner throws, kicks and tackles. Both see the same ride, the snowball count and the balls.
 4. The pilot leaves (pause menu > Title screen): the gunner rides on, alone, with the lives the GT had left.
 
-## 5. When it goes wrong
+## 5. Your rider's looks
+
+1. **Garage**: under *GT* Paint, Runners and Body; under *Rider* Jacket, Helmet, **Hat** (beanie, viking horns, crown) and
+   **Gear** (scarf, backpack, cape). Horns need 3 stars, the crown 8, the backpack 2, the cape 5: a locked one shows
+   its price and is not kept when you leave.
+2. Dress A and B differently, then race online: each sees the other's GT and rider as their owner dressed them. A gunner
+   wears their own jacket and helmet.
+
+## 6. When it goes wrong
 
 Each case must end on the **Online** page with a clear message, and the game must still work afterwards:
 
@@ -76,7 +84,7 @@ Each case must end on the **Online** page with a clear message, and the game mus
 
 B leaves during a race: A sees *... left the race*, B's GT disappears and A can finish.
 
-## 6. Automatic checks (one computer)
+## 7. Automatic checks (one computer)
 
 ```
 skate validate .

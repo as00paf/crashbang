@@ -1,7 +1,7 @@
 // TEST Doubles: in doubles mode the player GT takes its steering from player 1's gamepad and its throws from player 2's;
 // the keyboard and player 1's throw button do nothing. Input: Scenarios/doubles.jsonl (keyboard steers left and
 // throws at frame 40, pad 1 steers right from frame 10 and presses throw at frame 120, pad 2 throws at frame 90).
-// TEST Looks: the chosen looks (red paint, rocket body) and the gunner show on the GT.
+// TEST Looks: the chosen looks (red paint, rocket body, black helmet, horns, cape) and the gunner show on the GT.
 // @param checkAt: Float = 3.5
 
 var done = false
@@ -14,7 +14,7 @@ fun part(ctx: ScriptContext, name: String) = ctx.scene.findAll(name).firstOrNull
 onCreate { ctx ->
     ctx.log.info("TEST Doubles: started")
     ctx.saves.data["mode"] = "doubles"
-    ctx.saves.data["looks"] = hashMapOf<String, Any?>("paint" to 2, "trim" to 0, "jacket" to 3, "shape" to 1)
+    ctx.saves.data["looks"] = hashMapOf<String, Any?>("paint" to 2, "trim" to 0, "jacket" to 3, "shape" to 1, "helmet" to 6, "hat" to 2, "gear" to 3)
     ctx.events.on("snowball.ammo") { m ->
         val map = m as? Map<*, *> ?: return@on
         if (map["racer"] == "Player" && (map["count"] as Number).toInt() < 3) throws.add(ctx.time.elapsed)
@@ -38,6 +38,10 @@ onUpdate { ctx, dt ->
     val red = body != null && near(body.x, 0.86f) && near(body.y, 0.2f) && near(body.z, 0.18f)
     val rocket = part(ctx, "Rocket_Cone")?.active == true && part(ctx, "Nose")?.active == false
     val gunner = part(ctx, "Gunner")?.active == true
-    if (red && rocket && gunner) ctx.log.info("TEST Looks: PASS red paint, rocket body, gunner on board")
-    else ctx.log.error("TEST Looks: FAIL body colour $body (want red), rocket $rocket, gunner $gunner")
+    fun shows(name: String) = part(ctx, name)?.active == true
+    val worn = shows("Viking_HornL") && shows("Cape_Cloth") && !shows("Beanie_Pom") && !shows("Crown_Band") && !shows("Scarf_Ring") && !shows("Pack_Bag")
+    val helmet = part(ctx, "Helmet")?.getComponent(ScriptMaterial::class)?.color
+    val black = helmet != null && helmet.x < 0.12f
+    if (red && rocket && gunner && worn && black) ctx.log.info("TEST Looks: PASS red paint, rocket body, gunner on board, black helmet, horns and cape")
+    else ctx.log.error("TEST Looks: FAIL body colour $body (want red), rocket $rocket, gunner $gunner, helmet $helmet (want black), horns and cape only $worn")
 }

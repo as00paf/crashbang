@@ -514,6 +514,12 @@ Main: Play, Garage, Leaderboards, Options, Quit
 - A player whose connection drops is only missed after 5 s: until then their GT stands still. A gunner taking over then
   may already have the avalanche on them.
 
+- **Rider looks** (Garage): helmet colour (or *Like the GT*), hat and gear, beside the GT's paint, runners and body and the
+  jacket. Looks only. Locks by stars as the bodies have. The looks go to the others in the player data; a player who
+  never opened the Garage gets a paint of their own, so the pack can be told apart. The parts are primitives like the
+  rider (`Tools/course.py rider`), to be replaced with the rider's model. **Assumption**: these four hats and gear are
+  a first set; names above the GTs are not possible yet (reported).
+
 ### Tests
 
 - `Tools/net_test.py` plays the lobby and a race with a host and clients (`scene.run` with `clients`, 60 ms, 3 % loss) and
@@ -522,11 +528,14 @@ Main: Play, Garage, Leaderboards, Options, Quit
 - Two and three copies of the exported game on this computer (each with its own `APPDATA`, so its own install): joined by
   address and by a real code, raced, same results, back to the lobby; started game, unreachable host, host left, host
   killed: the right message each time.
-- The engine's text draws no line break (`\\n` shows as `?`): messages are one line.
+- The engine's text draws no line break (`\n` shows as `?`): messages are one line.
 
 ## Questions for the human
 
-1. ~~Last One Standing offline~~ built (milestone 3). Next: keep it AI-only, or add the online mode with Online Time
-   Trial (needs two installs to check)?
+1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).
 2. **Steals**: keep the place swap (recommended until there are rider models), or move riders between GTs?
 3. **Languages**: keep English and French (recommended), or English only for now? A French speaker should read the texts.
+4. **Online attacks**: judged on the attacker's screen (recommended: what you see is what you hit; the victim may feel
+   hit from a little further away), or on the victim's (fairer to dodge, but clean hits would miss)?
+5. **Online unlocks**: an online race unlocks no mountain (recommended), or should a top 3 online count like the Cup?
+6. **Host's mountains**: the host may pick only what they unlocked (recommended), or every mountain online?

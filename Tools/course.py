@@ -540,6 +540,33 @@ SHAPE_PARTS = [
     ("Gunner", "CYLINDER", "0.25,0.3,0.25", (0, 0.5, -0.75), (0, 0, 0), "rider"),
     ("GunnerHelmet", "SPHERE", "0.27,0.27,0.27", (0, 0.95, -0.75), (0, 0, 0), "paint"),
 ]
+RIDER_Z = -0.2
+# CB-6: what the rider wears (GtLooks.kts: hat and gear), placed on the rider's helmet and back.
+RIDER_PARTS = [
+    ("Beanie_Brim", "CYLINDER", "0.32,0.06,0.32", (0, 1.04, RIDER_Z), (0, 0, 0), "rider"),
+    ("Beanie_Pom", "SPHERE", "0.11,0.11,0.11", (0, 1.3, RIDER_Z), (0, 0, 0), "chrome"),
+    ("Viking_HornL", "CYLINDER", "0.06,0.18,0.06", (-0.32, 1.14, RIDER_Z), (0, 0, 35), "chrome"),
+    ("Viking_HornR", "CYLINDER", "0.06,0.18,0.06", (0.32, 1.14, RIDER_Z), (0, 0, -35), "chrome"),
+    ("Crown_Band", "CYLINDER", "0.2,0.07,0.2", (0, 1.31, RIDER_Z), (0, 0, 0), "gold"),
+    ("Crown_Gem", "SPHERE", "0.07,0.07,0.07", (0, 1.4, RIDER_Z), (0, 0, 0), "gold"),
+    ("Scarf_Ring", "CYLINDER", "0.31,0.07,0.31", (0, 0.76, RIDER_Z), (0, 0, 0), "rider"),
+    ("Scarf_Tail", "CUBE", "0.07,0.03,0.32", (0.14, 0.72, RIDER_Z - 0.55), (10, 0, 0), "rider"),
+    ("Pack_Bag", "CUBE", "0.2,0.22,0.11", (0, 0.5, RIDER_Z - 0.33), (0, 0, 0), "rider"),
+    ("Pack_Roll", "CYLINDER", "0.08,0.24,0.08", (0, 0.78, RIDER_Z - 0.33), (0, 0, 90), "chrome"),
+    ("Cape_Cloth", "CUBE", "0.27,0.02,0.4", (0, 0.55, RIDER_Z - 0.5), (38, 0, 0), "rider"),
+]
+GOLD = "Assets/Materials/gold.skmat"
+
+
+def rider_parts(b, name="Player"):
+    material(b, GOLD, "Gold", [1.0, 0.78, 0.17, 1.0], roughness=0.3)
+    _parts(b, name, RIDER_PARTS, {"chrome": CHROME, "rider": RIDER, "gold": GOLD})
+
+
+def _parts(b, name, parts, mats):
+    for part, kind, half, pos, rot, mat in parts:
+        prim(b, kind, part, half, parent=name, pos=v(*pos), rot=v(*rot), mat=mats[mat], collider=False, body="NONE")
+        b.op("entity.setEnabled", entity=f"{name}/{part}", enabled=False)
 
 
 def looks(b, name="Player", paint=None):
@@ -549,10 +576,8 @@ def looks(b, name="Player", paint=None):
     for side in ("RunnerL", "RunnerR"):
         b.op("material.assign", entity=f"{name}/{side}", kind="link", path=RUNNER)
     paint = paint or f"Assets/Materials/gt_{name.lower()}.skmat"
-    mats = {"paint": paint, "chrome": CHROME, "rider": RIDER}
-    for part, kind, half, pos, rot, mat in SHAPE_PARTS:
-        prim(b, kind, part, half, parent=name, pos=v(*pos), rot=v(*rot), mat=mats[mat], collider=False, body="NONE")
-        b.op("entity.setEnabled", entity=f"{name}/{part}", enabled=False)
+    _parts(b, name, SHAPE_PARTS, {"paint": paint, "chrome": CHROME, "rider": RIDER})
+    rider_parts(b, name)
     # The script that applies the chosen looks sits on a child (the chassis already runs GtController).
     b.op("entity.create", name="Looks", parent=name)
     b.op("component.add", entity=f"{name}/Looks", type="ScriptComponent")
@@ -815,7 +840,7 @@ if __name__ == "__main__":
     use(sys.argv[3] if len(sys.argv) > 3 else "bluebird")
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
-     "runners": runners, "looks": looks, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
+     "runners": runners, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
      "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

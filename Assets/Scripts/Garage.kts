@@ -1,15 +1,17 @@
-// The Garage: the player's GT on a turntable and one button per look (Paint, Runners, Jacket, Body shape); each press
-// picks the next option. Body shapes need stars (medals: bronze 1, silver 2, gold 3 per mountain): a locked shape is
-// shown but not kept. Back (Esc, gamepad B) saves the looks in the slot `slot` and goes back to the title screen.
+// The Garage: the player's GT on a turntable and one button per look (the GT: Paint, Runners, Body shape; the rider:
+// Jacket, Helmet colour, Hat, Gear); each press picks the next option. Some shapes, hats and gear need stars (medals:
+// bronze 1, silver 2, gold 3 per mountain): a locked one is shown but not kept. Back (Esc, gamepad B) saves the looks in the slot `slot` and goes back to the title screen.
 // Looks: ctx.saves.data["looks"] (option indexes), catalogue from GtLooks.kts (ctx.saves.data["looks.catalog"]).
 // Events in: ui.clicked. Events out: looks.changed.
 // @param slot: String = profile
 // @param turnSpeed: Float = 25.0
 
 val stars = mapOf("bronze" to 1, "silver" to 2, "gold" to 3)
-val rows = listOf("paint" to "PaintLabel", "trim" to "TrimLabel", "jacket" to "JacketLabel", "shape" to "ShapeLabel")
-val defaults = mapOf("paint" to 0, "trim" to 1, "jacket" to 1, "shape" to 0)
-var keptShape = 0
+val rows = listOf("paint" to "PaintLabel", "trim" to "TrimLabel", "shape" to "ShapeLabel", "jacket" to "JacketLabel",
+    "helmet" to "HelmetLabel", "hat" to "HatLabel", "gear" to "GearLabel")
+val defaults = mapOf("paint" to 0, "trim" to 1, "jacket" to 1, "shape" to 0, "helmet" to 0, "hat" to 0, "gear" to 0)
+val groups = mapOf("shape" to "shape", "hat" to "hat", "gear" to "gear")       // their names' string keys; else color
+val kept = HashMap<String, Int>()                                             // row -> the last option not locked
 var starCount = 0
 var shown = false
 
@@ -26,28 +28,24 @@ fun looks(ctx: ScriptContext): HashMap<String, Any?> {
 fun catalog(ctx: ScriptContext, key: String) =
     ((ctx.saves.data["looks.catalog"] as? Map<*, *>)?.get(key) as? List<Any?>) ?: listOf()
 
-fun options(ctx: ScriptContext, row: String) = catalog(ctx, if (row == "shape") "shapes" else "colors")
-fun shapeStars(ctx: ScriptContext, i: Int) = (catalog(ctx, "shapeStars").getOrNull(i) as? Number)?.toInt() ?: 0
+fun options(ctx: ScriptContext, row: String) = catalog(ctx, row)
+fun starsFor(ctx: ScriptContext, row: String, i: Int) = (catalog(ctx, "$row.stars").getOrNull(i) as? Number)?.toInt() ?: 0
+fun nameOf(ctx: ScriptContext, row: String, i: Int) =
+    options(ctx, row).getOrNull(i)?.let { "@${groups[row] ?: "color"}.${it.toString().lowercase()}" } ?: "-"
 
 fun refresh(ctx: ScriptContext) {
     val l = looks(ctx)
-    for ((row, label) in rows) {
-        val names = options(ctx, row)
-        val i = (l[row] as Int)
-        val group = if (row == "shape") "shape" else "color"
-        text(ctx, label)?.args = listOf(names.getOrNull(i)?.let { "@$group.${it.toString().lowercase()}" } ?: "-")
-    }
-    val shape = l["shape"] as Int
-    val need = shapeStars(ctx, shape)
+    for ((row, label) in rows) text(ctx, label)?.args = listOf(nameOf(ctx, row, l[row] as Int))
+    val locked = rows.map { it.first }.firstOrNull { starsFor(ctx, it, l[it] as Int) > starCount }
     text(ctx, "LockText")?.let {
-        it.visible = need > starCount
-        it.args = listOf(options(ctx, "shape").getOrNull(shape)?.let { "@shape.${it.toString().lowercase()}" } ?: "-", need.toString())
+        it.visible = locked != null
+        if (locked != null) it.args = listOf(nameOf(ctx, locked, l[locked] as Int), starsFor(ctx, locked, l[locked] as Int).toString())
     }
 }
 
 fun saveAndLeave(ctx: ScriptContext) {
     val l = looks(ctx)
-    if (shapeStars(ctx, l["shape"] as Int) > starCount) l["shape"] = keptShape   // a locked shape is not kept
+    for ((row, _) in rows) if (starsFor(ctx, row, l[row] as Int) > starCount) l[row] = kept[row] ?: 0     // locked: not kept
     ctx.saves.data["looks"] = l
     val slot = ctx.properties["slot"] ?: "profile"
     if (!ctx.saves.save(slot)) ctx.log.warn("Garage: could not write the save slot $slot")
@@ -68,7 +66,7 @@ onCreate { ctx ->
         val count = options(ctx, row).size
         if (count == 0) return@on
         l[row] = ((l[row] as Int) + 1) % count
-        if (row == "shape" && shapeStars(ctx, l[row] as Int) <= starCount) keptShape = l[row] as Int
+        if (starsFor(ctx, row, l[row] as Int) <= starCount) kept[row] = l[row] as Int
         ctx.saves.data["looks"] = l
         ctx.events.emit("looks.changed", row)
         refresh(ctx)
@@ -80,7 +78,7 @@ onUpdate { ctx, dt ->
     // The catalogue comes from GtLooks.kts (on the GT), whose onCreate may run after this one.
     if (!shown && ctx.saves.data["looks.catalog"] != null) {
         shown = true
-        keptShape = looks(ctx)["shape"] as Int
+        for ((row, i) in looks(ctx)) kept[row] = i as Int
         refresh(ctx)
     }
     ctx.scene.find("Player")?.let { it.transform.rotation.y += (ctx.properties["turnSpeed"]?.toFloatOrNull() ?: 25f) * dt }

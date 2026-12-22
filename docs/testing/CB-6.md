@@ -8,7 +8,7 @@ On your computer, in the project (one command per line):
 
 ```
 skate validate .
-skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene,Scenes/Test_Board.scene,Scenes/Test_Standing.scene,Scenes/Test_Volume.scene,Scenes/Test_NetLobby.scene,Scenes/Test_NetRace.scene
+skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene,Scenes/Test_Board.scene,Scenes/Test_Standing.scene,Scenes/Test_Volume.scene,Scenes/Test_NetLobby.scene,Scenes/Test_NetRace.scene,Scenes/Test_NetStanding.scene
 ```
 
 1. Copy the whole output folder to the second computer. Both must run the **same export**. Start `run-game.bat` on each.
@@ -17,7 +17,8 @@ skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scene
 3. The first time you host, Windows asks whether Java may use the network: allow it (private networks; public ones too
    if your network is marked public). If you missed the question: Windows Security > Firewall > Allow an app.
 4. In **Leaderboards**, give each computer its own name (*Your name*, Enter): it is the name the others see.
-5. A computer that shows *No code. Address ...* after **Host a game** could not reach the online service. On the same
+5. *Getting a code... Address ...* after **Host a game** turns into the code once the service answers. *No code.
+   Address ...* (after a minute) means it did not. On the same
    network the other one can type that address instead of a code; over the internet the service must answer. (On the
    computer this game was developed on, see *Known* below.)
 
@@ -37,7 +38,16 @@ skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scene
    another race.
 8. Your time counts on the mountain's leaderboard. An online race does not unlock a mountain and does not save a ghost.
 
-## 3. When it goes wrong
+## 3. Online Last One Standing
+
+1. In the lobby, A sets **Mode** to Last One Standing (the slope is always the same; up to 16 players). **Start**.
+2. Same start as a race; the avalanche comes 8 s after GO, at the same place on both screens. Three knock-offs or the
+   avalanche put a rider out; the last one in play wins. *Lives* and *In play* agree on both.
+3. A rider who is out keeps watching the ones in play (the throw key changes rider, with three players or more). When
+   the round is over, both see the same places and times. Back to the lobby, play again.
+4. B leaves during the round: B is out, A goes on (and wins when alone).
+
+## 4. When it goes wrong
 
 Each case must end on the **Online** page with a clear message, and the game must still work afterwards:
 
@@ -51,7 +61,7 @@ Each case must end on the **Online** page with a clear message, and the game mus
 
 B leaves during a race: A sees *... left the race*, B's GT disappears and A can finish.
 
-## 4. Automatic checks (one computer)
+## 5. Automatic checks (one computer)
 
 ```
 skate validate .
@@ -60,7 +70,7 @@ python3 Tools/net_test.py        # a host and clients in one process, with delay
 ```
 
 `net_test.py` needs the test scenes of the current game: after a change to a scene run `bash Tools/test_scenes.sh menu`
-and `bash Tools/test_scenes.sh race` first.
+, `race` and `standing` in place of `menu` first.
 
 ## Known
 

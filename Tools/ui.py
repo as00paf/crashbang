@@ -336,7 +336,8 @@ def board_results(u, mountain):
 
 def net_results(u):
     """CB-6: the standings of an online race, in place of the results panel (NetRace.kts), hidden until the finish."""
-    p = u.panel("OnlineResults", corner(0.5, 0.5, -280, 0, 1000, 820), [0.18, 0.44, 0.85, 0.92], visible=False)
+    x = 0 if u.scene.endswith("Standing") else -280       # beside the leaderboard, where the scene has one
+    p = u.panel("OnlineResults", corner(0.5, 0.5, x, 0, 1000, 820), [0.18, 0.44, 0.85, 0.92], visible=False)
     u.text("StandingTitle", "online.standings", corner(0.5, 0, 0, 24, 940, 80), size=60, color=YELLOW, align=0.5, parent=p)
     for i in range(1, 17):
         u.text(f"StandingRow{i}", "online.standing_row", corner(0, 0, 50, 116 + (i - 1) * 33, 900, 32), size=28,

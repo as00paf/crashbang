@@ -12,14 +12,15 @@
 // `scene.<mountain>` properties replace a mountain's scene (the game tests' copies).
 // @param maxPlayers: Int = 16
 // @param scene.bluebird: String =
+// @param scene.standing: String =
 
 val mountains = listOf("bluebird" to "Bluebird", "greyrock" to "Greyrock", "yellowpine" to "Yellowpine",
     "frostbite" to "Frostbite", "crashbang" to "CrashBang")
 // mode -> most GTs, players per GT
-val modes = linkedMapOf("trial" to (8 to 1))
+val modes = linkedMapOf("trial" to (8 to 1), "standing" to (16 to 1))
 var page = "Main"
 var handlers = false
-var saidStatus = ""
+var hostedFor = 0f              // the service gives the code; asleep, it takes up to a minute
 
 fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
@@ -88,7 +89,9 @@ fun blocked(ctx: ScriptContext): Pair<String, List<String>>? {
 fun start(ctx: ScriptContext) {
     if (!ctx.net.isHost || !ctx.net.isOnline || blocked(ctx) != null) return
     val m = mountain(ctx)
-    val scene = ctx.properties["scene.$m"]?.takeIf { it.isNotEmpty() } ?: mountains.first { it.first == m }.second
+    val place = if (mode(ctx) == "trial") m else "standing"
+    val scene = ctx.properties["scene.$place"]?.takeIf { it.isNotEmpty() }
+        ?: mountains.firstOrNull { it.first == place }?.second ?: "LastStanding"
     ctx.net.acceptingPlayers = false
     ctx.net.shared["go"] = null
     ctx.net.shared["results"] = null
@@ -106,12 +109,13 @@ fun refresh(ctx: ScriptContext) {
         when {
             !host -> { it.key = "lobby.joined"; it.args = listOf(ctx.net.players.firstOrNull()?.let { p -> playerName(p) } ?: "") }
             code != null -> { it.key = "lobby.code"; it.args = listOf(code) }
-            else -> { it.key = "lobby.address"; it.args = listOf(ctx.net.addresses.firstOrNull() ?: "-") }
+            else -> { it.key = if (hostedFor < 60f) "lobby.asking" else "lobby.address"; it.args = listOf(ctx.net.addresses.firstOrNull() ?: "-") }
         }
     }
     label(ctx, "LobbyModeButton", "lobby.mode_${mode(ctx)}")
-    label(ctx, "LobbyMountainButton", "lobby.mountain", listOf("@mountain.${mountain(ctx)}"))
-    for (b in listOf("LobbyModeButton", "LobbyMountainButton")) ui(ctx, b)?.interactable = host
+    val trial = mode(ctx) == "trial"             // Last One Standing has its own slope
+    label(ctx, "LobbyMountainButton", "lobby.mountain", listOf("@mountain.${if (trial) mountain(ctx) else "standing"}"))
+    for (b in listOf("LobbyModeButton", "LobbyMountainButton")) ui(ctx, b)?.interactable = host && (trial || b == "LobbyModeButton")
     val why = blocked(ctx)
     ui(ctx, "LobbyStartButton")?.interactable = host && why == null
     label(ctx, "LobbyStartButton", if (host) "lobby.start" else "lobby.wait_host")
@@ -173,6 +177,7 @@ onCreate { ctx ->
         if (next == "Lobby") refresh(ctx)
     }
     ctx.events.on("net.hosted") { _ ->
+        hostedFor = 0f
         setLobby(ctx, "trial", "bluebird")
         publishMe(ctx)
         showLobby(ctx)
@@ -192,7 +197,7 @@ onCreate { ctx ->
                 setLobby(ctx, keys[(keys.indexOf(mode(ctx)) + 1) % keys.size], mountain(ctx))
                 refresh(ctx)
             }
-            "LobbyMountainButton" -> if (ctx.net.isHost) {
+            "LobbyMountainButton" -> if (ctx.net.isHost && mode(ctx) == "trial") {
                 val list = open(ctx)
                 setLobby(ctx, mode(ctx), list[(list.indexOf(mountain(ctx)) + 1) % list.size])
                 refresh(ctx)
@@ -206,6 +211,7 @@ onCreate { ctx ->
 
 var pingIn = 1f
 onUpdate { ctx, dt ->
+    hostedFor += dt
     // Why the last race ended (NetRace.kts): Title.kts opened the Online page for it.
     ctx.saves.data["net.notice"]?.toString()?.let { ctx.saves.data["net.notice"] = null; showOnline(ctx, it) }
     pingIn -= dt

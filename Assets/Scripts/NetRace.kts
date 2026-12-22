@@ -25,7 +25,7 @@
 import kotlin.math.abs
 
 // What a GT's own game already did to it: the others are told.
-val states = listOf("gt.knocked_off", "gt.reset", "gt.reset_manual", "gt.big_jump", "avalanche.caught", "snowball.thrown")
+val states = listOf("gt.knocked_off", "gt.reset", "gt.reset_manual", "gt.big_jump", "avalanche.caught", "standing.safe", "snowball.thrown")
 // Attacks: they happen when the host says so. event -> the key naming who does it, the reach in m, seconds between two.
 class Rule(val actor: String, val reach: Float, val every: Float)
 val attacks = mapOf("snowball.hit" to Rule("thrower", 90f, 0.05f), "gt.kicked" to Rule("attacker", 15f, 1f),
@@ -167,14 +167,16 @@ fun showStandings(ctx: ScriptContext) {
     if (!shown) return
     val results = (ctx.net.shared["results"] as? List<*>)?.mapNotNull { it as? List<*> } ?: listOf()
     val done = results.map { num(it[0]).toInt() }
-    val rows = results.map { num(it[0]).toInt() to formatTime(num(it[1]).toInt()) } +
-        crews.indices.filter { it !in done }.map { it to if (it in gone) "@online.left" else "@online.riding" }
+    val standing = mode != "trial"                      // Last One Standing: [crew, ms, place], the ones in play first
+    val finished = results.mapIndexed { i, it -> Triple(num(it[0]).toInt(), formatTime(num(it[1]).toInt()), if (standing) num(it[2]).toInt() else i + 1) }
+    val others = crews.indices.filter { it !in done }.map { Triple(it, if (it in gone) "@online.left" else "@online.riding", 0) }
+    val rows = if (standing) others + finished else finished + others
     for (i in 1..16) {
         val line = text(ctx, "StandingRow$i") ?: continue
         val r = rows.getOrNull(i - 1)
         line.visible = r != null
         if (r != null) {
-            line.args = listOf(i.toString(), crewName(ctx, r.first), r.second)
+            line.args = listOf(if (r.third > 0) r.third.toString() else "-", crewName(ctx, r.first), r.second)
             line.color = if (r.first == mine) Vector4f(1f, 0.78f, 0.17f, 1f) else Vector4f(1f, 1f, 1f, 1f)
         }
     }

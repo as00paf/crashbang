@@ -323,7 +323,7 @@ onFixedUpdate { ctx, dt ->
         brake = pilot.isActionDown("cb.brake")
         jump = pilot.wasActionPressed("cb.jump")
         reset = pilot.wasActionPressed("cb.reset")
-        if (gunner.wasActionPressed("cb.throw")) ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name))
+        if (!finished && gunner.wasActionPressed("cb.throw")) ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name))
         if (!finished && gunner.wasActionPressed("cb.kick")) ctx.events.emit("gt.kick", mapOf("attacker" to ctx.entity.name))
         if (!finished && gunner.wasActionPressed("cb.tackle")) ctx.events.emit("gt.tackle", mapOf("attacker" to ctx.entity.name))
     }

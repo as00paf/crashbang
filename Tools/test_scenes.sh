@@ -3,6 +3,7 @@
 # Scenes/Test_*.scene, see docs/testing).
 #   bash Tools/test_scenes.sh menu [type]   Test_Board, Test_NetLobby (copies of Title); type: what NetLobbyTest puts in
 #                                        the code box (127.0.0.1, or "code": the last host's code)
+#   bash Tools/test_scenes.sh standing   Test_NetStanding (the same with LastStanding)
 #   bash Tools/test_scenes.sh race       Test_NetRace (a copy of Bluebird whose online GTs ride by themselves)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -20,6 +21,16 @@ script() {
   op "{\"op\":\"component.add\",\"args\":{\"scene\":\"$1\",\"entity\":\"$2\",\"type\":\"ScriptComponent\"}}"
   op "{\"op\":\"script.setPath\",\"args\":{\"scene\":\"$1\",\"entity\":\"$2\",\"path\":\"Assets/Scripts/Tests/$2.kts\"}}"
 }
+lobby() {   # lobby <from> <to>: the copy's race goes back to the test lobby
+  python3 - "$1" "$2" >> "$out" <<'P'
+import json, sys
+def find(n):
+    if n["name"] == "NetRace":
+        return next(c for c in n["components"] if "Script" in c["type"])["properties"]
+p = next(filter(None, map(find, json.load(open(f"Scenes/{sys.argv[1]}.scene"))["children"])))
+print(json.dumps({"op": "script.editProperties", "args": {"scene": sys.argv[2], "entity": "NetRace", "properties": {**p, "lobbyScene": "Test_NetLobby"}}}))
+P
+}
 case ${1:-} in
 menu)
   copy Title Test_Board
@@ -29,7 +40,7 @@ menu)
   copy Title Test_NetLobby
   props Test_NetLobby Canvas '{"slot":"menu_test"}'
   props Test_NetLobby Canvas/BoardPanel '{"source":"fake"}'
-  props Test_NetLobby Canvas/OnlinePanel '{"scene.bluebird":"Test_NetRace"}'
+  props Test_NetLobby Canvas/OnlinePanel '{"scene.bluebird":"Test_NetRace","scene.standing":"Test_NetStanding"}'
   script Test_NetLobby NetLobbyTest
   props Test_NetLobby NetLobbyTest "{\"type\":\"${2:-127.0.0.1}\"}" ;;
 race)
@@ -37,15 +48,13 @@ race)
   for i in 1 2 3 4 5 6 7 8; do props Test_NetRace "Net_$i" '{"ai":"true"}'; done
   props Test_NetRace Canvas/BoardPanel '{"mountain":"bluebird","source":"fake"}'
   props Test_NetRace Progress '{"mountain":"bluebird","next":"greyrock","slot":"net_test"}'
-  python3 - >> "$out" <<'P'
-import json
-def find(n):
-    if n["name"] == "NetRace":
-        return next(c for c in n["components"] if "Script" in c["type"])["properties"]
-p = next(filter(None, map(find, json.load(open("Scenes/Bluebird.scene"))["children"])))
-print(json.dumps({"op": "script.editProperties", "args": {"scene": "Test_NetRace", "entity": "NetRace", "properties": {**p, "lobbyScene": "Test_NetLobby"}}}))
-P
+  lobby Bluebird Test_NetRace
   script Test_NetRace NetRaceTest ;;
-*) echo "menu or race"; exit 1 ;;
+standing)
+  copy LastStanding Test_NetStanding
+  for i in $(seq 16); do props Test_NetStanding "Net_$i" '{"ai":"true"}'; done
+  lobby LastStanding Test_NetStanding
+  script Test_NetStanding NetStandingTest ;;
+*) echo "menu, race or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

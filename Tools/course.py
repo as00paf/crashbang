@@ -179,7 +179,7 @@ def _standing():
         "KICKERS": kickers, "POWDER": powder, "TREES": trees, "ROCKS": rocks, "CRATES": [], "BARRELS": [],
         "LOGS": logs, "MEDALS": None,
         "RACERS": ["Racer_1", "Racer_2", "Racer_3", "Racer_4", "Racer_5"],
-        "STANDING": True,
+        "STANDING": True, "NET_POOL": 16,
         "AVALANCHE": {"delay": "8.0", "startSpeed": "12.0", "maxSpeed": "22.0", "accel": "0.3"},
     }
 

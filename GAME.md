@@ -505,6 +505,15 @@ Main: Play, Garage, Leaderboards, Options, Quit
   publishes the rows (`shared["standing"]`); every game shows only that. Up to 16 GTs, no AI racers. Out: the camera
   follows a rider in play until the round is over. A player who leaves is out.
 
+- **Duos**: a crew of two, pilot and gunner, in Last One Standing. Online each plays from their own game: the pilot's
+  rides the GT, the gunner's sends the attacks from where it sees the GT. Seats are each player's own choice (`seat` in
+  their player data). When one leaves, the other does both jobs. Offline it is the Doubles input (a gamepad each) on
+  the slope: Play > Last One Standing now asks *Ride alone* or *Duo*. The AI racers stay single.
+- The host allows an attack up to 30 to 35 m away in its own view: with 0.3 s of delay each way, GTs that touch on one
+  screen are that far apart on another.
+- A player whose connection drops is only missed after 5 s: until then their GT stands still. A gunner taking over then
+  may already have the avalanche on them.
+
 ### Tests
 
 - `Tools/net_test.py` plays the lobby and a race with a host and clients (`scene.run` with `clients`, 60 ms, 3 % loss) and

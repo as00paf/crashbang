@@ -27,9 +27,10 @@ import kotlin.math.abs
 // What a GT's own game already did to it: the others are told.
 val states = listOf("gt.knocked_off", "gt.reset", "gt.reset_manual", "gt.big_jump", "avalanche.caught", "standing.safe", "snowball.thrown")
 // Attacks: they happen when the host says so. event -> the key naming who does it, the reach in m, seconds between two.
+// The reach allows for the delay: at 30 m/s and 0.3 s each way, two GTs side by side on one screen are 18 m apart here.
 class Rule(val actor: String, val reach: Float, val every: Float)
-val attacks = mapOf("snowball.hit" to Rule("thrower", 90f, 0.05f), "gt.kicked" to Rule("attacker", 15f, 1f),
-    "gt.knock" to Rule("by", 25f, 0f), "gt.steal" to Rule("thief", 20f, 0.5f))
+val attacks = mapOf("snowball.hit" to Rule("thrower", 90f, 0.05f), "gt.kicked" to Rule("attacker", 30f, 0.8f),
+    "gt.knock" to Rule("by", 35f, 0f), "gt.steal" to Rule("thief", 35f, 0.5f))
 
 var online = false
 var crews: List<List<Int>> = listOf()
@@ -265,7 +266,10 @@ fun move(ctx: ScriptContext, dt: Float) {
         if (!rides(ctx, i)) { gt(ctx, i)?.getComponent(ScriptRigidBody::class)?.gravityScale = 0f; showRemote(ctx, i) }
         else if (riding.add(i)) {
             gt(ctx, i)?.getComponent(ScriptRigidBody::class)?.gravityScale = 1f
-            if (tracks.remove(i) != null) ctx.log.info("NetRace: ${gtName(i)} is this player's to ride now")
+            if (tracks.remove(i) != null) {
+                ctx.log.info("NetRace: ${gtName(i)} is this player's to ride now")
+                ctx.events.emit("gt.reset", gtName(i))          // knocked off when the pilot left: the rider sits again
+            }
         }
     }
     sendPoses(ctx, dt)

@@ -6,7 +6,7 @@
 
 val panels = mapOf("Main" to "MainPanel", "Play" to "PlayPanel", "Mountains" to "MountainPanel",
     "Tutorial" to "TutorialPanel", "Board" to "BoardPanel", "Options" to "PauseMenu", "Controls" to "ControlsPanel",
-    "Online" to "OnlinePanel", "Lobby" to "LobbyPanel")
+    "Online" to "OnlinePanel", "Standing" to "StandingPanel", "Lobby" to "LobbyPanel")
 var page = ""
 var button = ""
 var wait = 0

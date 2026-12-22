@@ -6,7 +6,8 @@
 // game and a lost host show a message on the Online page.
 // Shared state (the host writes): "lobby" {mode, mountain}; at the start "match" {mode, mountain, crews}: crews is a
 // list of GTs, each the player ids on it; crew i rides Net_<i+1>. "go", "results" and "standing" are NetRace's.
-// Player data (each player writes their own): "name" (the leaderboard name: the engine's own is the computer's user
+// Duos: two to a GT, pilot and gunner; the Seat button moves this player to the next free seat.
+// Player data (each player writes their own): "seat" (duos), "name" (the leaderboard name: the engine's own is the computer's user
 // name), "looks" (GtLooks.kts).
 // Events in: ui.clicked, ui.text_submitted, title.page, net.*. Events out: menu.show (Map page[, focus]).
 // `scene.<mountain>` properties replace a mountain's scene (the game tests' copies).
@@ -17,7 +18,7 @@
 val mountains = listOf("bluebird" to "Bluebird", "greyrock" to "Greyrock", "yellowpine" to "Yellowpine",
     "frostbite" to "Frostbite", "crashbang" to "CrashBang")
 // mode -> most GTs, players per GT
-val modes = linkedMapOf("trial" to (8 to 1), "standing" to (16 to 1))
+val modes = linkedMapOf("trial" to (8 to 1), "standing" to (16 to 1), "duos" to (8 to 2))
 var page = "Main"
 var handlers = false
 var hostedFor = 0f              // the service gives the code; asleep, it takes up to a minute
@@ -72,15 +73,36 @@ fun setLobby(ctx: ScriptContext, mode: String, mountain: String) {
 
 fun playerName(p: ScriptNetPlayer) = (p.data["name"]?.toString() ?: "Player ${p.id + 1}").take(16)
 
-// The crews of the next match, in join order.
-fun crews(ctx: ScriptContext): List<List<Int>> = ctx.net.players.map { listOf(it.id) }
+// Duos: player id -> seat (GT * 2, plus 1 for the gunner). Each player's own choice ("seat" in their player data) if it
+// is free, in join order; the others fill the first free ones. Every game works out the same.
+fun seats(ctx: ScriptContext): Map<Int, Int> {
+    val out = LinkedHashMap<Int, Int>()
+    for (p in ctx.net.players) (p.data["seat"] as? Number)?.toInt()?.let { if (it in 0..15 && it !in out.values) out[p.id] = it }
+    for (p in ctx.net.players) if (p.id !in out) out[p.id] = (0..15).first { it !in out.values }
+    return out
+}
+
+fun nextSeat(ctx: ScriptContext) {
+    val s = seats(ctx)
+    val mine = s[ctx.net.localPlayer.id] ?: return
+    val count = 2 * ctx.net.players.size.coerceIn(2, 8)
+    val next = (1..count).map { (mine + it) % count }.firstOrNull { it !in s.values } ?: return
+    ctx.net.setPlayerData("seat", next)
+}
+
+// The crews of the next match: in join order, or by seat in duos (the pilot first; a gunner without a pilot pilots).
+fun crews(ctx: ScriptContext): List<List<Int>> {
+    if (mode(ctx) != "duos") return ctx.net.players.map { listOf(it.id) }
+    return seats(ctx).entries.groupBy { it.value / 2 }.toSortedMap().values.map { c -> c.sortedBy { it.value }.map { it.key } }
+}
 
 // Why the host cannot start yet (a string key), or null.
 fun blocked(ctx: ScriptContext): Pair<String, List<String>>? {
     val c = crews(ctx)
     val most = modes.getValue(mode(ctx)).first
     return when {
-        c.size < 2 -> "lobby.need_players" to listOf()
+        ctx.net.players.size < 2 -> "lobby.need_players" to listOf()
+        c.size < 2 -> "lobby.need_gts" to listOf()
         c.size > most -> "lobby.too_many" to listOf(most.toString())
         else -> null
     }
@@ -115,6 +137,14 @@ fun refresh(ctx: ScriptContext) {
     label(ctx, "LobbyModeButton", "lobby.mode_${mode(ctx)}")
     val trial = mode(ctx) == "trial"             // Last One Standing has its own slope
     label(ctx, "LobbyMountainButton", "lobby.mountain", listOf("@mountain.${if (trial) mountain(ctx) else "standing"}"))
+    val duos = mode(ctx) == "duos"
+    val seats = if (duos) seats(ctx) else mapOf()
+    // A seat once given stays this player's when the others move.
+    if (duos && ctx.net.localPlayer.data["seat"] == null) seats[ctx.net.localPlayer.id]?.let { ctx.net.setPlayerData("seat", it) }
+    fun seatArgs(id: Int) = seats[id]?.let { listOf((it / 2 + 1).toString(), if (it % 2 == 0) "@lobby.pilot" else "@lobby.gunner") } ?: listOf("-", "-")
+    ui(ctx, "LobbyMountainButton")?.visible = !duos
+    ui(ctx, "LobbySeatButton")?.visible = duos
+    if (duos) label(ctx, "LobbySeatButton", "lobby.seat", seatArgs(ctx.net.localPlayer.id))
     for (b in listOf("LobbyModeButton", "LobbyMountainButton")) ui(ctx, b)?.interactable = host && (trial || b == "LobbyModeButton")
     val why = blocked(ctx)
     ui(ctx, "LobbyStartButton")?.interactable = host && why == null
@@ -123,14 +153,14 @@ fun refresh(ctx: ScriptContext) {
         it.key = if (why != null) why.first else "lobby.players"
         it.args = if (why != null) why.second else listOf(ctx.net.players.size.toString())
     }
-    val players = ctx.net.players
+    val players = if (duos) ctx.net.players.sortedBy { seats[it.id] } else ctx.net.players
     for (i in 1..16) {
         val t = text(ctx, "LobbyPlayer$i") ?: continue
         val p = players.getOrNull(i - 1)
         t.visible = p != null
         if (p != null) {
-            t.key = if (p.isHost) "lobby.player_host" else "lobby.player"
-            t.args = listOf(playerName(p), p.pingMs.toString())
+            t.key = if (duos) "lobby.player_seat" else if (p.isHost) "lobby.player_host" else "lobby.player"
+            t.args = if (duos) seatArgs(p.id) + playerName(p) else listOf(playerName(p), p.pingMs.toString())
             t.color = if (p.isLocal) Vector4f(1f, 0.78f, 0.17f, 1f) else Vector4f(1f, 1f, 1f, 1f)
         }
     }
@@ -202,6 +232,7 @@ onCreate { ctx ->
                 setLobby(ctx, mode(ctx), list[(list.indexOf(mountain(ctx)) + 1) % list.size])
                 refresh(ctx)
             }
+            "LobbySeatButton" -> { nextSeat(ctx); refresh(ctx) }
             "LobbyStartButton" -> start(ctx)
         }
     }

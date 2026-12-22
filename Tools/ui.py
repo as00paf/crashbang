@@ -208,6 +208,12 @@ def title(u):
     u.button("PlayTutorialButton", "menu.play_tutorial", corner(0.5, 0, -260, 220, 480, 90), parent=tp, focus=True)
     u.button("SkipTutorialButton", "menu.skip_tutorial", corner(0.5, 0, 260, 220, 480, 90), parent=tp)
     u.button("TutorialBackButton", "menu.back", corner(0.5, 1, 0, -40, 400, 90), parent=tp)
+    sp = u.panel("StandingPanel", corner(0.5, 0.5, 0, 0, 1100, 560), navy, visible=False)
+    u.text("StandingPageTitle", "menu.standing", corner(0.5, 0, 0, 30, 1040, 70), size=52, color=YELLOW, align=0.5, parent=sp)
+    u.text("StandingHint", "menu.standing_hint", corner(0.5, 0, 0, 115, 1060, 50), size=30, align=0.5, parent=sp)
+    u.button("StandingSoloButton", "menu.standing_solo", corner(0.5, 0, 0, 200, 760, 90), parent=sp, focus=True)
+    u.button("StandingDuoButton", "menu.standing_duo", corner(0.5, 0, 0, 305, 760, 90), parent=sp)
+    u.button("StandingBackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=sp)
     controls_page(u, navy)
     online_pages(u, navy)
     u.text("MessageText", "menu.need_pads", corner(0.5, 1, 0, -30, 1700, 50), size=34, color=INK, align=0.5, args=["0"])
@@ -237,6 +243,8 @@ def online_pages(u, tint):
     u.text("LobbyCode", "lobby.code", corner(0.5, 0, 0, 20, 1240, 80), size=56, color=YELLOW, align=0.5, args=["-"], parent=p)
     u.button("LobbyModeButton", "lobby.mode_trial", corner(0.5, 0, -315, 120, 610, 80), parent=p, focus=True, size=34)
     u.button("LobbyMountainButton", "lobby.mountain", corner(0.5, 0, 315, 120, 610, 80), parent=p, size=34)
+    u.button("LobbySeatButton", "lobby.seat", corner(0.5, 0, 315, 120, 610, 80), parent=p, size=34)       # duos
+    u.op("component.set", entity=f"{p}/LobbySeatButton", component="UIElementComponent", fields={"visible": False})
     for i in range(16):
         u.text(f"LobbyPlayer{i + 1}", "lobby.player", corner(0, 0, 50 + (i // 8) * 620, 230 + (i % 8) * 54, 590, 48),
                size=32, args=["-", "0"], parent=p)

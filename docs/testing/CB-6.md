@@ -47,7 +47,22 @@ skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scene
    the round is over, both see the same places and times. Back to the lobby, play again.
 4. B leaves during the round: B is out, A goes on (and wins when alone).
 
-## 4. When it goes wrong
+## 4. Duos: two riders on a GT
+
+**On one computer** (two gamepads): **Play > Last One Standing > Duo**. Pad 1 rides, pad 2 throws, kicks and tackles,
+against the five AI racers. With fewer than two gamepads the page says so. *Ride alone* is the mode as before.
+
+**Online** (three or four players are best: the two computers, plus a second copy of the game on one of them; two
+players can only ride against each other):
+
+1. In the lobby, A sets **Mode** to Last One Standing, duos. The list shows each player's GT and job.
+2. Everyone may press **Your seat** to move to the next free seat, also those who joined. With both players on the same
+   GT, Start is grey: *At least two GTs must ride*.
+3. Start with a pilot and a gunner on one GT. Each sees their job at the top. The pilot steers, tucks, brakes and hops;
+   only the gunner throws, kicks and tackles. Both see the same ride, the snowball count and the balls.
+4. The pilot leaves (pause menu > Title screen): the gunner rides on, alone, with the lives the GT had left.
+
+## 5. When it goes wrong
 
 Each case must end on the **Online** page with a clear message, and the game must still work afterwards:
 
@@ -61,7 +76,7 @@ Each case must end on the **Online** page with a clear message, and the game mus
 
 B leaves during a race: A sees *... left the race*, B's GT disappears and A can finish.
 
-## 5. Automatic checks (one computer)
+## 6. Automatic checks (one computer)
 
 ```
 skate validate .

@@ -3,6 +3,7 @@
 //     Play (Mountain Cup, Time Trial, Doubles, Last One Standing, Online, Tutorial, Back)
 //       Online (host, join), Lobby (Online.kts drives both: it opens the lobby with menu.show; Back leaves the game)
 //       Mountains (the five mountains of the chosen mode, Back)
+//       Standing (Last One Standing alone, or a duo on two gamepads)
 //       Tutorial (offered to a new profile before its first race: play it, skip it, Back)
 //     Board (the online top 10, driven by Leaderboard.kts), Options, Controls (opened from Options)
 // Every page focuses its first button; Back, Esc and gamepad B return one step, to the button that opened the page.
@@ -25,8 +26,9 @@ val pages = mapOf(
     "Mountains" to ("MountainPanel" to "BluebirdButton"), "Tutorial" to ("TutorialPanel" to "PlayTutorialButton"),
     "Board" to ("BoardPanel" to "NextBoardButton"), "Options" to ("PauseMenu" to "Resume"),
     "Controls" to ("ControlsPanel" to "ControlsBackButton"),
+    "Standing" to ("StandingPanel" to "StandingSoloButton"),
     "Online" to ("OnlinePanel" to "HostButton"), "Lobby" to ("LobbyPanel" to "LobbyLeaveButton"))
-val parents = mapOf("Play" to "Main", "Online" to "Play", "Lobby" to "Online", "Mountains" to "Play", "Tutorial" to "Play", "Board" to "Main",
+val parents = mapOf("Play" to "Main", "Standing" to "Play", "Online" to "Play", "Lobby" to "Online", "Mountains" to "Play", "Tutorial" to "Play", "Board" to "Main",
     "Options" to "Main", "Controls" to "Options")
 val modeButtons = mapOf("solo" to "CupButton", "timetrial" to "TrialButton", "doubles" to "DoublesButton")
 val languageNames = mapOf("en" to "English", "fr" to "Français")
@@ -93,6 +95,7 @@ fun back(ctx: ScriptContext) {
         "Board" -> "BoardButton"
         "Options" -> "OptionsButton"
         "Online" -> "OnlineButton"
+        "Standing" -> "StandingButton"
         else -> null
     }
     show(ctx, parents[page] ?: return, opener)
@@ -183,6 +186,25 @@ fun showMountains(ctx: ScriptContext, mode: String) {
     show(ctx, "Mountains")
 }
 
+// Two riders on one computer: a gamepad each, or a message.
+fun twoPads(ctx: ScriptContext): Boolean {
+    val pads = ctx.input.playerCount
+    if (pads >= 2) return true
+    text(ctx, "MessageText")?.let {
+        it.key = "menu.need_pads"
+        it.args = listOf(pads.toString())
+        it.visible = true
+    }
+    return false
+}
+
+fun standing(ctx: ScriptContext, duo: Boolean) {
+    ctx.saves.data["mode"] = "standing"
+    ctx.saves.data["duo"] = duo
+    ctx.log.info("Title: Last One Standing${if (duo) ", duo" else ""}")
+    ctx.scene.load("LastStanding")
+}
+
 fun countStars(ctx: ScriptContext) = (ctx.saves.data["progress"] as? Map<*, *>)?.values?.sumOf {
     stars[(it as? Map<*, *>)?.get("medal")?.toString()] ?: 0
 } ?: 0
@@ -220,21 +242,10 @@ onCreate { ctx ->
             "VolumeUpButton" -> changeVolume(ctx, 1)
             "CupButton" -> choose(ctx, "solo")
             "TrialButton" -> choose(ctx, "timetrial")
-            "DoublesButton" -> {
-                val pads = ctx.input.playerCount
-                if (pads < 2) {
-                    text(ctx, "MessageText")?.let {
-                        it.key = "menu.need_pads"
-                        it.args = listOf(pads.toString())
-                        it.visible = true
-                    }
-                } else choose(ctx, "doubles")
-            }
-            "StandingButton" -> {
-                ctx.saves.data["mode"] = "standing"
-                ctx.log.info("Title: Last One Standing")
-                ctx.scene.load("LastStanding")
-            }
+            "DoublesButton" -> if (twoPads(ctx)) choose(ctx, "doubles")
+            "StandingButton" -> show(ctx, "Standing")
+            "StandingSoloButton" -> standing(ctx, false)
+            "StandingDuoButton" -> if (twoPads(ctx)) standing(ctx, true)
             "TutorialButton", "PlayTutorialButton" -> {
                 ctx.saves.data["mode"] = "solo"
                 ctx.log.info("Title: tutorial")
@@ -256,7 +267,7 @@ onCreate { ctx ->
             "GarageButton" -> ctx.scene.load("Garage")
             "QuitButton" -> ctx.game.quit()
             "PlayBackButton", "BackButton", "TutorialBackButton", "BoardBackButton", "ControlsBackButton",
-            "OnlineBackButton", "LobbyLeaveButton" -> back(ctx)
+            "OnlineBackButton", "StandingBackButton", "LobbyLeaveButton" -> back(ctx)
             else -> {
                 val i = buttons.indexOf(click.entity.name)
                 if (i >= 0 && mountains[i].first in unlocked(ctx)) {

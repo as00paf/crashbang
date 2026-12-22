@@ -5,7 +5,7 @@
 // ctx.saves.data["looks.catalog"] (colors, shapes, shapeStars: the stars a shape needs).
 // Online (CB-6), on a GT of the pool (Net_1..n): the looks its pilot sent ("looks" in their player data), or, for a
 // player who never opened the Garage, a paint of the GT's own so the pack can be told apart.
-// Events in: net.playerChanged, looks.changed (re-apply after the Garage changed ctx.saves.data["looks"]).
+// Events in: net.playerChanged, net.playerLeft, looks.changed (re-apply after the Garage changed ctx.saves.data["looks"]).
 
 val colorNames = listOf("Yellow", "Blue", "Red", "Green", "White", "Black", "Grey")
 val colors = listOf(
@@ -64,7 +64,9 @@ fun apply(ctx: ScriptContext) {
             part(ctx, gt, prefix + n)?.active = on
         }
     }
-    val doubles = (crew(ctx, gt)?.size ?: if (ctx.saves.data["mode"] == "doubles") 2 else 1) > 1
+    val mode = ctx.saves.data["mode"]
+    val duo = mode == "doubles" || (mode == "standing" && ctx.saves.data["duo"] == true && gt.name == "Player")
+    val doubles = (crew(ctx, gt)?.count { ctx.net.player(it) != null } ?: if (duo) 2 else 1) > 1
     part(ctx, gt, "Gunner")?.active = doubles
     part(ctx, gt, "GunnerHelmet")?.active = doubles
 }
@@ -78,5 +80,5 @@ onCreate { ctx ->
     ctx.log.info("GtLooks: ${gt?.name} paint ${colorNames[option(looks, "paint", colors.size)]}, " +
         "shape ${shapeNames[option(looks, "shape", shapeNames.size)]}")
     ctx.events.on("looks.changed") { _ -> apply(ctx) }
-    if (gt != null && gt.name.startsWith("Net_")) ctx.events.on("net.playerChanged") { _ -> apply(ctx) }
+    if (gt != null && gt.name.startsWith("Net_")) for (e in listOf("net.playerChanged", "net.playerLeft")) ctx.events.on(e) { _ -> apply(ctx) }
 }

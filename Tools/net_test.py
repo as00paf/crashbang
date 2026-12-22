@@ -20,6 +20,9 @@ TESTS = {
     "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9000,
                      input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START,
                      every=["TEST NetLobby: PASS", "TEST NetFinish: PASS"]),
+    "duos": dict(scene="Test_NetLobby", clients=3, latencyMs=60, loss=0.03, frames=9000,
+                 input=[{"frame": 135, "action": "ui.confirm", "tap": True}, {"frame": 143, "action": "ui.confirm", "tap": True}] + START,
+                 every=["TEST NetLobby: PASS", "TEST NetFinish: PASS", "TEST NetDuo: PASS"]),
 }
 
 

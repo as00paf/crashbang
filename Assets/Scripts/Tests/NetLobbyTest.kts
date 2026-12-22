@@ -19,7 +19,9 @@ onCreate { ctx -> ctx.events.on("title.page") { m -> page = (m as? Map<*, *>)?.g
 var typed = false
 var codeKept = false
 
+var lastCode: String? = null
 fun typeCode(ctx: ScriptContext) {
+    if (ctx.net.code != lastCode) { lastCode = ctx.net.code; ctx.log.info("NetLobbyTest: code ${if (lastCode == null) "gone" else "there"}") }
     if (!codeKept && ctx.net.isHost && ctx.net.isOnline && ctx.net.code != null) {
         codeKept = true
         ctx.saves.data["net.code"] = ctx.net.code

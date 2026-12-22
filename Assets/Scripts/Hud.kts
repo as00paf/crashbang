@@ -83,9 +83,24 @@ fun show(ctx: ScriptContext, name: String, key: String, args: List<String>) {
     t.visible = true
 }
 
+// Online duos: this player's job on their GT: "pilot", "gunner", or "" when they ride alone.
+var role = ""
+fun showRole(ctx: ScriptContext) {
+    if (!ctx.net.isOnline) return
+    val crews = ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>)?.map { c -> (c as List<*>).map { (it as Number).toInt() } }
+    val here = crews?.firstOrNull { ctx.net.localPlayer.id in it }?.filter { ctx.net.player(it) != null } ?: return
+    val now = if (here.size < 2) "" else if (here[0] == ctx.net.localPlayer.id) "pilot" else "gunner"
+    if (now == role) return
+    if (now.isEmpty()) show(ctx, "MessageText", "hud.duo_alone", listOf())
+    messageHide = 4f
+    role = now
+    text(ctx, "RolesText")?.let { it.visible = now.isNotEmpty(); if (now.isNotEmpty()) it.key = "hud.role_$now" }
+}
+
 onCreate { ctx ->
     val player = myName(ctx)
-    doubles = ctx.saves.data["mode"] == "doubles" && !ctx.net.isOnline
+    val mode = ctx.saves.data["mode"]
+    doubles = !ctx.net.isOnline && (mode == "doubles" || (mode == "standing" && ctx.saves.data["duo"] == true))
     syncMode(ctx)
     ui(ctx, "RolesText")?.visible = doubles
     ui(ctx, "ResultsPanel")?.visible = false
@@ -172,6 +187,7 @@ onCreate { ctx ->
 }
 
 onUpdate { ctx, dt ->
+    showRole(ctx)
     if (countdownHide > 0f) {
         countdownHide -= dt
         if (countdownHide <= 0f) text(ctx, "CountdownText")?.visible = false

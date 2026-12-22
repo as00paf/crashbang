@@ -2,7 +2,7 @@
 // and is removed on its first contact or after `lifetime` seconds.
 // Racers carry up to `maxAmmo` balls and refill by riding through a powder pile (Powder_1..n).
 // Online (NetRace.kts): this game throws and judges its own player's balls ("snowball.hit" goes through net.act, the host
-// decides); the others' balls (snowball.thrown, Map thrower/ball: start x,y,z and speed x,y,z) are only shown.
+// decides); the others' balls (snowball.thrown, Map thrower/by (player id)/ball: start x,y,z and speed x,y,z) are only shown.
 // Events in: snowball.throw (Map thrower[, ai]), physics.collision (engine).
 // Events out: snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
@@ -118,7 +118,7 @@ fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
     dir.normalize().mul(speed)
     val v = Vector3f(tv.x + dir.x, tv.y + dir.y + 1.5f, tv.z + dir.z)
     if (!launch(ctx, throwerName, start, v, true)) return
-    if (ctx.net.isOnline) ctx.events.emit("snowball.thrown", mapOf("thrower" to throwerName,
+    if (ctx.net.isOnline) ctx.events.emit("snowball.thrown", mapOf("thrower" to throwerName, "by" to ctx.net.localPlayer.id,
         "ball" to listOf(start.x, start.y, start.z, v.x, v.y, v.z)))
     setAmmo(ctx, throwerName, left - 1)
     ctx.log.info("Snowballs: $throwerName throws at ${target?.name ?: "nothing"}")
@@ -157,7 +157,9 @@ onCreate { ctx ->
     ctx.events.on("racer.gone") { n -> racers.removeAll { it.name == n } }
     if (ctx.net.isOnline) ctx.events.on("snowball.thrown") { m ->
         val map = m as? Map<*, *> ?: return@on
-        if (map["thrower"] == playerName) return@on
+        if ((map["by"] as? Number)?.toInt() == ctx.net.localPlayer.id) return@on
+        val left = ammo[map["thrower"].toString()] ?: 0         // a duo's pilot sees what their gunner has left
+        setAmmo(ctx, map["thrower"].toString(), maxOf(left - 1, 0))
         val b = (map["ball"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return@on
         if (b.size == 6) launch(ctx, map["thrower"].toString(), Vector3f(b[0], b[1], b[2]), Vector3f(b[3], b[4], b[5]), false)
     }

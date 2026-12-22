@@ -2,6 +2,8 @@
 // The same script drives the player (ai = false, input actions) and the AI racers (ai = true, gate line).
 // Doubles (ctx.saves.data["mode"] == "doubles", player GT only): player 1's gamepad pilots (steer, tuck, brake, jump,
 // reset) and player 2's gamepad is the gunner (throw); the keyboard is for single player only.
+// Duo in Last One Standing (mode "standing" with ctx.saves.data["duo"]): the same. Online duos: the crew's first player
+// pilots and the second is the gunner, each from their own game; when one leaves, the other does both.
 // Kick (cb.kick) and tackle (cb.tackle) are the gunner's in doubles; Brawl.kts settles who they hit.
 // Ice: on a slab named Ice (a raycast down every 0.1 s) the runners grip `iceGrip` times less and turn slower.
 // Falling: airborne longer than `fallAir` seconds (off the run, into a gap) puts the GT back at the last gate.
@@ -84,6 +86,34 @@ fun isAi(ctx: ScriptContext) = ctx.properties["ai"] == "true"
 // Whether this game rides this GT: always offline, online when this player is the first of its crew who is still here.
 var crew: List<Int>? = null
 fun mine(ctx: ScriptContext) = crew?.let { c -> c.firstOrNull { ctx.net.player(it) != null } == ctx.net.localPlayer.id } ?: true
+// Whether this player throws, kicks and tackles from this GT: the gunner's job, the pilot's when there is no gunner.
+fun attacks(ctx: ScriptContext): Boolean {
+    val here = (crew ?: return true).filter { ctx.net.player(it) != null }
+    return here.isNotEmpty() && here[minOf(1, here.size - 1)] == ctx.net.localPlayer.id
+}
+fun duo(ctx: ScriptContext) = !ctx.net.isOnline &&
+    (ctx.saves.data["mode"] == "doubles" || (ctx.saves.data["mode"] == "standing" && ctx.saves.data["duo"] == true))
+fun attack(ctx: ScriptContext, dt: Float) {
+    val me = ctx.entity.name
+    if (!isAi(ctx)) {
+        val gunner = if (duo(ctx)) ctx.input.player(1) else ctx.input
+        if (gunner.wasActionPressed("cb.throw")) ctx.events.emit("snowball.throw", mapOf("thrower" to me))
+        if (gunner.wasActionPressed("cb.kick")) ctx.events.emit("gt.kick", mapOf("attacker" to me))
+        if (gunner.wasActionPressed("cb.tackle")) ctx.events.emit("gt.tackle", mapOf("attacker" to me))
+        return
+    }
+    aiThrowIn -= dt
+    if (aiThrowIn <= 0f) {
+        aiThrowIn = ctx.random.range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
+        ctx.events.emit("snowball.throw", mapOf("thrower" to me, "ai" to true))
+    }
+    // Kick a racer beside now and then (Brawl.kts decides whether someone is there).
+    aiKickIn -= dt
+    if (aiKickIn <= 0f) {
+        aiKickIn = prop(ctx, "aiKickEvery", 0.5f)
+        ctx.events.emit("gt.kick", mapOf("attacker" to me, "ai" to true))
+    }
+}
 fun clamp(v: Float, lo: Float, hi: Float) = max(lo, min(hi, v))
 
 fun knockOff(ctx: ScriptContext) {
@@ -198,7 +228,10 @@ onCollisionEnter { ctx, hit ->
 }
 
 onFixedUpdate { ctx, dt ->
-    if (!mine(ctx)) return@onFixedUpdate      // another player's GT: its owner's game rides it
+    if (!mine(ctx)) {                         // another player's GT: its pilot's game rides it
+        if (racing && !finished && attacks(ctx)) attack(ctx, dt)        // but this player is its gunner
+        return@onFixedUpdate
+    }
     val body = ctx.entity.getComponent(ScriptRigidBody::class) ?: return@onFixedUpdate
     val car = ctx.entity.getComponent(ScriptVehicle::class) ?: return@onFixedUpdate
     car.throttle = 0f
@@ -303,30 +336,15 @@ onFixedUpdate { ctx, dt ->
         brake = speed > 26f || (abs(ang) > 0.5f && speed > 14f)
         jump = false
         reset = false
-        aiThrowIn -= dt
-        if (aiThrowIn <= 0f) {
-            aiThrowIn = ctx.random.range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
-            ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name, "ai" to true))
-        }
-        // Kick a racer beside now and then (Brawl.kts decides whether someone is there).
-        aiKickIn -= dt
-        if (aiKickIn <= 0f && !finished) {
-            aiKickIn = prop(ctx, "aiKickEvery", 0.5f)
-            ctx.events.emit("gt.kick", mapOf("attacker" to ctx.entity.name, "ai" to true))
-        }
     } else {
-        val doubles = ctx.saves.data["mode"] == "doubles" && !ctx.net.isOnline
-        val pilot = if (doubles) ctx.input.player(0) else ctx.input
-        val gunner = if (doubles) ctx.input.player(1) else ctx.input
+        val pilot = if (duo(ctx)) ctx.input.player(0) else ctx.input
         steer = pilot.action("cb.steer")
         tuck = pilot.isActionDown("cb.tuck")
         brake = pilot.isActionDown("cb.brake")
         jump = pilot.wasActionPressed("cb.jump")
         reset = pilot.wasActionPressed("cb.reset")
-        if (!finished && gunner.wasActionPressed("cb.throw")) ctx.events.emit("snowball.throw", mapOf("thrower" to ctx.entity.name))
-        if (!finished && gunner.wasActionPressed("cb.kick")) ctx.events.emit("gt.kick", mapOf("attacker" to ctx.entity.name))
-        if (!finished && gunner.wasActionPressed("cb.tackle")) ctx.events.emit("gt.tackle", mapOf("attacker" to ctx.entity.name))
     }
+    if (!finished && attacks(ctx)) attack(ctx, dt)
     if (finished) { steer = 0f; tuck = false; brake = true; jump = false }
 
     // Fell off the run (a gap, over a wall): back at the last gate, as a knock-off.

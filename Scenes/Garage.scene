@@ -1,7 +1,7 @@
 {
-    "schema": 3,
+    "schema": 4,
     "name": "Garage",
-    "guid": "9ebf62446a124ac2a7ceb9f0dd13149a",
+    "guid": "a23d51627cf74bcd8896482632b4bcb9",
     "isDead": false,
     "isEnabled": true,
     "isVisible": true,
@@ -104,7 +104,7 @@
     "children": [
         {
             "name": "Sun",
-            "guid": "9bad0320859c48fdaf3da4171f93a891",
+            "guid": "f545e306e63848a7a24bf0832e5a7ba9",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -165,7 +165,7 @@
         },
         {
             "name": "Camera",
-            "guid": "12c1cc8c944e4de09075d2c0bf4ba343",
+            "guid": "d503e2d63c41454fab2283aff06d6264",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -173,20 +173,6 @@
             "tag": "",
             "layer": 0,
             "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
-                    "enabled": true,
-                    "name": "CameraComponent",
-                    "isOrthographic": false,
-                    "fov": 45.0,
-                    "nearPlane": 0.1,
-                    "farPlane": 1000.0,
-                    "zoom": 1.0,
-                    "isDefault": true,
-                    "fovAxis": "FIT",
-                    "referenceAspect": 1.7777778,
-                    "orthoSize": 540.0
-                },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
                     "enabled": true,
@@ -206,13 +192,27 @@
                         "y": 0.0,
                         "z": 0.0
                     }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
+                    "enabled": true,
+                    "name": "CameraComponent",
+                    "isOrthographic": false,
+                    "fov": 45.0,
+                    "nearPlane": 0.1,
+                    "farPlane": 1000.0,
+                    "zoom": 1.0,
+                    "isDefault": true,
+                    "fovAxis": "FIT",
+                    "referenceAspect": 1.7777778,
+                    "orthoSize": 540.0
                 }
             ],
             "children": []
         },
         {
             "name": "Turntable",
-            "guid": "6bdbf97a1e8444e9ad0611eda7cbc9b7",
+            "guid": "9a45fcbf96cc491f8f4875a70933e3e0",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -255,14 +255,14 @@
                         "aoTexture": null,
                         "emissiveTexture": null,
                         "baseColor": {
-                            "x": 0.18,
-                            "y": 0.44,
-                            "z": 0.85,
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0,
                             "w": 1.0
                         },
                         "baseColorFactor": 1.0,
                         "metallicFactor": 0.0,
-                        "roughnessFactor": 0.6,
+                        "roughnessFactor": 0.5,
                         "emissiveFactor": {
                             "x": 0.0,
                             "y": 0.0,
@@ -271,8 +271,9 @@
                         "doubleSided": false,
                         "alphaMode": "OPAQUE",
                         "alphaCutoff": 0.5,
+                        "transmission": 0.0,
                         "shader": null,
-                        "surface": "wood",
+                        "surface": "concrete",
                         "name": ""
                     },
                     "textureScale": 1.0,
@@ -317,7 +318,7 @@
         },
         {
             "name": "Floor",
-            "guid": "75d4755c236d4ba4972132283f8734db",
+            "guid": "a66a2668cf684f0c873df2e68df43a29",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -376,6 +377,7 @@
                         "doubleSided": false,
                         "alphaMode": "OPAQUE",
                         "alphaCutoff": 0.5,
+                        "transmission": 0.0,
                         "shader": null,
                         "surface": "snow",
                         "name": ""
@@ -384,7 +386,7 @@
                     "renderMode": "MESH",
                     "castShadow": true,
                     "receiveShadow": true,
-                    "materialPath": "Assets/Materials/snow.skmat"
+                    "materialPath": "bf3e2ca9a8544d93897175b48c6aff5a"
                 },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
@@ -424,7 +426,7 @@
         },
         {
             "name": "Player",
-            "guid": "59f26bdd26454c1caffd6131fc332cb9",
+            "guid": "4f49ed62bb6146e290bafa8b396a22d9",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -456,7 +458,7 @@
             "children": [
                 {
                     "name": "Body",
-                    "guid": "abafce1551b349d6a00ec0ebb4883e3e",
+                    "guid": "007aee615fab403c8c42eaf987a6cf67",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -515,6 +517,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -523,14 +526,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Nose",
-                    "guid": "237e9446408247bf8cb30f26e970b535",
+                    "guid": "31c9d22db8854db1b98d80c321debcd1",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -589,6 +592,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -597,14 +601,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "RunnerL",
-                    "guid": "1c29caa3b8e34d4886135649ce604296",
+                    "guid": "d7687e7d94fe493fab45643bf123ab52",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -663,6 +667,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -671,14 +676,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/runner_player.skmat"
+                            "materialPath": "aff80e6469c4402ea9ded75d5d18e08f"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "RunnerR",
-                    "guid": "fbb6da00da5746e0a89597b511bf00d8",
+                    "guid": "c9ddee2905aa431d8f467a6c101e95c9",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -737,6 +742,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -745,14 +751,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/runner_player.skmat"
+                            "materialPath": "aff80e6469c4402ea9ded75d5d18e08f"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Rider",
-                    "guid": "f33536917459410182d5695f6e6f644b",
+                    "guid": "4cf6b08c5d4143c4811a131f91878b3b",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -811,6 +817,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -819,14 +826,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/rider.skmat"
+                            "materialPath": "f54e5269a1ae406aad37d9cb847bafab"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Helmet",
-                    "guid": "b8883247dc6449ba9ba3e376a3fcec6b",
+                    "guid": "68826596164e4d54a2eb88427c00bb7a",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -885,6 +892,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -893,14 +901,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Rocket_Cone",
-                    "guid": "4846e0e2fa0f417baac3161f7aaa26ec",
+                    "guid": "4ecdf316a14d4e1bb7e9ffadedb0ccf4",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -959,6 +967,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -967,14 +976,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Rocket_FinL",
-                    "guid": "013a0fcf965443259b273851b4a4c376",
+                    "guid": "3e8e81b3b6c6458bb01171f62a769222",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1033,6 +1042,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1041,14 +1051,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Rocket_FinR",
-                    "guid": "7902d57998814d43a44280998e8701a0",
+                    "guid": "72d1d2b71c384e51929e75ba965afd8d",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1107,6 +1117,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1115,14 +1126,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Shark_Fin",
-                    "guid": "64b2458dad3f4bd0afe552fa2098f99d",
+                    "guid": "4174f7438fef462498ad3fe449555ffc",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1181,6 +1192,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1189,14 +1201,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Shark_Jaw",
-                    "guid": "d7b2625d444d41faa598de1e939073c0",
+                    "guid": "6dcf4ee1bb8d4ad392ef3ca00cb0e5bc",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1255,6 +1267,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1263,14 +1276,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/chrome.skmat"
+                            "materialPath": "380394d75410472ba05ac5b5a31e8d17"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Retro_TailL",
-                    "guid": "e0889efc1e0f46469925ca24550dbbe6",
+                    "guid": "6d46448114c94b02905bb6af32d71207",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1329,6 +1342,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1337,14 +1351,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Retro_TailR",
-                    "guid": "bba2c83ca26d4addba023cb76b8ef6fd",
+                    "guid": "fdec30d773ef4d0f9c274b68f9e4d1a1",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1403,6 +1417,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1411,14 +1426,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Retro_Bumper",
-                    "guid": "dc4b9dde44d34754a22859f2ba57a423",
+                    "guid": "3b06d482aed8452d9ad3a10cdc9a1e82",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1477,6 +1492,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1485,14 +1501,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/chrome.skmat"
+                            "materialPath": "380394d75410472ba05ac5b5a31e8d17"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Gunner",
-                    "guid": "91c782bc90444198923e7d6e4185985d",
+                    "guid": "42a454f5dcb0443aa575b32287d02242",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1551,6 +1567,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1559,14 +1576,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/rider.skmat"
+                            "materialPath": "f54e5269a1ae406aad37d9cb847bafab"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "GunnerHelmet",
-                    "guid": "a27fa174b3e14e01a8f35cf2b70bbc03",
+                    "guid": "6cfb0055ebf74f3ab271cb583b299bb8",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1625,6 +1642,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1633,14 +1651,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Looks",
-                    "guid": "90a03c402a8f4b78a39a14514b310cf7",
+                    "guid": "382b377f5d69462e86ff587b68e0de57",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -1672,7 +1690,7 @@
                             "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                             "enabled": true,
                             "name": "ScriptComponent",
-                            "path": "Assets/Scripts/GtLooks.kts",
+                            "path": "958dac237f1446c1a4816d1cc63571ab",
                             "properties": {}
                         }
                     ],
@@ -1682,7 +1700,7 @@
         },
         {
             "name": "Canvas",
-            "guid": "16ea7a490ea24b0397a84562d239444e",
+            "guid": "55a3bd4df12642c893e5785167b9b285",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -1690,22 +1708,6 @@
             "tag": "",
             "layer": 0,
             "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ui.UICanvasComponent",
-                    "enabled": true,
-                    "name": "UICanvasComponent",
-                    "sortOrder": 0,
-                    "scaleMode": "SCALE_WITH_SCREEN",
-                    "referenceWidth": 1920.0,
-                    "referenceHeight": 1080.0,
-                    "match": 0.5,
-                    "visible": true,
-                    "modal": false,
-                    "screenMatch": "EXPAND",
-                    "useSafeArea": true,
-                    "minAspect": 0.0,
-                    "maxAspect": 0.0
-                },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
                     "enabled": true,
@@ -1727,17 +1729,33 @@
                     }
                 },
                 {
+                    "type": "com.pafoid.skate.engine.ui.UICanvasComponent",
+                    "enabled": true,
+                    "name": "UICanvasComponent",
+                    "sortOrder": 0,
+                    "scaleMode": "SCALE_WITH_SCREEN",
+                    "referenceWidth": 1920.0,
+                    "referenceHeight": 1080.0,
+                    "match": 0.5,
+                    "visible": true,
+                    "modal": false,
+                    "screenMatch": "EXPAND",
+                    "useSafeArea": true,
+                    "minAspect": 0.0,
+                    "maxAspect": 0.0
+                },
+                {
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                     "enabled": true,
                     "name": "ScriptComponent",
-                    "path": "Assets/Scripts/Garage.kts",
+                    "path": "c39eef1bcc014ae4b259166bba6acef9",
                     "properties": {}
                 }
             ],
             "children": [
                 {
                     "name": "GarageTitle",
-                    "guid": "76a4239759bf4544ab6c92dc2321bca5",
+                    "guid": "3b6fd9fcfac24e35873ec38f49947571",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -1745,6 +1763,26 @@
                     "tag": "",
                     "layer": 0,
                     "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
                         {
                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                             "enabled": true,
@@ -1796,7 +1834,20 @@
                             "alignY": 0.5,
                             "quantity": null,
                             "fontPath": null
-                        },
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "StarsText",
+                    "guid": "c2d944cf571843d38be502f33db0b025",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
                             "enabled": true,
@@ -1816,20 +1867,7 @@
                                 "y": 0.0,
                                 "z": 0.0
                             }
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "StarsText",
-                    "guid": "a6d3527d9db44c83816af7eb51a22d32",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "layer": 0,
-                    "components": [
+                        },
                         {
                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                             "enabled": true,
@@ -1883,7 +1921,20 @@
                             "alignY": 0.5,
                             "quantity": null,
                             "fontPath": null
-                        },
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "LooksPanel",
+                    "guid": "70909c94862a488e99904009c5563750",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
                             "enabled": true,
@@ -1903,20 +1954,7 @@
                                 "y": 0.0,
                                 "z": 0.0
                             }
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "LooksPanel",
-                    "guid": "3115651f031e4b1c91ea04e5f0d2c33a",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "layer": 0,
-                    "components": [
+                        },
                         {
                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                             "enabled": true,
@@ -1966,32 +2004,12 @@
                             "sliceTop": 0,
                             "sliceRight": 0,
                             "sliceBottom": 0
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
                         }
                     ],
                     "children": [
                         {
                             "name": "PaintButton",
-                            "guid": "e31998bc14b8434e86e346c99c8327c0",
+                            "guid": "1b589934029e4dd7a57682c1495652c2",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -1999,6 +2017,26 @@
                             "tag": "",
                             "layer": 0,
                             "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
                                 {
                                     "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                     "enabled": true,
@@ -2074,33 +2112,14 @@
                                         "z": 1.0,
                                         "w": 1.0
                                     },
-                                    "fontSize": 36.0
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                    "enabled": true,
-                                    "name": "Transform",
-                                    "translation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    },
-                                    "scale": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0
-                                    },
-                                    "rotation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    }
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
                                 }
                             ],
                             "children": [
                                 {
                                     "name": "PaintLabel",
-                                    "guid": "07a834d2bd2e4d5abcacab0d208be28a",
+                                    "guid": "82c9d53dcbb246978fddc706c740b830",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -2108,6 +2127,26 @@
                                     "tag": "",
                                     "layer": 0,
                                     "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        },
                                         {
                                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                             "enabled": true,
@@ -2161,26 +2200,6 @@
                                             "alignY": 0.5,
                                             "quantity": null,
                                             "fontPath": null
-                                        },
-                                        {
-                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                            "enabled": true,
-                                            "name": "Transform",
-                                            "translation": {
-                                                "x": 0.0,
-                                                "y": 0.0,
-                                                "z": 0.0
-                                            },
-                                            "scale": {
-                                                "x": 1.0,
-                                                "y": 1.0,
-                                                "z": 1.0
-                                            },
-                                            "rotation": {
-                                                "x": 0.0,
-                                                "y": 0.0,
-                                                "z": 0.0
-                                            }
                                         }
                                     ],
                                     "children": []
@@ -2189,7 +2208,7 @@
                         },
                         {
                             "name": "TrimButton",
-                            "guid": "275bdc04b397433c9056a8d751e58c6c",
+                            "guid": "1f4e2354c51e4068a78c08240de5e779",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -2197,6 +2216,26 @@
                             "tag": "",
                             "layer": 0,
                             "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
                                 {
                                     "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                     "enabled": true,
@@ -2272,33 +2311,14 @@
                                         "z": 1.0,
                                         "w": 1.0
                                     },
-                                    "fontSize": 36.0
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                    "enabled": true,
-                                    "name": "Transform",
-                                    "translation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    },
-                                    "scale": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0
-                                    },
-                                    "rotation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    }
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
                                 }
                             ],
                             "children": [
                                 {
                                     "name": "TrimLabel",
-                                    "guid": "116b41788ebe4628b3cee4cdbc71729d",
+                                    "guid": "dc62a49526ab42cca59fe8027ae22a8d",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -2306,6 +2326,26 @@
                                     "tag": "",
                                     "layer": 0,
                                     "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        },
                                         {
                                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                             "enabled": true,
@@ -2359,26 +2399,6 @@
                                             "alignY": 0.5,
                                             "quantity": null,
                                             "fontPath": null
-                                        },
-                                        {
-                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                            "enabled": true,
-                                            "name": "Transform",
-                                            "translation": {
-                                                "x": 0.0,
-                                                "y": 0.0,
-                                                "z": 0.0
-                                            },
-                                            "scale": {
-                                                "x": 1.0,
-                                                "y": 1.0,
-                                                "z": 1.0
-                                            },
-                                            "rotation": {
-                                                "x": 0.0,
-                                                "y": 0.0,
-                                                "z": 0.0
-                                            }
                                         }
                                     ],
                                     "children": []
@@ -2387,7 +2407,7 @@
                         },
                         {
                             "name": "JacketButton",
-                            "guid": "c3179d6517004626aeb8c67b56ae2203",
+                            "guid": "549cc098fb4747baa05211c004fcf410",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -2395,6 +2415,26 @@
                             "tag": "",
                             "layer": 0,
                             "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
                                 {
                                     "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                     "enabled": true,
@@ -2470,33 +2510,14 @@
                                         "z": 1.0,
                                         "w": 1.0
                                     },
-                                    "fontSize": 36.0
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                    "enabled": true,
-                                    "name": "Transform",
-                                    "translation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    },
-                                    "scale": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0
-                                    },
-                                    "rotation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    }
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
                                 }
                             ],
                             "children": [
                                 {
                                     "name": "JacketLabel",
-                                    "guid": "c47c1da1f3844f02a35fefbdfb4fc849",
+                                    "guid": "254a483373614ad9976e2e70c244151b",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -2504,6 +2525,26 @@
                                     "tag": "",
                                     "layer": 0,
                                     "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        },
                                         {
                                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                             "enabled": true,
@@ -2557,26 +2598,6 @@
                                             "alignY": 0.5,
                                             "quantity": null,
                                             "fontPath": null
-                                        },
-                                        {
-                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                            "enabled": true,
-                                            "name": "Transform",
-                                            "translation": {
-                                                "x": 0.0,
-                                                "y": 0.0,
-                                                "z": 0.0
-                                            },
-                                            "scale": {
-                                                "x": 1.0,
-                                                "y": 1.0,
-                                                "z": 1.0
-                                            },
-                                            "rotation": {
-                                                "x": 0.0,
-                                                "y": 0.0,
-                                                "z": 0.0
-                                            }
                                         }
                                     ],
                                     "children": []
@@ -2585,7 +2606,7 @@
                         },
                         {
                             "name": "ShapeButton",
-                            "guid": "58737d301c9b4458baf5ecb1f1bcc2fd",
+                            "guid": "484eeadf1359437083cef1d446611fca",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -2593,6 +2614,26 @@
                             "tag": "",
                             "layer": 0,
                             "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
                                 {
                                     "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                     "enabled": true,
@@ -2668,33 +2709,14 @@
                                         "z": 1.0,
                                         "w": 1.0
                                     },
-                                    "fontSize": 36.0
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                    "enabled": true,
-                                    "name": "Transform",
-                                    "translation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    },
-                                    "scale": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0
-                                    },
-                                    "rotation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    }
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
                                 }
                             ],
                             "children": [
                                 {
                                     "name": "ShapeLabel",
-                                    "guid": "8a6806e49dec4f118a55c75a704eeb06",
+                                    "guid": "a50f3bbe478c4c08976a644517ccdb9b",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -2702,6 +2724,26 @@
                                     "tag": "",
                                     "layer": 0,
                                     "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        },
                                         {
                                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                             "enabled": true,
@@ -2755,26 +2797,6 @@
                                             "alignY": 0.5,
                                             "quantity": null,
                                             "fontPath": null
-                                        },
-                                        {
-                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                            "enabled": true,
-                                            "name": "Transform",
-                                            "translation": {
-                                                "x": 0.0,
-                                                "y": 0.0,
-                                                "z": 0.0
-                                            },
-                                            "scale": {
-                                                "x": 1.0,
-                                                "y": 1.0,
-                                                "z": 1.0
-                                            },
-                                            "rotation": {
-                                                "x": 0.0,
-                                                "y": 0.0,
-                                                "z": 0.0
-                                            }
                                         }
                                     ],
                                     "children": []
@@ -2783,7 +2805,7 @@
                         },
                         {
                             "name": "LockText",
-                            "guid": "0309ebaf5db6434dbf1dc02d580400f8",
+                            "guid": "00730d1b8c0f4fdea6054c52ab72e659",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -2791,6 +2813,26 @@
                             "tag": "",
                             "layer": 0,
                             "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
                                 {
                                     "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                                     "enabled": true,
@@ -2845,26 +2887,6 @@
                                     "alignY": 0.5,
                                     "quantity": null,
                                     "fontPath": null
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                    "enabled": true,
-                                    "name": "Transform",
-                                    "translation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    },
-                                    "scale": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0
-                                    },
-                                    "rotation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    }
                                 }
                             ],
                             "children": []
@@ -2873,7 +2895,7 @@
                 },
                 {
                     "name": "BackButton",
-                    "guid": "146db4d75d8e4931b500993c9bd6f8a3",
+                    "guid": "3e0193ff3d264a39993d8081266758f1",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -2881,6 +2903,26 @@
                     "tag": "",
                     "layer": 0,
                     "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
                         {
                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                             "enabled": true,
@@ -2956,8 +2998,22 @@
                                 "z": 1.0,
                                 "w": 1.0
                             },
-                            "fontSize": 40.0
-                        },
+                            "fontSize": 40.0,
+                            "labelArgs": []
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "HintText",
+                    "guid": "9fcf16243bae4671a8da9db1930e99d9",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
                             "enabled": true,
@@ -2977,20 +3033,7 @@
                                 "y": 0.0,
                                 "z": 0.0
                             }
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "HintText",
-                    "guid": "00f1c75e1eb8470ab5093398a402d292",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "layer": 0,
-                    "components": [
+                        },
                         {
                             "type": "com.pafoid.skate.engine.ui.UIElementComponent",
                             "enabled": true,
@@ -3042,26 +3085,6 @@
                             "alignY": 0.5,
                             "quantity": null,
                             "fontPath": null
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
                         }
                     ],
                     "children": []

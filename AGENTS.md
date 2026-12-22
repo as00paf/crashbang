@@ -14,6 +14,7 @@ command line (or its MCP server), and the game logic is scripts.
 | `Assets/Data/input.actions.json` | The game's input actions (jump, move, pause), read by scripts by id. |
 | `Assets/strings.properties` | The game's text (`key=value`); `strings_<lang>.properties` per extra language. |
 | `Builds/`, `Captures/` | Export output and screenshots. Never edit or commit them. |
+| `.skate/` | Engine caches and play builds. `.skate/cache/import` holds cooked models, textures and fonts, reused by the editor and export. Never edit or commit it; deleting it (with the editor closed) is safe. `skate cache stats .` shows the import cache's size, `skate cache clear .` empties it. |
 | `GAME.md` | Your notes on this game (design, decisions, open problems). Yours: the engine never writes it. |
 
 Asset references are project-relative (`Assets/Textures/wall.png`) or engine references (`engine:Models/cube.obj`,
@@ -91,7 +92,8 @@ Read the skill for your task before you start. Tools without skill support read 
 | [`skate-game-ui`](.claude/skills/skate-game-ui/SKILL.md) | HUD, menus, strings and other in-game UI |
 | [`skate-animation`](.claude/skills/skate-animation/SKILL.md) | Animation clips, controllers, masks, root motion and IK |
 | [`skate-audio`](.claude/skills/skate-audio/SKILL.md) | Sound sources, music, the mixer buses, reverb zones and sound imports |
-| [`skate-ship`](.claude/skills/skate-ship/SKILL.md) | Exports, packing, Android builds, Steam and multiplayer settings |
+| [`skate-ship`](.claude/skills/skate-ship/SKILL.md) | Exports, packing, Android builds and Steam settings |
+| [`skate-online`](.claude/skills/skate-online/SKILL.md) | Multiplayer, ctx.net, ctx.leaderboards, join codes and boards |
 | [`skate-testing`](.claude/skills/skate-testing/SKILL.md) | Checking that a change works, smoke runs, seeing what the player sees, game tests and reading the logs |
 
 ## Agents

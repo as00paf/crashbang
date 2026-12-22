@@ -1,7 +1,7 @@
 {
-    "schema": 3,
+    "schema": 4,
     "name": "Test_Doubles",
-    "guid": "a07cad9d029a4b7e9bb34212ae11b03c",
+    "guid": "90476f963a704f66bc932382778cf2c1",
     "isDead": false,
     "isEnabled": true,
     "isVisible": true,
@@ -104,7 +104,7 @@
     "children": [
         {
             "name": "Sun",
-            "guid": "fbc839b6617f45c786df7c69b437e789",
+            "guid": "ddfe2a9d93784e408575e5c90ac9af34",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -165,7 +165,7 @@
         },
         {
             "name": "Camera",
-            "guid": "9bddfb3a02394885bbb8366e55461fdb",
+            "guid": "ce42cdc9f2aa493b9802dd3400370c2c",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -173,20 +173,6 @@
             "tag": "",
             "layer": 0,
             "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
-                    "enabled": true,
-                    "name": "CameraComponent",
-                    "isOrthographic": false,
-                    "fov": 45.0,
-                    "nearPlane": 0.1,
-                    "farPlane": 1000.0,
-                    "zoom": 1.0,
-                    "isDefault": true,
-                    "fovAxis": "FIT",
-                    "referenceAspect": 1.7777778,
-                    "orthoSize": 540.0
-                },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
                     "enabled": true,
@@ -206,13 +192,27 @@
                         "y": 0.0,
                         "z": 0.0
                     }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
+                    "enabled": true,
+                    "name": "CameraComponent",
+                    "isOrthographic": false,
+                    "fov": 45.0,
+                    "nearPlane": 0.1,
+                    "farPlane": 1000.0,
+                    "zoom": 1.0,
+                    "isDefault": true,
+                    "fovAxis": "FIT",
+                    "referenceAspect": 1.7777778,
+                    "orthoSize": 540.0
                 }
             ],
             "children": []
         },
         {
             "name": "Slope",
-            "guid": "6575cb82899c4bc48ef260d0090c0f18",
+            "guid": "d62512ea323845509017c853b14055dc",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -244,7 +244,7 @@
             "children": [
                 {
                     "name": "Floor",
-                    "guid": "8238e4769c1a40e3823c7161a54d6ca4",
+                    "guid": "e5280891051f4e37967b320d9a9bc824",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -303,6 +303,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "snow",
                                 "name": ""
@@ -311,7 +312,7 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/snow.skmat"
+                            "materialPath": "bf3e2ca9a8544d93897175b48c6aff5a"
                         },
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
@@ -353,7 +354,7 @@
         },
         {
             "name": "Player",
-            "guid": "20335ae38305436e83a1c7e54dd8127b",
+            "guid": "4d633e049bf84a3181bdcbd420f3f4cc",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -673,7 +674,7 @@
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                     "enabled": true,
                     "name": "ScriptComponent",
-                    "path": "Assets/Scripts/GtController.kts",
+                    "path": "f7345171669d4012b6ba9f584c7ec6d3",
                     "properties": {
                         "ai": "false"
                     }
@@ -682,7 +683,7 @@
             "children": [
                 {
                     "name": "Body",
-                    "guid": "c5dbb1d33e38434ab43357064c848ebf",
+                    "guid": "269d553c8bd6495298deed323fb56a43",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -741,6 +742,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -749,14 +751,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Nose",
-                    "guid": "dc6baaba1a2b4ff3988727216a75d31f",
+                    "guid": "1a8f12b2964f4393b0f155ad846ee17a",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -815,6 +817,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -823,14 +826,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "RunnerL",
-                    "guid": "f5acafc681704e0ba798b5a5a3978565",
+                    "guid": "01764ad73afa41f89e7a5543f1db2812",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -889,6 +892,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -897,14 +901,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/runner_player.skmat"
+                            "materialPath": "aff80e6469c4402ea9ded75d5d18e08f"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "RunnerR",
-                    "guid": "eebedf716ad74e9e80a3c11b667c0565",
+                    "guid": "5417917301324987b541075479718618",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -963,6 +967,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -971,14 +976,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/runner_player.skmat"
+                            "materialPath": "aff80e6469c4402ea9ded75d5d18e08f"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Rider",
-                    "guid": "509563e285134f2e836c082710021578",
+                    "guid": "47d7ad680ce441c5bbe1fad7491477c7",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -1037,6 +1042,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1045,14 +1051,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/rider.skmat"
+                            "materialPath": "f54e5269a1ae406aad37d9cb847bafab"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Helmet",
-                    "guid": "c8068293e18f4b97bca9b57c54293c92",
+                    "guid": "e4a06f0ac1044ef587c1e5b25fa64b2c",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -1111,6 +1117,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1119,14 +1126,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Rocket_Cone",
-                    "guid": "f9c05c1357c34be892c4f0aae8b781de",
+                    "guid": "cb39a9b9410549ad9f7ee49106a6e795",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1185,6 +1192,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1193,14 +1201,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Rocket_FinL",
-                    "guid": "c5a934b070ac419284bf5dc0d042aa0d",
+                    "guid": "af9d9b98a60143d5ab05448dd62e5298",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1259,6 +1267,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1267,14 +1276,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Rocket_FinR",
-                    "guid": "028d2c22bc804e4e951c70afac813436",
+                    "guid": "9a713d373e8e4a61b84683af562a94f6",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1333,6 +1342,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1341,14 +1351,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Shark_Fin",
-                    "guid": "e6c1ef03c7d147e9bae405a4171c772e",
+                    "guid": "f8c7dc0ef6974cf9b477ca453f471fd1",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1407,6 +1417,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1415,14 +1426,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Shark_Jaw",
-                    "guid": "c2936bd3431d44459bbf211737a748fc",
+                    "guid": "109488f50ac04731b5e503a567d9c09a",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1481,6 +1492,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1489,14 +1501,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/chrome.skmat"
+                            "materialPath": "380394d75410472ba05ac5b5a31e8d17"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Retro_TailL",
-                    "guid": "57a88a32a81048bc9299443d9436cb2d",
+                    "guid": "2a50d494937149189e8d88e923094883",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1555,6 +1567,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1563,14 +1576,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Retro_TailR",
-                    "guid": "38bf4ecfc3384e1e8955ebae19d04913",
+                    "guid": "8ebe3055e6fb4abba1f7045a0d26bbdb",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1629,6 +1642,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1637,14 +1651,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Retro_Bumper",
-                    "guid": "371227e6ae7e4b60a3b47eb666ddad33",
+                    "guid": "cd5de9ca7f114f8c9477fa86d3d13dee",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1703,6 +1717,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1711,14 +1726,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/chrome.skmat"
+                            "materialPath": "380394d75410472ba05ac5b5a31e8d17"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Gunner",
-                    "guid": "eaeb720a1dd94d048dece8d171e4f1a8",
+                    "guid": "9d47c107e18d41368433400047b07f4c",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1777,6 +1792,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1785,14 +1801,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/rider.skmat"
+                            "materialPath": "f54e5269a1ae406aad37d9cb847bafab"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "GunnerHelmet",
-                    "guid": "9f4aa3c0b05d400a90d384b9acd94a36",
+                    "guid": "2bd797391cc449cea701b3870af40f65",
                     "isDead": false,
                     "isEnabled": false,
                     "isVisible": true,
@@ -1851,6 +1867,7 @@
                                 "doubleSided": false,
                                 "alphaMode": "OPAQUE",
                                 "alphaCutoff": 0.5,
+                                "transmission": 0.0,
                                 "shader": null,
                                 "surface": "concrete",
                                 "name": ""
@@ -1859,14 +1876,14 @@
                             "renderMode": "MESH",
                             "castShadow": true,
                             "receiveShadow": true,
-                            "materialPath": "Assets/Materials/gt_player.skmat"
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
                         }
                     ],
                     "children": []
                 },
                 {
                     "name": "Looks",
-                    "guid": "1c050afb7a1144a999a6b0b6b6171ad0",
+                    "guid": "869253a466474697a5c07e1ea6a0b7e3",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -1898,7 +1915,7 @@
                             "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                             "enabled": true,
                             "name": "ScriptComponent",
-                            "path": "Assets/Scripts/GtLooks.kts",
+                            "path": "958dac237f1446c1a4816d1cc63571ab",
                             "properties": {}
                         }
                     ],
@@ -1908,7 +1925,7 @@
         },
         {
             "name": "Snowballs",
-            "guid": "7daf9e8f086c49bca548d53507d59a8a",
+            "guid": "a0a3409957f649baadb8045c4eb30bb0",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -1940,7 +1957,7 @@
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                     "enabled": true,
                     "name": "ScriptComponent",
-                    "path": "Assets/Scripts/Snowballs.kts",
+                    "path": "db2a8e9085984894bfdf7af4055cfadb",
                     "properties": {
                         "racers": "Player"
                     }
@@ -1950,7 +1967,7 @@
         },
         {
             "name": "DoublesTest",
-            "guid": "7054b0123b614e898f3d45d84a7efecf",
+            "guid": "ac33e0ef01714c1392312124e9f3d9be",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -1982,7 +1999,7 @@
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                     "enabled": true,
                     "name": "ScriptComponent",
-                    "path": "Assets/Scripts/Tests/DoublesTest.kts",
+                    "path": "06da694f3b564d929a25917c5f481dc8",
                     "properties": {}
                 }
             ],

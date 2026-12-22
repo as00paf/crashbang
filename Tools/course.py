@@ -262,7 +262,7 @@ def material(b, path, name, color, roughness=0.8, surface=None, emissive=None):
     if surface:
         m["surface"] = surface
     if emissive:
-        m["params"]["emissive"] = emissive
+        m["params"]["emissiveFactor"] = emissive
     b.op("material.saveFile", file=path, material=m)
 
 

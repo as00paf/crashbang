@@ -1,7 +1,7 @@
 {
-    "schema": 3,
+    "schema": 4,
     "name": "Test_Snowball",
-    "guid": "d2cb751020a5458f942d0cf350ff512d",
+    "guid": "5f578db538ee40c88d68b9418c1e5ac9",
     "isDead": false,
     "isEnabled": true,
     "isVisible": true,
@@ -104,7 +104,7 @@
     "children": [
         {
             "name": "Sun",
-            "guid": "4cbde69b1e1f41eea9dde3193030a1f8",
+            "guid": "0a992e77d0d64100934312bfc8e1b204",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -165,7 +165,7 @@
         },
         {
             "name": "Camera",
-            "guid": "fdf4dbfaea3946848e5f7b536ec2b783",
+            "guid": "b2611626ecf74edd86c08afe127a07c8",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -173,20 +173,6 @@
             "tag": "",
             "layer": 0,
             "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
-                    "enabled": true,
-                    "name": "CameraComponent",
-                    "isOrthographic": false,
-                    "fov": 45.0,
-                    "nearPlane": 0.1,
-                    "farPlane": 1000.0,
-                    "zoom": 1.0,
-                    "isDefault": true,
-                    "fovAxis": "VERTICAL",
-                    "referenceAspect": 1.7777778,
-                    "orthoSize": 540.0
-                },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
                     "enabled": true,
@@ -206,13 +192,27 @@
                         "y": 0.0,
                         "z": 0.0
                     }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
+                    "enabled": true,
+                    "name": "CameraComponent",
+                    "isOrthographic": false,
+                    "fov": 45.0,
+                    "nearPlane": 0.1,
+                    "farPlane": 1000.0,
+                    "zoom": 1.0,
+                    "isDefault": true,
+                    "fovAxis": "VERTICAL",
+                    "referenceAspect": 1.7777778,
+                    "orthoSize": 540.0
                 }
             ],
             "children": []
         },
         {
             "name": "Floor",
-            "guid": "b3210a8e022c48b5920c1d5cea3ee2d9",
+            "guid": "2d4843a0727146628c904d489fd8a645",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -271,6 +271,7 @@
                         "doubleSided": false,
                         "alphaMode": "OPAQUE",
                         "alphaCutoff": 0.5,
+                        "transmission": 0.0,
                         "shader": null,
                         "surface": "snow",
                         "name": ""
@@ -279,7 +280,7 @@
                     "renderMode": "MESH",
                     "castShadow": true,
                     "receiveShadow": true,
-                    "materialPath": "Assets/Materials/snow.skmat"
+                    "materialPath": "bf3e2ca9a8544d93897175b48c6aff5a"
                 },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
@@ -319,7 +320,7 @@
         },
         {
             "name": "Thrower",
-            "guid": "410c77c1a8e841129ced51f48bcac75d",
+            "guid": "b60b5dfb8c7542e6b83c14b5ec1fde48",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -352,7 +353,7 @@
         },
         {
             "name": "Target",
-            "guid": "86b80b95a0ef4eb2986f1151345851dd",
+            "guid": "ccdf42705ee94e78b55cb9828ec7969e",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -411,6 +412,7 @@
                         "doubleSided": false,
                         "alphaMode": "OPAQUE",
                         "alphaCutoff": 0.5,
+                        "transmission": 0.0,
                         "shader": null,
                         "surface": "concrete",
                         "name": ""
@@ -419,7 +421,7 @@
                     "renderMode": "MESH",
                     "castShadow": true,
                     "receiveShadow": true,
-                    "materialPath": "Assets/Materials/gt_racer_1.skmat"
+                    "materialPath": "2047469984194496ae1135de995ef40f"
                 },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
@@ -459,7 +461,7 @@
         },
         {
             "name": "Snowballs",
-            "guid": "946cf4280e3444e79db34fd0ccf397f5",
+            "guid": "5176aef5182a43f1ade15346380988b3",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -491,7 +493,7 @@
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                     "enabled": true,
                     "name": "ScriptComponent",
-                    "path": "Assets/Scripts/Snowballs.kts",
+                    "path": "db2a8e9085984894bfdf7af4055cfadb",
                     "properties": {
                         "racers": "Thrower,Target"
                     }
@@ -501,7 +503,7 @@
         },
         {
             "name": "SnowballHitTest",
-            "guid": "dba0306778cc463fa7a02e87fedc04d5",
+            "guid": "c8c9fe8090264718b02eab0619abaeb5",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -533,7 +535,7 @@
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                     "enabled": true,
                     "name": "ScriptComponent",
-                    "path": "Assets/Scripts/Tests/SnowballHitTest.kts",
+                    "path": "6e05bdf59ef9404a8fdffb598a1c6734",
                     "properties": {}
                 }
             ],

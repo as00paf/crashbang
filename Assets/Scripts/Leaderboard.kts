@@ -17,8 +17,6 @@
 // @param source: String = service
 
 val mountains = listOf("bluebird", "greyrock", "yellowpine", "frostbite", "crashbang")
-val mountainNames = mapOf("bluebird" to "Bluebird Bowl", "greyrock" to "Greyrock Gulch",
-    "yellowpine" to "Yellowpine Pass", "frostbite" to "Frostbite Falls", "crashbang" to "Mount CrashBang")
 val modes = mapOf("solo" to 0, "timetrial" to 1, "doubles" to 2)
 val me = Vector4f(1f, 0.78f, 0.17f, 1f)
 val others = Vector4f(1f, 1f, 1f, 1f)
@@ -73,7 +71,7 @@ fun fill(ctx: ScriptContext, board: String, online: Boolean, rows: List<Row>) {
 fun load(ctx: ScriptContext, mountain: String) {
     val board = "$mountain.time"
     val id = ++request
-    text(ctx, "BoardMountain")?.args = listOf(mountainNames[mountain] ?: mountain)
+    text(ctx, "BoardMountain")?.args = listOf("@mountain.$mountain")
     text(ctx, "BoardSource")?.key = "board.loading"
     text(ctx, "BoardEmpty")?.visible = false
     for (i in 1..10) text(ctx, "BoardRow$i")?.visible = false
@@ -132,7 +130,7 @@ onCreate { ctx ->
     text(ctx, "BoardStatus")?.visible = false
     if (mountain.isNotEmpty()) {
         ui(ctx, "BoardPanel")?.visible = false
-        text(ctx, "BoardMountain")?.args = listOf(mountainNames[mountain] ?: mountain)
+        text(ctx, "BoardMountain")?.args = listOf("@mountain.$mountain")
         ctx.events.on("race.finished") { m ->
             val map = m as? Map<*, *> ?: return@on
             val ms = (map["timeMs"] as? Number)?.toInt() ?: return@on

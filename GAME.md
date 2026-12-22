@@ -286,7 +286,7 @@ leaderboard (SCR-46/SCR-47 and the online service).
   (`game.settings.json`).
 - The menu's labels are string keys the game must define: `pause.title|resume|restart|language|save|load|quit|volume`
   and `frameRate.project|30|60|120|144|unlimited` (in `strings.properties`); without them the menu shows `!!key!!`.
-- **Known problem**: scripts are paused with the game, so a click on *Title screen* reaches `Hud.kts` only when the
+- **Known problem** (gone with the engine of CB-7: it opens at once): scripts are paused with the game, so a click on *Title screen* reaches `Hud.kts` only when the
   menu closes (Resume or Esc). Kept because it still works (pick it, then resume); reported as an engine gap.
 - Title and Garage have no pause menu (they are menus themselves: Quit and Back).
 
@@ -427,8 +427,62 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
   computers (or two Windows users), hence the manual check in `docs/testing/CB-4.md`.
 - Not done: the live service was not contacted (asleep / client address being fixed; and no admin token).
 
+## CB-7: home menu (2026-12-22)
+
+### Engine install, and the project made again
+
+- **Engine install**: `dist/skate`, `dist.json` head `99545be52` (version string still `v0.46.0.1.19`; the herd's PATH
+  wrapper points at it now). It refuses files of the older format ("format 1, current 2 ... Recreate it"; scenes "format
+  3, current 4") and has no migration, so **no command opened the game**, `skate ai update` included.
+- Recreated: a new project from `skate create`, the project settings through `project.*`, and the 18 scenes replayed as
+  operations by `Tools/replay_scene.py` (it only reads the old `.scene`). Compared field by field afterwards: no
+  difference but the new format's (GUIDs for paths, two new fields). The scenarios then passed (18) before the menu was
+  touched. Keep the tool for the next format change; it also copies a scene (`--as`) or some objects (`--only`).
+- The project file names scenes by GUID now: `Tools/rebuild.sh` looks for the scene file instead.
+- `ghost.skmat` had an unknown parameter (`emissive`, now `emissiveFactor`): the ghost's glow never worked before.
+- Test scenes are **not** flagged with `project.setSceneTest`: it writes absolute paths of this computer in the project
+  file. Exports still need `--excludedScenes` (`docs/testing/CB-7.md`).
+
+### The menu (`Title` scene, `Title.kts`, `Tools/ui.py title`)
+
+```
+Main: Play, Garage, Leaderboards, Options, Quit
+  Play: Mountain Cup, Time Trial, Doubles, Last One Standing, Tutorial, Back
+    Mountains (of the mode chosen), or the tutorial offer on a new profile (now with Back)
+  Leaderboards     Options > Controls
+```
+
+- One panel per page; each focuses its first button. Back, Esc and pad B go one step up, to the button that opened the
+  page (also in the Garage, where they save). On Main they do nothing: quitting is a button only.
+- **Options is the engine's pause menu** (`PauseMenu` in Title, shown by the script): Back (its Resume row), Language,
+  Frame rate, Display. Restart, Save/Load and Quit are deleted there. Ours: the volume row and Controls.
+- **Workarounds** (all reported): the entity is off while another page shows, or Esc would open it anywhere; the engine
+  adds its Frame rate and Display rows again each time it goes on, so `Title.kts` destroys them on close; a menu opened
+  by a script does not refresh Language and Volume, so the script writes the first and has -/+ buttons for the second.
+- **Kept between runs**: language, frame rate, display (engine, `game.settings.json`), volume (ours: the engine does not
+  keep a volume set by a script). `volume` and `volume.base` in the profile; the race pause menu's slider wins when it
+  was used later (`restoreVolume`).
+- **Controls** lists the bindings with `{action:<id>}` (keyboard and mouse, or the pad once used). Read only: a game
+  has no way to rebind at run time.
+- **French** added (assumption: a Language option needs a second language): `strings_fr.properties` holds every key.
+  Names passed as text arguments are `@key` now (mountains, medals, colours, bodies). The mountains keep their names.
+- The player's GT turns beside the menu, with the Garage looks (a stage copied from `Garage`; the camera too).
+- Not done (assumption: later polish): music and menu sounds, a logo, separate music and effects volumes.
+
+### Tests
+
+- `Test_Board` is a copy of Title made again after each change to it (fake leaderboard, slot `menu_test`) with
+  `MenuTest.kts`: whenever a page opens it checks that only that page shows and that the right button has the focus.
+  Scenarios `menu-home|play|mountains|tutorial|options|controls`, `board-title`; `menu-garage`; from the real Title,
+  `title-start` (tutorial), `title-skip` (Bluebird race), `standing-title`. `menu-volume` (windowed) checks the restored
+  volume. `menu-play` was broken on purpose once and failed.
+- One `skate test` run keeps the save slots of the scenarios before (reported): `MenuTest` deletes its own.
+- Seen in the exported game, by keyboard actions: every page in English and French, 21:9 and 4:3 captures of the first
+  page. **Not checked**: a real mouse and a real gamepad, and how it feels.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline~~ built (milestone 3). Next: keep it AI-only, or add the online mode with Online Time
    Trial (needs two installs to check)?
 2. **Steals**: keep the place swap (recommended until there are rider models), or move riders between GTs?
+3. **Languages**: keep English and French (recommended), or English only for now? A French speaker should read the texts.

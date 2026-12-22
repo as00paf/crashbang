@@ -1,9 +1,18 @@
 {
-  "name": "Title on a new profile: Mountain Cup is focused; confirm offers the tutorial (Play the tutorial focused); confirm opens Bunny Hill",
+  "name": "Home > Play > Tutorial opens Bunny Hill (its Tutorial object is there)",
   "scene": "Title",
-  "frames": 400,
+  "frames": 600,
   "input": "title-start.jsonl",
   "expect": {
+    "positions": {
+      "Tutorial": {
+        "max": [
+          null,
+          null,
+          null
+        ]
+      }
+    },
     "noErrors": true
   }
 }

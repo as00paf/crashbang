@@ -2,9 +2,7 @@
 
 Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
   sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel and roles (CB-3 additions to an existing race HUD),
-            title (rebuilds the Title canvas), garage (the Garage canvas),
-            standing_title (CB-3: the Last One Standing button on an existing Title canvas),
-            board_title (CB-4: Leaderboards button and board panel on an existing Title canvas),
+            title (CB-7: rebuilds the home menu: the Title canvas and its Options menu), garage (the Garage canvas),
             board_results (CB-4: the board panel beside an existing race scene's results panel; needs the mountain id)
 Then:  skate batch . <out.jsonl>
 """
@@ -169,50 +167,93 @@ MOUNTAINS = [("bluebird", "Bluebird"), ("greyrock", "Greyrock"), ("yellowpine", 
              ("frostbite", "Frostbite"), ("crashbang", "CrashBang")]     # (id, scene: buttons are <Scene>Button)
 
 
+def column(u, panel, rows, step=104, top=0, height=90, focus=0):
+    """A column of buttons in a panel; rows is ((name, key), ...)."""
+    for i, (name, key) in enumerate(rows):
+        u.button(name, key, corner(0, 0, 0, top + i * step, 560, height), parent=panel, focus=(i == focus))
+
+
 def title(u):
-    """The Title canvas (CB-3): main menu, the mountain list (Mountain Cup, Time Trial or Doubles), the tutorial offer
-    and a message line."""
-    u.op("entity.delete", entity="Canvas")
+    """The home menu (CB-7, Title.kts): one panel per page on the left (Main, Play) or in the middle (the others), the
+    engine's pause menu as the Options page. Replaces the canvas and the pause menu the scene has."""
+    with open(f"Scenes/{u.scene}.scene") as f:
+        roots = [e["name"] for e in json.load(f)["children"]]
+    for name in ("Canvas", "PauseMenu"):
+        if name in roots:
+            u.op("entity.delete", entity=name)
+    navy = [0.06, 0.16, 0.38, 0.92]
+    clear = [0.06, 0.16, 0.38, 0.0]
     u.op("entity.createUi", kind="CANVAS")
-    u.text("TitleText", "menu.title", corner(0.5, 0.15, 0, 0, 1400, 180), size=160, color=YELLOW, align=0.5)
+    u.text("TitleText", "menu.title", corner(0, 0, 100, 60, 1100, 190), size=150, color=YELLOW)
     u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
-    m = u.panel("MainPanel", corner(0.5, 0.62, 0, 0, 600, 640), [0.06, 0.16, 0.38, 0.0])
-    for i, (name, key) in enumerate((("CupButton", "menu.cup"), ("TrialButton", "menu.trial"),
-                                     ("DoublesButton", "menu.doubles"), ("TutorialButton", "menu.tutorial"),
-                                     ("GarageButton", "menu.garage"), ("QuitButton", "menu.quit"))):
-        u.button(name, key, corner(0.5, 0, 0, 10 + i * 105, 520, 90), parent=m, focus=(i == 0))
-    mp = u.panel("MountainPanel", corner(0.5, 0.58, 0, 0, 1000, 820), [0.06, 0.16, 0.38, 0.85], visible=False)
-    u.text("MountainTitle", "menu.cup", corner(0.5, 0, 0, 20, 900, 70), size=52, color=YELLOW, align=0.5, parent=mp)
+    m = u.panel("MainPanel", corner(0, 0.5, 100, 110, 560, 510), clear)
+    column(u, m, (("PlayButton", "menu.play"), ("GarageButton", "menu.garage"), ("BoardButton", "menu.leaderboards"),
+                  ("OptionsButton", "menu.options"), ("QuitButton", "menu.quit")))
+    m = u.panel("PlayPanel", corner(0, 0.5, 100, 130, 560, 620), clear, visible=False)
+    column(u, m, (("CupButton", "menu.cup"), ("TrialButton", "menu.trial"), ("DoublesButton", "menu.doubles"),
+                  ("StandingButton", "menu.standing"), ("TutorialButton", "menu.tutorial"),
+                  ("PlayBackButton", "menu.back")))
+    mp = u.panel("MountainPanel", corner(0.5, 0.5, 0, 0, 1100, 820), navy, visible=False)
+    u.text("MountainTitle", "menu.cup", corner(0.5, 0, 0, 20, 1000, 70), size=52, color=YELLOW, align=0.5, parent=mp)
     for i, (mountain, scene) in enumerate(MOUNTAINS):
-        name = scene + "Button"
-        u.label_button(name, f"menu.mountain_{mountain}", corner(0.5, 0, 0, 100 + i * 92, 820, 80), parent=mp,
-                       focus=(i == 0), size=34, args=[""])
-    u.text("LockText", "menu.locked", corner(0.5, 0, 0, 570, 900, 50), size=30, color=WHITE, align=0.5,
-           args=["-", "-"], parent=mp)
+        u.label_button(scene + "Button", f"menu.mountain_{mountain}", corner(0.5, 0, 0, 100 + i * 92, 960, 80),
+                       parent=mp, focus=(i == 0), size=34, args=["", "", ""])
+    u.text("LockText", "menu.locked", corner(0.5, 0, 0, 570, 1060, 50), size=30, align=0.5, args=["-", "-"], parent=mp)
     u.button("BackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=mp)
-    tp = u.panel("TutorialPanel", corner(0.5, 0.6, 0, 0, 1100, 400), [0.06, 0.16, 0.38, 0.92], visible=False)
-    u.text("TutorialOffer", "menu.tutorial_offer", corner(0.5, 0, 0, 50, 1000, 60), size=44, color=YELLOW,
-           align=0.5, parent=tp)
-    u.text("TutorialOffer2", "menu.tutorial_offer2", corner(0.5, 0, 0, 130, 1000, 60), size=36, align=0.5,
+    tp = u.panel("TutorialPanel", corner(0.5, 0.5, 0, 0, 1100, 500), navy, visible=False)
+    u.text("TutorialOffer", "menu.tutorial_offer", corner(0.5, 0, 0, 40, 1040, 60), size=44, color=YELLOW, align=0.5,
            parent=tp)
-    u.button("PlayTutorialButton", "menu.play_tutorial", corner(0.5, 1, -240, -50, 420, 90), parent=tp, focus=True)
-    u.button("SkipTutorialButton", "menu.skip_tutorial", corner(0.5, 1, 240, -50, 420, 90), parent=tp)
-    u.text("MessageText", "menu.need_pads", corner(0.5, 0.92, 0, 0, 1600, 50), size=34, color=YELLOW, align=0.5,
-           args=["0"])
+    u.text("TutorialOffer2", "menu.tutorial_offer2", corner(0.5, 0, 0, 115, 1040, 60), size=34, align=0.5, parent=tp)
+    u.button("PlayTutorialButton", "menu.play_tutorial", corner(0.5, 0, -260, 220, 480, 90), parent=tp, focus=True)
+    u.button("SkipTutorialButton", "menu.skip_tutorial", corner(0.5, 0, 260, 220, 480, 90), parent=tp)
+    u.button("TutorialBackButton", "menu.back", corner(0.5, 1, 0, -40, 400, 90), parent=tp)
+    controls_page(u, navy)
+    u.text("MessageText", "menu.need_pads", corner(0.5, 1, 0, -30, 1700, 50), size=34, color=INK, align=0.5, args=["0"])
     u.op("component.set", entity="Canvas/MessageText", component="UIElementComponent", fields={"visible": False})
-    u.text("HintText", "menu.hint", corner(0.5, 1, 0, -10, 1800, 40), size=26, color=WHITE, align=0.5)
+    board_page(u)
     u.script("Canvas", "Assets/Scripts/Title.kts")
+    options_page(u)
 
 
-def standing_title(u):
-    """CB-3: a Last One Standing button in the Title main menu, after Doubles (8 buttons, tighter again)."""
-    u.op("entity.setUiRect", entity="Canvas/MainPanel", **corner(0.5, 0.6, 0, 0, 600, 740))
-    names = ("CupButton", "TrialButton", "DoublesButton", "StandingButton", "TutorialButton", "BoardButton",
-             "GarageButton", "QuitButton")
-    u.button("StandingButton", "menu.standing", corner(0.5, 0, 0, 0, 520, 76), parent="Canvas/MainPanel")
-    for i, name in enumerate(names):
-        u.op("entity.setUiRect", entity=f"Canvas/MainPanel/{name}", **corner(0.5, 0, 0, 6 + i * 88, 520, 76))
-    u.op("entity.reparent", entity="Canvas/MainPanel/StandingButton", parent="Canvas/MainPanel")
+CONTROLS = ("steer", "tuck", "brake", "jump", "throw", "kick", "tackle", "reset")
+
+
+def controls_page(u, tint):
+    """What each action is bound to: {action:<id>} in the strings names the keys, or the gamepad's buttons."""
+    p = u.panel("ControlsPanel", corner(0.5, 0.5, 0, 0, 1200, 880), tint, visible=False)
+    u.text("ControlsTitle", "controls.title", corner(0.5, 0, 0, 20, 1100, 70), size=52, color=YELLOW, align=0.5, parent=p)
+    for i, name in enumerate(CONTROLS + ("pause",)):
+        y = 110 + i * 62
+        u.text(f"Control_{name}", f"controls.{name}", corner(0, 0, 60, y, 500, 54), size=36, parent=p)
+        u.text(f"Binding_{name}", f"controls.{name}_keys", corner(0, 0, 580, y, 580, 54), size=36, color=YELLOW, parent=p)
+    u.text("ControlsNote", "controls.note", corner(0.5, 0, 0, 685, 1100, 44), size=28, align=0.5, parent=p)
+    u.button("ControlsBackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=p, focus=True)
+
+
+# The look of the rows the engine adds to its pause menu (Frame rate, Display): our rows in that menu match it.
+ENGINE_BUTTON = {"normalColor": vec4([0.2, 0.2, 0.25, 0.9]), "hoverColor": vec4([0.3, 0.45, 0.8, 0.95]),
+                 "focusColor": vec4([1.0, 0.8, 0.2, 1.0]), "fontSize": 44.0}
+
+
+def options_page(u):
+    """The engine's pause menu as the Options page: Back (its Resume row), Language, Frame rate and Display (the engine
+    adds these two), then this game's volume row and Controls. Off until Title.kts opens it, so Esc does not."""
+    p = "PauseMenu/Panel"
+    u.op("entity.createUi", kind="PAUSE_MENU")
+    for name in ("Restart", "SaveLoad", "Quit", "VolumeLabel", "Volume"):
+        u.op("entity.delete", entity=f"{p}/{name}")
+    u.op("component.set", entity=f"{p}/Title", component="UITextComponent",
+         fields={"key": "menu.options", "color": vec4(YELLOW)})
+    u.op("component.set", entity=f"{p}/Resume", component="UIButtonComponent", fields={"labelKey": "menu.back"})
+    row = u.panel("VolumeRow", corner(0, 0, 0, 0, 100, 80), [0.0, 0.0, 0.0, 0.0], parent=p)
+    u.button("VolumeDownButton", "options.less", corner(0, 0.5, 0, 0, 110, 80), parent=row, size=52)
+    u.text("VolumeText", "options.volume", corner(0.5, 0.5, 0, 0, 380, 60), size=40, align=0.5, args=["100"], parent=row)
+    u.button("VolumeUpButton", "options.more", corner(1, 0.5, 0, 0, 110, 80), parent=row, size=52)
+    u.button("ControlsButton", "options.controls", corner(0, 0, 0, 0, 100, 80), parent=p)
+    u.op("component.set", entity=p, component="UIElementComponent", fields={"width": 700.0, "height": 760.0})
+    for name in ("VolumeRow/VolumeDownButton", "VolumeRow/VolumeUpButton", "ControlsButton"):
+        u.op("component.set", entity=f"{p}/{name}", component="UIButtonComponent", fields=ENGINE_BUTTON)
+    u.op("entity.setEnabled", entity="PauseMenu", enabled=False)
 
 
 def board_rows(u, p, top, row_h=52, size=34, status_y=-210):
@@ -226,15 +267,10 @@ def board_rows(u, p, top, row_h=52, size=34, status_y=-210):
            parent=p)
 
 
-def board_title(u):
-    """CB-4: a Leaderboards button in the Title main menu (7 buttons, a bit tighter) and the board panel: the
-    mountain, Online / Local, the top 10, previous / next mountain, the player's name and Back."""
-    u.op("entity.setUiRect", entity="Canvas/MainPanel", **corner(0.5, 0.62, 0, 0, 600, 690))
-    names = ("CupButton", "TrialButton", "DoublesButton", "TutorialButton", "BoardButton", "GarageButton", "QuitButton")
-    u.button("BoardButton", "menu.leaderboards", corner(0.5, 0, 0, 0, 520, 84), parent="Canvas/MainPanel")
-    for i, name in enumerate(names):
-        u.op("entity.setUiRect", entity=f"Canvas/MainPanel/{name}", **corner(0.5, 0, 0, 6 + i * 97, 520, 84))
-    p = u.panel("BoardPanel", corner(0.5, 0.56, 0, 0, 1000, 900), [0.06, 0.16, 0.38, 0.9], visible=False)
+def board_page(u):
+    """CB-4: the leaderboards page: the mountain, Online / Local, the top 10, previous / next mountain, the player's
+    name and Back."""
+    p = u.panel("BoardPanel", corner(0.5, 0.5, 0, 0, 1000, 900), [0.06, 0.16, 0.38, 0.92], visible=False)
     u.text("BoardTitle", "board.title", corner(0.5, 0, 0, 14, 900, 50), size=40, color=YELLOW, align=0.5, parent=p)
     u.label_button("PrevBoardButton", "board.prev", corner(0, 0, 30, 70, 120, 70), parent=p, size=40)
     u.text("BoardMountain", "board.mountain", corner(0.5, 0, 0, 80, 640, 60), size=48, align=0.5, args=["-"],
@@ -287,7 +323,7 @@ def garage(u):
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
-               "garage": "Garage", "board_title": "Title", "standing_title": "Title"}.get(section)
+               "garage": "Garage"}.get(section)
     if section == "board_results":
         scene, mountain = sys.argv[3], sys.argv[4]
         u = Ui(scene)
@@ -297,6 +333,6 @@ if __name__ == "__main__":
         sys.exit(0)
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"standing_title": standing_title, "board_title": board_title, "tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
+    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

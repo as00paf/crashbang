@@ -1,14 +1,16 @@
 {
-  "name": "Title > Leaderboards shows Bluebird Bowl's top 10 (fake board, never the live service); Next shows Greyrock Gulch",
+  "name": "Home > Leaderboards shows Bluebird Bowl's top 10 (fake board, never the live service); Next shows Greyrock Gulch; Esc / B goes back",
   "scene": "Test_Board",
-  "frames": 400,
+  "frames": 500,
   "input": "board-title.jsonl",
   "expect": {
-    "noErrors": true,
     "pass": [
       "TEST BoardTitle: PASS bluebird.time",
       "TEST BoardTitle: PASS greyrock.time",
-      "TEST BoardTitle: PASS next mountain"
-    ]
+      "TEST BoardTitle: PASS next mountain",
+      "TEST Menu: PASS page Board focus NextBoardButton",
+      "TEST Menu: PASS page Main focus BoardButton"
+    ],
+    "noErrors": true
   }
 }

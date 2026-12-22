@@ -24,7 +24,6 @@ if [[ $mode == race ]]; then
   args=(--scene Bluebird --seconds 70 --shotAt 30,66)
 else
   printf '%s\n' '{"t": 2.0, "action": "ui.down", "tap": true}' '{"t": 2.3, "action": "ui.down", "tap": true}' \
-    '{"t": 2.6, "action": "ui.down", "tap": true}' '{"t": 2.9, "action": "ui.down", "tap": true}' \
     '{"t": 3.2, "action": "ui.confirm", "tap": true}' '{"t": 8.0, "action": "ui.confirm", "tap": true}' > .board-input.jsonl
   args=(--seconds 12 --shotAt 6,11)
 fi

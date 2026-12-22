@@ -1,6 +1,6 @@
 // The Garage: the player's GT on a turntable and one button per look (Paint, Runners, Jacket, Body shape); each press
 // picks the next option. Body shapes need stars (medals: bronze 1, silver 2, gold 3 per mountain): a locked shape is
-// shown but not kept. Back saves the looks in the slot `slot` and goes back to the title screen.
+// shown but not kept. Back (Esc, gamepad B) saves the looks in the slot `slot` and goes back to the title screen.
 // Looks: ctx.saves.data["looks"] (option indexes), catalogue from GtLooks.kts (ctx.saves.data["looks.catalog"]).
 // Events in: ui.clicked. Events out: looks.changed.
 // @param slot: String = profile
@@ -34,13 +34,14 @@ fun refresh(ctx: ScriptContext) {
     for ((row, label) in rows) {
         val names = options(ctx, row)
         val i = (l[row] as Int)
-        text(ctx, label)?.args = listOf(names.getOrNull(i)?.toString() ?: "-")
+        val group = if (row == "shape") "shape" else "color"
+        text(ctx, label)?.args = listOf(names.getOrNull(i)?.let { "@$group.${it.toString().lowercase()}" } ?: "-")
     }
     val shape = l["shape"] as Int
     val need = shapeStars(ctx, shape)
     text(ctx, "LockText")?.let {
         it.visible = need > starCount
-        it.args = listOf(options(ctx, "shape").getOrNull(shape)?.toString() ?: "-", need.toString())
+        it.args = listOf(options(ctx, "shape").getOrNull(shape)?.let { "@shape.${it.toString().lowercase()}" } ?: "-", need.toString())
     }
 }
 
@@ -75,6 +76,7 @@ onCreate { ctx ->
 }
 
 onUpdate { ctx, dt ->
+    if (ctx.input.wasActionPressed("ui.cancel")) { saveAndLeave(ctx); return@onUpdate }
     // The catalogue comes from GtLooks.kts (on the GT), whose onCreate may run after this one.
     if (!shown && ctx.saves.data["looks.catalog"] != null) {
         shown = true

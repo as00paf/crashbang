@@ -1,6 +1,6 @@
 // TEST BoardTitle: Title > Leaderboards (Test_Board: a copy of Title whose Leaderboard.kts has source = fake, never the
 // live service) shows Bluebird Bowl's top 10, best first, labelled Local; Next (>) shows Greyrock Gulch.
-// Input: board-title.jsonl (down x4 to Leaderboards, confirm; confirm again on the focused Next button).
+// Input: board-title.jsonl (down x2 to Leaderboards, confirm; confirm again on the focused Next button).
 
 val loaded = ArrayList<String>()
 var checked = false
@@ -24,10 +24,10 @@ onCreate { ctx ->
 }
 
 onUpdate { ctx, _ ->
-    if (!checked && ctx.time.elapsed > 5f) {
+    if (!checked && loaded.isNotEmpty() && ctx.time.elapsed > 5f) {
         checked = true
         val mountain = text(ctx, "BoardMountain")?.args?.firstOrNull()
-        if (loaded == listOf("bluebird.time", "greyrock.time") && mountain == "Greyrock Gulch")
+        if (loaded == listOf("bluebird.time", "greyrock.time") && mountain == "@mountain.greyrock")
             ctx.log.info("TEST BoardTitle: PASS next mountain: $mountain")
         else ctx.log.error("TEST BoardTitle: FAIL boards loaded $loaded, shown $mountain")
     }

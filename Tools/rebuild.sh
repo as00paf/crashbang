@@ -6,7 +6,7 @@ course=$1; scene=$2
 out=.work/rebuild-$course.jsonl
 mkdir -p .work
 : > "$out"
-if grep -q "\"Scenes/$scene.scene\"" CrashBang.skateproject; then
+if [[ -f "Scenes/$scene.scene" ]]; then
   echo "{\"op\":\"scene.delete\",\"args\":{\"scene\":\"$scene\"}}" >> "$out"
 fi
 python3 Tools/course.py scene .work/s.jsonl "$course" >/dev/null

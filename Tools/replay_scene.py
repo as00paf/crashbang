@@ -1,20 +1,34 @@
 """Replays a scene file saved by an older engine as skate operations (CB-7): the engine refuses files of an older format
 ("Recreate it"), so the scene is made again with entity.create / component.add / component.set. Only reads the old file.
 
-Usage: python3 Tools/replay_scene.py <old.scene> <out.jsonl> [--test]
-Then:  skate batch . <out.jsonl>        (in a project that has no scene of that name)
+Usage: python3 Tools/replay_scene.py <old.scene> <out.jsonl> [--as <Scene>] [--only <Root,Root...>]
+  --as: the scene to make (default: the file's name), so this also copies a scene under another name
+  --only: just these root objects, added to a scene that exists (Title's GT and stage come from Garage)
+Then:  skate batch . <out.jsonl>        (without --only: the project must have no scene of that name)
 """
+import argparse
+import glob
 import json
-import sys
+
+
+def asset_paths():
+    """GUID -> project path: new scenes name project assets by GUID, material.assign wants a path."""
+    paths = {}
+    for meta in glob.glob("Assets/**/*.meta", recursive=True):
+        with open(meta) as f:
+            paths[json.load(f).get("guid")] = meta[:-len(".meta")].replace("\\", "/")
+    return paths
+
+
+ASSETS = asset_paths()
 
 FLAGS = (("isEnabled", "entity.setEnabled", "enabled"), ("isVisible", "entity.setVisible", "visible"),
          ("isLocked", "entity.setLocked", "locked"))
 NEW_SCENE = ("Sun", "Camera")          # what scene.create puts in a new scene
 
 
-def replay(old, test=False):
-    scene = old["name"]
-    ops, flags = [], []
+def replay(old, scene, only=None):
+    ops = []
 
     def op(op_id, **args):
         ops.append({"op": op_id, "args": {"scene": scene, **args}})
@@ -27,6 +41,7 @@ def replay(old, test=False):
         fields = {k: v for k, v in c.items() if k not in ("type", "enabled", "name")}
         material = fields.pop("material", None) if kind == "RenderComponent" else None
         link = fields.pop("materialPath", None) if kind == "RenderComponent" else None
+        link = ASSETS.get(link, link)
         if fields:
             op("component.set", component=kind, fields=fields, **at)
         # component.set cannot decode RenderComponent.material (engine gap, CB-7): the material operations can.
@@ -67,22 +82,29 @@ def replay(old, test=False):
             if e[flag] != (flag != "isLocked"):
                 op(name, entity=path, **{arg: e[flag]})
 
-    ops.append({"op": "scene.create", "args": {"name": scene}})
-    for name in NEW_SCENE:
-        op("entity.delete", entity=name)
-    for c in old["components"]:
-        component(None, c, {"EnvironmentComponent", "DayNightCycleComponent"})
+    if not only:
+        ops.append({"op": "scene.create", "args": {"name": scene}})
+        for name in NEW_SCENE:
+            op("entity.delete", entity=name)
+        for c in old["components"]:
+            component(None, c, {"EnvironmentComponent", "DayNightCycleComponent"})
     for e in old["children"]:
-        entity(e, None)
-    if test:
-        op("project.setSceneTest", test=True)
+        if not only or e["name"] in only:
+            entity(e, None)
     return ops
 
 
 if __name__ == "__main__":
-    with open(sys.argv[1]) as f:
-        result = replay(json.load(f), "--test" in sys.argv)
-    with open(sys.argv[2], "w") as f:
+    args = argparse.ArgumentParser()
+    args.add_argument("old")
+    args.add_argument("out")
+    args.add_argument("--as", dest="scene")
+    args.add_argument("--only")
+    args = args.parse_args()
+    with open(args.old) as f:
+        source = json.load(f)
+    result = replay(source, args.scene or source["name"], args.only and args.only.split(","))
+    with open(args.out, "w") as f:
         for o in result:
             f.write(json.dumps(o) + "\n")
     print(f"{len(result)} operations")

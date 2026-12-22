@@ -1,9 +1,18 @@
 {
-  "name": "Title on a new profile: Mountain Cup offers the tutorial; Skip it opens the list with Bluebird Bowl focused, confirm opens it",
+  "name": "Home > Play > Mountain Cup > Skip it > Bluebird Bowl starts the race: the AI racers ride down",
   "scene": "Title",
-  "frames": 400,
+  "frames": 900,
   "input": "title-skip.jsonl",
   "expect": {
+    "positions": {
+      "Racer_1": {
+        "max": [
+          null,
+          null,
+          250
+        ]
+      }
+    },
     "noErrors": true
   }
 }

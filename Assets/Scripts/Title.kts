@@ -1,13 +1,37 @@
-// Title screen: Mountain Cup (one player against AI racers), Time Trial (alone, against your ghost), Doubles (pilot
-// + gunner, one gamepad each), Tutorial (Bunny Hill), Garage, Quit; then the mountain list. Bluebird Bowl opens once
-// the tutorial is finished or skipped (a new profile is offered the tutorial first); every other mountain once the
-// one before it was finished in the top 3 of a race (Progress.kts). Each shows its best time and medal.
-// Loads the save slot `slot` at start (progress, unlocks, looks, ghosts), shows the stars earned.
-// Last One Standing opens its scene at once (mode "standing": the avalanche and the pack, no mountain to unlock).
+// The home menu (CB-7), the scene the game starts in. Pages, one visible at a time:
+//   Main (Play, Garage, Leaderboards, Options, Quit)
+//     Play (Mountain Cup, Time Trial, Doubles, Last One Standing, Tutorial, Back)
+//       Mountains (the five mountains of the chosen mode, Back)
+//       Tutorial (offered to a new profile before its first race: play it, skip it, Back)
+//     Board (the online top 10, driven by Leaderboard.kts), Options, Controls (opened from Options)
+// Every page focuses its first button; Back, Esc and gamepad B return one step, to the button that opened the page.
+// Options is the engine's own pause menu (`PauseMenu`, restyled: its Resume row is Back), so Language, Frame rate and
+// Display work and are saved as in a race. The entity is off while another page shows: Esc would open it.
+// Workarounds: each time the entity goes on, the engine adds its Frame rate and Display rows again, so they are destroyed
+// when the page closes; a pause menu shown by a script does not refresh its rows, so this script writes the Language
+// label, and the volume row is this script's (ctx.game.masterVolume) in place of the engine's slider.
+// Mountains: Bluebird Bowl opens once the tutorial is finished or skipped, every other one once the one before it was
+// finished in the top 3 of a race (Progress.kts). Loads the save slot `slot` at start (progress, unlocks, looks, ghosts).
 // Sets ctx.saves.data["mode"] ("solo", "timetrial", "doubles" or "standing") for the race scenes.
-// Leaderboards (CB-4): BoardPanel, driven by its own Leaderboard.kts; this script opens it (event board.open).
-// Events in: ui.clicked. Events out: board.open.
+// Events in: ui.clicked, game.pause_requested (Android back). Events out: board.open, title.page (Map page/focus).
 // @param slot: String = profile
+// @param turnSpeed: Float = 20.0
+
+// page -> (its panel, its first button)
+val pages = mapOf(
+    "Main" to ("MainPanel" to "PlayButton"), "Play" to ("PlayPanel" to "CupButton"),
+    "Mountains" to ("MountainPanel" to "BluebirdButton"), "Tutorial" to ("TutorialPanel" to "PlayTutorialButton"),
+    "Board" to ("BoardPanel" to "NextBoardButton"), "Options" to ("PauseMenu" to "Resume"),
+    "Controls" to ("ControlsPanel" to "ControlsBackButton"))
+val parents = mapOf("Play" to "Main", "Mountains" to "Play", "Tutorial" to "Play", "Board" to "Main",
+    "Options" to "Main", "Controls" to "Options")
+val modeButtons = mapOf("solo" to "CupButton", "timetrial" to "TrialButton", "doubles" to "DoublesButton")
+val languageNames = mapOf("en" to "English", "fr" to "Français")
+val optionRows = setOf("Title", "Resume", "Language", "VolumeRow", "ControlsButton")     // ours in the engine's menu
+var page = "Main"
+var shownLanguage = ""
+var optionsIn = 0            // frames until the engine menu shows: it must be active for a frame first
+var keyboardWasOpen = false  // the on-screen keyboard's B closes the keyboard, not the page
 
 val mountains = listOf(
     Triple("bluebird", "Bluebird", "Bluebird Bowl"),
@@ -34,23 +58,95 @@ fun formatTime(ms: Long): String {
     return "%d:%02d.%02d".format(cs / 6000, (cs / 100) % 60, cs % 100)
 }
 
-fun panels(ctx: ScriptContext, shown: String) {
-    for (p in listOf("MainPanel", "MountainPanel", "TutorialPanel", "BoardPanel")) ui(ctx, p)?.visible = p == shown
-    text(ctx, "TitleText")?.visible = shown == "MainPanel"
+fun show(ctx: ScriptContext, name: String, focus: String? = null) {
+    page = name
+    for ((n, p) in pages) if (n != "Options") ui(ctx, p.first)?.visible = n == name
+    if (name == "Options") {
+        ctx.scene.find("PauseMenu")?.active = true
+        optionsIn = 2
+    } else {
+        optionsIn = 0
+        ui(ctx, "PauseMenu")?.visible = false
+        ctx.scene.find("PauseMenu")?.let { menu ->
+            menu.children.firstOrNull { it.name == "Panel" }?.children?.filter { it.name !in optionRows }?.forEach {
+                ctx.scene.destroy(it)
+            }
+            menu.active = false
+        }
+    }
+    text(ctx, "TitleText")?.visible = name == "Main" || name == "Play"
     text(ctx, "MessageText")?.visible = false
+    val button = focus ?: pages.getValue(name).second
+    if (name != "Options") ui(ctx, button)?.focus()        // the engine menu focuses its first row itself
+    ctx.log.info("Title: page $name")
+    ctx.events.emit("title.page", mapOf("page" to name, "focus" to button))
 }
 
-fun showMain(ctx: ScriptContext) {
-    panels(ctx, "MainPanel")
-    ui(ctx, "CupButton")?.focus()
+// One step back, to the button that opened the page. The first page has nowhere to go: Quit is a button.
+fun back(ctx: ScriptContext) {
+    val opener = when (page) {
+        "Play" -> "PlayButton"
+        "Mountains", "Tutorial" -> modeButtons[pendingMode]
+        "Board" -> "BoardButton"
+        "Options" -> "OptionsButton"
+        else -> null
+    }
+    show(ctx, parents[page] ?: return, opener)
+}
+
+fun showVolume(ctx: ScriptContext) {
+    text(ctx, "VolumeText")?.args = listOf(Math.round(ctx.game.masterVolume * 100).toString())
+}
+
+fun changeVolume(ctx: ScriptContext, by: Int) {
+    ctx.game.masterVolume = (Math.round(ctx.game.masterVolume * 10) + by).coerceIn(0, 10) / 10f
+    ctx.saves.data["volume"] = ctx.game.masterVolume
+    save(ctx)
+    showVolume(ctx)
+    ctx.log.info("Title: volume ${Math.round(ctx.game.masterVolume * 100)}")
+}
+
+fun number(ctx: ScriptContext, key: String) = (ctx.saves.data[key] as? Number)?.toFloat()
+fun same(a: Float, b: Float) = Math.abs(a - b) < 0.005f
+
+// The engine keeps the volume of a race's pause menu for the next run, but not one a script sets, so the profile keeps
+// ours: "volume", and "volume.base" (the engine's own value when ours was set). A base that no longer matches means the
+// pause menu's slider was used since: it wins. `session` is the volume this run last knew, null when the game starts.
+fun restoreVolume(ctx: ScriptContext, session: Float?) {
+    val now = ctx.game.masterVolume
+    val saved = number(ctx, "volume")
+    val base = number(ctx, "volume.base")
+    if (session == null && saved != null && base != null && same(base, now)) {
+        ctx.game.masterVolume = saved       // reads back as 1 without a sound device: keep `saved` in the profile
+        return
+    }
+    if (session == null || base == null || !same(session, now)) ctx.saves.data["volume.base"] = now
+    ctx.saves.data["volume"] = now
+}
+
+fun save(ctx: ScriptContext) {
+    if (!ctx.saves.save(ctx.properties["slot"] ?: "profile")) ctx.log.warn("Title: could not save")
+}
+
+fun openEngineMenu(ctx: ScriptContext) {
+    ui(ctx, "PauseMenu")?.visible = true
+    showVolume(ctx)
+    showLanguage(ctx)
+}
+
+fun showLanguage(ctx: ScriptContext) {
+    shownLanguage = ctx.game.language
+    ctx.scene.find("Language")?.getComponent(ScriptUiButton::class)?.let {
+        it.labelKey = "options.language"
+        it.labelArgs = listOf(languageNames[shownLanguage] ?: shownLanguage)
+    }
 }
 
 // A mode's mountain list; a new profile (Bluebird Bowl not open yet) is offered the tutorial first.
 fun choose(ctx: ScriptContext, mode: String) {
     pendingMode = mode
     if ("bluebird" !in unlocked(ctx)) {
-        panels(ctx, "TutorialPanel")
-        ui(ctx, "PlayTutorialButton")?.focus()
+        show(ctx, "Tutorial")
     } else showMountains(ctx, mode)
 }
 
@@ -62,28 +158,25 @@ fun showMountains(ctx: ScriptContext, mode: String) {
     for ((i, m) in mountains.withIndex()) {
         val p = progress(ctx, m.first)
         val isOpen = m.first in open
-        val info = when {
-            !isOpen -> "(locked)"
-            p?.get("bestMs") is Number -> {
-                val medal = p["medal"]?.toString() ?: "none"
-                "-  best " + formatTime((p["bestMs"] as Number).toLong()) + if (medal != "none") "  $medal" else ""
-            }
-            else -> ""
+        val best = (p?.get("bestMs") as? Number)?.toLong()
+        val medal = p?.get("medal")?.toString() ?: "none"
+        text(ctx, labels[i])?.args = when {          // "@key" is that key's text in the player's language
+            !isOpen -> listOf("@menu.locked_tag", "", "")
+            best != null -> listOf("@menu.best", formatTime(best), if (medal == "none") "" else "@medal.$medal")
+            else -> listOf("", "", "")
         }
-        text(ctx, labels[i])?.args = listOf(info)
         ui(ctx, buttons[i])?.interactable = isOpen
         if (!isOpen && !lockShown) {
             lockShown = true
             text(ctx, "LockText")?.let {
                 if (i == 0) { it.key = "menu.locked_tutorial"; it.args = listOf() }
-                else { it.key = "menu.locked"; it.args = listOf(mountains[i - 1].third, m.third) }
+                else { it.key = "menu.locked"; it.args = listOf("@mountain.${mountains[i - 1].first}", "@mountain.${m.first}") }
                 it.visible = true
             }
         }
     }
     if (!lockShown) text(ctx, "LockText")?.visible = false
-    panels(ctx, "MountainPanel")
-    ui(ctx, buttons[0])?.focus()
+    show(ctx, "Mountains")
 }
 
 fun countStars(ctx: ScriptContext) = (ctx.saves.data["progress"] as? Map<*, *>)?.values?.sumOf {
@@ -93,15 +186,25 @@ fun countStars(ctx: ScriptContext) = (ctx.saves.data["progress"] as? Map<*, *>)?
 onCreate { ctx ->
     ctx.saves.data["result"] = null
     val slot = ctx.properties["slot"] ?: "profile"
+    val sessionVolume = number(ctx, "volume")
     if (ctx.saves.data["progress"] == null && ctx.saves.exists(slot)) {
         if (ctx.saves.load(slot)) ctx.log.info("Title: profile loaded") else ctx.log.warn("Title: cannot load $slot")
     }
+    restoreVolume(ctx, sessionVolume)
     val total = countStars(ctx)
     text(ctx, "StarsText")?.args = listOf(total.toString())
     ctx.log.info("Title: unlocked ${unlocked(ctx)}, $total stars, ${ctx.input.playerCount} gamepads")
-    showMain(ctx)
+    show(ctx, "Main")
+    ctx.events.on("game.pause_requested") { r ->       // Android back; Esc and B come through ui.cancel
+        if ((r as? Map<*, *>)?.get("source") == "back" || r.toString().contains("source=back")) back(ctx)
+    }
     ctx.events.on("ui.clicked") { click ->
         when ((click as ScriptUiClick).entity.name) {
+            "PlayButton" -> show(ctx, "Play")
+            "OptionsButton" -> show(ctx, "Options")
+            "ControlsButton" -> show(ctx, "Controls")
+            "VolumeDownButton" -> changeVolume(ctx, -1)
+            "VolumeUpButton" -> changeVolume(ctx, 1)
             "CupButton" -> choose(ctx, "solo")
             "TrialButton" -> choose(ctx, "timetrial")
             "DoublesButton" -> {
@@ -129,18 +232,17 @@ onCreate { ctx ->
                 if ("bluebird" !in list) list.add(0, "bluebird")
                 ctx.saves.data["unlocked"] = list
                 ctx.saves.data["tutorial"] = "skipped"
-                if (!ctx.saves.save(ctx.properties["slot"] ?: "profile")) ctx.log.warn("Title: could not save")
+                save(ctx)
                 ctx.log.info("Title: tutorial skipped, unlocked $list")
                 showMountains(ctx, pendingMode)
             }
             "BoardButton" -> {
-                panels(ctx, "BoardPanel")
-                ui(ctx, "NextBoardButton")?.focus()
+                show(ctx, "Board")
                 ctx.events.emit("board.open", mapOf<String, Any?>())
             }
             "GarageButton" -> ctx.scene.load("Garage")
             "QuitButton" -> ctx.game.quit()
-            "BackButton", "BoardBackButton" -> showMain(ctx)
+            "PlayBackButton", "BackButton", "TutorialBackButton", "BoardBackButton", "ControlsBackButton" -> back(ctx)
             else -> {
                 val i = buttons.indexOf(click.entity.name)
                 if (i >= 0 && mountains[i].first in unlocked(ctx)) {
@@ -150,4 +252,15 @@ onCreate { ctx ->
             }
         }
     }
+}
+
+onUpdate { ctx, dt ->
+    ctx.scene.find("Player")?.let { it.transform.rotation.y += (ctx.properties["turnSpeed"]?.toFloatOrNull() ?: 20f) * dt }
+    val keyboardOpen = ctx.scene.find("NameInput")?.getComponent(ScriptUiTextInput::class)?.keyboardOpen == true
+    if (page == "Options") {
+        if (optionsIn > 0) { if (--optionsIn == 0) openEngineMenu(ctx) }
+        else if (ui(ctx, "PauseMenu")?.visible != true) back(ctx)       // its Back row, Esc or B closed it
+        else if (ctx.game.language != shownLanguage) showLanguage(ctx)
+    } else if (ctx.input.wasActionPressed("ui.cancel") && !keyboardOpen && !keyboardWasOpen) back(ctx)
+    keyboardWasOpen = keyboardOpen
 }

@@ -10,6 +10,8 @@ Start. Menus: arrows / d-pad / left stick move, Enter / A confirms.
 To see a new player's first steps (the tutorial offer), delete the save slot `profile` (`%APPDATA%\CrashBang\Saves`)
 before you start.
 
+> Since CB-7 the modes are one page further: Title > **Play** > Mountain Cup, Time Trial... (docs/testing/CB-7.md).
+
 ## 1. Title, the tutorial offer and the mountain list (milestone 2)
 
 1. The game opens on CrashBang! with **Mountain Cup** highlighted. The main menu is Mountain Cup, Time Trial, Doubles,
@@ -34,8 +36,7 @@ before you start.
 1. During a race press **Esc** (pad **Start**): the game freezes under *Paused* with Resume, Restart race, Language,
    Frame rate, **Title screen**, Quit game and a Volume slider. Resume and Esc continue the race; Restart race starts
    it again.
-2. **Known problem**: *Title screen* only works once the menu closes: pick it, then press Esc or Resume, and the title
-   opens. (The engine pauses the game's scripts while the menu is open; reported.)
+2. *Title screen* opens the home menu at once (CB-7: fixed by the engine of 2026-12-22).
 3. Volume and frame rate changes are kept for the next run.
 
 ## 1d. Kick, tackle, steal (milestone 2, every race)

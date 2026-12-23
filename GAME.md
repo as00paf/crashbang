@@ -298,9 +298,7 @@ leaderboard (SCR-46/SCR-47 and the online service).
   now and then (35 % per try, every 4 s at most).
 - Tackle: the nearest racer ahead or beside (up to 2.5 m behind) within 7 m. Within 4.5 m: a **steal**; farther: both
   fall; nobody: you fall. Cooldown 3 s. A hop (`cb.jump`) next to a wobbling or knocked-off racer is a steal too.
-- **Assumption (steal)**: a steal swaps the places: the thief lands where the target was, with its speed; the target is
-  thrown off where the thief was. Every racer keeps its own GT, looks and race record (no rider models to move between
-  sleds yet; no on-foot running). Owner may want real GT swapping once there are rider models.
+- ~~Assumption: a steal swaps the places, every racer keeps its own GT~~: the riders change GTs since CB-8 (below).
 - Knock-offs shake the player's camera (`ScriptFollowCamera.shake`).
 
 ### Tutorial: Bunny Hill (`BunnyHill`, `Tutorial.kts`)
@@ -530,12 +528,39 @@ Main: Play, Garage, Leaderboards, Options, Quit
   killed: the right message each time.
 - The engine's text draws no line break (`\n` shows as `?`): messages are one line.
 
+## CB-8: steals move the riders (2026-12-22)
+
+- **Decided by the human** (2026-12-22): on a steal the riders really change GTs (it used to swap the places).
+- What happens is in `docs/design.md` section 2.3. Same rules in the Cup, Doubles, Last One Standing and online.
+- **How it is built**: a racer entity (`Player`, `Racer_n`, `Net_n`) is *a rider and the body under them*. Input, camera,
+  crew, lives, gates and time hang on that entity and so follow the rider with no change. The GT itself is its look: the
+  parts `Body`, `Nose`, `Runner*`, `Rocket_*`, `Shark_*`, `Retro_*`. A steal (`gt.steal`) moves the two bodies to each
+  other's place (`GtController.kts`) and hangs each GT's parts under its new rider (`Brawl.kts`, `setParent`). It works
+  because every GT rides the same; **if GTs ever get their own speed or grip, those values must move with the parts**.
+  So `Racer_1` may sit on the player's GT: look for a GT's parts by parent, not by the racer's name.
+- The leap (0.45 s) and the fall (2 s) are drawn by `Brawl.kts` on the rider's parts: every child that is not a GT part.
+  A rider model hung under the racer will do the same.
+- The thrown rider gets on the GT left behind where it is by then; at the last gate if it is in the air or an obstacle is
+  within 8 m ahead (**assumption**: the design's run to a free GT, without steering on foot). Nobody can attack them for 3 s.
+- **AI steals** (`Brawl.kts` properties; **assumption**, to tune): once a second an AI with a GT in reach takes it with a
+  12 % chance, at most every 12 s, not in the first 8 s. About one or two per race among four racers. Never in the tutorial.
+- A duo changes GTs together (**assumption**; no solo gunner on a rival's GT).
+- **Online**: the attacker's screen decides, the host passes it on (`gt.steal` with both places) and refuses a second
+  steal of the same GT within 1 s. A pose now names the GT its rider sits on, so poses sent before the steal are dropped
+  and nobody jumps back.
+- *GT stolen!* shows when the steal counted (online: once the host allowed it). *Your GT was stolen!* is no longer
+  overwritten by *Knocked off!* (nor are the tackle messages).
+- **Tests**: `brawl` (the player steals: the parts, the seats, where both ride on), `steal` (new scene `Test_Steal`: a duo
+  steals, then an AI by itself steals back), `standing-run` (`TEST StandingSteal`: lives, camera), `net_test.py trial`
+  (`TEST NetSteal`: every game agrees who sits where) and `duos` (`TEST NetDuoSteal`: the gunner steals from their own game). Exports must exclude `Scenes/Test_Steal.scene` too.
+- Manual steps: `docs/testing/CB-8.md`.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).
-2. **Steals**: keep the place swap (recommended until there are rider models), or move riders between GTs?
-3. **Languages**: keep English and French (recommended), or English only for now? A French speaker should read the texts.
-4. **Online attacks**: judged on the attacker's screen (recommended: what you see is what you hit; the victim may feel
-   hit from a little further away), or on the victim's (fairer to dodge, but clean hits would miss)?
-5. **Online unlocks**: an online race unlocks no mountain (recommended), or should a top 3 online count like the Cup?
-6. **Host's mountains**: the host may pick only what they unlocked (recommended), or every mountain online?
+2. ~~Steals~~: riders really move between GTs (human, 2026-12-22): built in CB-8.
+3. **Languages** (still open): keep English and French (recommended; kept until answered), or English only for now? A
+   French speaker should read the texts.
+4. ~~Online attacks~~: judged on the **attacker's screen** (human, 2026-12-22), as built.
+5. ~~Online unlocks~~: an online race **unlocks no mountain** (human, 2026-12-22), as built.
+6. ~~Host's mountains~~: the host picks **only mountains they unlocked** (human, 2026-12-22), as built.

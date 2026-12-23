@@ -1,21 +1,58 @@
 // TEST Standing: Last One Standing (Test_Standing: a copy of LastStanding). The idle player is put out (the
 // avalanche or three knock-offs) and the race publishes its result: outcome "out", the position the racers still
 // in play left for it, a time. Then the results panel shows "You are out!" and the HUD counted lives and racers in
-// play. Racers go out one by one: no place is given twice.
+// play. TEST StandingSteal: Racer_1 takes the player's GT: the player pays a life, the thief none, the camera stays on
+// the player, now on the other GT. Racers go out one by one: no place is given twice.
 
 val out = ArrayList<Map<*, *>>()
 var result: Map<*, *>? = null
 var resultAt = -1f
 var checked = false
 
+var bodies = listOf<Int>()
+var stealAt = -1f                   // the steal this test asks for
+var tryAt = 12f
+var stealChecked = false
+val fell = ArrayList<String>()
+fun body(ctx: ScriptContext, racer: String) = ctx.scene.findAll("Body").first { it.parent?.name == racer }.id
+
+fun steal(ctx: ScriptContext) {
+    val e = ctx.time.elapsed
+    if (stealChecked || e < 12f) return
+    if (stealAt < 0f) {                                     // until it works: an AI's kick makes it wait
+        if (e >= tryAt) {
+            tryAt = e + 0.4f
+            val p = ctx.scene.find("Player")!!
+            val r = ctx.scene.find("Racer_1")!!.getComponent(ScriptRigidBody::class)!!
+            val at = p.transform.position
+            r.teleport(Vector3f(at.x + 2.3f, at.y + 0.2f, at.z), Vector3f(0f, 180f, 0f))
+            r.linearVelocity = Vector3f(p.getComponent(ScriptRigidBody::class)!!.linearVelocity)
+            bodies = listOf(body(ctx, "Player"), body(ctx, "Racer_1"))
+            fell.clear()
+        } else ctx.events.emit("gt.tackle", mapOf("attacker" to "Racer_1"))
+    } else if (e > stealAt + 0.7f) {
+        stealChecked = true
+        val now = listOf(body(ctx, "Player"), body(ctx, "Racer_1"))
+        val cam = ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.target?.name
+        if (now == bodies.reversed() && fell.count { it == "Player" } == 1 && "Racer_1" !in fell && cam == "Player")
+            ctx.log.info("TEST StandingSteal: PASS the GTs changed riders, only the player fell, lives ${text(ctx, "GateText")?.args}")
+        else ctx.log.error("TEST StandingSteal: FAIL bodies $bodies then $now, fell $fell, camera on $cam")
+    }
+}
+
 fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
 
 onCreate { ctx ->
+    ctx.events.on("gt.knocked_off") { n -> fell.add(n.toString()) }
+    ctx.events.on("gt.stolen") { m ->
+        if (stealAt < 0f && ctx.time.elapsed > 12f && (m as Map<*, *>)["thief"] == "Racer_1" && m["target"] == "Player") stealAt = ctx.time.elapsed
+    }
     ctx.events.on("standing.out") { m -> (m as? Map<*, *>)?.let { out.add(it) } }
     ctx.events.on("race.finished") { m -> result = m as? Map<*, *>; resultAt = ctx.time.elapsed }
 }
 
 onUpdate { ctx, _ ->
+    steal(ctx)
     val r = result
     if (checked || r == null || ctx.time.elapsed < resultAt + 4f) return@onUpdate
     checked = true

@@ -505,10 +505,32 @@ def test_brawl(b):
     gt(b, "Racer_1", ai=True)
     b.op("entity.transform", entity="Racer_1", position=v(2.4, 0.8, 0))
     brawl(b, racers="Player,Racer_1")
-    b.op("script.editProperties", entity="Brawl", properties={"racers": "Player,Racer_1", "aiKickChance": "0"})
+    b.op("script.editProperties", entity="Brawl", properties={"racers": "Player,Racer_1", "aiKickChance": "0", "aiStealChance": "0"})
     b.op("entity.create", name="BrawlTest")
     b.op("component.add", entity="BrawlTest", type="ScriptComponent")
     b.op("script.setPath", entity="BrawlTest", path="Assets/Scripts/Tests/BrawlTest.kts")
+
+
+def test_steal(b):
+    """CB-8 test scene (not shipped): a duo and Racer_1 side by side on a long slab; the AI steals as soon as it may."""
+    global SCENE
+    SCENE = "Test_Steal"
+    b.op("scene.create", name="Test_Steal")
+    b.op("entity.create", name="Slope", position=v(0, 0, 0))
+    b.op("entity.transform", entity="Slope", rotation=v(-8, 0, 0))
+    p = prim(b, "CUBE", "Floor", v(40, 1, 200), parent="Slope", pos=v(0, -1, -150), mat=SNOW)
+    b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    gt(b, "Player", ai=False)
+    b.op("entity.transform", entity="Player", position=v(0, 0.8, 0))
+    looks(b)
+    gt(b, "Racer_1", ai=True)
+    b.op("entity.transform", entity="Racer_1", position=v(2.4, 0.8, 0))
+    brawl(b)
+    b.op("script.editProperties", entity="Brawl",
+         properties={"racers": "Player,Racer_1", "aiKickChance": "0", "aiStealChance": "1", "aiStealFrom": "3"})
+    b.op("entity.create", name="StealTest")
+    b.op("component.add", entity="StealTest", type="ScriptComponent")
+    b.op("script.setPath", entity="StealTest", path="Assets/Scripts/Tests/StealTest.kts")
 
 
 def test_progress(b):
@@ -815,8 +837,8 @@ def whole_scene(b):
     (standing_managers if STANDING else managers)(b)
     racers = ",".join(["Player"] + RACERS)
     brawl(b, racers=racers)
-    if TUTORIAL:          # the dummy never kicks back
-        b.op("script.editProperties", entity="Brawl", properties={"racers": racers, "aiKickChance": "0"})
+    if TUTORIAL:          # the dummy never kicks or steals
+        b.op("script.editProperties", entity="Brawl", properties={"racers": racers, "aiKickChance": "0", "aiStealChance": "0"})
         b.op("entity.create", name="Tutorial")
         b.op("component.add", entity="Tutorial", type="ScriptComponent")
         b.op("script.setPath", entity="Tutorial", path="Assets/Scripts/Tutorial.kts")
@@ -841,6 +863,6 @@ if __name__ == "__main__":
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
      "runners": runners, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "net": net, "test_progress": test_progress}[section](b)
+     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

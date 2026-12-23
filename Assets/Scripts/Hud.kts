@@ -145,6 +145,8 @@ onCreate { ctx ->
     ctx.events.on("race.message") { key ->
         val map = key as? Map<*, *>                  // a key, or Map key/args
         val args = (map?.get("args") as? List<*>)?.map { it.toString() } ?: listOf()
+        // Why the player fell says more than that they fell.
+        if (key == "hud.knocked_off" && messageHide > 0f && text(ctx, "MessageText")?.key in listOf("hud.stolen", "hud.tackled", "hud.tackle_both", "hud.tackle_miss")) return@on
         show(ctx, "MessageText", (map?.get("key") ?: key).toString(), args)
         messageHide = prop(ctx, "messageSeconds", 2f)
     }

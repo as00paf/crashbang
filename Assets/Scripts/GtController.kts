@@ -10,8 +10,11 @@
 // Online (NetRace.kts): each player's game rides its own GT; everything here is that GT's only. NetRace moves every other
 //   GT along the poses its own game sends.
 // Pacing (tutorial, AI only): on gt.pace the GT rides at an offset (dx, dz m) from a target racer, matching its speed.
+// Stolen (CB-8): the thief's body takes the target's place and speed; the target's takes the thief's: the GT the thief left,
+//   which slides on slower for 2 s until the thrown rider gets on it, there (at the last gate if it hangs in the air or an
+//   obstacle is right ahead). The parts of the two GTs and the riders' leap and fall are drawn by Brawl.kts.
 // Events in: gt.pace (Map racer/target/dx/dz), avalanche.caught (racer name), race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower),
-//   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (online: Map thief/target/to/from, see Brawl.kts).
+//   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from, see Brawl.kts).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
 // Events out: snowball.throw (Map thrower), gt.kick, gt.tackle, gt.hop (Map attacker[, ai]),
@@ -35,6 +38,7 @@
 // @param aiLookAhead: Float = 24.0
 // @param aiDodge: Float = 5.0
 // @param aiKickEvery: Float = 0.5
+// @param aiStealEvery: Float = 1.0
 // @param iceGrip: Float = 0.25
 // @param iceTurn: Float = 0.6
 // @param fallAir: Float = 2.5
@@ -65,6 +69,8 @@ var dodge = 0f              // AI: sideways offset (m, + = right of the heading)
 var dodgeTime = 0f
 var probeIn = 0f
 var aiKickIn = 1f
+var aiStealIn = 1f
+var thrown = false          // off by a steal: a GT without a rider until spinTime is over
 var onIce = false
 var pace: ScriptEntity? = null
 var paceDx = 0f
@@ -113,6 +119,11 @@ fun attack(ctx: ScriptContext, dt: Float) {
         aiKickIn = prop(ctx, "aiKickEvery", 0.5f)
         ctx.events.emit("gt.kick", mapOf("attacker" to me, "ai" to true))
     }
+    aiStealIn -= dt
+    if (aiStealIn <= 0f) {
+        aiStealIn = prop(ctx, "aiStealEvery", 1f)
+        ctx.events.emit("gt.tackle", mapOf("attacker" to me, "ai" to true))
+    }
 }
 fun clamp(v: Float, lo: Float, hi: Float) = max(lo, min(hi, v))
 
@@ -121,6 +132,18 @@ fun knockOff(ctx: ScriptContext) {
     wobbleTime = 0f
     ctx.events.emit("gt.knocked_off", ctx.entity.name)
     if (!isAi(ctx)) ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.shake(0.5f)
+}
+
+// The thrown rider gets on the GT the thief left, where it is now; false when it cannot be ridden from there.
+fun getOn(ctx: ScriptContext, body: ScriptRigidBody, car: ScriptVehicle): Boolean {
+    if (car.groundedWheels < 2) return false
+    val p = ctx.entity.transform.position
+    if (ctx.physics.overlapBox(Vector3f(p.x, p.y + 0.4f, p.z - 4f), Vector3f(1.2f, 0.8f, 4f), 0f).any { underObstacles(it) }) return false
+    val vy = body.linearVelocity.y
+    body.teleport(Vector3f(p.x, p.y + 0.3f, p.z), Vector3f(0f, 180f, 0f))
+    body.linearVelocity = Vector3f(0f, min(vy, 0f), -5f)
+    body.angularVelocity = Vector3f(0f, 0f, 0f)
+    return true
 }
 
 fun resetToCheckpoint(ctx: ScriptContext, body: ScriptRigidBody) {
@@ -200,8 +223,7 @@ onCreate { ctx ->
         val map = m as? Map<*, *> ?: return@on
         if (map["target"] == ctx.entity.name && spinTime <= 0f && racing && !finished && mine(ctx)) knockPending = true
     }
-    // Online, a steal the host allowed: the thief's game puts its GT in the target's place, the target's game throws the
-    // target off where the thief was.
+    // A steal (online: one the host allowed; each game moves its own GT).
     ctx.events.on("gt.steal") { m ->
         val map = m as? Map<*, *> ?: return@on
         if (!mine(ctx) || !racing || finished) return@on
@@ -213,7 +235,17 @@ onCreate { ctx ->
         body.teleport(Vector3f(p[0], p[1] + 0.1f, p[2]), Vector3f(p[3], p[4], p[5]))
         val k = if (thief) 1f else 0.5f
         body.linearVelocity = Vector3f(p[6] * k, p[7], p[8] * k)
-        if (!thief && spinTime <= 0f) knockPending = true
+        airTime = 0f
+        if (thief) {
+            wobbleTime = 0f
+            hitTimes.clear()
+            knockPending = false
+            thrown = false
+            if (spinTime > 0f) { spinTime = 0f; ctx.events.emit("gt.reset", ctx.entity.name) }    // online: fell before the host's answer
+            return@on
+        }
+        thrown = true
+        if (spinTime > 0f) spinTime = 2f else knockPending = true
     }
 }
 
@@ -250,9 +282,13 @@ onFixedUpdate { ctx, dt ->
         spinTime -= dt
         car.brake = 1f
         car.steering = 0f
-        body.angularVelocity = Vector3f(0f, 8f, 0f)
+        if (thrown) {
+            val slow = 1f - 0.8f * dt
+            body.linearVelocity = Vector3f(v.x * slow, v.y, v.z * slow)
+        } else body.angularVelocity = Vector3f(0f, 8f, 0f)
         if (spinTime <= 0f) {
-            resetToCheckpoint(ctx, body)
+            if (!thrown || !getOn(ctx, body, car)) resetToCheckpoint(ctx, body)
+            thrown = false
             ctx.events.emit("gt.reset", ctx.entity.name)
         }
         return@onFixedUpdate

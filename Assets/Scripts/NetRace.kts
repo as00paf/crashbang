@@ -7,7 +7,8 @@
 //   Scripts send through net.act (Map event/data); the host's answer is the event itself, on every game.
 // - Poses: a GT's pilot is the first player of its crew who is still here. Their game sends its pose to the host 20 times
 //   a second, the host passes every pose on, and the other games move that GT along them a little behind (interpolated;
-//   a jump of more than 8 m is not slid through). The engine's own replication (NetworkIdentity) is not used: in the
+//   a jump of more than 8 m is not slid through). A pose names the GT its rider sits on: after a steal (gt.steal, in the
+//   same order on every game) both GTs go on from the places the thief saw, and poses sent before the steal are dropped. The engine's own replication (NetworkIdentity) is not used: in the
 //   exported game it does not start for a scene loaded with ctx.net.loadScene (reported, CB-6).
 // - Results: each game sends its own player's time ("race.result"); the host checks it against its own clock and what
 //   it saw, and writes shared "results": a list of [crew, ms, missed gates], best first.
@@ -38,6 +39,7 @@ var mode = "trial"
 var mine = -1                         // this player's crew
 var relaying = false                  // an event from the network, not to send back
 val lastAct = HashMap<String, Float>()
+val lastSteal = HashMap<String, Float>()
 val gone = HashSet<Int>()
 val names = HashMap<Int, String>()    // crew -> its riders, kept for when they are gone
 var t = 0f
@@ -107,6 +109,11 @@ fun allowed(ctx: ScriptContext, from: Int, event: String, data: Any?): Boolean {
     if (me.transform.position.distance(other.transform.position) > rule.reach) return false
     val key = "$from $event"
     if (t - (lastAct[key] ?: -9f) < rule.every) return false
+    if (event == "gt.steal") {              // two riders lunging at one GT: the first one has it
+        val both = listOf(gtName(crew), map["target"].toString())
+        if (both.any { t - (lastSteal[it] ?: -9f) < 1f }) return false
+        for (n in both) lastSteal[n] = t
+    }
     lastAct[key] = t
     return true
 }
@@ -199,18 +206,43 @@ var sendIn = 0f
 
 fun round(v: Float) = Math.round(v * 100f) / 100f
 
-// This player's GT as [crew, match time, x, y, z, rx, ry, rz].
+// Which GT each crew sits on (its own until a steal).
+val seat = HashMap<Int, Int>()
+fun seatOf(crew: Int) = seat[crew] ?: crew
+
+fun stolen(ctx: ScriptContext, m: Map<*, *>) {
+    val thief = crewNamed(m["thief"])
+    val target = crewNamed(m["target"])
+    if (thief !in crews.indices || target !in crews.indices) return
+    seat[thief] = seatOf(target).also { seat[target] = seatOf(thief) }
+    for ((crew, key) in listOf(thief to "to", target to "from")) {
+        fresh.remove(crew)
+        if (rides(ctx, crew)) continue
+        val p = (m[key] as? List<*>)?.map { num(it) }?.takeIf { it.size >= 9 } ?: continue
+        val track = tracks.getOrPut(crew) { Track() }
+        val at = ctx.net.time - track.lag - 0.05
+        val k = if (key == "to") 0.1f else 0.05f          // the GT left behind slows down
+        val r = Vector3f(p[3], p[4], p[5])
+        track.poses.clear()
+        track.poses.add(Pose(at - 0.1, Vector3f(p[0] - p[6] * k, p[1] - p[7] * k, p[2] - p[8] * k), r))
+        track.poses.add(Pose(at, Vector3f(p[0], p[1], p[2]), r))
+        showRemote(ctx, crew)
+    }
+}
+
+// This player's GT as [crew, match time, x, y, z, rx, ry, rz, the GT it sits on].
 fun myPose(ctx: ScriptContext): List<Any?>? {
     val e = gt(ctx, mine)?.takeIf { rides(ctx, mine) } ?: return null
     val p = e.transform.position
     val r = e.transform.rotation
-    return listOf(mine, Math.round(ctx.net.time * 1000.0) / 1000.0, round(p.x), round(p.y), round(p.z), round(r.x), round(r.y), round(r.z))
+    return listOf(mine, Math.round(ctx.net.time * 1000.0) / 1000.0, round(p.x), round(p.y), round(p.z), round(r.x), round(r.y), round(r.z), seatOf(mine))
 }
 
 fun takePose(ctx: ScriptContext, from: Int, m: Any?): Boolean {
     val v = (m as? List<*>)?.map { it as? Number ?: return false } ?: return false
-    if (v.size != 8) return false
+    if (v.size != 9) return false
     val crew = v[0].toInt()
+    if (v[8].toInt() != seatOf(crew)) return false                 // from before a steal
     if (from >= 0 && pilot(ctx, crew) != from) return false        // the host: only the GT's own pilot moves it
     if (crew !in crews.indices || rides(ctx, crew)) return false
     val track = tracks.getOrPut(crew) { Track() }
@@ -297,6 +329,7 @@ onCreate { ctx ->
         val who = (data as? Map<*, *>)?.get("thrower") ?: data
         if (who == gtName(mine) && (rides(ctx, mine) || event == "snowball.thrown")) act(ctx, event, data)
     }
+    ctx.events.on("gt.steal") { m -> (m as? Map<*, *>)?.let { stolen(ctx, it) } }
     ctx.events.on("net.act") { m -> (m as? Map<*, *>)?.let { act(ctx, it["event"].toString(), it["data"]) } }
     ctx.events.on("race.result") { m ->
         if (ctx.net.isHost) takeResult(ctx, ctx.net.localPlayer.id, m) else ctx.net.send("result", m)

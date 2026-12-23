@@ -15,14 +15,14 @@ START = [{"frame": 150, "action": "ui.down", "tap": True}, {"frame": 165, "actio
 TESTS = {
     "trial": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=6600,
                   input=START + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
-                  every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetLooks: PASS", "TEST NetMoves: PASS", "TEST NetFinish: PASS",
+                  every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetLooks: PASS", "TEST NetMoves: PASS", "TEST NetSteal: PASS", "TEST NetFinish: PASS",
                          "TEST NetReturn: PASS"]),
     "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9000,
                      input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START,
                      every=["TEST NetLobby: PASS", "TEST NetFinish: PASS"]),
     "duos": dict(scene="Test_NetLobby", clients=3, latencyMs=60, loss=0.03, frames=9000,
                  input=[{"frame": 135, "action": "ui.confirm", "tap": True}, {"frame": 143, "action": "ui.confirm", "tap": True}] + START,
-                 every=["TEST NetLobby: PASS", "TEST NetFinish: PASS", "TEST NetDuo: PASS"]),
+                 every=["TEST NetLobby: PASS", "TEST NetFinish: PASS", "TEST NetDuo: PASS", "TEST NetDuoSteal: PASS"]),
 }
 
 

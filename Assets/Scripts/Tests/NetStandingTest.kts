@@ -2,6 +2,8 @@
 // - NetWatch: once this player is out while others ride, the camera follows a GT still in play;
 // - NetStanding: when the round is over every crew has a place of its own, the lives are 0 to 3, the panel shows, and
 //   the list is the same on every game (Tools/net_test.py compares them).
+// - NetDuoSteal (duos): the pilot of Net_1 rides up beside Net_2 and their gunner, from their own game, steals its GT: on
+//   every game both riders of both duos sit on the GT the steals say;
 // - NetDuo (duos): the gunner threw from this player's GT and both players saw it, a gunner sits on every GT.
 // Events in: snowball.thrown, race.racer_finished, results.shown.
 
@@ -18,6 +20,14 @@ fun me(ctx: ScriptContext) = "Net_" + (crews(ctx).indexOfFirst { c -> (c as List
 var gunned = 0              // duos: the gunner's throws from this player's GT, as this game saw them
 
 onCreate { ctx ->
+    ctx.events.on("race.state") { s -> racing = s == "racing" }
+    ctx.events.on("gt.stolen") { m ->
+        val thief = (m as Map<*, *>)["thief"].toString()
+        val target = m["target"].toString()
+        steals.add("$thief takes $target")
+        if (sled.isNotEmpty()) sled[thief] = sled.getValue(target).also { sled[target] = sled.getValue(thief) }
+        stealCheckIn = 1f
+    }
     ctx.events.on("snowball.thrown") { m ->
         val map = m as? Map<*, *> ?: return@on
         val crew = crews(ctx).getOrNull(me(ctx).removePrefix("Net_").toInt() - 1) as? List<*>
@@ -27,12 +37,47 @@ onCreate { ctx ->
     ctx.events.on("results.shown") { shown = true }
 }
 
+var racing = false
+var tryIn = 10f
+var stealCheckIn = -1f
+var stealTold = false
+val steals = ArrayList<String>()
+val sled = HashMap<String, Int>()           // GT -> the id of the Body its riders should sit on
+fun parts(ctx: ScriptContext, gt: String, name: String) = ctx.scene.findAll(name).filter { it.parent?.name == gt }
+
+fun duoSteal(ctx: ScriptContext, dt: Float) {
+    if (!racing || crews(ctx).any { (it as List<*>).size != 2 }) return
+    if (sled.isEmpty()) for (i in crews(ctx).indices) sled["Net_${i + 1}"] = parts(ctx, "Net_${i + 1}", "Body").single().id
+    val seat = (crews(ctx)[0] as List<*>).map { (it as Number).toInt() }.indexOf(ctx.net.localPlayer.id)
+    val me = ctx.scene.find("Net_1")!!
+    val other = ctx.scene.find("Net_2")!!
+    tryIn -= dt
+    if (seat >= 0 && tryIn <= 0f && steals.none { it.startsWith("Net_1 ") }) {
+        val p = other.transform.position
+        if (seat == 1 && me.transform.position.distance(p) < 4f) ctx.events.emit("gt.tackle", mapOf("attacker" to "Net_1"))
+        if (seat == 0) {
+            tryIn = 2f
+            val body = me.getComponent(ScriptRigidBody::class)!!
+            body.teleport(Vector3f(p.x + (if (p.x > 0f) -2.4f else 2.4f), p.y + 0.2f, p.z), Vector3f(0f, 180f, 0f))
+            body.linearVelocity = Vector3f(other.getComponent(ScriptRigidBody::class)!!.linearVelocity)
+        }
+    }
+    if (stealCheckIn <= 0f || stealTold) return
+    stealCheckIn -= dt
+    if (stealCheckIn > 0f || steals.none { it.startsWith("Net_1 ") }) return
+    stealTold = true
+    val wrong = sled.keys.filter { n -> parts(ctx, n, "Body").map { it.id } != listOf(sled[n]) || parts(ctx, n, "Gunner").none { it.active } || parts(ctx, n, "Rider").size != 1 }
+    if (wrong.isEmpty()) ctx.log.info("TEST NetDuoSteal: PASS $steals")
+    else ctx.log.error("TEST NetDuoSteal: FAIL after $steals: wrong $wrong")
+}
+
 var t = 0f
 var thrown = false
 
 onUpdate { ctx, dt ->
     if (!ctx.net.isOnline) return@onUpdate
     t += dt
+    duoSteal(ctx, dt)
     // A riding-by-itself gunner throws only at someone close ahead: one throw for sure.
     if (!thrown && t > 12f) {
         thrown = true

@@ -29,9 +29,10 @@ val parts = mapOf(
     "Scarf" to listOf("Ring", "Tail"), "Pack" to listOf("Bag", "Roll"), "Cape" to listOf("Cloth"))
 val coloured = listOf("Beanie_Brim", "Scarf_Ring", "Scarf_Tail", "Pack_Bag", "Cape_Cloth")     // in the GT's paint
 
-// A part of this GT: an entity with that name whose parent is the GT (other GTs have parts of the same names).
-fun part(ctx: ScriptContext, gt: ScriptEntity, name: String): ScriptEntity? =
-    ctx.scene.findAll(name).firstOrNull { it.parent?.id == gt.id }
+// A part of this GT or its rider, as they were at the start: after a steal (Brawl.kts) the GT's own parts are under
+// another rider, and keep these looks there.
+val own = HashMap<String, ScriptEntity>()
+fun part(ctx: ScriptContext, gt: ScriptEntity, name: String): ScriptEntity? = own[name]
 
 fun paint(ctx: ScriptContext, gt: ScriptEntity, name: String, c: Vector4f) {
     part(ctx, gt, name)?.getComponent(ScriptMaterial::class)?.color = c
@@ -98,6 +99,7 @@ onCreate { ctx ->
         "paint" to colorNames, "trim" to colorNames, "jacket" to colorNames, "helmet" to listOf("Match") + colorNames,
         "shape" to shapeNames, "shape.stars" to shapeStars, "hat" to hatNames, "hat.stars" to hatStars,
         "gear" to gearNames, "gear.stars" to gearStars)
+    ctx.entity.parent?.children?.forEach { own[it.name] = it }
     apply(ctx)
     val gt = ctx.entity.parent
     val looks = gt?.let { looksOf(ctx, it) }

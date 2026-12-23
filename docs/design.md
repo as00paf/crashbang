@@ -57,10 +57,15 @@ players can rebind.
   and lose speed for 1 s; **3 hits within 4 s** knock the racer off the GT.
 - **Kick**: short range, side only, 1.5 s cooldown; the target wobbles hard and loses speed.
   A kick on a racer already wobbling knocks them off.
-- **Tackle**: you leave your own GT and lunge. Hit: if the target's seat is free afterwards you land in it (**steal**),
-  else both fall. Miss: you fall. Big risk, big reward.
-- **Steal**: also possible by jumping (`cb.jump` near a racer, slightly above them, e.g. off a ramp) onto a GT
-  whose rider was knocked off or is mid-wobble.
+- **Tackle**: you leave your own GT and lunge. A GT within 4.5 m: you land on it (**steal**). Farther, up to 7 m: both
+  fall. Nobody in reach: you fall. Big risk, big reward.
+- **Steal** (CB-8, owner 2026-12-22): the riders really change GTs. You leap onto the target's GT and ride on with it, at
+  its speed; the thrown rider falls in the snow, runs to the GT you left, which slides on slower, and rides on from
+  there after 2 s. The GT keeps its paint, runners and body; jacket, helmet, hat and gear go with the rider, and so do
+  input, camera, gates, time, lives and snowballs. In Last One Standing it costs the thrown rider a life. Both riders of
+  a duo go together. AI racers steal too, now and then, from each other and from the player.
+  Also possible by jumping (`cb.jump` near a racer, slightly above them, e.g. off a ramp) onto a GT whose rider was
+  knocked off or is mid-wobble.
 - **Off your GT**: you run on foot (slow, snowy) to any free GT nearby, or press `cb.reset` (+3 s, back at the
   last gate on your own GT). An empty GT keeps sliding downhill for a few seconds, then stops.
 - **Obstacles**: pine trees, rocks, snowmen, fences, log piles, a frozen pond (ice: low grip). Hitting one at speed

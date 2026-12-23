@@ -8,7 +8,7 @@ On your computer, in the project (one command per line):
 
 ```
 skate validate .
-skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene,Scenes/Test_Board.scene,Scenes/Test_Standing.scene,Scenes/Test_Volume.scene,Scenes/Test_NetLobby.scene,Scenes/Test_NetRace.scene,Scenes/Test_NetStanding.scene
+skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Steal.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene,Scenes/Test_Board.scene,Scenes/Test_Standing.scene,Scenes/Test_Volume.scene,Scenes/Test_NetLobby.scene,Scenes/Test_NetRace.scene,Scenes/Test_NetStanding.scene
 ```
 
 1. Copy the whole output folder to the second computer. Both must run the **same export**. Start `run-game.bat` on each.

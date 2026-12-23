@@ -43,10 +43,10 @@ before you start.
 
 1. Ride beside a racer and press **K / B**: *Kick!*, it wobbles and slows. Kick it again within about 1.5 s (or after a
    snowball hit): it is knocked off. The AI racers kick you too when you ride beside them.
-2. **L / Y** next to a racer (ahead of you or beside, within a GT length or two): you take its place and speed (*GT
-   stolen!*) and it spins out where you were. A little farther (up to about 7 m): you both fall. Nobody near: you fall.
+2. **L / Y** next to a racer (ahead of you or beside, within a GT length or two): you jump on its GT (*GT
+   stolen!*); see `CB-8.md`. A little farther (up to about 7 m): you both fall. Nobody near: you fall.
 3. Hop (**Space / A**) next to a racer who is wobbling or spinning: also a steal.
-4. **Tell us**: is the steal fun? (It swaps places; nobody changes sled yet.) Are the AI kicks too often?
+4. **Tell us**: is the steal fun? Are the AI kicks too often?
 
 ## 2. Bluebird Bowl, the new snowballs and knock-offs
 
@@ -115,7 +115,7 @@ Each opens after a top-3 finish on the one before (Mountain Cup or Doubles, not 
 ## Not in this milestone
 
 Online Time Trial and online Last One Standing (the online service, no second install to test with), duos in Last
-One Standing, rider customization, real GT swapping on a steal, on-foot running after a knock-off.
+One Standing, rider customization, on-foot running after a knock-off.
 
 ## Automated checks
 

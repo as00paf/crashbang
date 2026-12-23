@@ -2,6 +2,8 @@
 // - NetRoster: the offline GTs are away, each crew's GT is on the grid, this player's GT is theirs and followed;
 // - NetLooks: every GT and rider shows its player's looks (set by NetLobbyTest);
 // - NetMoves: every other player's GT really moves down the run here, without jumping back and forth;
+// - NetSteal: the second player rides up beside another GT and tackles it; after every steal each game shows every rider
+//   on the right GT with their own looks, and the camera still follows this player;
 // - NetFinish: every crew has a result, the same list on every game, and the standings panel shows them;
 // - NetAct (when an attack happened): both sides of it are GTs of the match.
 // Events in: snowball.hit, gt.kicked, gt.steal, results.shown.
@@ -18,6 +20,43 @@ val lastBack = HashMap<String, Float>()
 var backs = 0
 var resets = 0
 
+val sled = HashMap<String, Int>()           // GT -> the id of the Body its rider sits on, as the steals should have it
+val rider = HashMap<String, Int>()
+val steals = ArrayList<String>()
+var stealCheckIn = -1f
+var stealTold = false
+var tryIn = -1f
+var tackleIn = -1f
+var racing = false
+fun partOf(ctx: ScriptContext, g: ScriptEntity, name: String) = ctx.scene.findAll(name).filter { it.parent?.id == g.id }.map { it.id }
+
+fun stealing(ctx: ScriptContext, gts: List<ScriptEntity>, dt: Float) {
+    if (sled.isEmpty() && t > 3f) for (g in gts) { sled[g.name] = partOf(ctx, g, "Body").single(); rider[g.name] = partOf(ctx, g, "Rider").single() }
+    val me = gts.firstOrNull { rides(ctx, it) } ?: return
+    // Player 1 (the first client) forces one, however the pack rides.
+    if (racing && ctx.net.localPlayer.id == 1 && steals.none { it.startsWith(me.name + " ") }) {
+        tryIn -= dt
+        if (tryIn <= 0f) {
+            tryIn = 3f
+            tackleIn = 0.1f
+            val other = gts.firstOrNull { it.name != me.name } ?: return
+            val p = other.transform.position
+            val body = me.getComponent(ScriptRigidBody::class) ?: return
+            val v = other.getComponent(ScriptRigidBody::class)?.linearVelocity ?: Vector3f()
+            body.teleport(Vector3f(p.x + (if (p.x > 0f) -2.4f else 2.4f), p.y + 0.2f, p.z), Vector3f(0f, 180f, 0f))
+            body.linearVelocity = Vector3f(v)
+        }
+        if (tackleIn > 0f) { tackleIn -= dt; if (tackleIn <= 0f) ctx.events.emit("gt.tackle", mapOf("attacker" to me.name)) }
+    }
+    if (stealCheckIn <= 0f) return
+    stealCheckIn -= dt
+    if (stealCheckIn > 0f || stealTold) return
+    val wrong = gts.filter { partOf(ctx, it, "Body") != listOf(sled[it.name]) || partOf(ctx, it, "Rider") != listOf(rider[it.name]) }.map { it.name }
+    val cam = ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.target?.name
+    if (wrong.isNotEmpty() || cam != me.name) { stealTold = true; ctx.log.error("TEST NetSteal: FAIL after $steals: wrong $wrong, camera on $cam") }
+    else if (steals.any { it.startsWith("Net_2 ") }) { stealTold = true; ctx.log.info("TEST NetSteal: PASS $steals") }
+}
+
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
 fun crews(ctx: ScriptContext) = ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>) ?: listOf<Any?>()
 
@@ -27,6 +66,14 @@ fun rides(ctx: ScriptContext, e: ScriptEntity) =
 onCreate { ctx ->
     for (e in listOf("snowball.hit", "gt.kicked", "gt.steal")) ctx.events.on(e) { acts++ }
     for (e in listOf("gt.reset", "gt.steal", "gt.knocked_off")) ctx.events.on(e) { resets++ }
+    ctx.events.on("race.state") { s -> racing = s == "racing"; tryIn = 5f }
+    ctx.events.on("gt.stolen") { m ->
+        val thief = (m as Map<*, *>)["thief"].toString()
+        val target = m["target"].toString()
+        steals.add("$thief takes $target")
+        sled[thief] = sled.getValue(target).also { sled[target] = sled.getValue(thief) }
+        stealCheckIn = 1f
+    }
     ctx.events.on("results.shown") { shown = true }
 }
 
@@ -35,6 +82,7 @@ onUpdate { ctx, dt ->
     t += dt
     val n = crews(ctx).size
     val gts = (1..n).mapNotNull { ctx.scene.find("Net_$it") }
+    stealing(ctx, gts, dt)
     if (!roster && t > 3f) {
         roster = true
         val mine = gts.filter { rides(ctx, it) }

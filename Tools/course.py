@@ -455,9 +455,43 @@ def test_doubles(b):
     b.op("entity.transform", entity="Player", position=v(0, 0.8, 0))
     looks(b)
     snowballs(b, racers="Player")
+    b.op("component.add", entity="Camera", type="FollowCameraComponent")
+    b.op("component.set", entity="Camera", component="FollowCameraComponent", fields={"targetName": "Player", "distance": 7.0, "usePlayerPresets": False})
+    chase_camera(b)
+    b.op("script.editProperties", entity="Camera", properties={"slowSpeed": "2"})       # a slow slope
+    feel_test(b, SCENE, hops="1", opens="0.3", seconds="6.8", air="0.9")
     b.op("entity.create", name="DoublesTest")
     b.op("component.add", entity="DoublesTest", type="ScriptComponent")
     b.op("script.setPath", entity="DoublesTest", path="Assets/Scripts/Tests/DoublesTest.kts")
+
+
+def feel_test(b, scene, **props):
+    """CB-9: FeelTest (the held jump and the speed view) on a test scene."""
+    b.op("entity.create", scene=scene, name="FeelTest")
+    b.op("component.add", scene=scene, entity="FeelTest", type="ScriptComponent")
+    b.op("script.setPath", scene=scene, entity="FeelTest", path="Assets/Scripts/Tests/FeelTest.kts")
+    if props:
+        b.op("script.editProperties", scene=scene, entity="FeelTest", properties=props)
+
+
+def test_jump(b):
+    """CB-9 test scene (not shipped): the player's GT on a 10 degree slab, 85 m long, that ends in a 24 degree one."""
+    global SCENE
+    SCENE = "Test_Jump"
+    b.op("scene.create", name=SCENE)
+    z, y = 0.0, 0.0
+    for i, (length, pitch) in enumerate(((85, 10), (200, 24))):
+        b.op("entity.create", name=f"Slope_{i}", position=v(0, y, z))
+        b.op("entity.transform", entity=f"Slope_{i}", rotation=v(-pitch, 0, 0))
+        p = prim(b, "CUBE", "Floor", v(40, 1, length / 2), parent=f"Slope_{i}", pos=v(0, -1, -length / 2), mat=SNOW)
+        b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+        z -= length * math.cos(math.radians(pitch))
+        y -= length * math.sin(math.radians(pitch))
+    gt(b, "Player", ai=False)
+    b.op("entity.transform", entity="Player", position=v(0, 0.3, -4))
+    b.op("entity.create", name="JumpTest")
+    b.op("component.add", entity="JumpTest", type="ScriptComponent")
+    b.op("script.setPath", entity="JumpTest", path="Assets/Scripts/Tests/JumpTest.kts")
 
 
 def net_gt(b, name, x, z):
@@ -615,6 +649,14 @@ def player(b):
                  "usePlayerPresets": False, "followSharpness": 10.0, "autoAlignDelay": 0.3,
                  "autoAlignSharpness": 4.0, "autoAlignMaxAngle": 120.0})
     b.op("component.set", entity="Camera", component="CameraComponent", fields={"fov": 60.0, "farPlane": 2500.0 if STANDING else 1500.0})
+    chase_camera(b)
+
+
+def chase_camera(b):
+    """CB-9: the view opens up with speed and shakes on landings and hits (ChaseCamera.kts)."""
+    b.op("component.set", entity="Camera", component="FollowCameraComponent", fields={"shakeMaxOffset": 0.25, "shakeMaxRoll": 3.0})
+    b.op("component.add", entity="Camera", type="ScriptComponent")
+    b.op("script.setPath", entity="Camera", path="Assets/Scripts/ChaseCamera.kts")
 
 
 GATE_HALF = 6.0                      # a gate is 12 m wide
@@ -862,7 +904,7 @@ if __name__ == "__main__":
     use(sys.argv[3] if len(sys.argv) > 3 else "bluebird")
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
-     "runners": runners, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "net": net, "test_progress": test_progress}[section](b)
+     "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
+     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_jump": test_jump, "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

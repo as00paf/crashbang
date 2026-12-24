@@ -11,18 +11,21 @@ import subprocess
 import sys
 
 START = [{"frame": 150, "action": "ui.down", "tap": True}, {"frame": 165, "action": "ui.confirm", "tap": True}]
+# Three full held jumps by the host's rider, well after GO (FeelTest).
+JUMP = [e for f in (1100, 1300, 1500) for e in ({"frame": f, "action": "cb.jump", "press": True}, {"frame": f + 45, "action": "cb.jump", "press": False})]
+FEEL = ["TEST FeelJump: PASS", "TEST FeelView: PASS"]
 # name -> scene, clients, latency ms, loss, frames, host's input, lines every game must log
 TESTS = {
     "trial": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=6600,
-                  input=START + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
+                  input=START + JUMP + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
                   every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetLooks: PASS", "TEST NetMoves: PASS", "TEST NetSteal: PASS", "TEST NetFinish: PASS",
-                         "TEST NetReturn: PASS"]),
+                         "TEST NetReturn: PASS"] + FEEL),
     "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9000,
-                     input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START,
-                     every=["TEST NetLobby: PASS", "TEST NetFinish: PASS"]),
+                     input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START + JUMP,
+                     every=["TEST NetLobby: PASS", "TEST NetFinish: PASS"] + FEEL),
     "duos": dict(scene="Test_NetLobby", clients=3, latencyMs=60, loss=0.03, frames=9000,
-                 input=[{"frame": 135, "action": "ui.confirm", "tap": True}, {"frame": 143, "action": "ui.confirm", "tap": True}] + START,
-                 every=["TEST NetLobby: PASS", "TEST NetFinish: PASS", "TEST NetDuo: PASS", "TEST NetDuoSteal: PASS"]),
+                 input=[{"frame": 135, "action": "ui.confirm", "tap": True}, {"frame": 143, "action": "ui.confirm", "tap": True}] + START + JUMP,
+                 every=["TEST NetLobby: PASS", "TEST NetFinish: PASS", "TEST NetDuo: PASS", "TEST NetDuoSteal: PASS"] + FEEL),
 }
 
 

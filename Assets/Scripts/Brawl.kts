@@ -14,7 +14,7 @@
 //   has the same physics, so this is the same as moving the riders. GtLooks.kts holds on to its own GT's parts.
 // Online (NetRace.kts): only this player's attacks are judged here, on what this player sees; the outcome goes through
 // net.act, the host decides, and gt.kicked, gt.knock and gt.steal then happen in every game.
-// Events in: gt.kick, gt.tackle, gt.hop (Map attacker[, ai]), snowball.hit, gt.kicked, gt.steal, gt.knocked_off, gt.reset,
+// Events in: gt.crouch (Map racer/amount), gt.kick, gt.tackle, gt.hop (Map attacker[, ai]), snowball.hit, gt.kicked, gt.steal, gt.knocked_off, gt.reset,
 //   race.state, race.racer_finished.
 // Events out: gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from: to and
 //   from are poses x,y,z, turn x,y,z, speed x,y,z), gt.stolen (Map thief/target, once the riders changed GTs),
@@ -147,7 +147,23 @@ fun drawMove(ctx: ScriptContext, m: Move): Boolean {
     return over
 }
 
+// How riders sit (gt.crouch): low and forward in a tuck or before a jump, up and back when braking.
+val crouch = HashMap<String, Float>()
+val crouchTo = HashMap<String, Float>()
+fun drawCrouch(racer: String, dt: Float) {
+    val to = crouchTo[racer] ?: return
+    val c = crouch[racer] ?: 0f
+    if (c == to || racer in moves) return
+    val next = if (kotlin.math.abs(to - c) < 0.02f) to else c + (to - c) * minOf(12f * dt, 1f)
+    crouch[racer] = next
+    for (s in seats[racer] ?: return) {
+        val high = (s.at.y - 0.2f).coerceIn(0f, 1f)             // the seat stays, the head moves most
+        s.part.transform.position.set(Vector3f(s.at.x, s.at.y - 0.4f * high * maxOf(next, 0f), s.at.z + 0.45f * high * next))
+    }
+}
+
 fun startMove(ctx: ScriptContext, racer: ScriptEntity, from: Vector3f, fall: Boolean) {
+    crouch[racer.name] = 0f                  // drawMove puts every part on its seat
     val m = Move(racer, from, fall)
     moves[racer.name] = m
     drawMove(ctx, m)
@@ -286,6 +302,7 @@ onCreate { ctx ->
         .map { Seat(it, Vector3f(it.transform.position), Quaternionf(it.transform.orientation)) }
     ctx.log.info("Brawl: ${racers.size} racers")
     ctx.events.on("race.state") { s -> if (s == "racing") raceFrom = now }
+    ctx.events.on("gt.crouch") { m -> (m as? Map<*, *>)?.let { crouchTo[it["racer"].toString()] = (it["amount"] as? Number)?.toFloat() ?: 0f } }
     ctx.events.on("gt.steal") { m -> (m as? Map<*, *>)?.let { stolen(ctx, it) } }
     fun attacker(m: Any?) = racer((m as? Map<*, *>)?.get("attacker"))
     ctx.events.on("gt.kick") { m -> attacker(m)?.let { kick(ctx, it, (m as Map<*, *>)["ai"] == true) } }
@@ -309,6 +326,7 @@ onCreate { ctx ->
 onUpdate { ctx, dt ->
     now += dt
     if (moves.isNotEmpty()) moves.values.toList().forEach { it.t += dt; if (drawMove(ctx, it)) moves.remove(it.racer.name) }
+    for (r in racers) drawCrouch(r.name, dt)
     if (!ctx.net.isOnline) return@onUpdate
     for (r in racers) {
         val p = r.transform.position

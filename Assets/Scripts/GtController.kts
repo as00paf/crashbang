@@ -5,10 +5,18 @@
 // Duo in Last One Standing (mode "standing" with ctx.saves.data["duo"]): the same. Online duos: the crew's first player
 // pilots and the second is the gunner, each from their own game; when one leaves, the other does both.
 // Kick (cb.kick) and tackle (cb.tackle) are the gunner's in doubles; Brawl.kts settles who they hit.
+// Jump (CB-9): holding cb.jump crouches, releasing it jumps: a tap gives `hopSpeed`, `jumpCharge` seconds or more give
+//   `jumpSpeed` (m/s straight up, on top of what the ground gives, so a release on a kicker or just before a lip goes far).
+//   The time bonus (gt.big_jump) needs `bigJumpAir` s of air off a kicker or a lip and a clean landing: hopping on an even
+//   slope earns nothing.
+// Tuck: less drag, wider turns (tuckTurn). Brake: more drag, tighter turns (brakeTurn).
 // Ice: on a slab named Ice (a raycast down every 0.1 s) the runners grip `iceGrip` times less and turn slower.
-// Falling: airborne longer than `fallAir` seconds (off the run, into a gap) puts the GT back at the last gate.
+// Falling: `fallAir` seconds with no run below (over a wall, into a gap), or down beside the run, puts the GT back at the
+//   last gate. A long jump above the run is no fall.
 // Online (NetRace.kts): each player's game rides its own GT; everything here is that GT's only. NetRace moves every other
 //   GT along the poses its own game sends.
+// autosteer (tests only): the player's GT rides the gate line by itself; tuck, brake, jump and attacks stay the player's.
+//   With ai = true as well: an AI racer whose jump is the player's.
 // Pacing (tutorial, AI only): on gt.pace the GT rides at an offset (dx, dz m) from a target racer, matching its speed.
 // Stolen (CB-8): the thief's body takes the target's place and speed; the target's takes the thief's: the GT the thief left,
 //   which slides on slower for 2 s until the thrown rider gets on it, there (at the last gate if it hangs in the air or an
@@ -17,14 +25,19 @@
 //   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from, see Brawl.kts).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
-// Events out: snowball.throw (Map thrower), gt.kick, gt.tackle, gt.hop (Map attacker[, ai]),
+// Events out: snowball.throw (Map thrower), gt.kick, gt.tackle, gt.hop (Map attacker/power 0..1),
+//   gt.landed (Map racer/impact m/s/air s), gt.crouch (Map racer/amount: 1 = ready to jump, 0.5 tucked, -0.5 braking),
 //   gt.knocked_off, gt.reset, gt.reset_manual, gt.big_jump (racer name).
 // @param ai: Bool = false
-// @param drag: Float = 0.0042
+// @param drag: Float = 0.0052
 // @param tuckDrag: Float = 0.0026
 // @param brakeDrag: Float = 0.012
 // @param steerAtSpeed: Float = 0.7
-// @param hopSpeed: Float = 4.5
+// @param hopSpeed: Float = 3.5
+// @param jumpSpeed: Float = 7.0
+// @param jumpCharge: Float = 0.6
+// @param tuckTurn: Float = 0.7
+// @param brakeTurn: Float = 1.35
 // @param knockImpulse: Float = 900.0
 // @param bigJumpAir: Float = 0.8
 // @param startPush: Float = 7.0
@@ -32,6 +45,7 @@
 // @param maxYawRate: Float = 2.2
 // @param turnRate: Float = 1.3
 // @param debug: Bool = false
+// @param autosteer: Bool = false
 // @param aiNoise: Float = 0.25
 // @param aiThrowMin: Float = 6.0
 // @param aiThrowMax: Float = 10.0
@@ -41,7 +55,7 @@
 // @param aiStealEvery: Float = 1.0
 // @param iceGrip: Float = 0.25
 // @param iceTurn: Float = 0.6
-// @param fallAir: Float = 2.5
+// @param fallAir: Float = 1.2
 
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -75,13 +89,47 @@ var onIce = false
 var pace: ScriptEntity? = null
 var paceDx = 0f
 var paceDz = 0f
-var iceProbeIn = 0f
+var groundProbeIn = 0f
+var overNothing = 0f        // seconds with no run below
+var crouching = false       // cb.jump is held
+var released = false        // let go: jump at the next physics step
+var charge = 0f             // seconds held
+var flatHop = false         // this flight began with a jump off even snow: no time bonus
+var crouch = 0f
+var lastV = Vector3f()
+var normal = Vector3f(0f, 1f, 0f)       // of the ground below
 
 fun underObstacles(e: ScriptEntity): Boolean {
     var p: ScriptEntity? = e
     while (p != null) {
         if (p.name == "Obstacles") return true
         p = p.parent
+    }
+    return false
+}
+
+fun setCrouch(ctx: ScriptContext, amount: Float) {
+    val a = Math.round(amount * 10f) / 10f
+    if (a == crouch) return
+    crouch = a
+    ctx.events.emit("gt.crouch", mapOf("racer" to ctx.entity.name, "amount" to a))
+}
+
+// Whether the ground falls away within half a second of riding: a kicker's edge, or where the run gets steeper.
+fun lipAhead(ctx: ScriptContext, v: Vector3f): Boolean {
+    val flat = sqrt(v.x * v.x + v.z * v.z)
+    val p = ctx.entity.transform.position
+    val here = ctx.physics.raycastHit(Vector3f(p.x, p.y + 0.2f, p.z), Vector3f(p.x, p.y - 3f, p.z)) ?: return true
+    val n = here.normal
+    if (flat < 3f || n.y < 0.3f) return false
+    val slope = -(n.x * v.x + n.z * v.z) / (n.y * flat)
+    if (v.y / flat - slope > 0.1f) return true          // just past it: the GT flies on, the ground does not
+    for (s in listOf(0.12f, 0.25f, 0.5f)) {
+        val d = flat * s
+        val x = p.x + v.x * s
+        val z = p.z + v.z * s
+        val y = here.point.y + slope * d
+        if (ctx.physics.raycastHit(Vector3f(x, y + 1f, z), Vector3f(x, y - 0.6f, z)) == null) return true
     }
     return false
 }
@@ -130,8 +178,20 @@ fun clamp(v: Float, lo: Float, hi: Float) = max(lo, min(hi, v))
 fun knockOff(ctx: ScriptContext) {
     spinTime = 2f
     wobbleTime = 0f
+    noJump(ctx)
     ctx.events.emit("gt.knocked_off", ctx.entity.name)
-    if (!isAi(ctx)) ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.shake(0.5f)
+}
+
+// What is below a GT that is off the run: nothing, the valley, or the mountain's sides (the blocks under the slabs).
+fun offRun(below: ScriptEntity?) = below == null || below.name == "Valley" || below.name == "Body"
+
+fun noJump(ctx: ScriptContext) {
+    overNothing = 0f
+    crouching = false
+    released = false
+    airTime = 0f
+    flatHop = false
+    setCrouch(ctx, 0f)
 }
 
 // The thrown rider gets on the GT the thief left, where it is now; false when it cannot be ridden from there.
@@ -147,6 +207,7 @@ fun getOn(ctx: ScriptContext, body: ScriptRigidBody, car: ScriptVehicle): Boolea
 }
 
 fun resetToCheckpoint(ctx: ScriptContext, body: ScriptRigidBody) {
+    noJump(ctx)
     body.teleport(Vector3f(checkpoint.x, checkpoint.y + 0.8f, checkpoint.z), Vector3f(0f, 180f, 0f))
     body.linearVelocity = Vector3f(0f, 0f, -4f)
     body.angularVelocity = Vector3f(0f, 0f, 0f)
@@ -205,7 +266,6 @@ onCreate { ctx ->
         val v = body.linearVelocity
         body.linearVelocity = Vector3f(v.x * 0.85f, v.y, v.z * 0.85f)
         wobbleTime = 1.6f
-        if (!isAi(ctx)) ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.shake(0.25f)
     }
     ctx.events.on("gt.pace") { m ->
         val map = m as? Map<*, *> ?: return@on
@@ -235,7 +295,7 @@ onCreate { ctx ->
         body.teleport(Vector3f(p[0], p[1] + 0.1f, p[2]), Vector3f(p[3], p[4], p[5]))
         val k = if (thief) 1f else 0.5f
         body.linearVelocity = Vector3f(p[6] * k, p[7], p[8] * k)
-        airTime = 0f
+        noJump(ctx)
         if (thief) {
             wobbleTime = 0f
             hitTimes.clear()
@@ -259,6 +319,14 @@ onCollisionEnter { ctx, hit ->
     }
 }
 
+// Read every frame: a quick tap can fall between two physics steps.
+onUpdate { ctx, _ ->
+    if ((isAi(ctx) && ctx.properties["autosteer"] != "true") || !mine(ctx)) return@onUpdate
+    val pilot = if (duo(ctx)) ctx.input.player(0) else ctx.input
+    if (pilot.wasActionPressed("cb.jump")) { crouching = true; released = false; charge = 0f }
+    if (crouching && !pilot.isActionDown("cb.jump")) { crouching = false; released = true }
+}
+
 onFixedUpdate { ctx, dt ->
     if (!mine(ctx)) {                         // another player's GT: its pilot's game rides it
         if (racing && !finished && attacks(ctx)) attack(ctx, dt)        // but this player is its gunner
@@ -273,6 +341,7 @@ onFixedUpdate { ctx, dt ->
     if (!racing && !finished) {             // countdown: held on the start line
         car.brake = 1f
         car.steering = 0f
+        released = false
         body.linearVelocity = Vector3f(0f, min(v.y, 0f), 0f)
         return@onFixedUpdate
     }
@@ -280,6 +349,7 @@ onFixedUpdate { ctx, dt ->
     // Knocked off: spin out, then back on the track at the last gate.
     if (spinTime > 0f) {
         spinTime -= dt
+        released = false
         car.brake = 1f
         car.steering = 0f
         if (thrown) {
@@ -306,12 +376,12 @@ onFixedUpdate { ctx, dt ->
         return@onFixedUpdate
     }
 
-    var steer: Float
-    var tuck: Boolean
-    var brake: Boolean
-    var jump: Boolean
-    var reset: Boolean
-    if (isAi(ctx)) {
+    var steer = 0f
+    var tuck = false
+    var brake = false
+    var reset = false
+    val auto = !isAi(ctx) && ctx.properties["autosteer"] == "true"
+    if (isAi(ctx) || auto) {
         val pos = ctx.entity.transform.position
         while (nextGate < gates.size - 1 && gates[nextGate].transform.position.z > pos.z + 2f) nextGate++
         var target = if (nextGate < gates.size) gates[nextGate].transform.position else Vector3f(pos.x, pos.y, pos.z - 50f)
@@ -370,34 +440,38 @@ onFixedUpdate { ctx, dt ->
         steer = clamp(ang * 2.5f + dodge * 0.12f, -1f, 1f)
         tuck = aiTuck && abs(ang) < 0.2f
         brake = speed > 26f || (abs(ang) > 0.5f && speed > 14f)
-        jump = false
-        reset = false
-    } else {
+    }
+    if (!isAi(ctx)) {
         val pilot = if (duo(ctx)) ctx.input.player(0) else ctx.input
-        steer = pilot.action("cb.steer")
+        if (!auto) steer = pilot.action("cb.steer")
         tuck = pilot.isActionDown("cb.tuck")
         brake = pilot.isActionDown("cb.brake")
-        jump = pilot.wasActionPressed("cb.jump")
         reset = pilot.wasActionPressed("cb.reset")
     }
     if (!finished && attacks(ctx)) attack(ctx, dt)
-    if (finished) { steer = 0f; tuck = false; brake = true; jump = false }
+    if (finished) { steer = 0f; tuck = false; brake = true; crouching = false; released = false }
 
+    // The ground below: ice, its slope, or the valley beside the run.
+    val pos = ctx.entity.transform.position
+    var fell = false
+    groundProbeIn -= dt
+    if (groundProbeIn <= 0f) {
+        groundProbeIn = 0.1f
+        val hit = ctx.physics.raycastHit(Vector3f(pos.x, pos.y + 0.2f, pos.z), Vector3f(pos.x, pos.y - 2f, pos.z))
+        onIce = hit?.entity?.name == "Ice"
+        if (hit != null) normal = Vector3f(hit.normal)
+        val end = gates.lastOrNull()?.transform?.position?.z ?: -Float.MAX_VALUE
+        val far = hit ?: ctx.physics.raycastHit(Vector3f(pos.x, pos.y - 1f, pos.z), Vector3f(pos.x, pos.y - 60f, pos.z))
+        overNothing = if (offRun(far?.entity) && pos.z > end) overNothing + 0.1f else 0f
+        fell = overNothing > prop(ctx, "fallAir", 1.2f) || (hit != null && overNothing > 0f) || airTime > 6f
+    }
     // Fell off the run (a gap, over a wall): back at the last gate, as a knock-off.
-    if (airTime > prop(ctx, "fallAir", 2.5f) && !finished) {
-        airTime = 0f
+    if (fell && !finished) {
         ctx.log.info("GT ${ctx.entity.name} fell off the run")
         resetToCheckpoint(ctx, body)
         ctx.events.emit("gt.knocked_off", ctx.entity.name)
         ctx.events.emit("gt.reset", ctx.entity.name)
         return@onFixedUpdate
-    }
-    iceProbeIn -= dt
-    if (iceProbeIn <= 0f) {
-        iceProbeIn = 0.1f
-        val pos = ctx.entity.transform.position
-        val hit = ctx.physics.raycastHit(Vector3f(pos.x, pos.y + 0.2f, pos.z), Vector3f(pos.x, pos.y - 2f, pos.z))
-        onIce = hit?.entity?.name == "Ice"
     }
 
     if (reset) {
@@ -420,7 +494,6 @@ onFixedUpdate { ctx, dt ->
         debugIn -= dt
         if (debugIn <= 0f) {
             debugIn = 0.25f
-            val pos = ctx.entity.transform.position
             val f = car.forward
             val w = body.angularVelocity
             ctx.log.info("GT ${ctx.entity.name} pos=(%.1f, %.1f) fwd=(%.2f, %.2f) vel=(%.1f, %.1f) yawRate=%.2f steer=%.2f carSteer=%.2f speed=%.1f wheels=${car.groundedWheels} gate=$nextGate".format(
@@ -432,16 +505,31 @@ onFixedUpdate { ctx, dt ->
     val k = when {
         brake -> prop(ctx, "brakeDrag", 0.012f)
         tuck -> prop(ctx, "tuckDrag", 0.0026f)
-        else -> prop(ctx, "drag", 0.0042f)
+        else -> prop(ctx, "drag", 0.0052f)
     }
     val slow = clamp(1f - k * speed * dt, 0f, 1f)
     val grounded = car.groundedWheels >= 2
-    // A clean landing after a long air time is a big jump (a small time bonus).
     if (car.groundedWheels == 0) airTime += dt
-    else if (grounded) {
-        if (airTime >= prop(ctx, "bigJumpAir", 0.8f) && !finished) ctx.events.emit("gt.big_jump", ctx.entity.name)
+    else if (grounded && airTime > 0f) {
+        if (airTime >= 0.3f) {
+            val impact = max(-(lastV.x * normal.x + lastV.y * normal.y + lastV.z * normal.z), 0f)
+            ctx.events.emit("gt.landed", mapOf("racer" to ctx.entity.name, "impact" to impact, "air" to airTime))
+        }
+        // A long flight off a lip that lands along the way the GT points is a big jump (a small time bonus).
+        val f = car.forward
+        val flat = sqrt(v.x * v.x + v.z * v.z) * sqrt(f.x * f.x + f.z * f.z)
+        val straight = flat > 0.1f && (v.x * f.x + v.z * f.z) / flat > 0.85f
+        if (airTime >= prop(ctx, "bigJumpAir", 0.8f) && !flatHop && straight && wobbleTime <= 0f && !finished)
+            ctx.events.emit("gt.big_jump", ctx.entity.name)
         airTime = 0f
+        flatHop = false
     }
+    lastV = Vector3f(v)
+    if (crouching) charge += dt
+    val power = clamp((charge - 0.12f) / max(prop(ctx, "jumpCharge", 0.6f) - 0.12f, 0.01f), 0f, 1f)
+    val jump = released && (grounded || airTime < 0.12f)       // a moment late at the lip still counts
+    released = false
+    setCrouch(ctx, if (crouching) 0.5f + 0.5f * power else if (brake) -0.5f else if (tuck) 0.5f else 0f)
     // Runners: on the snow they turn sideways slide into speed along the heading (a sled carves); in the air
     // and on the snow the yaw rate is capped so a lip or a bump does not spin the GT round.
     val w = body.angularVelocity
@@ -450,7 +538,8 @@ onFixedUpdate { ctx, dt ->
     else {
         // Arcade turn assist: the yaw rate follows the steering (steer +1 turns toward +X when facing -Z,
         // a negative yaw rate), weaker at walking pace.
-        val turn = prop(ctx, "turnRate", 1.3f) * if (onIce) prop(ctx, "iceTurn", 0.6f) else 1f
+        val turn = prop(ctx, "turnRate", 1.3f) * (if (onIce) prop(ctx, "iceTurn", 0.6f) else 1f) *
+            if (brake) prop(ctx, "brakeTurn", 1.35f) else if (tuck) prop(ctx, "tuckTurn", 0.7f) else 1f
         val want = -car.steering * turn * clamp(speed / 6f, 0f, 1f)
         val yaw = w.y + (want - w.y) * clamp(6f * dt, 0f, 1f)
         body.angularVelocity = Vector3f(w.x, clamp(yaw, -maxYaw, maxYaw), w.z)
@@ -490,9 +579,11 @@ onFixedUpdate { ctx, dt ->
         vx += (wx - vx) * b
         vz += (wz - vz) * b
     }
-    if (jump && grounded) {
-        body.linearVelocity = Vector3f(vx, max(v.y, 0f) + prop(ctx, "hopSpeed", 4.5f), vz)
-        ctx.events.emit("gt.hop", mapOf("attacker" to ctx.entity.name))
+    if (jump) {
+        val hop = prop(ctx, "hopSpeed", 3.5f)
+        flatHop = !lipAhead(ctx, v)
+        body.linearVelocity = Vector3f(vx, v.y + hop + (prop(ctx, "jumpSpeed", 7f) - hop) * power, vz)
+        ctx.events.emit("gt.hop", mapOf("attacker" to ctx.entity.name, "power" to power))
     } else {
         body.linearVelocity = Vector3f(vx, v.y * slow, vz)
     }

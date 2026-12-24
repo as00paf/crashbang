@@ -71,7 +71,8 @@ players can rebind.
 - **Obstacles**: pine trees, rocks, snowmen, fences, log piles, a frozen pond (ice: low grip). Hitting one at speed
   knocks you off.
 - **Jumps**: kickers and natural lips; airtime is fast and gives a small time bonus on a clean landing
-  (*assumption*: −0.5 s per clean big jump, so jumps are worth taking).
+  (*assumption*: −0.5 s per clean big jump, so jumps are worth taking). CB-9: hold `cb.jump`, let go to jump, further the
+  longer you held (0.6 s = full); the bonus only counts off a kicker or a lip, never for hopping on an even slope.
 - **Leaderboard**: per mountain and mode, top 10 times with 3-letter initials (arcade style), plus medals.
 
 ### 2.4 Progression

@@ -1,5 +1,5 @@
 // Test (Test_Brawl): the player rides beside Racer_1; the input timeline kicks twice (the second kick lands while
-// Racer_1 still wobbles: knocked off), then tackles once Racer_1 is back beside (a steal: the player takes its
+// Racer_1 still wobbles: knocked off), then tackles once this test put Racer_1 back beside (a steal: the player takes its
 // GT and speed, Racer_1 falls and gets on the player's) and once with nobody in reach (a miss: the player falls). Logs "TEST Brawl: PASS" or FAIL lines.
 // Events in: brawl.result, gt.knocked_off, gt.stolen.
 // @param seconds: Float = 14.8
@@ -10,6 +10,7 @@ val fails = ArrayList<String>()
 val before = HashMap<String, ScriptEntity>()     // "<racer>/<part>" as the ride started
 var stolenAt = -1f
 var stolenZ = 0f
+var beside = false
 var sat = false
 var back = false
 fun child(ctx: ScriptContext, racer: String, name: String) = ctx.scene.findAll(name).filter { it.parent?.name == racer }
@@ -35,6 +36,13 @@ onCreate { ctx ->
 
 onUpdate { ctx, dt ->
     t += dt
+    if (!beside && t > 10.6f) {              // just before the tackle of the input (frame 650)
+        beside = true
+        val p = ctx.scene.find("Player")!!
+        val r = ctx.scene.find("Racer_1")!!.getComponent(ScriptRigidBody::class)!!
+        r.teleport(Vector3f(p.transform.position).add(2.4f, 0.1f, 0f), Vector3f(0f, 180f, 0f))
+        r.linearVelocity = Vector3f(p.getComponent(ScriptRigidBody::class)!!.linearVelocity)
+    }
     if (!sat && stolenAt >= 0f && t > stolenAt + 0.8f) {
         sat = true
         for ((r, other) in listOf("Player" to "Racer_1", "Racer_1" to "Player")) {
@@ -48,7 +56,7 @@ onUpdate { ctx, dt ->
     }
     if (!back && stolenAt >= 0f && t > stolenAt + 2.5f) {
         back = true
-        if (before["Racer_1/Rider"]!!.transform.position.distance(Vector3f(0f, 0.55f, -0.2f)) > 0.02f) fails.add("the thrown rider should sit again")
+        if (before["Racer_1/Rider"]!!.transform.position.distance(Vector3f(0f, 0.55f, -0.2f)) > 0.15f) fails.add("the thrown rider should sit again")      // or crouch in a tuck
         if (z(ctx, "Racer_1") > stolenZ + 5f) fails.add("the thrown rider should get on the GT left there, not go back up")
         val r = ctx.scene.find("Racer_1")!!            // out of reach, for the tackle that misses
         r.getComponent(ScriptRigidBody::class)!!.teleport(Vector3f(r.transform.position.x, 0.8f, 0f), null)

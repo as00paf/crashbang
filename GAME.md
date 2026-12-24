@@ -555,6 +555,79 @@ Main: Play, Garage, Leaderboards, Options, Quit
   (`TEST NetSteal`: every game agrees who sits where) and `duos` (`TEST NetDuoSteal`: the gunner steals from their own game). Exports must exclude `Scenes/Test_Steal.scene` too.
 - Manual steps: `docs/testing/CB-8.md`.
 
+## CB-9: every mode against the design, and the riding feel (2026-12-23)
+
+### Gaps against docs/design.md section 2 (gameplay only)
+
+How it was checked: every script read against the design, every mode played by the scenarios, `Tools/net_test.py` and
+`Tools/ride_test.py`. "Fixed" = in CB-9. Looks and sounds are left out (CB-14 to CB-17).
+
+| # | Design | The game today | Proposal |
+|---|---|---|---|
+| 1 | 2.2 hold the jump before a lip | a press gave one fixed hop | **Fixed** |
+| 2 | 2.3 bonus for a clean *big jump* | any hop with 0.8 s of air earned it: hopping all the way down gave 19 to 28 bonuses, -10 to -14 s, better than gold on Yellowpine | **Fixed**: only off a kicker or a lip, landed straight |
+| 3 | 2.2 tuck turns wider, brake turns tighter | they only changed the drag | **Fixed** |
+| 4 | 2.6 the view widens with speed, shakes on hits and landings | fixed view, shakes only on a kick or a fall | **Fixed** with the camera's distance (no field of view for scripts, see below) |
+| 5 | 2.3 off the run: back at the last gate | over a wall the GT flew on beside the mountain until 2.5 s in the air, or rode on down there | **Fixed**: 1.2 s off the run, or touching ground beside it |
+| 6 | 2.3 Off your GT: on foot to any free GT, `cb.reset` for +3 s, an empty GT slides on | back on alone after 2 s; reset does nothing while you are off | CB-10, as filed; add "reset works while off" |
+| 7 | 2.3 steal by jumping onto a GT | partly there: *taking off* within 3.5 m of a wobbling or fallen racer steals at once, without landing on anything; you can take a GT by accident with a jump meant for a lip | CB-11, reworded: replace that rule by the landing |
+| 8 | 2.1 Last One Standing: endless, out after 5 s, last racer stays ahead | 1.9 km, 3 lives, the bottom counts as made it down | CB-12, as filed |
+| 9 | 2.1 Mountain Cup against 5 AI, top 3 unlocks | 3 AI: the top 3 *of 4* unlocks, too easy | add to CB-13: `Racer_4` and `Racer_5` on every mountain (Last One Standing has them), before anything is tuned |
+| 10 | 2.3 jumps are worth taking | AI racers never jump, and tackle only to steal | add to CB-13: AI racers hold the jump on kickers and lips now and then |
+| 11 | 2.2 `cb.look_back` (Q, right stick click) | missing | new task: needs an engine way to turn the chase camera round (reported) |
+| 12 | 2.2 players can rebind | the Controls page only shows the bindings | new task: rebind from Options > Controls; the engine has `ctx.controls` now |
+| 13 | 2.4 bowl, gully, *switchbacks* | every run is straight down -Z; only the gates, islands and obstacles make you turn | new task after CB-13: bends. Gates, positions, the avalanche and the AI all count along z, so they must follow the course line instead. Question 7 |
+| 14 | 2.3 obstacles: snowmen, fences | no snowmen (crates and barrels stand in); fences and rock walls never knock you off | snowmen with the models (CB-15). Keep the walls safe: they are the edge of a run, not on it (design to be changed) |
+| 15 | 2.3 leaderboard per mountain *and mode* | one board per mountain for Cup, Time Trial, Doubles and online | question 8 |
+| 16 | 2.6 riders you can read | online, the others do not see a rider crouch before a jump | with the rider animations (CB-16) |
+
+No gap found in: the tutorial, Time Trial and its ghost, Doubles, online Time Trial, snowballs, kicks, tackles, powder,
+missed gates, ice, unlocks, stars.
+
+**The filed tasks**: CB-10 and CB-12 are right. CB-11: its Do should say that the rule in gap 7 goes. CB-13: add gaps 9
+and 10; its tuning starts from the figures below. Not covered by a task: gaps 11, 12, 13.
+
+### Riding, as built
+
+- **Jump** (`GtController.kts`): hold `cb.jump` (the rider crouches), let go to jump. A tap gives 3.5 m/s up (about 0.65 s in
+  the air, over nothing), 0.6 s or more give 7 m/s (about 1.4 s, 2.5 m up: over rocks and logs), further off a lip. It counts up
+  to 0.12 s after the edge. Jumps add to the GT's own speed; the old hop cancelled the fall of the slope (2 s of air per tap).
+- **Tuck**: turns x0.7. **Brake**: turns x1.35. Coasting has more drag than before (0.0042 -> 0.0052).
+- **Camera** (`ChaseCamera.kts`, on every race scene's Camera): 6.5 m behind up to 8 m/s, 11 m at 27 m/s; it goes by the GT
+  the camera follows, so a gunner and a player who watches get it too. Shakes grow with the landing.
+- The rider sits low and forward in a tuck, back when braking (`Brawl.kts`, `gt.crouch`), on the player's own screen.
+- `python3 Tools/ride_test.py` rides the five mountains with the GT steering itself and one style held (nothing is saved;
+  `--clear` takes the obstacles and rivals away). Seconds from GO to the finish, `--clear`, penalties not counted:
+
+| | Coast | Tuck | Brake | Tuck + hop every second |
+|---|---|---|---|---|
+| Bluebird | 29.7 | 25.1 | 46.3 | 32.5 |
+| Greyrock | 26.8 | 22.6 | 39.4 | 29.4 |
+| Yellowpine | 29.7 | 26.9 | 44.3 | 32.8 |
+| Frostbite | 28.3 | 24.0 | 38.8 | 29.2 |
+| CrashBang | 26.9 | 23.4 | 43.9 | 29.0 |
+
+- With obstacles and rivals every one of them still finishes, also while braking all the way and with a held jump every 1.5 s
+  (30 to 77 s). Tuck all the way then costs 2 to 4 falls: it is not a free win.
+- **Not checked**: how it feels to a person. Steps: `docs/testing/CB-9.md`. The medal times are still first guesses (CB-13).
+
+### Tests
+
+- `jump` (new scene `Test_Jump`): tap, hold and lip, and who gets the bonus. `FeelTest` in the test copies of the modes: a full
+  held jump and the view opening, in the Cup (`bluebird-finish`), Doubles (`doubles`: pad 2 and the keyboard do not jump), Last
+  One Standing (`standing-run`), and online on every game (`net_test.py`: the others see the host's GT up in the air).
+- `brawl` puts the rival beside the player itself now: its input counted on the old speeds.
+- Exports must exclude `Scenes/Test_Jump.scene` too.
+- Scenes saved with today's engine no longer hold a copy of each linked material, so they shrank by 100 000 lines; compared
+  field by field with the old ones, nothing else changed. `Tools/replay_scene.py` reads both.
+
+### Engine gaps (reported to the lead)
+
+- No field of view, and no way to turn the view round, for scripts (`ScriptFollowCamera`); the speed FOV of GPL-123 is not in
+  today's install (head `3d4b4ac73`).
+- A run unpacks native libraries into `.lwjgl/` in the project folder; the template's `.gitignore` does not know it.
+- Two `skate` runs at once on one project: "JobSystem error ... index.json ... being used by another process", an ERROR in the log.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).
@@ -564,3 +637,6 @@ Main: Play, Garage, Leaderboards, Options, Quit
 4. ~~Online attacks~~: judged on the **attacker's screen** (human, 2026-12-22), as built.
 5. ~~Online unlocks~~: an online race **unlocks no mountain** (human, 2026-12-22), as built.
 6. ~~Host's mountains~~: the host picks **only mountains they unlocked** (human, 2026-12-22), as built.
+7. **Bends** (gap 13): build courses that turn, as a task after CB-13 (recommended: carving is the first pillar of the
+   design), or keep straight runs?
+8. **Leaderboards** (gap 15): keep one board per mountain for all modes (recommended: more names on each), or one per mode?

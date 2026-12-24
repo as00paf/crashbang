@@ -26,7 +26,9 @@
 import kotlin.math.abs
 
 // What a GT's own game already did to it: the others are told.
-val states = listOf("gt.knocked_off", "gt.reset", "gt.reset_manual", "gt.big_jump", "avalanche.caught", "standing.safe", "snowball.thrown")
+val states = listOf("gt.knocked_off", "gt.reset", "gt.reset_manual", "gt.big_jump", "avalanche.caught", "standing.safe", "snowball.thrown", "gt.landed")
+// Who a state is about: a name, or a map with one.
+fun actor(data: Any?) = (data as? Map<*, *>)?.let { it["thrower"] ?: it["racer"] } ?: data
 // Attacks: they happen when the host says so. event -> the key naming who does it, the reach in m, seconds between two.
 // The reach allows for the delay: at 30 m/s and 0.3 s each way, two GTs side by side on one screen are 18 m apart here.
 class Rule(val actor: String, val reach: Float, val every: Float)
@@ -100,7 +102,7 @@ fun emit(ctx: ScriptContext, event: String, data: Any?) {
 fun allowed(ctx: ScriptContext, from: Int, event: String, data: Any?): Boolean {
     val crew = crewOf(from)
     if (crew < 0) return false
-    if (event in states) return gtName(crew) == ((data as? Map<*, *>)?.get("thrower") ?: data)
+    if (event in states) return gtName(crew) == actor(data)
     val rule = attacks[event] ?: return false
     val map = data as? Map<*, *> ?: return false
     if (map[rule.actor] != gtName(crew)) return false
@@ -326,7 +328,7 @@ onCreate { ctx ->
 
     for (event in states) ctx.events.on(event) { data ->
         if (relaying || !online) return@on
-        val who = (data as? Map<*, *>)?.get("thrower") ?: data
+        val who = actor(data)
         if (who == gtName(mine) && (rides(ctx, mine) || event == "snowball.thrown")) act(ctx, event, data)
     }
     ctx.events.on("gt.steal") { m -> (m as? Map<*, *>)?.let { stolen(ctx, it) } }

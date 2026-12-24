@@ -45,7 +45,7 @@ def replay(old, scene, only=None):
         if fields:
             op("component.set", component=kind, fields=fields, **at)
         # component.set cannot decode RenderComponent.material (engine gap, CB-7): the material operations can.
-        if material:
+        if material or link:                                         # newer scenes keep only the link
             op("material.assign", kind="override", **at)
         if link and not link.startswith("engine:"):
             op("material.assign", kind="load", path=link, **at)      # its values, then the link to the file

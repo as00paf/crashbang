@@ -2,11 +2,13 @@
 // - FeelJump: the GT this player rides makes a full held jump (`air` s or more in the air). With `hops` above 0 it jumps
 //   exactly that often (doubles: the gunner's button and the keyboard do nothing).
 //   Online the host's player jumps: the host tells when, and every other game must have seen that GT that high then.
-// - FeelView: the camera stands further back at speed than at the start, by `opens` m or more.
+// - FeelView (CB-20): at some moment the GT the camera follows is so fast that the view is `opens` degrees wider, and the camera
+//   is no further behind than its distance and maxTrail (and 1.5 m of height). A script cannot read the widened field of view:
+//   it is worked out from the body's speed, as the engine does. Online that covers a gunner, whose GT another game moves.
 // Logs "TEST FeelJump: PASS", "TEST FeelView: PASS" or a FAIL line at `seconds`.
 // @param seconds: Float = 30.0
 // @param air: Float = 1.0
-// @param opens: Float = 1.5
+// @param opens: Float = 8.0
 // @param hops: Int = 0
 
 var racing = false
@@ -17,7 +19,6 @@ var power = 0f
 var tookOff = 0.0
 var jumpTold = false
 var viewTold = false
-var start = -1f
 var widest = 0f
 var seen = HashSet<Double>()                              // jumps the host told of
 val heights = ArrayList<Pair<Double, Float>>()            // match time -> how high the host's GT was here
@@ -54,11 +55,13 @@ onUpdate { ctx, dt ->
     t += dt
     val cam = ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)
     if (cam != null) {
-        if (start < 0f) start = cam.distance
-        widest = maxOf(widest, cam.distance)
-        if (!viewTold && widest >= start + prop(ctx, "opens", 1.5f)) {
+        val speed = cam.target?.getComponent(ScriptRigidBody::class)?.linearVelocity?.length() ?: 0f
+        val wider = cam.speedFov * (speed / cam.speedFovAt).coerceAtMost(1f)
+        val away = cam.target?.transform?.position?.distance(ctx.scene.find("Camera")!!.transform.position) ?: 99f
+        widest = maxOf(widest, wider)
+        if (!viewTold && wider >= prop(ctx, "opens", 8f) && cam.maxTrail > 0f && away < cam.distance + cam.maxTrail + 1.5f) {
             viewTold = true
-            ctx.log.info("TEST FeelView: PASS from %.1f m to %.1f m behind ${cam.target?.name}".format(start, widest))
+            ctx.log.info("TEST FeelView: PASS %.1f degrees wider at %.1f m/s, %.1f m from ${cam.target?.name}".format(wider, speed, away))
         }
     }
     val last = t > prop(ctx, "seconds", 30f)
@@ -77,5 +80,5 @@ onUpdate { ctx, dt ->
     }
     if (!last) return@onUpdate
     if (!jumpTold) { jumpTold = true; ctx.log.error("TEST FeelJump: FAIL best held jump %.2f s, $hops jumps, told ${seen.size}".format(best)) }
-    if (!viewTold) { viewTold = true; ctx.log.error("TEST FeelView: FAIL from %.1f m to %.1f m only".format(start, widest)) }
+    if (!viewTold) { viewTold = true; ctx.log.error("TEST FeelView: FAIL at most %.1f degrees wider with the camera near enough".format(widest)) }
 }

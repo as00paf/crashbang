@@ -1,13 +1,12 @@
 {
     "schema": 4,
     "name": "Test_RebindJump",
-    "guid": "8ef8585974224dfa982c92ebe1d88bc2",
+    "guid": "dfbf687741c8445292bd3a2cb7c25d62",
     "isDead": false,
     "isEnabled": true,
     "isVisible": true,
     "isLocked": false,
     "tag": "",
-    "layer": 0,
     "components": [
         {
             "type": "com.pafoid.skate.engine.ecs.components.EnvironmentComponent",
@@ -104,13 +103,12 @@
     "children": [
         {
             "name": "Sun",
-            "guid": "af6c5ac6a13b4e778341a1af4fbb21a5",
+            "guid": "c0b7e547672f452685053d61bda7bedd",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -165,13 +163,12 @@
         },
         {
             "name": "Camera",
-            "guid": "fb054b4ce22d46f395f3adafd6dd695e",
+            "guid": "b2ea2d8ebc5e4411ab7a907687d90fe5",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -212,13 +209,12 @@
         },
         {
             "name": "Slope_0",
-            "guid": "709b2c76e7314093be0264bf09213ce5",
+            "guid": "ae7e8748cdcb4b9da018a3946fb86b36",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -244,13 +240,12 @@
             "children": [
                 {
                     "name": "Floor",
-                    "guid": "74b190f8da0d4f94ab5f6a57636749da",
+                    "guid": "feedbf661984408aa39e40698cbce997",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -331,13 +326,12 @@
         },
         {
             "name": "Slope_1",
-            "guid": "ce600ebf1b3543ea9e8ca8cbc3333214",
+            "guid": "66c3f99d55e54de0810a1e5b5d5b2589",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -363,13 +357,12 @@
             "children": [
                 {
                     "name": "Floor",
-                    "guid": "45a0875f3921418b9a1ccbdd9f06dfcf",
+                    "guid": "10b70dac2da943bd801fbcd8e4d041d3",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -450,13 +443,12 @@
         },
         {
             "name": "Player",
-            "guid": "31891020d1a545aa898df8fa91696951",
+            "guid": "f9278b3064fc41b7bb7b697b3c48ae8d",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -771,7 +763,8 @@
                     "maxSteerAngle": 0.35,
                     "maxPitchRollAngle": 0.7,
                     "airDrag": 0.0,
-                    "downforce": 0.0
+                    "downforce": 0.0,
+                    "surfaceGrip": false
                 },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
@@ -786,13 +779,12 @@
             "children": [
                 {
                     "name": "Body",
-                    "guid": "2e314935ca614dd89acc47c6ad132508",
+                    "guid": "a4b057186772452a8863845cfaad1ef5",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -833,13 +825,12 @@
                 },
                 {
                     "name": "Nose",
-                    "guid": "7ab4f01d6ff048e58d1b62035919c2c0",
+                    "guid": "3f41ea7ed99a4875a77ee156ed8adb53",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -880,13 +871,12 @@
                 },
                 {
                     "name": "RunnerL",
-                    "guid": "fb02bd254c744e8d944fa094ff3f1753",
+                    "guid": "eb2d0291d19f48a9a34642c525daf823",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -927,13 +917,12 @@
                 },
                 {
                     "name": "RunnerR",
-                    "guid": "db8f2f06efb840be86ebda60e1e6fb60",
+                    "guid": "d3221c254ed34a84b8448cead302e30a",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -974,13 +963,12 @@
                 },
                 {
                     "name": "Rider",
-                    "guid": "4dbe0683dc954129870188a36232f04d",
+                    "guid": "1e5e0c6f5818443183488d44edc23d30",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1021,13 +1009,12 @@
                 },
                 {
                     "name": "Helmet",
-                    "guid": "b2b086babf954fe6861a4100018e5220",
+                    "guid": "c24d8b2219b54240abb3d9d9f1e0c799",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1070,13 +1057,12 @@
         },
         {
             "name": "RebindTest",
-            "guid": "1a7c6608d750415486430924489ba7d0",
+            "guid": "a072299102ad428fae470b82e8f11ac6",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",

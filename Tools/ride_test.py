@@ -1,7 +1,7 @@
 """Rides mountains with the player's GT steering itself down the gate line (GtController's autosteer) and one way of
 riding held all the way, and prints what came out (CB-9). Nothing is saved: the project files stay as they are.
 
-Usage: python3 Tools/ride_test.py [--scenes A,B] [--styles tuck,coast,...] [--frames n] [--set name=value ...] [-v]
+Usage: python3 Tools/ride_test.py [--scenes A,B] [--styles tuck,coast,...] [--frames n] [--set name=value ...] [--jobs n] [-v]
   styles: coast, tuck, brake, hop (tuck and a hop every second), hold (tuck, and a full held jump every 1.5 s)
   --set sets a GtController property of the player's GT for the run
 Exits 1 when a ride does not finish or a run logs an ERROR.
@@ -61,7 +61,7 @@ def play(o, path, styles):
             continue
         logs += [(e["level"], e["message"]) for e in (d if isinstance(d, list) else d.get("entries", d.get("logs", []))) if isinstance(e, dict) and "message" in e]
     rides = [m[m.index("RIDE ") + 5:] for _, m in logs if "RIDE " in m]
-    errors = [m for level, m in logs if level == "ERROR" and "import\\index.json" not in m]   # two runs writing the engine's cache
+    errors = [m for level, m in logs if level == "ERROR"]
     out = [f"{level[0]} {m[-300:]}" for level, m in logs] if o.v else []
     out += [f"{style:6} {line}" for style, line in zip(styles, rides)] + ["ERROR " + m[:400] for m in errors]
     ok = p.returncode == 0 and len(rides) == len(styles) and all("finished=true" in r for r in rides) and not errors
@@ -79,8 +79,9 @@ def main():
     a.add_argument("--set", action="append", default=[])
     a.add_argument("--clear", action="store_true", help="no obstacles and rivals out of the way: what a style itself does")
     a.add_argument("-v", action="store_true")
+    a.add_argument("--jobs", type=int, default=3, help="scenes at once; 1 on a computer short of memory")
     o = a.parse_args()
-    with ThreadPoolExecutor(3) as pool:                    # dry runs: several at once write nothing
+    with ThreadPoolExecutor(o.jobs) as pool:                    # dry runs: several at once write nothing
         ok = all(list(pool.map(lambda go: go(), [ride(o, scene) for scene in o.scenes.split(",")])))
     print("PASS" if ok else "FAIL")
     return 0 if ok else 1

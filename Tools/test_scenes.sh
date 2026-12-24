@@ -79,14 +79,14 @@ race)
   props Test_NetRace Canvas/BoardPanel '{"mountain":"bluebird","source":"fake"}'
   props Test_NetRace Progress '{"mountain":"bluebird","next":"greyrock","slot":"net_test"}'
   lobby Bluebird Test_NetRace
-  script Test_NetRace NetRaceTest; script Test_NetRace FeelTest ;;
+  script Test_NetRace NetRaceTest; script Test_NetRace FeelTest; script Test_NetRace LookBackTest ;;
 standing)
   # The online copy: its avalanche comes late and fast, so that a round holds every check and ends within two minutes.
   copy LastStanding Test_NetStanding
   for i in $(seq 16); do props Test_NetStanding "Net_$i" '{"ai":"true","autosteer":"true"}'; done
   lobby LastStanding Test_NetStanding
   merge LastStanding Test_NetStanding Avalanche '{"delay":"40","startSpeed":"30","accel":"0.5"}'
-  script Test_NetStanding NetStandingTest; script Test_NetStanding FeelTest
+  script Test_NetStanding NetStandingTest; script Test_NetStanding FeelTest; script Test_NetStanding LookBackTest
   copy LastStanding Test_Standing
   # A slope where a player who does nothing rides on for half a minute, and no rival who throws them off before the test does.
   merge LastStanding Test_Standing Slope '{"seed":"6"}'

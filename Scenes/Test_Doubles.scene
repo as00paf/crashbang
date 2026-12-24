@@ -7,7 +7,6 @@
     "isVisible": true,
     "isLocked": false,
     "tag": "",
-    "layer": 0,
     "components": [
         {
             "type": "com.pafoid.skate.engine.ecs.components.EnvironmentComponent",
@@ -110,7 +109,6 @@
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -171,7 +169,6 @@
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -242,16 +239,19 @@
                     "underwaterMaxPitch": 70.0,
                     "duckUnderCeilings": true,
                     "duckHeadroom": 0.4,
-                    "duckSharpness": 12.0
+                    "duckSharpness": 12.0,
+                    "maxTrail": 0.0,
+                    "speedFov": 0.0,
+                    "speedFovAt": 55.0,
+                    "lookAhead": 0.0,
+                    "lookAheadMax": 10.0
                 },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
                     "enabled": true,
                     "name": "ScriptComponent",
                     "path": "5b8ac3a6c00047a6b079fbd11cabd71a",
-                    "properties": {
-                        "slowSpeed": "2"
-                    }
+                    "properties": {}
                 }
             ],
             "children": []
@@ -264,7 +264,6 @@
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -296,7 +295,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -383,7 +381,6 @@
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -698,7 +695,8 @@
                     "maxSteerAngle": 0.35,
                     "maxPitchRollAngle": 0.7,
                     "airDrag": 0.0,
-                    "downforce": 0.0
+                    "downforce": 0.0,
+                    "surfaceGrip": false
                 },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
@@ -719,7 +717,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -766,7 +763,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -813,7 +809,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -860,7 +855,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -907,7 +901,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -954,7 +947,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1001,7 +993,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1048,7 +1039,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1095,7 +1085,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1142,7 +1131,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1189,7 +1177,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1236,7 +1223,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1283,7 +1269,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1330,7 +1315,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1377,7 +1361,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1424,7 +1407,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1471,7 +1453,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1511,7 +1492,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1558,7 +1538,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1605,7 +1584,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1652,7 +1630,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1699,7 +1676,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1746,7 +1722,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1793,7 +1768,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1840,7 +1814,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1887,7 +1860,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1934,7 +1906,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -1981,7 +1952,6 @@
                     "isVisible": true,
                     "isLocked": false,
                     "tag": "",
-                    "layer": 0,
                     "components": [
                         {
                             "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -2030,7 +2000,6 @@
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -2072,7 +2041,6 @@
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -2112,7 +2080,6 @@
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -2140,8 +2107,50 @@
                     "name": "ScriptComponent",
                     "path": "0ba76398d76442dd8695af3ef8ef6a34",
                     "properties": {
-                        "opens": "0.3"
+                        "hops": "1",
+                        "opens": "3",
+                        "seconds": "6.8",
+                        "air": "0.9"
                     }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "LookBackTest",
+            "guid": "83699c80fc694cb182b8f7eeacd26b9e",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "ad89d518aa0345e2ac508c0eb3f9dce8",
+                    "properties": {}
                 }
             ],
             "children": []

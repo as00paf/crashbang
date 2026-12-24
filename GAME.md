@@ -568,14 +568,14 @@ How it was checked: every script read against the design, every mode played by t
 | 1 | 2.2 hold the jump before a lip | a press gave one fixed hop | **Fixed** |
 | 2 | 2.3 bonus for a clean *big jump* | any hop with 0.8 s of air earned it: hopping all the way down gave 19 to 28 bonuses, -10 to -14 s, better than gold on Yellowpine | **Fixed**: only off a kicker or a lip, landed straight |
 | 3 | 2.2 tuck turns wider, brake turns tighter | they only changed the drag | **Fixed** |
-| 4 | 2.6 the view widens with speed, shakes on hits and landings | fixed view, shakes only on a kick or a fall | **Fixed** with the camera's distance (no field of view for scripts, see below) |
+| 4 | 2.6 the view widens with speed, shakes on hits and landings | fixed view, shakes only on a kick or a fall | **Fixed**: first with the camera's distance, since CB-20 with the field of view |
 | 5 | 2.3 off the run: back at the last gate | over a wall the GT flew on beside the mountain until 2.5 s in the air, or rode on down there | **Fixed**: 1.2 s off the run, or touching ground beside it |
 | 6 | 2.3 Off your GT: on foot to any free GT, `cb.reset` for +3 s, an empty GT slides on | back on alone after 2 s; reset does nothing while you are off | **Fixed** in CB-10 |
 | 7 | 2.3 steal by jumping onto a GT | partly there: *taking off* within 3.5 m of a wobbling or fallen racer steals at once, without landing on anything; you can take a GT by accident with a jump meant for a lip | **Fixed** in CB-11 |
 | 8 | 2.1 Last One Standing: endless, out after 5 s, last racer stays ahead | 1.9 km, 3 lives, the bottom counts as made it down | done, CB-12 |
 | 9 | 2.1 Mountain Cup against 5 AI, top 3 unlocks | 3 AI: the top 3 *of 4* unlocks, too easy | add to CB-13: `Racer_4` and `Racer_5` on every mountain (Last One Standing has them), before anything is tuned |
 | 10 | 2.3 jumps are worth taking | AI racers never jump, and tackle only to steal | add to CB-13: AI racers hold the jump on kickers and lips now and then |
-| 11 | 2.2 `cb.look_back` (Q, right stick click) | missing | new task: needs an engine way to turn the chase camera round (reported) |
+| 11 | 2.2 `cb.look_back` (Q, right stick click) | ~~missing~~ | built in CB-20 |
 | 12 | 2.2 players can rebind | ~~the Controls page only shows the bindings~~ | built in CB-18 |
 | 13 | 2.4 bowl, gully, *switchbacks* | every run is straight down -Z; only the gates, islands and obstacles make you turn | new task after CB-13: bends. Gates, positions, the avalanche and the AI all count along z, so they must follow the course line instead. Question 7 |
 | 14 | 2.3 obstacles: snowmen, fences | no snowmen (crates and barrels stand in); fences and rock walls never knock you off | snowmen with the models (CB-15). Keep the walls safe: they are the edge of a run, not on it (design to be changed) |
@@ -586,7 +586,7 @@ No gap found in: the tutorial, Time Trial and its ghost, Doubles, online Time Tr
 missed gates, ice, unlocks, stars.
 
 **The filed tasks**: CB-10 and CB-12 are right. CB-11: its Do should say that the rule in gap 7 goes. CB-13: add gaps 9
-and 10; its tuning starts from the figures below. Not covered by a task: gaps 11, 12, 13.
+and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
 
 ### Riding, as built
 
@@ -594,8 +594,8 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   the air, over nothing), 0.6 s or more give 7 m/s (about 1.4 s, 2.5 m up: over rocks and logs), further off a lip. It counts up
   to 0.12 s after the edge. Jumps add to the GT's own speed; the old hop cancelled the fall of the slope (2 s of air per tap).
 - **Tuck**: turns x0.7. **Brake**: turns x1.35. Coasting has more drag than before (0.0042 -> 0.0052).
-- **Camera** (`ChaseCamera.kts`, on every race scene's Camera): 6.5 m behind up to 8 m/s, 11 m at 27 m/s; it goes by the GT
-  the camera follows, so a gunner and a player who watches get it too. Shakes grow with the landing.
+- **Camera** (`ChaseCamera.kts`, on every race scene's Camera): see CB-20. It goes by the GT the camera follows, so a gunner
+  and a player who watches get it too. Shakes grow with the landing.
 - The rider sits low and forward in a tuck, back when braking (`Brawl.kts`, `gt.crouch`), on the player's own screen.
 - `python3 Tools/ride_test.py` rides the five mountains with the GT steering itself and one style held (nothing is saved;
   `--clear` takes the obstacles and rivals away). Seconds from GO to the finish, `--clear`, penalties not counted:
@@ -624,8 +624,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
 
 ### Engine gaps (reported to the lead)
 
-- No field of view, and no way to turn the view round, for scripts (`ScriptFollowCamera`); the speed FOV of GPL-123 is not in
-  today's install (head `3d4b4ac73`).
+- ~~No field of view, and no way to turn the view round, for scripts~~: both in the engine now (SCR-79), used in CB-20.
 - A run unpacks native libraries into `.lwjgl/` in the project folder; the template's `.gitignore` does not know it.
 - Two `skate` runs at once on one project: "JobSystem error ... index.json ... being used by another process", an ERROR in the log.
 
@@ -732,7 +731,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   `ctx.controls.conflicts` also names engine actions the game never reads: not used.
 - **Tutorial**: the prompts name the player's own keys, for the device in use (before: always the default ones). They stand on two lines: the
   French one for the kick was cut at both ends.
-- **Tests**: `menu-controls` (headless, `TEST Controls`): the page, 14 presses by a test script, every message but `cancelled` (rebind_test) and `refused` (the engine says no: never seen), a taken
+- **Tests**: `menu-controls` (headless, `TEST Controls`): the page, 17 presses by a test script, every message but `cancelled` (rebind_test) and `refused` (the engine says no: never seen), a taken
   key and gamepad button (both actions keep theirs), W and T exchanged through a free key, reset; it fails on the CB-18 swap. `bash Tools/rebind_test.sh` (`TEST Rebind`, needs a desktop): the real game with **real keys**
   (`Tools/keys.ps1` posts them to the game's own window): Escape cancels and does not leave the page, W is refused, Jump becomes T, T jumps and
   Space does not; the game starts again, Jump is still T and the GT jumps. It is not in `Scenarios/`: an input timeline presses
@@ -781,6 +780,29 @@ seed with any value changed and saves nothing. Each was seen to fail: a 7.5 s li
 (574 pieces). Exports must also exclude `Scenes/Test_Slope.scene`, `Test_StandingDuo`, `Test_Standing` and `Test_NetStanding`.
 
 Manual steps: `docs/testing/CB-12.md`.
+
+## CB-20: look back, and a view that widens with speed (2026-12-24)
+
+- **Look back**: hold `cb.look_back` (Q, right stick click) and the camera stands before your GT, looking up the run, at once; let
+  go and it is back. On foot too. Online everyone turns their own view, pilot or gunner. It has a row in Options > Controls.
+- **Assumption**: two riders on one computer share one view, so either gamepad turns it for both (the keyboard does not ride there).
+- **Speed** (`ChaseCamera.kts`): the camera no longer falls back with speed. It stays 6.5 m behind, trails 1.5 m at most
+  (`maxTrail`), and the view widens by up to 18 degrees at 32 m/s (`speedFov`); it turns a little into a corner (`lookAhead` 0.4 s,
+  8 m at most). Judged in captures of Bluebird Bowl at rest, at 36 m/s and looking back: before, the camera was 14.7 m behind at top speed
+  and the GT was tiny; now it is about 8.5 m, the GT keeps its size and more of the slope shows.
+- **To know**: `speedFov` goes by the speed of the body the camera follows. A target without a body, moved by position, widens nothing.
+  An online rival's GT is moved by position too, but `NetRace.kts` gives its body the speed, so the gunner gets it.
+- **Tests**: `LookBackTest.kts` measures how far round the camera went 0.4 s after a press and after letting go: scenarios `look-back` (Cup),
+  `doubles` (each gamepad; the keyboard ignored), `on-foot-own`, `standing-online`, `standing-online-duo` (the pilots and the
+  gunners; who does not press keeps their view) and `net_test.py`. A timeline presses on the host only, so the clients press by event
+  (`camera.look_back`): the key itself is not tested on a client. `FeelTest` works out the widening from the speed, because a script
+  cannot read the widened view. `menu-controls` covers the new row, a refused key both ways.
+- `Tools/ride_test.py` no longer leaves out errors about the import index, and has `--jobs` (1 on a computer short of memory).
+- **The new engine** (2026-12-24): scenes no longer hold `"layer": 0`, which broke `Tools/replay_scene.py` (fixed). Nothing else: 41 scenarios
+  pass (3 of them in a window), `net_test.py` and all 25 rides of `ride_test.py` too.
+- **Unsteady**: `Tools/rebind_test.sh` passed in full once in four tries; the others lost some of the real key presses, each time different ones.
+  Cause not found.
+- **Not checked**: a real gamepad, and how it feels to a person. Steps: `docs/testing/CB-20.md`.
 
 ## Questions for the human
 

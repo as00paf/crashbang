@@ -1,0 +1,39 @@
+{
+  "name": "Look back: the camera turns round while cb.look_back is held, on the grid and at speed, and back when it is let go",
+  "scene": "Test_Race",
+  "frames": 1000,
+  "input": [
+    {
+      "frame": 0,
+      "action": "cb.tuck",
+      "press": true
+    },
+    {
+      "frame": 60,
+      "action": "cb.look_back",
+      "press": true
+    },
+    {
+      "frame": 110,
+      "action": "cb.look_back",
+      "press": false
+    },
+    {
+      "frame": 860,
+      "action": "cb.look_back",
+      "press": true
+    },
+    {
+      "frame": 920,
+      "action": "cb.look_back",
+      "press": false
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST LookBack: PASS held by the player",
+      "TEST LookBack: PASS let go by the player"
+    ]
+  }
+}

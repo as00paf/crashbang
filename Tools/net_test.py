@@ -13,18 +13,20 @@ import sys
 START = [{"frame": 150, "action": "ui.down", "tap": True}, {"frame": 165, "action": "ui.confirm", "tap": True}]
 # Three full held jumps by the host's rider, well after GO (FeelTest).
 JUMP = [e for f in (1100, 1300, 1500) for e in ({"frame": f, "action": "cb.jump", "press": True}, {"frame": f + 45, "action": "cb.jump", "press": False})]
-FEEL = ["TEST FeelJump: PASS", "TEST FeelView: PASS"]
+# The host's rider looks back (CB-20); the clients do so by themselves.
+LOOK = [{"frame": 1700, "action": "cb.look_back", "press": True}, {"frame": 1760, "action": "cb.look_back", "press": False}]
+FEEL = ["TEST LookBack: PASS held", "TEST LookBack: PASS let go", "TEST FeelJump: PASS", "TEST FeelView: PASS"]
 # name -> scene, clients, latency ms, loss, frames, host's input, lines every game must log
 TESTS = {
     "trial": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=6600,
-                  input=START + JUMP + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
+                  input=START + JUMP + LOOK + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
                   every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetLooks: PASS", "TEST NetMoves: PASS", "TEST NetSteal: PASS", "TEST NetLand: PASS", "TEST NetFoot: PASS", "TEST NetFinish: PASS",
                          "TEST NetReturn: PASS"] + FEEL),
     "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9600,
-                     input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START + JUMP,
+                     input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START + JUMP + LOOK,
                      every=["TEST NetLobby: PASS", "TEST NetSlope: PASS", "TEST NetLate: PASS", "TEST NetFinish: PASS"] + FEEL),
     "duos": dict(scene="Test_NetLobby", clients=3, latencyMs=60, loss=0.03, frames=9600,
-                 input=[{"frame": 135, "action": "ui.confirm", "tap": True}, {"frame": 143, "action": "ui.confirm", "tap": True}] + START + JUMP,
+                 input=[{"frame": 135, "action": "ui.confirm", "tap": True}, {"frame": 143, "action": "ui.confirm", "tap": True}] + START + JUMP + LOOK,
                  every=["TEST NetLobby: PASS", "TEST NetSlope: PASS", "TEST NetLate: PASS", "TEST NetFinish: PASS", "TEST NetDuo: PASS", "TEST NetDuoSteal: PASS"] + FEEL),
 }
 

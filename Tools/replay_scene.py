@@ -67,7 +67,7 @@ def replay(old, scene, only=None):
         kinds = [c["type"].split(".")[-1] for c in e["components"]]
         if len(set(kinds)) != len(kinds):
             raise SystemExit(f"{scene}/{path}: two components of one type")
-        if e["tag"] or e["layer"]:
+        if e.get("tag") or e.get("layer"):          # layer 0 is not written since CB-20
             raise SystemExit(f"{scene}/{path}: tag or layer set")
         for c in e["components"]:
             component(path, c, {"Transform"})

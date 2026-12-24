@@ -55,6 +55,16 @@
       "frame": 1545,
       "action": "cb.jump",
       "press": false
+    },
+    {
+      "frame": 1700,
+      "action": "cb.look_back",
+      "press": true
+    },
+    {
+      "frame": 1760,
+      "action": "cb.look_back",
+      "press": false
     }
   ],
   "expect": {
@@ -68,6 +78,15 @@
       "TEST NetDuoSteal",
       "TEST FeelJump",
       "TEST FeelView"
+    ],
+    "pass": [
+      "TEST LookBack: PASS client 1 untouched by the host",
+      "TEST LookBack: PASS client 2 untouched by the host",
+      "TEST LookBack: PASS client 3 untouched by the host",
+      "TEST LookBack: PASS held by the pilot",
+      "TEST LookBack: PASS let go by the pilot",
+      "TEST LookBack: PASS held by the gunner",
+      "TEST LookBack: PASS let go by the gunner"
     ]
   }
 }

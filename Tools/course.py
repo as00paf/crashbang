@@ -493,11 +493,18 @@ def test_doubles(b):
     b.op("component.add", entity="Camera", type="FollowCameraComponent")
     b.op("component.set", entity="Camera", component="FollowCameraComponent", fields={"targetName": "Player", "distance": 7.0, "usePlayerPresets": False})
     chase_camera(b)
-    b.op("script.editProperties", entity="Camera", properties={"slowSpeed": "2"})       # a slow slope
-    feel_test(b, SCENE, hops="1", opens="0.3", seconds="6.8", air="0.9")
+    test_script(b, "LookBackTest")
+    feel_test(b, SCENE, hops="1", opens="3", seconds="6.8", air="0.9")
     b.op("entity.create", name="DoublesTest")
     b.op("component.add", entity="DoublesTest", type="ScriptComponent")
     b.op("script.setPath", entity="DoublesTest", path="Assets/Scripts/Tests/DoublesTest.kts")
+
+
+def test_script(b, name):
+    """A script of Assets/Scripts/Tests on an entity of its own name."""
+    b.op("entity.create", name=name)
+    b.op("component.add", entity=name, type="ScriptComponent")
+    b.op("script.setPath", entity=name, path=f"Assets/Scripts/Tests/{name}.kts")
 
 
 def feel_test(b, scene, **props):
@@ -563,6 +570,8 @@ def test_on_foot(b, part="own"):
     b.op("component.add", entity="OnFootTest", type="ScriptComponent")
     b.op("script.setPath", entity="OnFootTest", path="Assets/Scripts/Tests/OnFootTest.kts")
     b.op("script.editProperties", entity="OnFootTest", properties={"part": part})
+    if part == "own":
+        test_script(b, "LookBackTest")
 
 
 def net_gt(b, name, x, z):
@@ -748,7 +757,7 @@ def player(b):
 
 
 def chase_camera(b):
-    """CB-9: the view opens up with speed and shakes on landings and hits (ChaseCamera.kts)."""
+    """CB-9, CB-20: the view widens with speed, shakes on landings and hits, turns round (ChaseCamera.kts)."""
     b.op("component.set", entity="Camera", component="FollowCameraComponent", fields={"shakeMaxOffset": 0.25, "shakeMaxRoll": 3.0})
     b.op("component.add", entity="Camera", type="ScriptComponent")
     b.op("script.setPath", entity="Camera", path="Assets/Scripts/ChaseCamera.kts")

@@ -41,9 +41,9 @@ onFixedUpdate { ctx, dt ->
     val v = e.getComponent(ScriptRigidBody::class)!!.linearVelocity
     top = maxOf(top, sqrt(v.x * v.x + v.y * v.y + v.z * v.z))
     if (e.getComponent(ScriptVehicle::class)!!.groundedWheels == 0) { air += dt; flight += dt; longest = maxOf(longest, flight) } else flight = 0f
-    ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.let {
-        maxDistance = maxOf(maxDistance, it.distance)
-        minDistance = minOf(minDistance, it.distance)
+    ctx.scene.find("Camera")?.transform?.position?.distance(e.transform.position)?.let {
+        maxDistance = maxOf(maxDistance, it)
+        minDistance = minOf(minDistance, it)
     }
     if (t > (ctx.properties["timeout"]?.toFloatOrNull() ?: 120f)) tell(ctx, false)
 }

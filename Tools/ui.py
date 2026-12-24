@@ -3,6 +3,7 @@
 Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
   sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel (CB-3 addition to an existing race HUD),
             board_fit (CB-23: the board's texts in their new places on a scene that exists),
+            controls_fit (CB-20: the Look back row on a title that exists),
             readable (CB-22: outline, places and one highlight on a scene that exists),
             title (CB-7: rebuilds the home menu: the Title canvas and its Options menu), garage (the Garage canvas),
             net_results (CB-6: the online standings panel of a race scene),
@@ -295,23 +296,48 @@ def online_pages(u, tint):
 # The rows of the Controls page and how many keys and gamepad buttons each has (Assets/Data/input.actions.json). Steering takes
 # one whole stick for both directions: one button beside the two rows.
 CONTROLS = (("steer_left", 2, 1), ("steer_right", 2, 0), ("tuck", 2, 1), ("brake", 2, 1), ("jump", 1, 1), ("throw", 2, 2),
-            ("kick", 1, 1), ("tackle", 1, 1), ("reset", 1, 1))
+            ("kick", 1, 1), ("tackle", 1, 1), ("look_back", 1, 1), ("reset", 1, 1))
+
+
+CONTROL_X = (520, 780, 1060, 1320)
+
+
+def control_rects(i, name, keys, pads):
+    """The places of row i: 0 its text, 1 to 4 its buttons."""
+    y = 100 + i * 63
+    rects = {0: corner(0, 0, 40, y + 1, 470, 54)}
+    for column in [*range(1, keys + 1), *range(3, 3 + pads)]:
+        tall = 119 if name == "steer_left" and column == 3 else 56
+        rects[column] = corner(0, 0, CONTROL_X[column - 1], y, 250, tall)
+    return rects
+
+
+def controls_fit(u):
+    """CB-20, on a scene made before it: the row of cb.look_back, and the others closer together."""
+    p = "Canvas/ControlsPanel"
+    for i, (name, keys, pads) in enumerate(CONTROLS):
+        rects = control_rects(i, name, keys, pads)
+        if name == "look_back":
+            u.text(f"Control_{name}", f"controls.{name}", rects.pop(0), size=32, parent=p)
+            for column, rect in rects.items():
+                u.button(f"Bind_{name}_{column}", "controls.waiting", rect, parent=p, size=26)
+            continue
+        for column, rect in rects.items():
+            u.op("entity.setUiRect", entity=f"{p}/Bind_{name}_{column}" if column else f"{p}/Control_{name}", **rect)
 
 
 def controls_page(u, tint):
     """CB-18: a button per binding, which Controls.kts names and changes: Bind_<row>_<column> (1, 2: keys; 3, 4: gamepad)."""
     p = u.panel("ControlsPanel", corner(0.5, 0.5, 0, 0, 1600, 1000), tint, visible=False)
-    x = (520, 780, 1060, 1320)
+    x = CONTROL_X
     u.text("ControlsTitle", "controls.title", corner(0, 0, 40, 24, 460, 70), size=52, color=YELLOW, parent=p)
     u.text("ControlsKeys", "controls.keys", corner(0, 0, x[0], 40, 510, 48), size=32, color=YELLOW, align=0.5, parent=p)
     u.text("ControlsPads", "controls.pads", corner(0, 0, x[2], 40, 510, 48), size=32, color=YELLOW, align=0.5, parent=p)
     for i, (name, keys, pads) in enumerate(CONTROLS):
-        y = 104 + i * 70
-        u.text(f"Control_{name}", f"controls.{name}", corner(0, 0, 40, y + 4, 470, 54), size=32, parent=p)
-        for column in [*range(1, keys + 1), *range(3, 3 + pads)]:
-            tall = 132 if name == "steer_left" and column == 3 else 62
-            u.button(f"Bind_{name}_{column}", "controls.waiting", corner(0, 0, x[column - 1], y, 250, tall), parent=p,
-                     focus=(i == 0 and column == 1), size=26)
+        rects = control_rects(i, name, keys, pads)
+        u.text(f"Control_{name}", f"controls.{name}", rects.pop(0), size=32, parent=p)
+        for column, rect in rects.items():
+            u.button(f"Bind_{name}_{column}", "controls.waiting", rect, parent=p, focus=(i == 0 and column == 1), size=26)
     u.text("ControlsPause", "controls.pause", corner(0.5, 0, 0, 746, 1500, 40), size=28, align=0.5, parent=p)
     u.text("ControlsMessage", "controls.done", corner(0.5, 0, 0, 800, 1540, 48), size=32, color=YELLOW, align=0.5,
            args=["-", "-", "-"], parent=p)
@@ -446,7 +472,7 @@ def garage(u):
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
-    default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "title": "Title",
+    default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "title": "Title", "controls_fit": "Title",
                "garage": "Garage"}.get(section)
     if section == "board_results":
         scene, mountain = sys.argv[3], sys.argv[4]
@@ -457,6 +483,6 @@ if __name__ == "__main__":
         sys.exit(0)
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "readable": readable, "board_fit": board_fit, "title": title, "net_results": net_results, "garage": garage}[section](u)
+    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "readable": readable, "board_fit": board_fit, "controls_fit": controls_fit, "title": title, "net_results": net_results, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

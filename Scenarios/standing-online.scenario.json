@@ -50,6 +50,16 @@
       "frame": 1545,
       "action": "cb.jump",
       "press": false
+    },
+    {
+      "frame": 1700,
+      "action": "cb.look_back",
+      "press": true
+    },
+    {
+      "frame": 1760,
+      "action": "cb.look_back",
+      "press": false
     }
   ],
   "expect": {
@@ -60,7 +70,13 @@
       "TEST NetLate",
       "TEST NetFinish",
       "TEST FeelJump",
-      "TEST FeelView"
+      "TEST FeelView",
+      "TEST LookBack: PASS held by the pilot",
+      "TEST LookBack: PASS let go by the pilot"
+    ],
+    "pass": [
+      "TEST LookBack: PASS client 1 untouched by the host",
+      "TEST LookBack: PASS client 2 untouched by the host"
     ]
   }
 }

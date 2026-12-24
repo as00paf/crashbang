@@ -1,7 +1,7 @@
 {
   "name": "Options > Controls: rebind keys, gamepad buttons and the steering stick, refuse one that another action has and what cannot be, exchange two keys through a free one, reset; Back returns to Options",
   "scene": "Test_Board",
-  "frames": 1180,
+  "frames": 1300,
   "input": "menu-controls.jsonl",
   "expect": {
     "pass": [
@@ -21,6 +21,9 @@
       "TEST Controls: PASS step 12 tuck 1 key.g done",
       "TEST Controls: PASS step 13 jump 1 key.w done",
       "TEST Controls: PASS step 14 tuck 1 key.t done",
+      "TEST Controls: PASS step 15 jump 1 key.q used look_back",
+      "TEST Controls: PASS step 16 look_back 1 key.k used kick",
+      "TEST Controls: PASS step 17 look_back 1 key.e done",
       "TEST Controls: PASS reset",
       "TEST Menu: PASS page Options"
     ],

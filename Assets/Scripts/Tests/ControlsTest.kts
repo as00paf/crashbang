@@ -24,9 +24,13 @@ val steps = listOf(
     Step("tuck 1", "key.g", "done", "cb.tuck" to "key.g key.up axis.rt", "cb.run" to "key.g key.s key.up key.down axis.left_y.neg"),
     Step("jump 1", "key.w", "done", "cb.jump" to "key.w pad.a", "cb.tuck" to "key.g key.up axis.rt"),
     Step("tuck 1", "key.t", "done", "cb.jump" to "key.w pad.a", "cb.tuck" to "key.t key.up axis.rt",
-        "cb.run" to "key.t key.s key.up key.down axis.left_y.neg"))                             // run goes with tuck
+        "cb.run" to "key.t key.s key.up key.down axis.left_y.neg"),                             // run goes with tuck
+    // CB-20: looking back has a key others are refused, and is refused theirs.
+    Step("jump 1", "key.q", "used look_back", "cb.jump" to "key.w pad.a", "cb.look_back" to "key.q pad.rs"),
+    Step("look_back 1", "key.k", "used kick", "cb.look_back" to "key.q pad.rs", "cb.kick" to "key.k pad.b"),
+    Step("look_back 1", "key.e", "done", "cb.look_back" to "key.e pad.rs"))
 val defaults = mapOf("cb.steer" to "key.d key.a key.right key.left axis.left_x.pos", "cb.run" to "key.w key.s key.up key.down axis.left_y.neg",
-    "cb.tuck" to "key.w key.up axis.rt", "cb.jump" to "key.space pad.a", "cb.throw" to "key.j mouse.left pad.x pad.rb", "cb.kick" to "key.k pad.b")
+    "cb.tuck" to "key.w key.up axis.rt", "cb.jump" to "key.space pad.a", "cb.throw" to "key.j mouse.left pad.x pad.rb", "cb.kick" to "key.k pad.b", "cb.look_back" to "key.q pad.rs")
 var step = 0
 var press = 0
 

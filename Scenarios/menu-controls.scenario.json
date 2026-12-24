@@ -1,12 +1,25 @@
 {
-  "name": "Options > Controls; Back returns to Options",
+  "name": "Options > Controls: rebind keys, gamepad buttons and the steering stick, change places on a conflict, refuse what cannot be, reset; Back returns to Options",
   "scene": "Test_Board",
-  "frames": 500,
+  "frames": 1000,
   "input": "menu-controls.jsonl",
   "expect": {
     "pass": [
       "TEST Menu: PASS page Options focus Resume",
-      "TEST Menu: PASS page Controls focus ControlsBackButton"
+      "TEST Menu: PASS page Controls focus Bind_steer_left_1",
+      "TEST Controls: PASS step 1",
+      "TEST Controls: PASS step 2",
+      "TEST Controls: PASS step 3",
+      "TEST Controls: PASS step 4",
+      "TEST Controls: PASS step 5",
+      "TEST Controls: PASS step 6",
+      "TEST Controls: PASS step 7",
+      "TEST Controls: PASS step 8",
+      "TEST Controls: PASS step 9",
+      "TEST Controls: PASS step 10",
+      "TEST Controls: PASS step 11",
+      "TEST Controls: PASS reset",
+      "TEST Menu: PASS page Options"
     ],
     "noErrors": true
   }

@@ -23,9 +23,17 @@ fun pace(ctx: ScriptContext, dx: Float, dz: Float, on: Boolean) {
         "target" to if (on) (ctx.properties["player"] ?: "Player") else "", "dx" to dx, "dz" to dz))
 }
 
+// The other prompts name their keys with {action:<id>}; that one calls the whole stick "Left Stick Right" (CB-18).
+fun steering(ctx: ScriptContext): List<String> {
+    val all = ctx.controls.action("cb.steer")?.bindings ?: listOf()
+    fun key(sign: Int) = all.firstOrNull { it.device != "gamepad" && it.scale * sign > 0f }?.name ?: "-"
+    val right = all.any { it.device == "gamepad" && it.code.startsWith("axis.right") }
+    return listOf(key(-1), key(1), if (right) "@tut.right_stick" else "@tut.left_stick")
+}
+
 fun show(ctx: ScriptContext) {
     val s = step()
-    text(ctx, "TutorialText")?.let { it.key = "tut.$s"; it.visible = s.isNotEmpty() }
+    text(ctx, "TutorialText")?.let { it.key = "tut.$s"; it.args = if (s == "steer") steering(ctx) else listOf(); it.visible = s.isNotEmpty() }
     text(ctx, "StepText")?.let {
         it.args = listOf((index + 1).toString(), steps.size.toString())
         it.visible = s.isNotEmpty()

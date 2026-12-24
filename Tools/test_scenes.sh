@@ -4,6 +4,7 @@
 #   bash Tools/test_scenes.sh menu [type]   Test_Board, Test_NetLobby (copies of Title); type: what NetLobbyTest puts in
 #                                        the code box (127.0.0.1, or "code": the last host's code)
 #   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
+#   bash Tools/test_scenes.sh rebind     Test_Rebind (a copy of Title) and Test_RebindJump (of Test_Jump), for Tools/rebind_test.sh
 #   bash Tools/test_scenes.sh standing   Test_NetStanding (the same with LastStanding)
 #   bash Tools/test_scenes.sh race       Test_NetRace (a copy of Bluebird whose online GTs ride by themselves; cb.jump still jumps)
 set -euo pipefail
@@ -37,7 +38,8 @@ menu)
   copy Title Test_Board
   props Test_Board Canvas '{"slot":"menu_test"}'
   props Test_Board Canvas/BoardPanel '{"source":"fake"}'
-  script Test_Board BoardTest; script Test_Board MenuTest
+  props Test_Board Canvas/ControlsPanel '{"test":"true"}'
+  script Test_Board BoardTest; script Test_Board MenuTest; script Test_Board ControlsTest
   copy Title Test_NetLobby
   props Test_NetLobby Canvas '{"slot":"menu_test"}'
   props Test_NetLobby Canvas/BoardPanel '{"source":"fake"}'
@@ -49,6 +51,15 @@ looks)
   props Test_Looks Canvas '{"slot":"looks_test"}'
   props Test_Looks Canvas/BoardPanel '{"source":"fake"}'
   script Test_Looks TitleLooksTest ;;
+rebind)
+  copy Title Test_Rebind
+  props Test_Rebind Canvas '{"slot":"rebind_test"}'
+  props Test_Rebind Canvas/BoardPanel '{"source":"fake"}'
+  script Test_Rebind RebindTest
+  copy Test_Jump Test_RebindJump
+  op '{"op":"entity.delete","args":{"scene":"Test_RebindJump","entity":"JumpTest"}}'
+  script Test_RebindJump RebindTest
+  props Test_RebindJump RebindTest '{"part":"jump"}' ;;
 race)
   copy Bluebird Test_NetRace
   for i in 1 2 3 4 5 6 7 8; do props Test_NetRace "Net_$i" '{"ai":"true","autosteer":"true"}'; done
@@ -61,6 +72,6 @@ standing)
   for i in $(seq 16); do props Test_NetStanding "Net_$i" '{"ai":"true","autosteer":"true"}'; done
   lobby LastStanding Test_NetStanding
   script Test_NetStanding NetStandingTest; script Test_NetStanding FeelTest ;;
-*) echo "menu, looks, race or standing"; exit 1 ;;
+*) echo "menu, looks, rebind, race or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

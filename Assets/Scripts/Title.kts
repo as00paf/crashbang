@@ -5,7 +5,7 @@
 //       Mountains (the five mountains of the chosen mode, Back)
 //       Standing (Last One Standing alone, or a duo on two gamepads)
 //       Tutorial (offered to a new profile before its first race: play it, skip it, Back)
-//     Board (the online top 10, driven by Leaderboard.kts), Options, Controls (opened from Options)
+//     Board (the online top 10, driven by Leaderboard.kts), Options, Controls (opened from Options, driven by Controls.kts)
 // Every page focuses its first button; Back, Esc and gamepad B return one step, to the button that opened the page.
 // Options is the engine's own pause menu (`PauseMenu`, restyled: its Resume row is Back), so Language, Frame rate and
 // Display work and are saved as in a race. The entity is off while another page shows: Esc would open it.
@@ -26,7 +26,7 @@ val pages = mapOf(
     "Main" to ("MainPanel" to "PlayButton"), "Play" to ("PlayPanel" to "CupButton"),
     "Mountains" to ("MountainPanel" to "BluebirdButton"), "Tutorial" to ("TutorialPanel" to "PlayTutorialButton"),
     "Board" to ("BoardPanel" to "NextBoardButton"), "Options" to ("PauseMenu" to "Resume"),
-    "Controls" to ("ControlsPanel" to "ControlsBackButton"),
+    "Controls" to ("ControlsPanel" to "Bind_steer_left_1"),
     "Standing" to ("StandingPanel" to "StandingSoloButton"),
     "Online" to ("OnlinePanel" to "HostButton"), "Lobby" to ("LobbyPanel" to "LobbyLeaveButton"))
 val parents = mapOf("Play" to "Main", "Standing" to "Play", "Online" to "Play", "Lobby" to "Online", "Mountains" to "Play", "Tutorial" to "Play", "Board" to "Main",
@@ -289,6 +289,6 @@ onUpdate { ctx, dt ->
         if (optionsIn > 0) { if (--optionsIn == 0) openEngineMenu(ctx) }
         else if (ui(ctx, "PauseMenu")?.visible != true) back(ctx)       // its Back row, Esc or B closed it
         else if (ctx.game.language != shownLanguage) showLanguage(ctx)
-    } else if (ctx.input.wasActionPressed("ui.cancel") && !keyboardOpen && !keyboardWasOpen) back(ctx)
+    } else if (ctx.input.wasActionPressed("ui.cancel") && !ctx.controls.listening && !keyboardOpen && !keyboardWasOpen) back(ctx)
     keyboardWasOpen = keyboardOpen
 }

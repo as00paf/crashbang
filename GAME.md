@@ -460,8 +460,7 @@ Main: Play, Garage, Leaderboards, Options, Quit
 - **Kept between runs**: language, frame rate, display (engine, `game.settings.json`), volume (ours: the engine does not
   keep a volume set by a script). `volume` and `volume.base` in the profile; the race pause menu's slider wins when it
   was used later (`restoreVolume`).
-- **Controls** lists the bindings with `{action:<id>}` (keyboard and mouse, or the pad once used). Read only: a game
-  has no way to rebind at run time.
+- **Controls** changes the bindings since CB-18 (below).
 - **French** added (assumption: a Language option needs a second language): `strings_fr.properties` holds every key.
   Names passed as text arguments are `@key` now (mountains, medals, colours, bodies). The mountains keep their names.
 - The player's GT turns beside the menu, with the Garage looks (a stage copied from `Garage`; the camera too).
@@ -575,7 +574,7 @@ How it was checked: every script read against the design, every mode played by t
 | 9 | 2.1 Mountain Cup against 5 AI, top 3 unlocks | 3 AI: the top 3 *of 4* unlocks, too easy | add to CB-13: `Racer_4` and `Racer_5` on every mountain (Last One Standing has them), before anything is tuned |
 | 10 | 2.3 jumps are worth taking | AI racers never jump, and tackle only to steal | add to CB-13: AI racers hold the jump on kickers and lips now and then |
 | 11 | 2.2 `cb.look_back` (Q, right stick click) | missing | new task: needs an engine way to turn the chase camera round (reported) |
-| 12 | 2.2 players can rebind | the Controls page only shows the bindings | new task: rebind from Options > Controls; the engine has `ctx.controls` now |
+| 12 | 2.2 players can rebind | ~~the Controls page only shows the bindings~~ | built in CB-18 |
 | 13 | 2.4 bowl, gully, *switchbacks* | every run is straight down -Z; only the gates, islands and obstacles make you turn | new task after CB-13: bends. Gates, positions, the avalanche and the AI all count along z, so they must follow the course line instead. Question 7 |
 | 14 | 2.3 obstacles: snowmen, fences | no snowmen (crates and barrels stand in); fences and rock walls never knock you off | snowmen with the models (CB-15). Keep the walls safe: they are the edge of a run, not on it (design to be changed) |
 | 15 | 2.3 leaderboard per mountain *and mode* | one board per mountain for Cup, Time Trial, Doubles and online | question 8 |
@@ -655,7 +654,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   `steal` (Doubles: only pad 1 runs), `standing-run` (`TEST StandingFoot`: AI riders get back on, the avalanche catches a
   rider on foot), `net_test.py trial` (`TEST NetFoot`: every game sees both riders on foot, one takes the other's GT, all agree).
   `Tools/ride_test.py`: all 25 rides finish. Exports must exclude the two new scenes too.
-- For CB-18 (rebinding): `cb.run` shares W / S with tuck and brake; the Controls page names both on those rows.
+- `cb.run` shares W / S with tuck and brake; rebinding changes them together (CB-18).
 - **Not checked**: how it feels to a person, and real pads. Medal times still to tune (CB-13): falls cost less now.
 - Manual steps: `docs/testing/CB-10.md`.
 
@@ -715,6 +714,28 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   board_fit` moves them on a scene that exists). On the title the message about your name no longer covers the tenth row.
 - Read in captures of Bluebird Bowl and the title, 1920x1080 and 1280x720, English and French, with 16-letter names. No
   automatic check: a script cannot measure a text. Steps: `docs/testing/CB-23.md`.
+
+## CB-18: change the keys (2026-12-24)
+
+- **Options > Controls** (`Controls.kts` on `ControlsPanel`): a button per binding, two columns of keys and two of gamepad buttons,
+  as many as `input.actions.json` gives an action (a script cannot add or remove one). Press it, then the new key or
+  button; Escape, Start or 8 s keep the old one. The engine applies it at once and saves it (`bindings` in the game's
+  `game.settings.json`), also for the next run. *Reset to defaults* puts all of the game's own back. Pause stays Esc / Start.
+- **An input already taken**: the two actions change places and a line says so (*W was Tuck, which is now T*): nothing is ever left
+  without a key (**assumption**). Refused, with the reason: F11 (fullscreen); a gamepad stick that steers or runs.
+- **Tuck and brake are also run down and up on foot**: `cb.run` has no row, its keys always change with theirs. Its gamepad stick
+  stays. Steering takes a whole stick, left or right: one button for both directions.
+- **For the next change**: an action never holds one input twice; the engine drops the second and the slots move up. So
+  a swap goes through a spare key (`key.f24`). `ctx.controls.conflicts` also names engine actions the game never reads: not used.
+- **Tutorial**: the prompts name the player's own keys, for the device in use (before: always the default ones). They stand on two lines: the
+  French one for the kick was cut at both ends.
+- **Tests**: `menu-controls` (headless, `TEST Controls`): the page, 11 presses by a test script, every message, reset; it failed while a
+  swap within one action lost a binding. `bash Tools/rebind_test.sh` (`TEST Rebind`, needs a desktop): the real game with **real keys**
+  (`Tools/keys.ps1` posts them to the game's own window): Escape cancels and does not leave the page, Jump becomes T, T jumps and
+  Space does not; the game starts again, Jump is still T and the GT jumps. It is not in `Scenarios/`: an input timeline presses
+  actions, never keys (reported). Exports must exclude `Scenes/Test_Rebind.scene` and `Scenes/Test_RebindJump.scene` too.
+- **Not checked**: a real gamepad, a real mouse. Not built: changing keys from the pause menu in a race.
+- Manual steps: `docs/testing/CB-18.md`.
 
 ## Questions for the human
 

@@ -292,19 +292,33 @@ def online_pages(u, tint):
     u.script("Canvas/OnlinePanel", "Assets/Scripts/Online.kts")
 
 
-CONTROLS = ("steer", "tuck", "brake", "jump", "throw", "kick", "tackle", "reset")
+# The rows of the Controls page and how many keys and gamepad buttons each has (Assets/Data/input.actions.json). Steering takes
+# one whole stick for both directions: one button beside the two rows.
+CONTROLS = (("steer_left", 2, 1), ("steer_right", 2, 0), ("tuck", 2, 1), ("brake", 2, 1), ("jump", 1, 1), ("throw", 2, 2),
+            ("kick", 1, 1), ("tackle", 1, 1), ("reset", 1, 1))
 
 
 def controls_page(u, tint):
-    """What each action is bound to: {action:<id>} in the strings names the keys, or the gamepad's buttons."""
-    p = u.panel("ControlsPanel", corner(0.5, 0.5, 0, 0, 1200, 880), tint, visible=False)
-    u.text("ControlsTitle", "controls.title", corner(0.5, 0, 0, 20, 1100, 70), size=52, color=YELLOW, align=0.5, parent=p)
-    for i, name in enumerate(CONTROLS + ("pause",)):
-        y = 110 + i * 62
-        u.text(f"Control_{name}", f"controls.{name}", corner(0, 0, 60, y, 500, 54), size=36, parent=p)
-        u.text(f"Binding_{name}", f"controls.{name}_keys", corner(0, 0, 580, y, 580, 54), size=36, color=YELLOW, parent=p)
-    u.text("ControlsNote", "controls.note", corner(0.5, 0, 0, 685, 1100, 44), size=28, align=0.5, parent=p)
-    u.button("ControlsBackButton", "menu.back", corner(0.5, 1, 0, -30, 400, 90), parent=p, focus=True)
+    """CB-18: a button per binding, which Controls.kts names and changes: Bind_<row>_<column> (1, 2: keys; 3, 4: gamepad)."""
+    p = u.panel("ControlsPanel", corner(0.5, 0.5, 0, 0, 1600, 1000), tint, visible=False)
+    x = (520, 780, 1060, 1320)
+    u.text("ControlsTitle", "controls.title", corner(0, 0, 40, 24, 460, 70), size=52, color=YELLOW, parent=p)
+    u.text("ControlsKeys", "controls.keys", corner(0, 0, x[0], 40, 510, 48), size=32, color=YELLOW, align=0.5, parent=p)
+    u.text("ControlsPads", "controls.pads", corner(0, 0, x[2], 40, 510, 48), size=32, color=YELLOW, align=0.5, parent=p)
+    for i, (name, keys, pads) in enumerate(CONTROLS):
+        y = 104 + i * 70
+        u.text(f"Control_{name}", f"controls.{name}", corner(0, 0, 40, y + 4, 470, 54), size=32, parent=p)
+        for column in [*range(1, keys + 1), *range(3, 3 + pads)]:
+            tall = 132 if name == "steer_left" and column == 3 else 62
+            u.button(f"Bind_{name}_{column}", "controls.waiting", corner(0, 0, x[column - 1], y, 250, tall), parent=p,
+                     focus=(i == 0 and column == 1), size=26)
+    u.text("ControlsPause", "controls.pause", corner(0.5, 0, 0, 746, 1500, 40), size=28, align=0.5, parent=p)
+    u.text("ControlsMessage", "controls.done", corner(0.5, 0, 0, 800, 1540, 48), size=32, color=YELLOW, align=0.5,
+           args=["-", "-", "-"], parent=p)
+    u.op("component.set", entity=f"{p}/ControlsMessage", component="UIElementComponent", fields={"visible": False})
+    u.button("ControlsResetButton", "controls.reset_all", corner(0.5, 1, -260, -30, 480, 90), parent=p)
+    u.button("ControlsBackButton", "menu.back", corner(0.5, 1, 260, -30, 480, 90), parent=p)
+    u.script(p, "Assets/Scripts/Controls.kts")
 
 
 # The look of the rows the engine adds to its pause menu (Frame rate, Display): our rows in that menu match it.

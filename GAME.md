@@ -708,6 +708,14 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   `Scenes/Test_Looks.scene` too.
 - Manual steps: `docs/testing/CB-22.md`.
 
+## CB-23: the leaderboard's long lines (2026-12-24)
+
+- *Local (this computer)...* and *Saved on this computer...* take two lines (`\n` in the strings: long text never wraps, and the
+  engine draws line breaks now). The boards beside the results and on the title have room for them (`board_texts` in `Tools/ui.py`; `Tools/ui.py
+  board_fit` moves them on a scene that exists). On the title the message about your name no longer covers the tenth row.
+- Read in captures of Bluebird Bowl and the title, 1920x1080 and 1280x720, English and French, with 16-letter names. No
+  automatic check: a script cannot measure a text. Steps: `docs/testing/CB-23.md`.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).

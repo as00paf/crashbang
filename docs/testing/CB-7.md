@@ -3,7 +3,7 @@
 Play `Title` in the editor (`skate-editor`), or export the game and start `Builds/run-game.bat`:
 
 ```
-skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Steal.scene,Scenes/Test_Jump.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene,Scenes/Test_Board.scene,Scenes/Test_Standing.scene,Scenes/Test_Volume.scene
+skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Steal.scene,Scenes/Test_Jump.scene,Scenes/Test_OnFoot.scene,Scenes/Test_OnFootOther.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene,Scenes/Test_Board.scene,Scenes/Test_Standing.scene,Scenes/Test_Volume.scene
 ```
 
 Do steps 1 to 4 once with the keyboard (arrows, Enter, Esc), once with the mouse, once with a gamepad (d-pad or stick,

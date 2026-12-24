@@ -4,20 +4,24 @@
 // - Tackle (cb.tackle): a lunge at the nearest racer ahead or beside within `tackleReach` m. Within `stealReach`:
 //   (ahead, or beside up to 2.5 m behind) a steal (below); farther: both fall; nobody in reach: the tackler falls. `tackleCooldown` s.
 // - Steal (CB-8): the riders change GTs. The thief leaps onto the seat of the target's GT and rides on with it, at its
-//   speed; the target falls in the snow, then gets on the GT the thief left (GtController.kts). Also by a hop (cb.jump)
-//   next to a racer who is wobbling or knocked off. Both riders of a duo go. An AI racer (gt.tackle with ai) only
+//   speed; the target falls in the snow and runs to a free GT, such as the one the thief left (GtController.kts). Also by a
+//   hop (cb.jump) next to a racer who is wobbling. Both riders of a duo go. An AI racer (gt.tackle with ai) only
 //   lunges when it can steal, now and then (`aiStealChance` per try, one steal per `aiStealCooldown` s at most, none in
-//   the first `aiStealFrom` s). A rider thrown off is left alone for `stolenGrace` s.
+//   the first `aiStealFrom` s). A rider thrown off is left alone for `stolenGrace` s, and any rider for `backGrace` s after
+//   getting on a GT again.
+// - On foot (CB-10): this draws the riders who are off their GT (gt.on_foot): they tumble, lie, stand up, run and jump on.
+//   A rider who reaches the empty GT of another racer changes GTs with them: gt.steal with take, nobody falls.
 //   How: a racer entity (Player, Racer_n, Net_n) is a rider and the body under them: input, camera, lives, crew and race
 //   record stay with it. The GT that stays where it was is the look on that body (the parts in `sledParts`): a steal
 //   moves the bodies to each other's place (GtController.kts) and hangs each GT's parts under its new rider. Every GT
 //   has the same physics, so this is the same as moving the riders. GtLooks.kts holds on to its own GT's parts.
 // Online (NetRace.kts): only this player's attacks are judged here, on what this player sees; the outcome goes through
 // net.act, the host decides, and gt.kicked, gt.knock and gt.steal then happen in every game.
-// Events in: gt.crouch (Map racer/amount), gt.kick, gt.tackle, gt.hop (Map attacker[, ai]), snowball.hit, gt.kicked, gt.steal, gt.knocked_off, gt.reset,
+// Events in: gt.on_foot, gt.seated (Map racer/at), avalanche.caught, gt.crouch (Map racer/amount), gt.kick, gt.tackle, gt.hop (Map attacker[, ai]), snowball.hit, gt.kicked, gt.steal, gt.knocked_off, gt.reset,
 //   race.state, race.racer_finished.
-// Events out: gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from: to and
-//   from are poses x,y,z, turn x,y,z, speed x,y,z), gt.stolen (Map thief/target, once the riders changed GTs),
+// Events out: gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from/take: to and
+//   from are poses x,y,z, turn x,y,z, speed x,y,z; take: the target's rider was off it already), gt.stolen (Map
+//   thief/target/take, once the riders changed GTs),
 //   brawl.result (Map attacker/kind/result/target: kick hit|miss, tackle steal|both|miss, hop steal),
 //   race.message (player only).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
@@ -35,10 +39,12 @@
 // @param aiStealCooldown: Float = 12.0
 // @param aiStealFrom: Float = 8.0
 // @param stolenGrace: Float = 3.0
+// @param backGrace: Float = 1.5
 // @param leapSeconds: Float = 0.45
 
 import org.joml.Quaternionf
 import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 val racers = ArrayList<ScriptEntity>()
@@ -99,7 +105,7 @@ fun changeGts(a: ScriptEntity, b: ScriptEntity) {
 
 // Riders on their way between two GTs, drawn beside the GT they will sit on. `from` is where they were, from there (world).
 class Seat(val part: ScriptEntity, val at: Vector3f, val turn: Quaternionf)
-class Move(val racer: ScriptEntity, val from: Vector3f, val fall: Boolean) { var t = 0f }
+class Move(val racer: ScriptEntity, val from: Vector3f) { var t = 0f }
 val seats = HashMap<String, List<Seat>>()
 val moves = HashMap<String, Move>()
 val pivot = Vector3f(0f, 0.6f, -0.2f)
@@ -108,43 +114,15 @@ fun smooth(v: Float): Float { val k = v.coerceIn(0f, 1f); return k * k * (3f - 2
 
 // True once the rider sits.
 fun drawMove(ctx: ScriptContext, m: Move): Boolean {
-    val way: Float                       // 1 = still at the old seat, 0 = on the GT
-    val lift: Float
-    val tilt: Float
-    val over: Boolean
-    var push = 0f                        // m off the old seat, on the side away from the other GT
-    if (!m.fall) {                       // the leap
-        val k = m.t / prop(ctx, "leapSeconds", 0.45f)
-        way = 1f - smooth(k)
-        lift = 4f * k.coerceIn(0f, 1f) * (1f - k.coerceIn(0f, 1f)) * 1.1f
-        tilt = 0f
-        over = k >= 1f
-    } else {                             // off the far side, in the snow, up again and onto the other GT within 2 s
-        way = 1f - smooth((m.t - 1.1f) / 0.8f)
-        push = 1.7f * smooth(m.t / 0.45f)
-        val fly = (m.t / 0.45f).coerceIn(0f, 1f)
-        val down = smooth((m.t - 0.1f) / 0.35f) * (1f - smooth((m.t - 1f) / 0.3f))
-        val hop = ((m.t - 1.6f) / 0.35f).coerceIn(0f, 1f)
-        lift = -0.5f * down + 4f * hop * (1f - hop) * 0.5f + 4f * fly * (1f - fly) * 0.6f
-        tilt = -85f * down
-        over = m.t >= 1.95f
-    }
-    val side = if (m.from.x >= 0f) push else -push
-    val off = Vector3f((m.from.x + side) * way, m.from.y * way + lift, (m.from.z + push * 0.5f) * way)
-    val toLocal = Quaternionf(m.racer.transform.orientation).conjugate()
-    toLocal.transform(off)
-    val turn = Quaternionf().rotateX(Math.toRadians(tilt.toDouble()).toFloat())
+    val k = (m.t / prop(ctx, "leapSeconds", 0.45f)).coerceIn(0f, 1f)
+    val way = 1f - smooth(k)             // 1 = where they were, 0 = on the GT
+    val off = Vector3f(m.from.x * way, m.from.y * way + 4.4f * k * (1f - k), m.from.z * way)
+    Quaternionf(m.racer.transform.orientation).conjugate().transform(off)
     for (s in seats[m.racer.name] ?: listOf()) {
-        val p = Vector3f(s.at)
-        var q = s.turn
-        if (!over) {
-            turn.transform(p.sub(pivot)).add(pivot).add(off)
-            q = Quaternionf(turn).mul(s.turn)
-        }
-        s.part.transform.position.set(p)
-        s.part.transform.setOrientation(q)
+        s.part.transform.position.set(Vector3f(s.at).add(off))
+        s.part.transform.setOrientation(s.turn)
     }
-    return over
+    return k >= 1f
 }
 
 // How riders sit (gt.crouch): low and forward in a tuck or before a jump, up and back when braking.
@@ -153,7 +131,7 @@ val crouchTo = HashMap<String, Float>()
 fun drawCrouch(racer: String, dt: Float) {
     val to = crouchTo[racer] ?: return
     val c = crouch[racer] ?: 0f
-    if (c == to || racer in moves) return
+    if (c == to || racer in moves || racer in walkers) return
     val next = if (kotlin.math.abs(to - c) < 0.02f) to else c + (to - c) * minOf(12f * dt, 1f)
     crouch[racer] = next
     for (s in seats[racer] ?: return) {
@@ -162,9 +140,66 @@ fun drawCrouch(racer: String, dt: Float) {
     }
 }
 
-fun startMove(ctx: ScriptContext, racer: ScriptEntity, from: Vector3f, fall: Boolean) {
+// A rider off their GT: `at` is where they stand, `shown` where they are drawn (it follows smoothly).
+class Walker(val racer: ScriptEntity) {
+    val at = Vector3f()
+    val shown = Vector3f()
+    var facing = 180f
+    var t = 0f
+    var stride = 0f
+    var pace = 0f
+}
+val walkers = HashMap<String, Walker>()
+
+fun walk(ctx: ScriptContext, m: Map<*, *>) {
+    val e = racers.firstOrNull { it.name == m["racer"] } ?: return
+    val p = (m["at"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f }?.takeIf { it.size >= 4 } ?: return
+    val w = walkers.getOrPut(e.name) {
+        moves.remove(e.name)
+        crouch[e.name] = 0f
+        Walker(e).also { it.shown.set(p[0], p[1], p[2]) }
+    }
+    w.at.set(p[0], p[1], p[2])
+    w.facing = p[3]
+}
+
+// Tumbles off (0.45 s), lies in the snow, gets up by 1.5 s, then runs whenever it moves. Drawn in the world, whatever its GT does.
+fun drawWalker(w: Walker, dt: Float) {
+    w.t += dt
+    val before = Vector3f(w.shown)
+    w.shown.lerp(w.at, minOf(18f * dt, 1f))
+    val moved = if (dt > 0f) before.distance(w.shown) / dt else 0f
+    w.pace += (moved - w.pace) * minOf(10f * dt, 1f)
+    val fly = (w.t / 0.45f).coerceIn(0f, 1f)
+    val down = smooth((w.t - 0.1f) / 0.35f) * (1f - smooth((w.t - 1.15f) / 0.35f))
+    val run = if (w.t < 1.5f) 0f else (w.pace / 4.2f).coerceIn(0f, 1f)
+    w.stride += dt * (6f + 6f * run)
+    val lift = 0.2f * (1f - smooth(fly)) + 4f * fly * (1f - fly) * 0.6f - 0.25f * down + 0.14f * run * abs(sin(w.stride))
+    val turn = Quaternionf().rotateY(Math.toRadians(w.facing.toDouble()).toFloat())
+        .rotateX(Math.toRadians((-85f * down + 14f * run).toDouble()).toFloat())
+        .rotateZ(0.12f * run * sin(w.stride))
+    val toLocal = Quaternionf(w.racer.transform.orientation).conjugate()
+    val at = Vector3f(w.shown).sub(w.racer.transform.position).add(0f, lift, 0f)
+    // The seat is 0.6 above a GT's middle: the rider's boots are 0.2 above it.
+    val mid = Vector3f(pivot.x, pivot.y - 0.2f, 0f)
+    for (s in seats[w.racer.name] ?: return) {
+        val p = turn.transform(Vector3f(s.at).sub(pivot)).add(mid).add(at)
+        s.part.transform.position.set(toLocal.transform(p))
+        s.part.transform.setOrientation(Quaternionf(toLocal).mul(turn).mul(s.turn))
+    }
+}
+
+// Onto a GT at `p`: a jump from close by, else (back at a gate) at once.
+fun jumpOn(ctx: ScriptContext, name: String, p: List<Float>) {
+    val w = walkers.remove(name) ?: return
+    val from = Vector3f(w.shown.x - p[0], w.shown.y - p[1], w.shown.z - p[2])
+    startMove(ctx, w.racer, from)
+    if (from.length() > 9f) moves[name]!!.t = 9f
+}
+
+fun startMove(ctx: ScriptContext, racer: ScriptEntity, from: Vector3f) {
     crouch[racer.name] = 0f                  // drawMove puts every part on its seat
-    val m = Move(racer, from, fall)
+    val m = Move(racer, from)
     moves[racer.name] = m
     drawMove(ctx, m)
 }
@@ -176,16 +211,19 @@ fun stolen(ctx: ScriptContext, m: Map<*, *>) {
     val to = (m["to"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return
     val from = (m["from"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return
     if (to.size < 9 || from.size < 9) return
+    val take = m["take"] == true
     changeGts(thief, target)
-    startMove(ctx, thief, Vector3f(from[0] - to[0], from[1] - to[1], from[2] - to[2]), false)
-    startMove(ctx, target, Vector3f(to[0] - from[0], to[1] - from[1], to[2] - from[2]), true)
+    if (thief.name in walkers) jumpOn(ctx, thief.name, to)
+    else startMove(ctx, thief, Vector3f(from[0] - to[0], from[1] - to[1], from[2] - to[2]))
+    if (!take) walk(ctx, mapOf("racer" to target.name, "at" to listOf(to[0], to[1] - 0.45f, to[2], 180f)))
     knocked.remove(thief.name)
     wobbleUntil.remove(thief.name)
-    stolenAt[target.name] = now + prop(ctx, "stolenGrace", 3f)
-    message(ctx, thief.name, "hud.steal")
-    message(ctx, target.name, "hud.stolen")
+    if (take) stolenAt[thief.name] = now + prop(ctx, "backGrace", 1.5f)
+    else stolenAt[target.name] = now + prop(ctx, "stolenGrace", 3f)
+    message(ctx, thief.name, if (take) "hud.took" else "hud.steal")
+    message(ctx, target.name, if (take) "hud.taken" else "hud.stolen")
     ctx.log.info("Brawl: ${thief.name} rides the GT of ${target.name} now")
-    ctx.events.emit("gt.stolen", mapOf("thief" to thief.name, "target" to target.name))
+    ctx.events.emit("gt.stolen", mapOf("thief" to thief.name, "target" to target.name, "take" to take))
 }
 
 fun message(ctx: ScriptContext, who: String, key: String) {
@@ -212,7 +250,7 @@ fun ready(ctx: ScriptContext, who: String) = now >= (cooldown[who] ?: 0f)
 // The thief lands on the target's GT; the target is thrown off and gets the thief's (`stolen`, GtController.kts).
 fun steal(ctx: ScriptContext, thief: ScriptEntity, target: ScriptEntity) =
     act(ctx, "gt.steal", mapOf("thief" to thief.name, "target" to target.name,
-        "to" to pose(ctx, target), "from" to pose(ctx, thief)))
+        "to" to pose(ctx, target), "from" to pose(ctx, thief), "take" to (target.name in knocked)))
 
 fun kick(ctx: ScriptContext, attacker: ScriptEntity, ai: Boolean) {
     if (attacker.name in knocked || !ready(ctx, attacker.name)) return
@@ -243,7 +281,7 @@ fun kick(ctx: ScriptContext, attacker: ScriptEntity, ai: Boolean) {
 fun aiTackle(ctx: ScriptContext, attacker: ScriptEntity) {
     if (attacker.name in knocked || !ready(ctx, "steal ${attacker.name}") || now < raceFrom + prop(ctx, "aiStealFrom", 8f)) return
     val target = targets(attacker).filter {
-        along(attacker, it) > -2.5f && dist(attacker, it) <= prop(ctx, "stealReach", 4.5f)
+        it.name !in knocked && along(attacker, it) > -2.5f && dist(attacker, it) <= prop(ctx, "stealReach", 4.5f)
     }.minByOrNull { dist(attacker, it) } ?: return
     if (!ctx.random.chance(prop(ctx, "aiStealChance", 0.12f))) return
     cooldown["steal ${attacker.name}"] = now + prop(ctx, "aiStealCooldown", 12f)
@@ -256,8 +294,8 @@ fun tackle(ctx: ScriptContext, attacker: ScriptEntity) {
     cooldown[attacker.name] = now + prop(ctx, "tackleCooldown", 3f)
     val reach = prop(ctx, "tackleReach", 7f)
     val target = targets(attacker).filter {
-        along(attacker, it) > -2.5f && dist(attacker, it) < reach
-    }.minByOrNull { dist(attacker, it) }
+        along(attacker, it) > -2.5f && dist(attacker, it) < (if (it.name in knocked) prop(ctx, "stealReach", 4.5f) else reach)
+    }.minByOrNull { dist(attacker, it) + if (it.name in knocked) 100f else 0f }          // an empty GT only when nobody rides close by
     when {
         target == null -> {
             act(ctx, "gt.knock", mapOf("target" to attacker.name, "by" to attacker.name))
@@ -278,13 +316,14 @@ fun tackle(ctx: ScriptContext, attacker: ScriptEntity) {
     }
 }
 
-// A hop next to a racer who is wobbling or knocked off lands the hopper in its seat.
+// A hop next to a racer who is wobbling lands the hopper in its seat. (Not onto an empty GT: it hardly moves, and a jump
+// meant for a lip should not end on it.)
 fun hop(ctx: ScriptContext, attacker: ScriptEntity) {
     if (attacker.name in knocked) return
     val reach = prop(ctx, "hopStealReach", 3.5f)
     val target = targets(attacker).filter {
         dist(attacker, it) < reach &&
-            (it.name in knocked || (wobbleUntil[it.name] ?: 0f) > now) &&
+            it.name !in knocked && (wobbleUntil[it.name] ?: 0f) > now &&
             attacker.transform.position.y > it.transform.position.y - 0.3f
     }.minByOrNull { dist(attacker, it) } ?: return
     steal(ctx, attacker, target)
@@ -311,9 +350,17 @@ onCreate { ctx ->
     ctx.events.on("snowball.hit") { m -> (m as? Map<*, *>)?.get("target")?.let { wobbleUntil[it.toString()] = now + 1f } }
     ctx.events.on("gt.kicked") { m -> (m as? Map<*, *>)?.get("target")?.let { wobbleUntil[it.toString()] = now + 1.6f } }
     ctx.events.on("gt.knocked_off") { n -> knocked.add(n.toString()) }
-    ctx.events.on("gt.reset") { n -> knocked.remove(n.toString()) }
+    ctx.events.on("gt.reset") { n ->
+        if (knocked.remove(n.toString())) stolenAt[n.toString()] = maxOf(stolenAt[n.toString()] ?: 0f, now + prop(ctx, "backGrace", 1.5f))
+    }
+    ctx.events.on("gt.on_foot") { m -> (m as? Map<*, *>)?.let { walk(ctx, it) } }
+    ctx.events.on("gt.seated") { m ->
+        val p = ((m as? Map<*, *>)?.get("at") as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return@on
+        if (p.size >= 3) jumpOn(ctx, m["racer"].toString(), p)
+    }
+    ctx.events.on("avalanche.caught") { n -> walkers[n.toString()]?.let { it.t = minOf(it.t, 0.3f) } }
     ctx.events.on("race.racer_finished") { n -> done.add(n.toString()) }
-    ctx.events.on("racer.gone") { n -> racers.removeAll { it.name == n } }
+    ctx.events.on("racer.gone") { n -> racers.removeAll { it.name == n }; walkers.remove(n.toString()) }
     if (!ctx.net.isOnline) return@onCreate
     // The victim's messages, once the host said so.
     ctx.events.on("gt.kicked") { m -> message(ctx, (m as? Map<*, *>)?.get("target").toString(), "hud.kicked") }
@@ -326,6 +373,7 @@ onCreate { ctx ->
 onUpdate { ctx, dt ->
     now += dt
     if (moves.isNotEmpty()) moves.values.toList().forEach { it.t += dt; if (drawMove(ctx, it)) moves.remove(it.racer.name) }
+    for (w in walkers.values) drawWalker(w, dt)
     for (r in racers) drawCrouch(r.name, dt)
     if (!ctx.net.isOnline) return@onUpdate
     for (r in racers) {

@@ -3,7 +3,8 @@
 // Racers carry up to `maxAmmo` balls and refill by riding through a powder pile (Powder_1..n).
 // Online (NetRace.kts): this game throws and judges its own player's balls ("snowball.hit" goes through net.act, the host
 // decides); the others' balls (snowball.thrown, Map thrower/by (player id)/ball: start x,y,z and speed x,y,z) are only shown.
-// Events in: snowball.throw (Map thrower[, ai]), physics.collision (engine).
+// A rider off their GT (CB-10) does not throw, and nobody aims at an empty GT.
+// Events in: gt.knocked_off, gt.reset, snowball.throw (Map thrower[, ai]), physics.collision (engine).
 // Events out: snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -28,6 +29,7 @@ class Ball(val entity: ScriptEntity, val thrower: String, val counts: Boolean) {
 val balls = ArrayList<Ball>()
 val racers = ArrayList<ScriptEntity>()
 val powder = ArrayList<ScriptEntity>()
+val off = HashSet<String>()          // racers off their GTs
 val ammo = HashMap<String, Int>()
 var playerName = "Player"
 
@@ -80,7 +82,7 @@ fun pickTarget(ctx: ScriptContext, thrower: ScriptEntity, range: Float, preferPl
     var best: ScriptEntity? = null
     var bestScore = Float.MAX_VALUE
     for (r in racers) {
-        if (r.name == thrower.name) continue
+        if (r.name == thrower.name || r.name in off) continue
         val q = r.transform.position
         val ahead = p.z - q.z
         if (ahead < 1f || ahead > range || abs(q.x - p.x) > ahead * 0.8f + 3f) continue
@@ -94,7 +96,7 @@ fun pickTarget(ctx: ScriptContext, thrower: ScriptEntity, range: Float, preferPl
 fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
     val thrower = racers.firstOrNull { it.name == throwerName } ?: return
     val left = ammo[throwerName] ?: 0
-    if (left <= 0) return
+    if (left <= 0 || throwerName in off) return
     val target = pickTarget(ctx, thrower, if (ai) prop(ctx, "aiRange", 25f) else prop(ctx, "aimRange", 45f), ai)
     if (ai && target == null) return                   // AIs only throw at someone close ahead
     val tv = velocity(ctx, thrower)
@@ -154,6 +156,8 @@ onCreate { ctx ->
         val map = m as? Map<*, *> ?: return@on
         throwBall(ctx, map["thrower"] as? String ?: return@on, map["ai"] == true)
     }
+    ctx.events.on("gt.knocked_off") { n -> off.add(n.toString()) }
+    ctx.events.on("gt.reset") { n -> off.remove(n.toString()) }
     ctx.events.on("racer.gone") { n -> racers.removeAll { it.name == n } }
     if (ctx.net.isOnline) ctx.events.on("snowball.thrown") { m ->
         val map = m as? Map<*, *> ?: return@on
@@ -169,7 +173,7 @@ onCreate { ctx ->
         val b = balls.firstOrNull { it.entity.id == hit.self.id && !it.done } ?: return@on
         val other = hit.other
         if (other.name == b.thrower) return@on
-        if (b.counts && racers.any { it.id == other.id }) {
+        if (b.counts && other.name !in off && racers.any { it.id == other.id }) {
             val data = mapOf("target" to other.name, "thrower" to b.thrower)
             if (ctx.net.isOnline) ctx.events.emit("net.act", mapOf("event" to "snowball.hit", "data" to data))
             else ctx.events.emit("snowball.hit", data)
@@ -205,6 +209,7 @@ onFixedUpdate { ctx, dt ->
     // Powder piles refill the racers riding through them.
     val pr = prop(ctx, "powderRadius", 4.5f)
     for (racer in racers) {
+        if (racer.name in off) continue
         val q = racer.transform.position
         if (powder.any { abs(it.transform.position.x - q.x) < pr && abs(it.transform.position.z - q.z) < pr }) {
             if ((ammo[racer.name] ?: 0) < maxAmmo(ctx)) {

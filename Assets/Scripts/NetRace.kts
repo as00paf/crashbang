@@ -8,7 +8,8 @@
 // - Poses: a GT's pilot is the first player of its crew who is still here. Their game sends its pose to the host 20 times
 //   a second, the host passes every pose on, and the other games move that GT along them a little behind (interpolated;
 //   a jump of more than 8 m is not slid through). A pose names the GT its rider sits on: after a steal (gt.steal, in the
-//   same order on every game) both GTs go on from the places the thief saw, and poses sent before the steal are dropped. The engine's own replication (NetworkIdentity) is not used: in the
+//   same order on every game) both GTs go on from the places the thief saw, and poses sent before the steal are dropped. While its rider is off it (CB-10), a pose also
+//   says where they are on foot: the other games tell it on as gt.on_foot, and gt.seated when it stops. The engine's own replication (NetworkIdentity) is not used: in the
 //   exported game it does not start for a scene loaded with ctx.net.loadScene (reported, CB-6).
 // - Results: each game sends its own player's time ("race.result"); the host checks it against its own clock and what
 //   it saw, and writes shared "results": a list of [crew, ms, missed gates], best first.
@@ -17,7 +18,7 @@
 // - The pause menu does not pause an online race; its Restart row is hidden.
 // The panel OnlineResults (standings, back to the lobby (host), leave) replaces the results panel.
 // Events in: net.*, net.act, results.shown, ui.clicked, game.pause_requested, and the player's own GT states (below).
-// Events out: racer.gone (GT name), the relayed events, race.message (Map key/args).
+// Events out: gt.on_foot, gt.seated (the other games' riders), racer.gone (GT name), the relayed events, race.message (Map key/args).
 // @param offline: String = Player,Racer_1,Racer_2,Racer_3
 // @param pool: Int = 8
 // @param grid: String =
@@ -43,6 +44,8 @@ var relaying = false                  // an event from the network, not to send 
 val lastAct = HashMap<String, Float>()
 val lastSteal = HashMap<String, Float>()
 val gone = HashSet<Int>()
+val off = HashSet<String>()            // GTs whose rider is off
+val feet = HashMap<String, List<Float>>()       // where those riders are: x, y, z, facing
 val names = HashMap<Int, String>()    // crew -> its riders, kept for when they are gone
 var t = 0f
 var ready = false
@@ -108,7 +111,9 @@ fun allowed(ctx: ScriptContext, from: Int, event: String, data: Any?): Boolean {
     if (map[rule.actor] != gtName(crew)) return false
     val me = gt(ctx, crew) ?: return false
     val other = ctx.scene.find(map["target"].toString()) ?: return false
-    if (me.transform.position.distance(other.transform.position) > rule.reach) return false
+    val at = feet[gtName(crew)]?.takeIf { gtName(crew) in off }?.let { Vector3f(it[0], it[1], it[2]) } ?: me.transform.position
+    if (at.distance(other.transform.position) > rule.reach) return false
+    if (event == "gt.steal" && (map["take"] == true) != (map["target"] in off)) return false      // on or off it again meanwhile
     val key = "$from $event"
     if (t - (lastAct[key] ?: -9f) < rule.every) return false
     if (event == "gt.steal") {              // two riders lunging at one GT: the first one has it
@@ -198,7 +203,7 @@ fun showStandings(ctx: ScriptContext) {
 fun pilot(ctx: ScriptContext, crew: Int) = crews.getOrNull(crew)?.firstOrNull { ctx.net.player(it) != null }
 fun rides(ctx: ScriptContext, crew: Int) = pilot(ctx, crew) == ctx.net.localPlayer.id
 
-class Pose(val at: Double, val p: Vector3f, val r: Vector3f)
+class Pose(val at: Double, val p: Vector3f, val r: Vector3f, val feet: List<Float>? = null)
 class Track {
     val poses = ArrayList<Pose>()
     var lag = 0.08                    // how late the poses come, at the worst of late: seconds
@@ -226,23 +231,27 @@ fun stolen(ctx: ScriptContext, m: Map<*, *>) {
         val k = if (key == "to") 0.1f else 0.05f          // the GT left behind slows down
         val r = Vector3f(p[3], p[4], p[5])
         track.poses.clear()
-        track.poses.add(Pose(at - 0.1, Vector3f(p[0] - p[6] * k, p[1] - p[7] * k, p[2] - p[8] * k), r))
-        track.poses.add(Pose(at, Vector3f(p[0], p[1], p[2]), r))
+        // Thrown off: they fall where they sat. Already on foot: they stay there.
+        val walk = if (key == "to") null else if (m["take"] == true) feet[gtName(crew)] else
+            (m["to"] as? List<*>)?.map { num(it) }?.let { listOf(it[0], it[1] - 0.45f, it[2], 180f) }
+        track.poses.add(Pose(at - 0.1, Vector3f(p[0] - p[6] * k, p[1] - p[7] * k, p[2] - p[8] * k), r, walk))
+        track.poses.add(Pose(at, Vector3f(p[0], p[1], p[2]), r, walk))
         showRemote(ctx, crew)
     }
 }
 
-// This player's GT as [crew, match time, x, y, z, rx, ry, rz, the GT it sits on].
+// This player's GT as [crew, match time, x, y, z, rx, ry, rz, the GT it sits on, and on foot the rider's x, y, z, facing].
 fun myPose(ctx: ScriptContext): List<Any?>? {
     val e = gt(ctx, mine)?.takeIf { rides(ctx, mine) } ?: return null
     val p = e.transform.position
     val r = e.transform.rotation
-    return listOf(mine, Math.round(ctx.net.time * 1000.0) / 1000.0, round(p.x), round(p.y), round(p.z), round(r.x), round(r.y), round(r.z), seatOf(mine))
+    return listOf(mine, Math.round(ctx.net.time * 1000.0) / 1000.0, round(p.x), round(p.y), round(p.z), round(r.x), round(r.y), round(r.z), seatOf(mine)) +
+        (feet[gtName(mine)]?.map { round(it) } ?: listOf())
 }
 
 fun takePose(ctx: ScriptContext, from: Int, m: Any?): Boolean {
     val v = (m as? List<*>)?.map { it as? Number ?: return false } ?: return false
-    if (v.size != 9) return false
+    if (v.size != 9 && v.size != 13) return false
     val crew = v[0].toInt()
     if (v[8].toInt() != seatOf(crew)) return false                 // from before a steal
     if (from >= 0 && pilot(ctx, crew) != from) return false        // the host: only the GT's own pilot moves it
@@ -250,7 +259,8 @@ fun takePose(ctx: ScriptContext, from: Int, m: Any?): Boolean {
     val track = tracks.getOrPut(crew) { Track() }
     val at = v[1].toDouble()
     if (track.poses.isNotEmpty() && at <= track.poses.last().at) return false
-    track.poses.add(Pose(at, Vector3f(v[2].toFloat(), v[3].toFloat(), v[4].toFloat()), Vector3f(v[5].toFloat(), v[6].toFloat(), v[7].toFloat())))
+    track.poses.add(Pose(at, Vector3f(v[2].toFloat(), v[3].toFloat(), v[4].toFloat()), Vector3f(v[5].toFloat(), v[6].toFloat(), v[7].toFloat()),
+        if (v.size == 13) v.drop(9).map { it.toFloat() } else null))
     while (track.poses.size > 40) track.poses.removeAt(0)
     track.lag = maxOf(track.lag * 0.995, (ctx.net.time - at).coerceIn(0.0, 0.6))
     return true
@@ -274,6 +284,19 @@ fun angle(a: Float, b: Float, k: Float): Float {
     return a + d * k
 }
 
+// Another player's rider off their GT, between two poses.
+fun showFeet(ctx: ScriptContext, crew: Int, a: Pose, b: Pose, k: Float) {
+    val f = a.feet
+    val g = b.feet
+    val at = if (f != null && g != null) {
+        val j = if (abs(f[0] - g[0]) + abs(f[2] - g[2]) > 8f) (if (k < 1f) 0f else 1f) else k.coerceAtMost(1.5f)
+        listOf(f[0] + (g[0] - f[0]) * j, f[1] + (g[1] - f[1]) * j, f[2] + (g[2] - f[2]) * j, g[3])
+    } else if (k < 1f) f else g
+    val name = gtName(crew)
+    if (at != null) ctx.events.emit("gt.on_foot", mapOf("racer" to name, "at" to at))
+    else if (name in feet) ctx.events.emit("gt.seated", mapOf("racer" to name, "at" to listOf(b.p.x, b.p.y, b.p.z)))
+}
+
 fun showRemote(ctx: ScriptContext, crew: Int) {
     val track = tracks[crew] ?: return
     val body = gt(ctx, crew)?.getComponent(ScriptRigidBody::class) ?: return
@@ -284,6 +307,7 @@ fun showRemote(ctx: ScriptContext, crew: Int) {
     val b = track.poses.getOrNull(track.poses.indexOf(a) + 1) ?: a
     val far = a.p.distance(b.p) > 8f                               // back at a gate: no slide through the scenery
     val k = if (b.at <= a.at) 0f else ((t - a.at) / (b.at - a.at)).toFloat().coerceIn(0f, if (far) 1f else 4f)
+    showFeet(ctx, crew, a, b, k)
     if (far) { val at = if (k < 1f) a else b; body.teleport(at.p, at.r); return }
     val p = Vector3f(a.p.x + (b.p.x - a.p.x) * k, a.p.y + (b.p.y - a.p.y) * k, a.p.z + (b.p.z - a.p.z) * k)
     body.teleport(p, Vector3f(angle(a.r.x, b.r.x, k), angle(a.r.y, b.r.y, k), angle(a.r.z, b.r.z, k)))
@@ -302,6 +326,7 @@ fun move(ctx: ScriptContext, dt: Float) {
             gt(ctx, i)?.getComponent(ScriptRigidBody::class)?.gravityScale = 1f
             if (tracks.remove(i) != null) {
                 ctx.log.info("NetRace: ${gtName(i)} is this player's to ride now")
+                gt(ctx, i)?.transform?.position?.let { ctx.events.emit("gt.seated", mapOf("racer" to gtName(i), "at" to listOf(it.x, it.y, it.z))) }
                 ctx.events.emit("gt.reset", gtName(i))          // knocked off when the pilot left: the rider sits again
             }
         }
@@ -331,6 +356,13 @@ onCreate { ctx ->
         val who = actor(data)
         if (who == gtName(mine) && (rides(ctx, mine) || event == "snowball.thrown")) act(ctx, event, data)
     }
+    ctx.events.on("gt.on_foot") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        feet[map["racer"].toString()] = (map["at"] as? List<*>)?.map { num(it) } ?: return@on
+    }
+    ctx.events.on("gt.seated") { m -> feet.remove((m as? Map<*, *>)?.get("racer").toString()) }
+    ctx.events.on("gt.knocked_off") { n -> off.add(n.toString()) }
+    for (e in listOf("gt.reset", "racer.gone")) ctx.events.on(e) { n -> off.remove(n.toString()) }
     ctx.events.on("gt.steal") { m -> (m as? Map<*, *>)?.let { stolen(ctx, it) } }
     ctx.events.on("net.act") { m -> (m as? Map<*, *>)?.let { act(ctx, it["event"].toString(), it["data"]) } }
     ctx.events.on("race.result") { m ->

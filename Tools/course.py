@@ -494,6 +494,42 @@ def test_jump(b):
     b.op("script.setPath", entity="JumpTest", path="Assets/Scripts/Tests/JumpTest.kts")
 
 
+def test_on_foot(b, part="own"):
+    """CB-10 test scenes (not shipped): the player and two AI racers on an 8 degree slab with a gate and a finish, the race
+    and its rules; OnFootTest.kts plays `part` (own: Test_OnFoot, other: Test_OnFootOther)."""
+    global SCENE
+    SCENE = "Test_OnFoot" if part == "own" else "Test_OnFootOther"
+    y = lambda z: z * math.tan(math.radians(8))
+    b.op("scene.create", name=SCENE)
+    b.op("entity.create", name="Slope", position=v(0, 0, 0))
+    b.op("entity.transform", entity="Slope", rotation=v(-8, 0, 0))
+    p = prim(b, "CUBE", "Floor", v(40, 1, 200), parent="Slope", pos=v(0, -1, -180), mat=SNOW)
+    b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    for name, z in (("Gate_1", -15), ("Finish", -280)):
+        b.op("entity.create", name=name, position=v(0, y(z), z))
+    b.op("entity.create", name="Obstacles")
+    for name, x in (("Player", 0), ("Racer_1", 12), ("Racer_2", -12)):
+        gt(b, name, ai=name != "Player")
+        b.op("entity.transform", entity=name, position=v(x, 0.8, 0))
+        if name != "Player":
+            b.op("script.editProperties", entity=name, properties={"ai": "true", "aiThrowMin": "900", "aiThrowMax": "901"})
+    racers = "Player,Racer_1,Racer_2"
+    snowballs(b, racers=racers)
+    brawl(b, racers=racers)
+    b.op("script.editProperties", entity="Brawl", properties={"racers": racers, "aiKickChance": "0", "aiStealChance": "0"})
+    b.op("entity.create", name="RaceManager")
+    b.op("component.add", entity="RaceManager", type="ScriptComponent")
+    b.op("script.setPath", entity="RaceManager", path="Assets/Scripts/RaceManager.kts")
+    b.op("script.editProperties", entity="RaceManager", properties={"racers": racers, "countdown": "1"})
+    b.op("component.add", entity="Camera", type="FollowCameraComponent")
+    b.op("component.set", entity="Camera", component="FollowCameraComponent", fields={"targetName": "Player", "distance": 7.0, "usePlayerPresets": False})
+    chase_camera(b)
+    b.op("entity.create", name="OnFootTest")
+    b.op("component.add", entity="OnFootTest", type="ScriptComponent")
+    b.op("script.setPath", entity="OnFootTest", path="Assets/Scripts/Tests/OnFootTest.kts")
+    b.op("script.editProperties", entity="OnFootTest", properties={"part": part})
+
+
 def net_gt(b, name, x, z):
     """One GT of the online pool: the player's GT with its looks parts (NetRace.kts: its player's game simulates it, the
     others show it)."""
@@ -561,7 +597,7 @@ def test_steal(b):
     b.op("entity.transform", entity="Racer_1", position=v(2.4, 0.8, 0))
     brawl(b)
     b.op("script.editProperties", entity="Brawl",
-         properties={"racers": "Player,Racer_1", "aiKickChance": "0", "aiStealChance": "1", "aiStealFrom": "3"})
+         properties={"racers": "Player,Racer_1", "aiKickChance": "0", "aiStealChance": "1", "aiStealFrom": "3", "aiStealCooldown": "60"})
     b.op("entity.create", name="StealTest")
     b.op("component.add", entity="StealTest", type="ScriptComponent")
     b.op("script.setPath", entity="StealTest", path="Assets/Scripts/Tests/StealTest.kts")
@@ -905,6 +941,7 @@ if __name__ == "__main__":
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
      "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_jump": test_jump, "net": net, "test_progress": test_progress}[section](b)
+     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_jump": test_jump, "test_on_foot": test_on_foot,
+     "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

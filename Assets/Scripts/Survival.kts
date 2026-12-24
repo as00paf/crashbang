@@ -7,7 +7,7 @@
 //   and publishes shared "standing": a row [crew, lives, status, ms, place] per crew (status IN, OUT, SAFE or WON) and
 //   shared "results" for the standings panel; every game, the host's too, shows what is published. A player who is out
 //   watches the riders still in play (throw: the next one) until the round is over; then all get their results.
-// Events in: gt.knocked_off, avalanche.caught, racer.gone, standing.safe (online: got down; racer names), net.shared.
+// Events in: gt.on_foot, gt.seated, gt.knocked_off, avalanche.caught, racer.gone, standing.safe (online: got down; racer names), net.shared.
 // Events out: race.state, race.countdown, race.hud (Map time/gate = lives left/gates = lives/position = racers in
 //   play/racers), race.checkpoint (Map racer/gate/x/y/z), race.racer_finished (a racer that is out or safe),
 //   race.message (player only), standing.out (Map racer/reason/place), race.finished (Map timeMs/time/position/racers/
@@ -61,6 +61,17 @@ fun myName(ctx: ScriptContext): String {
 fun matchGo(ctx: ScriptContext) = (ctx.net.shared["go"] as? Number)?.toDouble()
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
+
+// Where a racer is: on foot (CB-10) the rider, not the empty GT.
+val feet = HashMap<String, Vector3f>()
+fun place(e: ScriptEntity) = feet[e.name] ?: e.transform.position
+fun watchFeet(ctx: ScriptContext) {
+    ctx.events.on("gt.on_foot") { m ->
+        val p = ((m as? Map<*, *>)?.get("at") as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return@on
+        if (p.size >= 3) feet.getOrPut(m["racer"].toString()) { Vector3f() }.set(p[0], p[1], p[2])
+    }
+    ctx.events.on("gt.seated") { m -> feet.remove((m as? Map<*, *>)?.get("racer").toString()) }
+}
 fun racer(name: Any?) = racers.firstOrNull { it.entity.name == name }
 fun inPlay() = racers.filter { !it.out && !it.safe }
 fun alive() = racers.count { !it.out }
@@ -184,6 +195,7 @@ fun show(ctx: ScriptContext) {
 
 onCreate { ctx ->
     online = crews(ctx) != null
+    watchFeet(ctx)
     playerName = myName(ctx)
     if (!online) ctx.saves.data["mode"] = "standing"
     val lives = ctx.properties["lives"]?.toIntOrNull() ?: 3
@@ -253,7 +265,7 @@ onUpdate { ctx, dt ->
     val every = prop(ctx, "checkpointEvery", 40f)
     for (r in racers) {
         if (r.out || r.safe) continue
-        val p = r.entity.transform.position
+        val p = place(r.entity)
         if (p.z < r.lastCheckpointZ - every) {
             r.lastCheckpointZ = p.z
             ctx.events.emit("race.checkpoint", mapOf("racer" to r.entity.name, "gate" to 0, "x" to p.x, "y" to p.y, "z" to p.z))

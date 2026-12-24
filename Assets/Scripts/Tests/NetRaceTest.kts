@@ -4,9 +4,12 @@
 // - NetMoves: every other player's GT really moves down the run here, without jumping back and forth;
 // - NetSteal: the second player rides up beside another GT and tackles it; after every steal each game shows every rider
 //   on the right GT with their own looks, and the camera still follows this player;
+// - NetFoot (CB-10): the host's rider and the first client's fall far from their own GTs, each beside the other's: both take
+//   the GT they are at, one after the other or one of them and the other resets. Every game saw both riders on foot, where
+//   their GTs were not, sees both seated again, and shows the same rider on each GT;
 // - NetFinish: every crew has a result, the same list on every game, and the standings panel shows them;
 // - NetAct (when an attack happened): both sides of it are GTs of the match.
-// Events in: snowball.hit, gt.kicked, gt.steal, results.shown.
+// Events in: gt.on_foot, gt.seated, gt.knocked_off, snowball.hit, gt.kicked, gt.steal, results.shown.
 
 var t = 0f
 var roster = false
@@ -53,9 +56,43 @@ fun stealing(ctx: ScriptContext, gts: List<ScriptEntity>, dt: Float) {
     if (stealCheckIn > 0f || stealTold) return
     val wrong = gts.filter { partOf(ctx, it, "Body") != listOf(sled[it.name]) || partOf(ctx, it, "Rider") != listOf(rider[it.name]) }.map { it.name }
     val cam = ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.target?.name
-    if (wrong.isNotEmpty() || cam != me.name) { stealTold = true; ctx.log.error("TEST NetSteal: FAIL after $steals: wrong $wrong, camera on $cam") }
+    if (wrong.isNotEmpty() || cam != (if (me.name in afoot) "Feet" else me.name)) { stealTold = true; ctx.log.error("TEST NetSteal: FAIL after $steals: wrong $wrong, camera on $cam") }
     else if (steals.any { it.startsWith("Net_2 ") }) { stealTold = true; ctx.log.info("TEST NetSteal: PASS $steals") }
 }
+
+val walked = HashMap<String, Float>()        // GT -> how far from it its rider was seen
+val afoot = HashSet<String>()
+val lastFeet = HashMap<String, Vector3f>()
+var footAt = -1f                    // when this game's rider was knocked off for NetFoot
+var footStep = 0
+var takes = 0
+var footTold = false
+fun footing(ctx: ScriptContext, gts: List<ScriptEntity>) {
+    val pair = gts.take(2)
+    for (g in pair) lastFeet[g.name]?.let { if (g.name in afoot) walked[g.name] = maxOf(walked[g.name] ?: 0f, it.distance(g.transform.position)) }
+    val me = pair.firstOrNull { rides(ctx, it) }
+    if (racing && me != null && raceT > 13f && footStep == 0 && me.name !in afoot) {
+        footStep = 1
+        footAt = t
+        ctx.events.emit("gt.knock", mapOf("target" to me.name, "by" to me.name))
+    }
+    // Both lie in the snow: each empty GT goes to a place beside the other rider.
+    if (footStep == 1 && t > footAt + 0.8f && me != null) {
+        footStep = 2
+        val at = lastFeet[pair.first { it.name != me.name }.name] ?: return
+        val hit = ctx.physics.raycastHit(Vector3f(at.x, at.y + 8f, at.z - 4f), Vector3f(at.x, at.y - 20f, at.z - 4f))
+        me.getComponent(ScriptRigidBody::class)?.teleport(Vector3f(at.x, (hit?.point?.y ?: at.y) + 0.5f, at.z - 4f), Vector3f(0f, 180f, 0f))
+    }
+    if (footTold || raceT < 27f) return
+    footTold = true
+    val far = pair.filter { (walked[it.name] ?: 0f) > 2.5f }.size
+    val wrong = gts.filter { partOf(ctx, it, "Body") != listOf(sled[it.name]) || partOf(ctx, it, "Rider") != listOf(rider[it.name]) }.map { it.name }
+    if (far == 2 && takes > 0 && wrong.isEmpty() && pair.none { it.name in afoot && t - (since[it.name] ?: t) > 11f })
+        ctx.log.info("TEST NetFoot: PASS seen on foot $walked, $takes free GTs taken")
+    else ctx.log.error("TEST NetFoot: FAIL seen on foot $walked, still $afoot, $takes taken, wrong $wrong")
+}
+val since = HashMap<String, Float>()
+var raceT = 0f
 
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
 fun crews(ctx: ScriptContext) = ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>) ?: listOf<Any?>()
@@ -66,11 +103,19 @@ fun rides(ctx: ScriptContext, e: ScriptEntity) =
 onCreate { ctx ->
     for (e in listOf("snowball.hit", "gt.kicked", "gt.steal")) ctx.events.on(e) { acts++ }
     for (e in listOf("gt.reset", "gt.steal", "gt.knocked_off")) ctx.events.on(e) { resets++ }
+    ctx.events.on("gt.on_foot") { m ->
+        val map = m as Map<*, *>
+        val p = (map["at"] as List<*>).map { (it as Number).toFloat() }
+        if (afoot.add(map["racer"].toString())) since[map["racer"].toString()] = t
+        lastFeet[map["racer"].toString()] = Vector3f(p[0], p[1], p[2])
+    }
+    ctx.events.on("gt.seated") { m -> afoot.remove((m as Map<*, *>)["racer"].toString()) }
     ctx.events.on("race.state") { s -> racing = s == "racing"; tryIn = 5f }
     ctx.events.on("gt.stolen") { m ->
         val thief = (m as Map<*, *>)["thief"].toString()
         val target = m["target"].toString()
         steals.add("$thief takes $target")
+        if (m["take"] == true) takes++
         sled[thief] = sled.getValue(target).also { sled[target] = sled.getValue(thief) }
         stealCheckIn = 1f
     }
@@ -83,6 +128,8 @@ onUpdate { ctx, dt ->
     val n = crews(ctx).size
     val gts = (1..n).mapNotNull { ctx.scene.find("Net_$it") }
     stealing(ctx, gts, dt)
+    if (racing) raceT += dt
+    footing(ctx, gts)
     if (!roster && t > 3f) {
         roster = true
         val mine = gts.filter { rides(ctx, it) }

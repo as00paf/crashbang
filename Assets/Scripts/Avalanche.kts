@@ -2,7 +2,7 @@
 // down the run, faster and faster (from `startSpeed` up to `maxSpeed` m/s). A racer inside it (between its front
 // and its back) is knocked off; it stops at the finish. Its height follows the run's profile.
 // Online it runs on the match clock, the same on every game, and each game judges only its own player's GT.
-// Events in: race.state, race.racer_finished, racer.gone.
+// Events in: race.state, race.racer_finished, racer.gone, gt.on_foot, gt.seated.
 // Events out: avalanche.caught (racer name), race.message (player only: hud.avalanche, hud.avalanche_caught).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -26,6 +26,17 @@ var moving = false
 var stopped = false
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
+
+// Where a racer is: on foot (CB-10) the rider, not the empty GT.
+val feet = HashMap<String, Vector3f>()
+fun place(e: ScriptEntity) = feet[e.name] ?: e.transform.position
+fun watchFeet(ctx: ScriptContext) {
+    ctx.events.on("gt.on_foot") { m ->
+        val p = ((m as? Map<*, *>)?.get("at") as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return@on
+        if (p.size >= 3) feet.getOrPut(m["racer"].toString()) { Vector3f() }.set(p[0], p[1], p[2])
+    }
+    ctx.events.on("gt.seated") { m -> feet.remove((m as? Map<*, *>)?.get("racer").toString()) }
+}
 
 // Who races. Online (NetRace.kts) the match's crews ride Net_1..n and this player's GT is the one of their crew.
 fun crews(ctx: ScriptContext) = if (!ctx.net.isOnline) null else
@@ -64,7 +75,7 @@ fun surfaceY(z: Float): Float {
     return profile.last().second
 }
 
-fun place(ctx: ScriptContext) {
+fun move(ctx: ScriptContext) {
     val p = ctx.entity.transform.position
     p.set(p.x, surfaceY(z), z)
 }
@@ -81,7 +92,8 @@ onCreate { ctx ->
     }
     z = ctx.entity.transform.position.z
     startZ = z
-    place(ctx)
+    watchFeet(ctx)
+    move(ctx)
     ctx.entity.visible = false
     ctx.log.info("Avalanche: ${racers.size} racers, ${profile.size} profile points, waits ${prop(ctx, "delay", 6f)} s")
     ctx.events.on("race.state") { s -> racing = s == "racing" }
@@ -103,7 +115,7 @@ onUpdate { ctx, dt ->
     }
     speed = minOf(speed + prop(ctx, "accel", 0.5f) * dt, prop(ctx, "maxSpeed", 21f))
     z = if (go != null) startZ - travelled(ctx, t - prop(ctx, "delay", 6f)) else z - speed * dt
-    place(ctx)
+    move(ctx)
     val half = prop(ctx, "depth", 8f)
     val front = z - half
     if (front < prop(ctx, "stopZ", -200f)) {
@@ -116,7 +128,7 @@ onUpdate { ctx, dt ->
     for (r in racers) {
         if (!rides(ctx, r.name)) continue
         if (r.name in done || t < (immuneUntil[r.name] ?: 0f)) continue
-        val rz = r.transform.position.z
+        val rz = place(r).z
         if (rz <= z + half && rz >= front) {
             immuneUntil[r.name] = t + 4f
             ctx.events.emit("avalanche.caught", r.name)

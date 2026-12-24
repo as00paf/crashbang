@@ -38,6 +38,7 @@ players can rebind.
 | Action id | Kind | Keyboard | Gamepad | Does |
 |---|---|---|---|---|
 | `cb.steer` | axis | A / D, Left / Right | left stick X | Carve left / right; harder carve at full tilt. |
+| `cb.run` | axis | W / S, Up / Down | left stick Y | On foot: run down or back up the run (the triggers too). |
 | `cb.tuck` | button | W, Up | right trigger | Tuck: less drag, wider turns (faster). |
 | `cb.brake` | button | S, Down | left trigger | Drag feet: slow down, tighter turns. |
 | `cb.jump` | button | Space | A | Hop; hold before a ramp lip and release for a bigger jump. |
@@ -60,14 +61,14 @@ players can rebind.
 - **Tackle**: you leave your own GT and lunge. A GT within 4.5 m: you land on it (**steal**). Farther, up to 7 m: both
   fall. Nobody in reach: you fall. Big risk, big reward.
 - **Steal** (CB-8, owner 2026-12-22): the riders really change GTs. You leap onto the target's GT and ride on with it, at
-  its speed; the thrown rider falls in the snow, runs to the GT you left, which slides on slower, and rides on from
-  there after 2 s. The GT keeps its paint, runners and body; jacket, helmet, hat and gear go with the rider, and so do
+  its speed; the thrown rider falls in the snow and is off their GT (below); the GT you left slides on, empty. The GT keeps its paint, runners and body; jacket, helmet, hat and gear go with the rider, and so do
   input, camera, gates, time, lives and snowballs. In Last One Standing it costs the thrown rider a life. Both riders of
   a duo go together. AI racers steal too, now and then, from each other and from the player.
-  Also possible by jumping (`cb.jump` near a racer, slightly above them, e.g. off a ramp) onto a GT whose rider was
-  knocked off or is mid-wobble.
-- **Off your GT**: you run on foot (slow, snowy) to any free GT nearby, or press `cb.reset` (+3 s, back at the
-  last gate on your own GT). An empty GT keeps sliding downhill for a few seconds, then stops.
+  Also possible by jumping (`cb.jump` near a racer, slightly above them, e.g. off a ramp) onto a GT whose rider is
+  mid-wobble (landing on any GT: CB-11).
+- **Off your GT** (CB-10): you stand up and run on foot (slow, snowy; `cb.run`, `cb.steer`) to any free GT nearby and jump on, or
+  press `cb.reset` (+3 s, back at the last gate on your own GT). A GT is free while its rider is off it; taking another
+  racer's changes your two GTs. An empty GT keeps sliding downhill for a few seconds, then stops. AI racers do the same.
 - **Obstacles**: pine trees, rocks, snowmen, fences, log piles, a frozen pond (ice: low grip). Hitting one at speed
   knocks you off.
 - **Jumps**: kickers and natural lips; airtime is fast and gives a small time bonus on a clean landing

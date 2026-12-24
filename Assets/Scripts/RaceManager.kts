@@ -9,7 +9,8 @@
 // Online (NetRace.kts): the racers are the match's crews, GO comes at the shared match time "go", this player's own finish
 // is measured here and sent to the host ("race.result" ride/missed/extra), and the shared "results" (host) say when the
 // others finished and with what total. Everyone is told to wait until "go" is known.
-// Events in: gt.knocked_off, gt.reset_manual, gt.big_jump, racer.gone (racer names), net.shared.
+// A racer on foot (CB-10) passes gates and the finish where they run; their empty GT does not.
+// Events in: gt.on_foot, gt.seated, gt.knocked_off, gt.reset_manual, gt.big_jump, racer.gone (racer names), net.shared.
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
 // @param countdown: Float = 3.0
@@ -46,6 +47,17 @@ var playerName = "Player"
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 
+// Where a racer is: on foot (CB-10) the rider, not the empty GT.
+val feet = HashMap<String, Vector3f>()
+fun place(e: ScriptEntity) = feet[e.name] ?: e.transform.position
+fun watchFeet(ctx: ScriptContext) {
+    ctx.events.on("gt.on_foot") { m ->
+        val p = ((m as? Map<*, *>)?.get("at") as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return@on
+        if (p.size >= 3) feet.getOrPut(m["racer"].toString()) { Vector3f() }.set(p[0], p[1], p[2])
+    }
+    ctx.events.on("gt.seated") { m -> feet.remove((m as? Map<*, *>)?.get("racer").toString()) }
+}
+
 // Who races. Online (NetRace.kts) the match's crews ride Net_1..n and this player's GT is the one of their crew.
 fun crews(ctx: ScriptContext) = if (!ctx.net.isOnline) null else
     ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>)?.map { it as List<*> }
@@ -72,7 +84,7 @@ fun totalTime(ctx: ScriptContext, r: Racer): Float = if (r.total >= 0f) r.total 
 // Finished racers first (by total time), then the others by how far down the course they are.
 fun ranking(ctx: ScriptContext): List<Racer> = racers.sortedWith(compareBy<Racer>(
     { if (it.finishTime >= 0f) 0 else 1 },
-    { if (it.finishTime >= 0f) totalTime(ctx, it) else it.entity.transform.position.z }))
+    { if (it.finishTime >= 0f) totalTime(ctx, it) else place(it.entity).z }))
 
 fun message(ctx: ScriptContext, r: Racer, key: String) {
     if (r.entity.name == playerName) ctx.events.emit("race.message", key)
@@ -82,7 +94,7 @@ fun message(ctx: ScriptContext, r: Racer, key: String) {
 fun estimate(ctx: ScriptContext, r: Racer): Float {
     if (r.finishTime >= 0f) return totalTime(ctx, r)
     val f = finish ?: return Float.MAX_VALUE
-    val left = max(r.entity.transform.position.z - f.transform.position.z, 0f)
+    val left = max(place(r.entity).z - f.transform.position.z, 0f)
     val v = r.entity.getComponent(ScriptRigidBody::class)?.linearVelocity
     val speed = if (v == null) 10f else max(kotlin.math.sqrt(v.x * v.x + v.z * v.z), 10f)
     return raceTime + left / speed + r.missed * prop(ctx, "missPenalty", 5f) + r.resets * prop(ctx, "resetPenalty", 3f)
@@ -110,6 +122,7 @@ fun publishResult(ctx: ScriptContext) {
 
 onCreate { ctx ->
     online = crews(ctx) != null
+    watchFeet(ctx)
     playerName = myName(ctx)
     val trial = ctx.saves.data["mode"] == "timetrial" && !online
     for (name in racerNames(ctx)) {
@@ -189,7 +202,7 @@ onUpdate { ctx, dt ->
             raceTime = matchGo(ctx)?.takeIf { online }?.let { (ctx.net.time - it).toFloat() } ?: (raceTime + dt)
             for (r in racers) {
                 if (r.finishTime >= 0f) continue
-                val p = r.entity.transform.position
+                val p = place(r.entity)
                 // Gates are passed (or missed) when the racer goes below their line.
                 while (r.nextGate < gates.size && p.z < gates[r.nextGate].transform.position.z) {
                     val g = gates[r.nextGate].transform.position

@@ -7,7 +7,8 @@
 // Online (CB-6): the player's GT is their crew's; the results panel stays hidden, NetRace.kts shows the standings instead.
 // Time Trial: no position; the ghost's best time is shown at the start, "New best: ghost saved" after the finish.
 // race.message is a string key, or Map key/args.
-// Events in: ghost.info, ghost.saved, race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
+// Off the GT (CB-10): once the player is up in the snow, a hint to run to a GT stays until they sit on one.
+// Events in: gt.on_foot, gt.seated, ghost.info, ghost.saved, race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
 //   progress.updated, ui.clicked. Events out: results.shown (the online board beside the panel shows with it, CB-4).
 // @param player: String = Player
 // @param messageSeconds: Float = 2.0
@@ -17,6 +18,7 @@
 var countdownHide = 0f
 var messageHide = 0f
 var resultsIn = -1f
+var offFor = -1f                      // seconds since the player fell off, -1 on a GT
 
 var doubles = false
 var standing = false
@@ -27,6 +29,7 @@ val medalColors = mapOf(
     "bronze" to Vector4f(0.85f, 0.55f, 0.3f, 1f),
     "none" to Vector4f(1f, 1f, 1f, 0.7f))
 
+val runHints = listOf("hud.run", "hud.run_standing")
 fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
 
@@ -132,6 +135,13 @@ onCreate { ctx ->
         text(ctx, "GateText")?.args = if (standing) listOf(gate.toString()) else listOf(gate.toString(), gates.toString())
         if (!trial) text(ctx, "PositionText")?.args = listOf(map["position"].toString(), map["racers"].toString())
     }
+    ctx.events.on("gt.on_foot") { m -> if (offFor < 0f && (m as? Map<*, *>)?.get("racer") == player) offFor = 0f }
+    ctx.events.on("gt.seated") { m ->
+        if ((m as? Map<*, *>)?.get("racer") != player) return@on
+        offFor = -1f
+        if (text(ctx, "MessageText")?.key in runHints) { text(ctx, "MessageText")?.visible = false; messageHide = 0f }
+    }
+    ctx.events.on("race.racer_finished") { r -> if (r == player) offFor = -1f }
     ctx.events.on("snowball.ammo") { m ->
         val map = m as? Map<*, *> ?: return@on
         if (map["racer"] == player) text(ctx, "SnowballText")?.args = listOf(map["count"].toString())
@@ -146,7 +156,7 @@ onCreate { ctx ->
         val map = key as? Map<*, *>                  // a key, or Map key/args
         val args = (map?.get("args") as? List<*>)?.map { it.toString() } ?: listOf()
         // Why the player fell says more than that they fell.
-        if (key == "hud.knocked_off" && messageHide > 0f && text(ctx, "MessageText")?.key in listOf("hud.stolen", "hud.tackled", "hud.tackle_both", "hud.tackle_miss")) return@on
+        if (key == "hud.knocked_off" && messageHide > 0f && text(ctx, "MessageText")?.key in listOf("hud.stolen", "hud.taken", "hud.tackled", "hud.tackle_both", "hud.tackle_miss")) return@on
         show(ctx, "MessageText", (map?.get("key") ?: key).toString(), args)
         messageHide = prop(ctx, "messageSeconds", 2f)
     }
@@ -197,6 +207,15 @@ onUpdate { ctx, dt ->
     if (messageHide > 0f) {
         messageHide -= dt
         if (messageHide <= 0f) text(ctx, "MessageText")?.visible = false
+    }
+    if (offFor >= 0f && resultsIn < 0f) {
+        offFor += dt
+        val told = text(ctx, "MessageText")
+        // After what threw them off was read.
+        if (offFor > 1.5f && (messageHide <= 0f || told?.key == "hud.knocked_off") && !(told?.visible == true && told.key in runHints)) {
+            show(ctx, "MessageText", if (standing) "hud.run_standing" else "hud.run", listOf())
+            messageHide = 0f
+        }
     }
     if (resultsIn > 0f) {
         resultsIn -= dt

@@ -43,7 +43,7 @@ def ride(o, scene):
     styles = o.styles.split(",")
     for style in styles:
         ops.append(("scene.run", dict(scene=scene, frames=o.frames, input=json.dumps(timeline(style, o.frames)))))
-    ops.append(("logs.list", dict(limit=20000)))
+    ops.append(("logs.list", dict(limit=60000)))
     path = f".work/ride-{scene}.jsonl"
     with open(path, "w") as f:
         for op, args in ops:

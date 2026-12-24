@@ -540,7 +540,7 @@ Main: Play, Garage, Leaderboards, Options, Quit
   So `Racer_1` may sit on the player's GT: look for a GT's parts by parent, not by the racer's name.
 - The leap (0.45 s) and the fall (2 s) are drawn by `Brawl.kts` on the rider's parts: every child that is not a GT part.
   A rider model hung under the racer will do the same.
-- The thrown rider gets on the GT left behind where it is by then; at the last gate if it is in the air or an obstacle is
+- ~~The thrown rider gets on by themselves after 2 s~~ (they run to it since CB-10). They got on the GT left behind where it is by then; at the last gate if it is in the air or an obstacle is
   within 8 m ahead (**assumption**: the design's run to a free GT, without steering on foot). Nobody can attack them for 3 s.
 - **AI steals** (`Brawl.kts` properties; **assumption**, to tune): once a second an AI with a GT in reach takes it with a
   12 % chance, at most every 12 s, not in the first 8 s. About one or two per race among four racers. Never in the tutorial.
@@ -569,7 +569,7 @@ How it was checked: every script read against the design, every mode played by t
 | 3 | 2.2 tuck turns wider, brake turns tighter | they only changed the drag | **Fixed** |
 | 4 | 2.6 the view widens with speed, shakes on hits and landings | fixed view, shakes only on a kick or a fall | **Fixed** with the camera's distance (no field of view for scripts, see below) |
 | 5 | 2.3 off the run: back at the last gate | over a wall the GT flew on beside the mountain until 2.5 s in the air, or rode on down there | **Fixed**: 1.2 s off the run, or touching ground beside it |
-| 6 | 2.3 Off your GT: on foot to any free GT, `cb.reset` for +3 s, an empty GT slides on | back on alone after 2 s; reset does nothing while you are off | CB-10, as filed; add "reset works while off" |
+| 6 | 2.3 Off your GT: on foot to any free GT, `cb.reset` for +3 s, an empty GT slides on | back on alone after 2 s; reset does nothing while you are off | **Fixed** in CB-10 |
 | 7 | 2.3 steal by jumping onto a GT | partly there: *taking off* within 3.5 m of a wobbling or fallen racer steals at once, without landing on anything; you can take a GT by accident with a jump meant for a lip | CB-11, reworded: replace that rule by the landing |
 | 8 | 2.1 Last One Standing: endless, out after 5 s, last racer stays ahead | 1.9 km, 3 lives, the bottom counts as made it down | CB-12, as filed |
 | 9 | 2.1 Mountain Cup against 5 AI, top 3 unlocks | 3 AI: the top 3 *of 4* unlocks, too easy | add to CB-13: `Racer_4` and `Racer_5` on every mountain (Last One Standing has them), before anything is tuned |
@@ -627,6 +627,37 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   today's install (head `3d4b4ac73`).
 - A run unpacks native libraries into `.lwjgl/` in the project folder; the template's `.gitignore` does not know it.
 - Two `skate` runs at once on one project: "JobSystem error ... index.json ... being used by another process", an ERROR in the log.
+
+## CB-10: off your GT (2026-12-23)
+
+- **Rule**: knocked off (or robbed), you lie in the snow for 1.5 s, then run: `cb.run` (W / S, left stick up and down; new
+  action) down and back up the run, `cb.steer` sideways. The triggers run too, as tuck and brake do on the GT. Within 1.9 m
+  of a free GT you jump on. Free = its rider is off it: your own, or another racer's; then the two of you change GTs and
+  nobody falls or pays a life. `cb.reset` works at any time while off: last gate, your own GT, +3 s (no time to pay in
+  Last One Standing). Nothing brings you back by itself.
+- AI racers run to the nearest free GT (their own counts as 3 m nearer) and reset after 9 s, or when it is over 45 m away.
+- The empty GT slides on, about 10 m from full speed. The rider is thrown less far, or bounces back up the run off an obstacle: the
+  GT is always ahead, in view. Most falls cost 1.5 to 3 s plus the lost speed (before: 2 s plus the way from the last gate).
+- **How it is built**: the racer entity and its body stay the GT (CB-8), the rider is a place of their own, `feet` in
+  `GtController.kts`, told every step as `gt.on_foot` and ended by `gt.seated`. Whoever needs to know where a *racer* is
+  (gates, finish, avalanche, positions, camera) takes the rider's place, not the GT's. `Brawl.kts` draws the run, `ChaseCamera.kts`
+  follows a marker, `NetRace.kts` sends the place with the pose. Taking a free GT is a `gt.steal` with `take`; online the
+  host allows it, only while both riders are off.
+- Getting back on: facing down the run at 5 m/s, moved to the side when an obstacle is within 7 m ahead. Off the run (rider or
+  GT): back at the last gate, no +3 s.
+- **Wedged** (new, needed since you ride on from beside the obstacle): a GT that gets nowhere for 2 s without braking is hauled
+  clear to the nearest side. AI racers steer round empty GTs.
+- **Assumptions**: a rider who runs over the finish has finished, their empty GT has not. No snowballs, kicks or tackles on foot, and nobody
+  can hit a rider on foot, but the avalanche can. The GT of a racer who is out is free too, if they went out on foot. A hop beside an *empty* GT no
+  longer takes it (it hardly moves; you lost all your speed by accident): landing on one is CB-11. A tackle still does,
+  when no ridden GT is in reach.
+- **Tests**: `on-foot-own` and `on-foot-other` (new scenes `Test_OnFoot`, `Test_OnFootOther`; `Tools/course.py test_on_foot[_other]`),
+  `steal` (Doubles: only pad 1 runs), `standing-run` (`TEST StandingFoot`: AI riders get back on, the avalanche catches a
+  rider on foot), `net_test.py trial` (`TEST NetFoot`: every game sees both riders on foot, one takes the other's GT, all agree).
+  `Tools/ride_test.py`: all 25 rides finish. Exports must exclude the two new scenes too.
+- For CB-18 (rebinding): `cb.run` shares W / S with tuck and brake; the Controls page names both on those rows.
+- **Not checked**: how it feels to a person, and real pads. Medal times still to tune (CB-13): falls cost less now.
+- Manual steps: `docs/testing/CB-10.md`.
 
 ## Questions for the human
 

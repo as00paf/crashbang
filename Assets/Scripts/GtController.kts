@@ -18,16 +18,27 @@
 // autosteer (tests only): the player's GT rides the gate line by itself; tuck, brake, jump and attacks stay the player's.
 //   With ai = true as well: an AI racer whose jump is the player's.
 // Pacing (tutorial, AI only): on gt.pace the GT rides at an offset (dx, dz m) from a target racer, matching its speed.
+// Off the GT (CB-10): a fallen rider lies in the snow, stands up after `standUp` s and runs (cb.run down and up the run,
+//   cb.steer sideways) to a free GT: `mountReach` m from one they get on. Their own, or one whose rider is off too: then the
+//   two riders change GTs (gt.steal with take). cb.reset at any time: back at the last gate on their own GT, +3 s. The empty
+//   GT slides on and stops. This body is the GT, `feet` the rider: whoever wants the rider's place listens to gt.on_foot.
+//   Back at the last gate without the +3 s when the rider or their GT went off the run. AI riders run to the nearest free
+//   GT, and reset when that takes `aiGiveUp` s.
+// Wedged: a GT that gets no further than 1.5 m in `wedgeTime` s without braking (against a tree, on a log pile, behind an
+//   empty GT) is hauled clear to the nearest side.
 // Stolen (CB-8): the thief's body takes the target's place and speed; the target's takes the thief's: the GT the thief left,
-//   which slides on slower for 2 s until the thrown rider gets on it, there (at the last gate if it hangs in the air or an
-//   obstacle is right ahead). The parts of the two GTs and the riders' leap and fall are drawn by Brawl.kts.
+//   which slides on empty, while the thrown rider falls where they were. The parts of the two GTs and the riders' leap,
+//   fall and run are drawn by Brawl.kts.
 // Events in: gt.pace (Map racer/target/dx/dz), avalanche.caught (racer name), race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower),
-//   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from, see Brawl.kts).
+//   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from[/take], see Brawl.kts),
+//   gt.knocked_off, gt.reset, racer.gone (whose GTs are free).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
 // Events out: snowball.throw (Map thrower), gt.kick, gt.tackle, gt.hop (Map attacker/power 0..1),
 //   gt.landed (Map racer/impact m/s/air s), gt.crouch (Map racer/amount: 1 = ready to jump, 0.5 tucked, -0.5 braking),
-//   gt.knocked_off, gt.reset, gt.reset_manual, gt.big_jump (racer name).
+//   gt.knocked_off, gt.reset (on a GT again), gt.reset_manual, gt.big_jump (racer name), gt.on_foot (Map racer/at: x, y, z,
+//   facing in degrees; every physics step while off), gt.seated (Map racer/at: x, y, z of the GT), gt.steal with take
+//   (through net.act online).
 // @param ai: Bool = false
 // @param drag: Float = 0.0052
 // @param tuckDrag: Float = 0.0026
@@ -56,16 +67,41 @@
 // @param iceGrip: Float = 0.25
 // @param iceTurn: Float = 0.6
 // @param fallAir: Float = 1.2
+// @param standUp: Float = 1.5
+// @param runSpeed: Float = 4.2
+// @param mountReach: Float = 1.9
+// @param mountSpeed: Float = 5.0
+// @param aiGiveUp: Float = 9.0
+// @param wedgeTime: Float = 2.0
 
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 var racing = false
 var finished = false
-var spinTime = 0f          // > 0 while knocked off (spinning out)
+var off = false            // knocked off: this GT is empty, the rider is at `feet`
+var offTime = 0f
+val feet = Vector3f()      // the rider's, in the world
+var fall = 0f              // m/s down
+var facing = 180f          // degrees; 180 is down the run
+val fling = Vector3f()     // the way the rider still tumbles
+var fallFrom: Vector3f? = null       // stolen: where the rider fell off (the GT is already the thief's old one)
+var fallSpeed: Vector3f? = null
+var feetLost = 0f          // seconds with no run below the rider
+var gtLost = 0f            // ... below the empty GT
+var asking = 0f            // online: a GT asked for, the host has not answered yet
+var wedged = 0f            // seconds within 1.5 m of `wedgedAt` while riding
+var wedgedAt = Vector3f()
+var crashed = false        // into an obstacle
+var turnAside = 1f         // AI on foot: the side it goes round things
+var seated: Vector3f? = null         // on a GT again: told at the next physics step
+val free = LinkedHashMap<String, ScriptEntity>()         // racers off their GTs: their GTs
 var wobbleTime = 0f        // > 0 while wobbling after a snowball hit
 val hitTimes = ArrayList<Float>()
 var checkpoint = Vector3f()
@@ -84,7 +120,6 @@ var dodgeTime = 0f
 var probeIn = 0f
 var aiKickIn = 1f
 var aiStealIn = 1f
-var thrown = false          // off by a steal: a GT without a rider until spinTime is over
 var onIce = false
 var pace: ScriptEntity? = null
 var paceDx = 0f
@@ -176,9 +211,28 @@ fun attack(ctx: ScriptContext, dt: Float) {
 fun clamp(v: Float, lo: Float, hi: Float) = max(lo, min(hi, v))
 
 fun knockOff(ctx: ScriptContext) {
-    spinTime = 2f
+    if (off) return
+    off = true
+    offTime = 0f
     wobbleTime = 0f
+    asking = 0f
+    feetLost = 0f
+    gtLost = 0f
+    fall = 0f
+    facing = 180f
     noJump(ctx)
+    val body = ctx.entity.getComponent(ScriptRigidBody::class)
+    val p = Vector3f(fallFrom ?: ctx.entity.transform.position)
+    val v = fallSpeed ?: lastV
+    fallFrom = null
+    fallSpeed = null
+    feet.set(p.x, p.y, p.z)
+    // Thrown forward and to one side: the GT, which slides better, ends up a little further down. Off a tree or a rock the
+    // GT stays there, so the rider bounces back: either way the GT is ahead of them, in view.
+    val k = min(if (crashed) 0.4f else 0.6f, (if (crashed) 8f else 14f) / max(sqrt(v.x * v.x + v.z * v.z), 0.1f)) * (if (crashed) -1f else 1f)
+    crashed = false
+    fling.set(v.x * k + (if (p.x > 0f) -2f else 2f), 0f, v.z * k)
+    body?.angularVelocity = Vector3f(0f, 1.2f, 0f)
     ctx.events.emit("gt.knocked_off", ctx.entity.name)
 }
 
@@ -194,17 +248,179 @@ fun noJump(ctx: ScriptContext) {
     setCrouch(ctx, 0f)
 }
 
-// The thrown rider gets on the GT the thief left, where it is now; false when it cannot be ridden from there.
-fun getOn(ctx: ScriptContext, body: ScriptRigidBody, car: ScriptVehicle): Boolean {
-    if (car.groundedWheels < 2) return false
-    val p = ctx.entity.transform.position
-    if (ctx.physics.overlapBox(Vector3f(p.x, p.y + 0.4f, p.z - 4f), Vector3f(1.2f, 0.8f, 4f), 0f).any { underObstacles(it) }) return false
-    val vy = body.linearVelocity.y
-    body.teleport(Vector3f(p.x, p.y + 0.3f, p.z), Vector3f(0f, 180f, 0f))
-    body.linearVelocity = Vector3f(0f, min(vy, 0f), -5f)
-    body.angularVelocity = Vector3f(0f, 0f, 0f)
-    return true
+fun isGt(e: ScriptEntity?) = e != null && e.hasComponent(ScriptVehicle::class)
+fun pastEnd(z: Float) = gates.isNotEmpty() && z < gates.last().transform.position.z
+
+// Whether there is run below (or the valley past the finish).
+fun onRun(ctx: ScriptContext, p: Vector3f): Boolean {
+    val hit = ctx.physics.raycastHit(Vector3f(p.x, p.y + 0.2f, p.z), Vector3f(p.x, p.y - 20f, p.z))
+    return !offRun(hit?.entity) || pastEnd(p.z)
 }
+
+// Where a GT at `p` can be ridden from: there, or beside it when something stands in its way; null: nowhere near.
+fun clearSpot(ctx: ScriptContext, p: Vector3f, gt: ScriptEntity): Vector3f? {
+    for (side in listOf(0f, 1.5f, -1.5f, 3f, -3f, 4.5f, -4.5f, 6f, -6f)) {
+        val x = p.x + side
+        var spot: Vector3f? = null
+        var y = p.y
+        var clear = true
+        for (d in listOf(0f, 3f, 6f)) {
+            val z = p.z - d
+            // From a little above the snow; what stands there (a trunk, another GT) is not snow.
+            val hit = ctx.physics.raycastHit(Vector3f(x, y + 2.5f, z), Vector3f(x, y - 6f, z))
+            val e = hit?.entity
+            if (d == 0f && (hit == null || (offRun(e) && !pastEnd(z)))) { clear = false; break }
+            if (hit == null) break                              // a gap ahead: the rider's business
+            if (e != null && !isGt(e)) { if (underObstacles(e)) { clear = false; break }; y = hit.point.y }
+            if (e == null) y = hit.point.y
+            if (d == 0f) spot = Vector3f(x, (if (isGt(e)) p.y - 0.3f else y) + 0.5f, z)
+            val things = ctx.physics.overlapBox(Vector3f(x, y + 0.8f, z), Vector3f(0.8f, 0.5f, 1.5f), 0f)
+            if (things.any { underObstacles(it) || it.name.startsWith("Fence") || ((d == 0f || it.name in free) && isGt(it) && it.id != gt.id && it.id != ctx.entity.id) }) { clear = false; break }
+        }
+        if (clear && spot != null) return spot
+    }
+    return null
+}
+
+// On a GT again, at `p`.
+fun sit(ctx: ScriptContext, p: Vector3f) {
+    off = false
+    asking = 0f
+    seated = Vector3f(p)
+    dodge = 0f
+    dodgeTime = 0f
+    wedged = 0f
+    noJump(ctx)
+}
+
+fun backAtGate(ctx: ScriptContext, body: ScriptRigidBody) {
+    resetToCheckpoint(ctx, body)
+    sit(ctx, Vector3f(checkpoint.x, checkpoint.y + 0.8f, checkpoint.z))
+}
+
+// The rider goes (x, z) m/s for one step: round what stands in the way when `clever`, else along it.
+fun go(ctx: ScriptContext, x: Float, z: Float, dt: Float, clever: Boolean): Boolean {
+    val speed = sqrt(x * x + z * z)
+    if (speed < 0.05f) return false
+    val reach = if (clever) 1.4f else 0.5f
+    val turns = if (clever) listOf(0f, 40f, 80f, 120f, -40f, -80f, -120f) else listOf(0f, 40f, -40f, 75f, -75f)
+    for (t in turns) {
+        val a = Math.toRadians((t * turnAside).toDouble()).toFloat()
+        val dx = (x * cos(a) - z * sin(a)) / speed
+        val dz = (x * sin(a) + z * cos(a)) / speed
+        val hit = ctx.physics.raycastHit(Vector3f(feet.x, feet.y + 0.7f, feet.z), Vector3f(feet.x + dx * reach, feet.y + 0.7f, feet.z + dz * reach))
+        if (hit != null && !isGt(hit.entity) && hit.entity?.name != "Snowball" && hit.normal.y < 0.6f) continue
+        if (clever && t < 0f) turnAside = -turnAside
+        val k = if (clever || t == 0f) 1f else cos(a)
+        feet.x += dx * speed * k * dt
+        feet.z += dz * speed * k * dt
+        return true
+    }
+    return false
+}
+
+// One physics step off the GT: the empty GT slides out, the rider tumbles, stands up and runs.
+fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
+    offTime += dt
+    asking = max(asking - dt, 0f)
+    crouching = false
+    released = false
+    val me = ctx.entity
+    val gt = me.transform.position
+    val v = body.linearVelocity
+    val s = sqrt(v.x * v.x + v.z * v.z)
+    val k = if (s < 0.4f) 0f else max(s * exp(-1.3f * dt) - 4.5f * dt, 0f) / s
+    body.linearVelocity = Vector3f(v.x * k, min(v.y, 2f), v.z * k)
+    body.angularVelocity = Vector3f(body.angularVelocity).mul(0.98f)
+    val auto = isAi(ctx) || ctx.properties["autosteer"] == "true"
+    val pilot = if (duo(ctx)) ctx.input.player(0) else ctx.input
+
+    // The rider: tumbles, then runs.
+    var x = 0f
+    var z = 0f
+    val up = offTime >= prop(ctx, "standUp", 1.5f)
+    var goal: String? = null                 // AI: whose GT
+    if (!up) {
+        if (!go(ctx, fling.x, fling.z, dt, false)) fling.set(0f, 0f, 0f)
+        fling.mul(exp(-2.2f * dt))
+    } else if (!finished) {
+        if (auto) {
+            goal = free.entries.filter { (n, e) -> (n != me.name || gtLost <= 0f) && abs(e.transform.position.y - feet.y) < 25f }
+                .minByOrNull { (n, e) -> flat(e.transform.position) + if (n == me.name) 0f else 3f }?.key
+            free[goal]?.transform?.position?.let { x = it.x - feet.x; z = it.z - feet.z }
+        } else {
+            x = pilot.action("cb.steer")
+            // The triggers run too: down the run and back up, as they speed up and brake on the GT.
+            z = -clamp(pilot.action("cb.run") + (if (pilot.isActionDown("cb.tuck")) 1f else 0f) - (if (pilot.isActionDown("cb.brake")) 1f else 0f), -1f, 1f)
+            // Running roughly at a free GT close by goes straight to it.
+            val near = free.values.map { it.transform.position }.filter { flat(it) < 7f }.minByOrNull { flat(it) }
+            if (near != null) {
+                val nx = near.x - feet.x
+                val nz = near.z - feet.z
+                val len = sqrt(x * x + z * z)
+                if (len > 0.3f && (x * nx + z * nz) / (len * max(flat(near), 0.01f)) > 0.6f) { x = nx; z = nz }
+            }
+        }
+        val len = sqrt(x * x + z * z)
+        if (len > 0.15f) {
+            val pace = prop(ctx, "runSpeed", 4.2f) * (if (auto) 1f else min(len, 1f)) * (1f - 0.25f * z / len)      // the snow is deeper uphill
+            x *= pace / len
+            z *= pace / len
+            go(ctx, x, z, dt, auto)
+            facing = Math.toDegrees(atan2(x, z).toDouble()).toFloat()
+        }
+    }
+    // Down to the snow.
+    val below = ctx.physics.raycastHit(Vector3f(feet.x, feet.y + 1f, feet.z), Vector3f(feet.x, feet.y - 60f, feet.z))
+    if (below == null || (below.point.y < feet.y - 0.3f && !isGt(below.entity))) {
+        fall += 9.8f * dt
+        feet.y = max(feet.y - fall * dt, if (below != null) below.point.y else -Float.MAX_VALUE)
+    } else {
+        fall = 0f
+        if (!isGt(below.entity) && below.entity?.name != "Snowball") feet.y = below.point.y
+    }
+    feetLost = if (offRun(below?.entity) && !pastEnd(feet.z)) feetLost + dt else 0f
+    gtLost = if (!onRun(ctx, gt)) gtLost + dt else 0f
+    ctx.events.emit("gt.on_foot", mapOf("racer" to me.name, "at" to listOf(feet.x, feet.y, feet.z, facing)))
+    if (finished) return
+
+    val reset = if (isAi(ctx)) up && (offTime > prop(ctx, "aiGiveUp", 9f) || goal == null || flat(free.getValue(goal).transform.position) > 45f)
+        else pilot.wasActionPressed("cb.reset") || (auto && offTime > prop(ctx, "aiGiveUp", 9f))
+    if (reset || feetLost > 0.7f || (up && gtLost > 0.7f)) {
+        if (!reset) ctx.log.info("GT ${me.name}: the ${if (feetLost > 0.7f) "rider" else "empty GT"} went off the run")
+        else {
+            ctx.log.info("GT ${me.name}: reset after %.1f s on foot, %.0f m from its GT".format(offTime, flat(gt)))
+            ctx.events.emit("gt.reset_manual", me.name)
+        }
+        backAtGate(ctx, body)
+        return
+    }
+    if (!up || asking > 0f) return
+    val reach = prop(ctx, "mountReach", 1.9f)
+    fun close(e: ScriptEntity) = flat(e.transform.position) < reach && abs(e.transform.position.y - feet.y) < 2.2f
+    if (close(me)) {
+        val spot = clearSpot(ctx, gt, me)
+        ctx.log.info("GT ${me.name}: back on after %.1f s on foot%s".format(offTime, if (spot == null) ", at the gate: no room there" else ""))
+        if (spot == null) { backAtGate(ctx, body); return }
+        body.teleport(spot, Vector3f(0f, 180f, 0f))
+        body.linearVelocity = Vector3f(0f, 0f, -prop(ctx, "mountSpeed", 5f))
+        sit(ctx, spot)
+        return
+    }
+    // Someone else's empty GT: the riders change GTs.
+    val other = free.entries.firstOrNull { (n, e) -> n != me.name && close(e) && (goal == null || goal == n) } ?: return
+    val spot = clearSpot(ctx, other.value.transform.position, other.value) ?: return
+    val r = me.transform.rotation
+    val data = mapOf("thief" to me.name, "target" to other.key, "take" to true,
+        "to" to listOf(spot.x, spot.y, spot.z, 0f, 180f, 0f, 0f, 0f, -prop(ctx, "mountSpeed", 5f)),
+        "from" to listOf(gt.x, gt.y, gt.z, r.x, r.y, r.z, v.x, v.y, v.z))
+    asking = 0.6f
+    ctx.log.info("GT ${me.name}: takes the free GT of ${other.key} after %.1f s on foot".format(offTime))
+    if (ctx.net.isOnline) ctx.events.emit("net.act", mapOf("event" to "gt.steal", "data" to data))
+    else ctx.events.emit("gt.steal", data)
+}
+
+fun flat(p: Vector3f): Float = sqrt((p.x - feet.x) * (p.x - feet.x) + (p.z - feet.z) * (p.z - feet.z))
 
 fun resetToCheckpoint(ctx: ScriptContext, body: ScriptRigidBody) {
     noJump(ctx)
@@ -244,7 +460,7 @@ onCreate { ctx ->
     ctx.events.on("race.racer_finished") { r -> if (r == ctx.entity.name) finished = true }
     ctx.events.on("snowball.hit") { m ->
         val map = m as? Map<*, *> ?: return@on
-        if (map["target"] != ctx.entity.name || spinTime > 0f || !mine(ctx) || finished) return@on
+        if (map["target"] != ctx.entity.name || off || !mine(ctx) || finished) return@on
         val now = ctx.time.elapsed
         hitTimes.add(now)
         hitTimes.removeAll { now - it > 4f }
@@ -260,7 +476,7 @@ onCreate { ctx ->
     // A kick: a hard wobble and a speed loss; a kick on a wobbling racer knocks it off.
     ctx.events.on("gt.kicked") { m ->
         val map = m as? Map<*, *> ?: return@on
-        if (map["target"] != ctx.entity.name || spinTime > 0f || !racing || finished || !mine(ctx)) return@on
+        if (map["target"] != ctx.entity.name || off || !racing || finished || !mine(ctx)) return@on
         if (wobbleTime > 0f) { knockOff(ctx); return@on }
         val body = ctx.entity.getComponent(ScriptRigidBody::class) ?: return@on
         val v = body.linearVelocity
@@ -276,17 +492,21 @@ onCreate { ctx ->
         paceDz = (map["dz"] as? Number)?.toFloat() ?: 0f
     }
     ctx.events.on("avalanche.caught") { n ->
-        if (n == ctx.entity.name && spinTime <= 0f && racing && !finished && mine(ctx)) knockPending = true
+        if (n != ctx.entity.name || !racing || !mine(ctx)) return@on
+        if (off) { offTime = min(offTime, 0.3f); fling.set(0f, 0f, 0f) }          // knocked down again
+        else if (!finished) knockPending = true
     }
     // Thrown off by a tackle or a steal (applied at the next physics step).
     ctx.events.on("gt.knock") { m ->
         val map = m as? Map<*, *> ?: return@on
-        if (map["target"] == ctx.entity.name && spinTime <= 0f && racing && !finished && mine(ctx)) knockPending = true
+        if (map["target"] == ctx.entity.name && !off && racing && !finished && mine(ctx)) knockPending = true
     }
-    // A steal (online: one the host allowed; each game moves its own GT).
+    ctx.events.on("gt.knocked_off") { n -> ctx.scene.find(n.toString())?.let { free[it.name] = it } }
+    for (e in listOf("gt.reset", "racer.gone")) ctx.events.on(e) { n -> free.remove(n.toString()) }
+    // A steal, or a free GT taken (online: one the host allowed; each game moves its own GT).
     ctx.events.on("gt.steal") { m ->
         val map = m as? Map<*, *> ?: return@on
-        if (!mine(ctx) || !racing || finished) return@on
+        if (!mine(ctx) || !racing || (finished && !off)) return@on
         val thief = map["thief"] == ctx.entity.name
         if (!thief && map["target"] != ctx.entity.name) return@on
         val p = (map[if (thief) "to" else "from"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return@on
@@ -295,26 +515,33 @@ onCreate { ctx ->
         body.teleport(Vector3f(p[0], p[1] + 0.1f, p[2]), Vector3f(p[3], p[4], p[5]))
         val k = if (thief) 1f else 0.5f
         body.linearVelocity = Vector3f(p[6] * k, p[7], p[8] * k)
-        noJump(ctx)
+        gtLost = 0f
         if (thief) {
+            // An empty GT hardly moves: a push, as when getting on one's own.
+            val push = prop(ctx, "mountSpeed", 5f)
+            if (p[6] * p[6] + p[8] * p[8] < push * push) body.linearVelocity = Vector3f(0f, p[7], -push)
+            noJump(ctx)
             wobbleTime = 0f
             hitTimes.clear()
             knockPending = false
-            thrown = false
-            if (spinTime > 0f) { spinTime = 0f; ctx.events.emit("gt.reset", ctx.entity.name) }    // online: fell before the host's answer
+            if (off) sit(ctx, Vector3f(p[0], p[1] + 0.1f, p[2]))       // took a free GT; or, online, fell before the host's answer
             return@on
         }
-        thrown = true
-        if (spinTime > 0f) spinTime = 2f else knockPending = true
+        if (off) return@on                          // already on foot: only the empty GT is another one
+        val seat = (map["to"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f } ?: return@on
+        fallFrom = Vector3f(seat[0], seat[1], seat[2])
+        fallSpeed = Vector3f(seat[6], 0f, seat[8])
+        knockPending = true
     }
 }
 
 // An obstacle hit hard enough knocks the rider off (applied at the next physics step).
 onCollisionEnter { ctx, hit ->
-    if (!racing || finished || spinTime > 0f || !mine(ctx) || !underObstacles(hit.other)) return@onCollisionEnter
+    if (!racing || finished || off || !mine(ctx) || !underObstacles(hit.other)) return@onCollisionEnter
     if (ctx.properties["debug"] == "true") ctx.log.info("GT ${ctx.entity.name} hit ${hit.other.name} impulse %.0f".format(hit.impulse))
     if (hit.impulse > prop(ctx, "knockImpulse", 900f)) {
         knockPending = true
+        crashed = true
         ctx.log.info("GT ${ctx.entity.name} knocked off by ${hit.other.name} (impulse %.0f)".format(hit.impulse))
     }
 }
@@ -346,21 +573,15 @@ onFixedUpdate { ctx, dt ->
         return@onFixedUpdate
     }
 
-    // Knocked off: spin out, then back on the track at the last gate.
-    if (spinTime > 0f) {
-        spinTime -= dt
-        released = false
+    seated?.let {
+        seated = null
+        ctx.events.emit("gt.reset", ctx.entity.name)
+        ctx.events.emit("gt.seated", mapOf("racer" to ctx.entity.name, "at" to listOf(it.x, it.y, it.z)))
+    }
+    if (off) {
         car.brake = 1f
         car.steering = 0f
-        if (thrown) {
-            val slow = 1f - 0.8f * dt
-            body.linearVelocity = Vector3f(v.x * slow, v.y, v.z * slow)
-        } else body.angularVelocity = Vector3f(0f, 8f, 0f)
-        if (spinTime <= 0f) {
-            if (!thrown || !getOn(ctx, body, car)) resetToCheckpoint(ctx, body)
-            thrown = false
-            ctx.events.emit("gt.reset", ctx.entity.name)
-        }
+        onFoot(ctx, body, dt)
         return@onFixedUpdate
     }
     if (knockPending) {
@@ -418,7 +639,7 @@ onFixedUpdate { ctx, dt ->
             val center = Vector3f(pos.x + hx * (look / 2f + 1.5f), pos.y + 0.6f, pos.z + hz * (look / 2f + 1.5f))
             val yaw = Math.toDegrees(atan2(hx.toDouble(), hz.toDouble())).toFloat()
             val obstacle = ctx.physics.overlapBox(center, Vector3f(1.3f, 0.8f, look / 2f), yaw)
-                .firstOrNull { underObstacles(it) }
+                .firstOrNull { underObstacles(it) || (it.name in free && it.id != ctx.entity.id) }
             if (obstacle != null && dodgeTime <= 0f) {
                 val q = obstacle.transform.position
                 // Which side of the heading the obstacle is on (+ = right), then aim at the other side.
@@ -479,6 +700,20 @@ onFixedUpdate { ctx, dt ->
         ctx.events.emit("gt.reset", ctx.entity.name)
         ctx.events.emit("gt.reset_manual", ctx.entity.name)
         return@onFixedUpdate
+    }
+
+    // On a slope only something in the way keeps a GT that does not brake in one place.
+    if (finished || brake || pos.distance(wedgedAt) > 1.5f) { wedged = 0f; wedgedAt = Vector3f(pos) } else wedged += dt
+    if (wedged > prop(ctx, "wedgeTime", 2f)) {
+        wedged = 0f
+        val spot = clearSpot(ctx, pos, ctx.entity)
+        if (spot != null && spot.distance(pos) > 1f) {
+            ctx.log.info("GT ${ctx.entity.name}: wedged, hauled clear")
+            body.teleport(spot, Vector3f(0f, 180f, 0f))
+            body.linearVelocity = Vector3f(0f, 0f, -prop(ctx, "mountSpeed", 5f))
+            dodgeTime = 0f
+            return@onFixedUpdate
+        }
     }
 
     // Steering: full lock at low speed, less at high speed; a wobble shakes it.

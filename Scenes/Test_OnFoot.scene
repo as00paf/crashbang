@@ -1,0 +1,2512 @@
+{
+    "schema": 4,
+    "name": "Test_OnFoot",
+    "guid": "57716abb06ae4506b1e8622750671f44",
+    "isDead": false,
+    "isEnabled": true,
+    "isVisible": true,
+    "isLocked": false,
+    "tag": "",
+    "layer": 0,
+    "components": [
+        {
+            "type": "com.pafoid.skate.engine.ecs.components.EnvironmentComponent",
+            "enabled": true,
+            "name": "EnvironmentComponent",
+            "skyColor": {
+                "x": 0.6,
+                "y": 0.7,
+                "z": 0.9
+            },
+            "skyTint": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "skyExposure": 1.0,
+            "skyRotation": 0.0,
+            "skyTexture": null,
+            "fogColor": {
+                "x": 0.8,
+                "y": 0.8,
+                "z": 0.8
+            },
+            "fogMode": "EXP2",
+            "fogDensity": 0.0,
+            "fogStart": 10.0,
+            "fogEnd": 150.0,
+            "fogHeight": 0.0,
+            "fogHeightFalloff": 0.0,
+            "renderSky": true,
+            "renderFog": true,
+            "ambientColor": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "ambientIntensity": 0.25,
+            "reflectionIntensity": 1.0,
+            "skyLightIntensity": 0.35,
+            "fogCycleButton": "",
+            "windDirection": 45.0,
+            "windSpeed": 3.0,
+            "windGustStrength": 0.4,
+            "windGustScale": 20.0,
+            "windTurbulence": 0.3,
+            "animateInEditor": true,
+            "windCycleButton": "",
+            "trailDecay": "SURFACE",
+            "snowCover": 0.0,
+            "freshSnowResetsTrails": false,
+            "streamingStatsOverlay": false
+        },
+        {
+            "type": "com.pafoid.skate.engine.ecs.components.DayNightCycleComponent",
+            "enabled": true,
+            "name": "DayNightCycleComponent",
+            "timeOfDay": 12.0,
+            "dayDuration": 300.0,
+            "shadowIntensity": 1.0,
+            "autoAmbient": true,
+            "timeScale": 1.0,
+            "noonColor": {
+                "x": 1.0,
+                "y": 0.95,
+                "z": 0.8
+            },
+            "duskColor": {
+                "x": 1.0,
+                "y": 0.6,
+                "z": 0.3
+            },
+            "nightColor": {
+                "x": 0.3,
+                "y": 0.4,
+                "z": 0.6
+            },
+            "dawnColor": {
+                "x": 1.0,
+                "y": 0.7,
+                "z": 0.5
+            },
+            "nightAmbient": {
+                "x": 0.05,
+                "y": 0.05,
+                "z": 0.1
+            },
+            "dayAmbient": {
+                "x": 0.3,
+                "y": 0.3,
+                "z": 0.35
+            }
+        }
+    ],
+    "children": [
+        {
+            "name": "Sun",
+            "guid": "ce18d74db9834b43a9fa219e836c2824",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 10.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.DirectionalLightComponent",
+                    "enabled": true,
+                    "name": "DirectionalLightComponent",
+                    "direction": {
+                        "x": -1.0,
+                        "y": -1.0,
+                        "z": -1.0
+                    },
+                    "color": {
+                        "x": 1.0,
+                        "y": 0.95,
+                        "z": 0.8
+                    },
+                    "intensity": 1.0,
+                    "orthoLeft": -20.0,
+                    "orthoRight": 20.0,
+                    "orthoBottom": -20.0,
+                    "orthoTop": 20.0,
+                    "orthoNear": 0.1,
+                    "orthoFar": 100.0,
+                    "shadowDistance": 50.0,
+                    "autoCalculateBounds": true,
+                    "stabilizeProjection": true,
+                    "depthBias": 0.001,
+                    "slopeScaledBias": 0.002,
+                    "castShadows": true
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Camera",
+            "guid": "846906c21aab4696bcbfb90ed59b5a80",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
+                    "enabled": true,
+                    "name": "CameraComponent",
+                    "isOrthographic": false,
+                    "fov": 45.0,
+                    "nearPlane": 0.1,
+                    "farPlane": 1000.0,
+                    "zoom": 1.0,
+                    "isDefault": true,
+                    "fovAxis": "FIT",
+                    "referenceAspect": 1.7777778,
+                    "orthoSize": 540.0
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 4.0,
+                        "z": 10.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 21.801409,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.FollowCameraComponent",
+                    "enabled": true,
+                    "name": "FollowCameraComponent",
+                    "targetName": "Player",
+                    "distance": 7.0,
+                    "pivotHeight": 1.4,
+                    "pitch": 12.0,
+                    "minPitch": -20.0,
+                    "maxPitch": 70.0,
+                    "usePlayerPresets": false,
+                    "presetSharpness": 3.0,
+                    "followSharpness": 12.0,
+                    "orbitSensitivity": 1.0,
+                    "autoAlign": true,
+                    "autoAlignDelay": 1.5,
+                    "autoAlignSharpness": 2.5,
+                    "autoAlignMinSpeed": 0.5,
+                    "autoAlignMaxAngle": 40.0,
+                    "collision": true,
+                    "probeRadius": 0.25,
+                    "minDistance": 0.6,
+                    "returnSharpness": 4.0,
+                    "shakeDecay": 1.2,
+                    "shakeMaxOffset": 0.25,
+                    "shakeMaxRoll": 3.0,
+                    "shakeFrequency": 15.0,
+                    "impactShakeImpulse": 150.0,
+                    "impactShake": 0.5,
+                    "waterBand": 0.2,
+                    "swimPivotHeight": 0.6,
+                    "underwaterMinPitch": -70.0,
+                    "underwaterMaxPitch": 70.0,
+                    "duckUnderCeilings": true,
+                    "duckHeadroom": 0.4,
+                    "duckSharpness": 12.0
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "5b8ac3a6c00047a6b079fbd11cabd71a",
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Slope",
+            "guid": "571fc589bf5942ae89734af2f916c048",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": -8.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Floor",
+                    "guid": "67d4229271ea4efb84e10a58e2f16c14",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -1.0,
+                                "z": -180.0
+                            },
+                            "scale": {
+                                "x": 40.0,
+                                "y": 1.0,
+                                "z": 200.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "bf3e2ca9a8544d93897175b48c6aff5a"
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                            "enabled": true,
+                            "name": "BoxCollider3D",
+                            "halfExtents": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "offset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "margin": 0.04
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                            "enabled": true,
+                            "name": "RigidBody3D",
+                            "mass": 1.0,
+                            "bodyType": "Static",
+                            "useCCD": false,
+                            "friction": 0.03,
+                            "restitution": 0.0,
+                            "collisionLayer": 1,
+                            "collisionMask": -1,
+                            "isTrigger": false,
+                            "linearDamping": 0.0,
+                            "angularDamping": 0.0,
+                            "buoyancy": "AUTO",
+                            "gravityScale": 1.0,
+                            "centerOfMass": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        }
+                    ],
+                    "children": []
+                }
+            ]
+        },
+        {
+            "name": "Gate_1",
+            "guid": "f9b058f1e11a4a879e5ddca7831fcb73",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": -2.108,
+                        "z": -15.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Finish",
+            "guid": "cbc375a1fbbe4b609475ae59f5fadefc",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": -39.351,
+                        "z": -280.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Obstacles",
+            "guid": "7b04063d760e4615a80e0e62a7ed3878",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Player",
+            "guid": "302fe41c0b534d018d93635621a1bebf",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.8,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                    "enabled": true,
+                    "name": "BoxCollider3D",
+                    "halfExtents": {
+                        "x": 0.55,
+                        "y": 0.22,
+                        "z": 1.0
+                    },
+                    "offset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "margin": 0.04
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                    "enabled": true,
+                    "name": "RigidBody3D",
+                    "mass": 120.0,
+                    "bodyType": "Dynamic",
+                    "useCCD": false,
+                    "friction": 0.1,
+                    "restitution": 0.0,
+                    "collisionLayer": 1,
+                    "collisionMask": -1,
+                    "isTrigger": false,
+                    "linearDamping": 0.0,
+                    "angularDamping": 0.4,
+                    "buoyancy": "AUTO",
+                    "gravityScale": 1.0,
+                    "centerOfMass": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.VehicleComponent",
+                    "enabled": true,
+                    "name": "VehicleComponent",
+                    "wheels": [
+                        {
+                            "offset": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": 0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": true,
+                            "driven": false,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": 0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": true,
+                            "driven": false,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": -0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": false,
+                            "driven": true,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": -0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": false,
+                            "driven": true,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        }
+                    ],
+                    "engine": {
+                        "maxTorque": 20.0,
+                        "minRpm": 1000.0,
+                        "maxRpm": 6000.0,
+                        "torqueCurve": [
+                            {
+                                "x": 0.0,
+                                "y": 0.8
+                            },
+                            {
+                                "x": 0.66,
+                                "y": 1.0
+                            },
+                            {
+                                "x": 1.0,
+                                "y": 0.8
+                            }
+                        ],
+                        "inertia": 0.5,
+                        "angularDamping": 0.2
+                    },
+                    "transmission": {
+                        "mode": "AUTO",
+                        "gearRatios": [
+                            2.66,
+                            1.78,
+                            1.3,
+                            1.0,
+                            0.74
+                        ],
+                        "reverseGearRatios": [
+                            -2.9
+                        ],
+                        "switchTime": 0.5,
+                        "clutchReleaseTime": 0.3,
+                        "switchLatency": 0.5,
+                        "shiftUpRpm": 4000.0,
+                        "shiftDownRpm": 2000.0,
+                        "clutchStrength": 10.0
+                    },
+                    "differentials": [],
+                    "differentialLimitedSlipRatio": 1.4,
+                    "antiRollBars": [
+                        {
+                            "leftWheel": 0,
+                            "rightWheel": 1,
+                            "stiffness": 300.0
+                        },
+                        {
+                            "leftWheel": 2,
+                            "rightWheel": 3,
+                            "stiffness": 300.0
+                        }
+                    ],
+                    "maxSteerAngle": 0.35,
+                    "maxPitchRollAngle": 0.7,
+                    "airDrag": 0.0,
+                    "downforce": 0.0
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "f7345171669d4012b6ba9f584c7ec6d3",
+                    "properties": {
+                        "ai": "false"
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Body",
+                    "guid": "88275ea0d49d46909cda360cb7fb51a6",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.02,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.5,
+                                "y": 0.18,
+                                "z": 0.9
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Nose",
+                    "guid": "9448039c049f4c9987132ca658eaa869",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.12,
+                                "z": 0.85
+                            },
+                            "scale": {
+                                "x": 0.45,
+                                "y": 0.12,
+                                "z": 0.25
+                            },
+                            "rotation": {
+                                "x": -20.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerL",
+                    "guid": "7078ff509cb84ac9ab02e33e0fc56d57",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.05,
+                                "y": 0.04,
+                                "z": 1.1
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerR",
+                    "guid": "de44296723ef49bea7c827b8a400fec4",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.05,
+                                "y": 0.04,
+                                "z": 1.1
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Rider",
+                    "guid": "bed7d112ec9d4b58a037a917f945a81b",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.55,
+                                "z": -0.2
+                            },
+                            "scale": {
+                                "x": 0.28,
+                                "y": 0.35,
+                                "z": 0.28
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cylinder.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "f54e5269a1ae406aad37d9cb847bafab"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Helmet",
+                    "guid": "fe92750316d64c039a9a5916d57cd81d",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 1.05,
+                                "z": -0.2
+                            },
+                            "scale": {
+                                "x": 0.3,
+                                "y": 0.3,
+                                "z": 0.3
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "ae7c18ba46f741eb964bd2131fd86454"
+                        }
+                    ],
+                    "children": []
+                }
+            ]
+        },
+        {
+            "name": "Racer_1",
+            "guid": "c85323be88fd48f38d8b74d6abb389ce",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 12.0,
+                        "y": 0.8,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                    "enabled": true,
+                    "name": "BoxCollider3D",
+                    "halfExtents": {
+                        "x": 0.55,
+                        "y": 0.22,
+                        "z": 1.0
+                    },
+                    "offset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "margin": 0.04
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                    "enabled": true,
+                    "name": "RigidBody3D",
+                    "mass": 120.0,
+                    "bodyType": "Dynamic",
+                    "useCCD": false,
+                    "friction": 0.1,
+                    "restitution": 0.0,
+                    "collisionLayer": 1,
+                    "collisionMask": -1,
+                    "isTrigger": false,
+                    "linearDamping": 0.0,
+                    "angularDamping": 0.4,
+                    "buoyancy": "AUTO",
+                    "gravityScale": 1.0,
+                    "centerOfMass": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.VehicleComponent",
+                    "enabled": true,
+                    "name": "VehicleComponent",
+                    "wheels": [
+                        {
+                            "offset": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": 0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": true,
+                            "driven": false,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": 0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": true,
+                            "driven": false,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": -0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": false,
+                            "driven": true,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": -0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": false,
+                            "driven": true,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        }
+                    ],
+                    "engine": {
+                        "maxTorque": 20.0,
+                        "minRpm": 1000.0,
+                        "maxRpm": 6000.0,
+                        "torqueCurve": [
+                            {
+                                "x": 0.0,
+                                "y": 0.8
+                            },
+                            {
+                                "x": 0.66,
+                                "y": 1.0
+                            },
+                            {
+                                "x": 1.0,
+                                "y": 0.8
+                            }
+                        ],
+                        "inertia": 0.5,
+                        "angularDamping": 0.2
+                    },
+                    "transmission": {
+                        "mode": "AUTO",
+                        "gearRatios": [
+                            2.66,
+                            1.78,
+                            1.3,
+                            1.0,
+                            0.74
+                        ],
+                        "reverseGearRatios": [
+                            -2.9
+                        ],
+                        "switchTime": 0.5,
+                        "clutchReleaseTime": 0.3,
+                        "switchLatency": 0.5,
+                        "shiftUpRpm": 4000.0,
+                        "shiftDownRpm": 2000.0,
+                        "clutchStrength": 10.0
+                    },
+                    "differentials": [],
+                    "differentialLimitedSlipRatio": 1.4,
+                    "antiRollBars": [
+                        {
+                            "leftWheel": 0,
+                            "rightWheel": 1,
+                            "stiffness": 300.0
+                        },
+                        {
+                            "leftWheel": 2,
+                            "rightWheel": 3,
+                            "stiffness": 300.0
+                        }
+                    ],
+                    "maxSteerAngle": 0.35,
+                    "maxPitchRollAngle": 0.7,
+                    "airDrag": 0.0,
+                    "downforce": 0.0
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "f7345171669d4012b6ba9f584c7ec6d3",
+                    "properties": {
+                        "ai": "true",
+                        "aiThrowMin": "900",
+                        "aiThrowMax": "901"
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Body",
+                    "guid": "660e54e0c5d94895af60f56c317dba57",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.02,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.5,
+                                "y": 0.18,
+                                "z": 0.9
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "2047469984194496ae1135de995ef40f"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Nose",
+                    "guid": "45db8fab4cf24b6f8ad4319837f77556",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.12,
+                                "z": 0.85
+                            },
+                            "scale": {
+                                "x": 0.45,
+                                "y": 0.12,
+                                "z": 0.25
+                            },
+                            "rotation": {
+                                "x": -20.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "2047469984194496ae1135de995ef40f"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerL",
+                    "guid": "3913558f206c4d4eafdbef657d0ecab1",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.05,
+                                "y": 0.04,
+                                "z": 1.1
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerR",
+                    "guid": "85a623c80cca411c8aae764bb5e1cce7",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.05,
+                                "y": 0.04,
+                                "z": 1.1
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Rider",
+                    "guid": "aa7e8e6fca4448858b795b09a92e1daf",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.55,
+                                "z": -0.2
+                            },
+                            "scale": {
+                                "x": 0.28,
+                                "y": 0.35,
+                                "z": 0.28
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cylinder.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "f54e5269a1ae406aad37d9cb847bafab"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Helmet",
+                    "guid": "5ed0ad3f910946bb9c1229da6f087827",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 1.05,
+                                "z": -0.2
+                            },
+                            "scale": {
+                                "x": 0.3,
+                                "y": 0.3,
+                                "z": 0.3
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "2047469984194496ae1135de995ef40f"
+                        }
+                    ],
+                    "children": []
+                }
+            ]
+        },
+        {
+            "name": "Racer_2",
+            "guid": "541da1dda9f94959ac95d0e4c1c5db16",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": -12.0,
+                        "y": 0.8,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                    "enabled": true,
+                    "name": "BoxCollider3D",
+                    "halfExtents": {
+                        "x": 0.55,
+                        "y": 0.22,
+                        "z": 1.0
+                    },
+                    "offset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "margin": 0.04
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                    "enabled": true,
+                    "name": "RigidBody3D",
+                    "mass": 120.0,
+                    "bodyType": "Dynamic",
+                    "useCCD": false,
+                    "friction": 0.1,
+                    "restitution": 0.0,
+                    "collisionLayer": 1,
+                    "collisionMask": -1,
+                    "isTrigger": false,
+                    "linearDamping": 0.0,
+                    "angularDamping": 0.4,
+                    "buoyancy": "AUTO",
+                    "gravityScale": 1.0,
+                    "centerOfMass": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.VehicleComponent",
+                    "enabled": true,
+                    "name": "VehicleComponent",
+                    "wheels": [
+                        {
+                            "offset": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": 0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": true,
+                            "driven": false,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": 0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": true,
+                            "driven": false,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": -0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": false,
+                            "driven": true,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        },
+                        {
+                            "offset": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": -0.75
+                            },
+                            "radius": 0.1,
+                            "steerable": false,
+                            "driven": true,
+                            "width": 0.1,
+                            "inertia": 0.2,
+                            "angularDamping": 0.02,
+                            "maxBrakeTorque": 120.0,
+                            "maxHandBrakeTorque": 0.0,
+                            "suspensionMinLength": 0.05,
+                            "suspensionMaxLength": 0.2,
+                            "suspensionFrequency": 2.0,
+                            "suspensionDampingRatio": 0.6,
+                            "longitudinalFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 0.06,
+                                    "y": 0.5
+                                },
+                                {
+                                    "x": 0.2,
+                                    "y": 0.4
+                                }
+                            ],
+                            "lateralFriction": [
+                                {
+                                    "x": 0.0,
+                                    "y": 0.0
+                                },
+                                {
+                                    "x": 3.0,
+                                    "y": 10.8
+                                },
+                                {
+                                    "x": 20.0,
+                                    "y": 7.2
+                                }
+                            ],
+                            "runner": true
+                        }
+                    ],
+                    "engine": {
+                        "maxTorque": 20.0,
+                        "minRpm": 1000.0,
+                        "maxRpm": 6000.0,
+                        "torqueCurve": [
+                            {
+                                "x": 0.0,
+                                "y": 0.8
+                            },
+                            {
+                                "x": 0.66,
+                                "y": 1.0
+                            },
+                            {
+                                "x": 1.0,
+                                "y": 0.8
+                            }
+                        ],
+                        "inertia": 0.5,
+                        "angularDamping": 0.2
+                    },
+                    "transmission": {
+                        "mode": "AUTO",
+                        "gearRatios": [
+                            2.66,
+                            1.78,
+                            1.3,
+                            1.0,
+                            0.74
+                        ],
+                        "reverseGearRatios": [
+                            -2.9
+                        ],
+                        "switchTime": 0.5,
+                        "clutchReleaseTime": 0.3,
+                        "switchLatency": 0.5,
+                        "shiftUpRpm": 4000.0,
+                        "shiftDownRpm": 2000.0,
+                        "clutchStrength": 10.0
+                    },
+                    "differentials": [],
+                    "differentialLimitedSlipRatio": 1.4,
+                    "antiRollBars": [
+                        {
+                            "leftWheel": 0,
+                            "rightWheel": 1,
+                            "stiffness": 300.0
+                        },
+                        {
+                            "leftWheel": 2,
+                            "rightWheel": 3,
+                            "stiffness": 300.0
+                        }
+                    ],
+                    "maxSteerAngle": 0.35,
+                    "maxPitchRollAngle": 0.7,
+                    "airDrag": 0.0,
+                    "downforce": 0.0
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "f7345171669d4012b6ba9f584c7ec6d3",
+                    "properties": {
+                        "ai": "true",
+                        "aiThrowMin": "900",
+                        "aiThrowMax": "901"
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Body",
+                    "guid": "8fffe26d965e48e283f41c78839477f4",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.02,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.5,
+                                "y": 0.18,
+                                "z": 0.9
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "bb8b4ddabffe4baea36ad475d0763546"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Nose",
+                    "guid": "9f508d96e9204d7b9d7524919cc6cf2b",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.12,
+                                "z": 0.85
+                            },
+                            "scale": {
+                                "x": 0.45,
+                                "y": 0.12,
+                                "z": 0.25
+                            },
+                            "rotation": {
+                                "x": -20.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "bb8b4ddabffe4baea36ad475d0763546"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerL",
+                    "guid": "ac91426208e74b5e9380680de175106f",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": -0.5,
+                                "y": -0.3,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.05,
+                                "y": 0.04,
+                                "z": 1.1
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerR",
+                    "guid": "c071d74cd1be4002b08367fc5a163c70",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.5,
+                                "y": -0.3,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 0.05,
+                                "y": 0.04,
+                                "z": 1.1
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cube.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Rider",
+                    "guid": "6ce5cd50505e452a9896f651566a4ce6",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.55,
+                                "z": -0.2
+                            },
+                            "scale": {
+                                "x": 0.28,
+                                "y": 0.35,
+                                "z": 0.28
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/cylinder.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "f54e5269a1ae406aad37d9cb847bafab"
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Helmet",
+                    "guid": "9da4f7a1bf6241f3a967b5d8c887485c",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "layer": 0,
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 1.05,
+                                "z": -0.2
+                            },
+                            "scale": {
+                                "x": 0.3,
+                                "y": 0.3,
+                                "z": 0.3
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "engine:Models/sphere.obj"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "bb8b4ddabffe4baea36ad475d0763546"
+                        }
+                    ],
+                    "children": []
+                }
+            ]
+        },
+        {
+            "name": "Snowballs",
+            "guid": "f2ed843844e44122a4a0c1faa260cc98",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "db2a8e9085984894bfdf7af4055cfadb",
+                    "properties": {
+                        "racers": "Player,Racer_1,Racer_2"
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Brawl",
+            "guid": "72e04ea2d9e84fe49d43cb5efcfeb29b",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "cbcb639887fd409a88d521969017dcfa",
+                    "properties": {
+                        "racers": "Player,Racer_1,Racer_2",
+                        "aiKickChance": "0",
+                        "aiStealChance": "0"
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "RaceManager",
+            "guid": "94b07d3508264db38f3f3901989cf543",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "36ad684e3f8b45b1ac84edbebe3968bf",
+                    "properties": {
+                        "racers": "Player,Racer_1,Racer_2",
+                        "countdown": "1"
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "OnFootTest",
+            "guid": "dcc0ce3f4ec94bd083f53bb0685bc2ad",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "layer": 0,
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "1ace039749ba465ca3f65c5df963f6be",
+                    "properties": {
+                        "part": "own"
+                    }
+                }
+            ],
+            "children": []
+        }
+    ],
+    "sceneName": "Test_OnFoot"
+}

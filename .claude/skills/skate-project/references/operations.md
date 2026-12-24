@@ -46,6 +46,14 @@ Imports a downloaded asset store variant from the project's staging folder into 
 |--------|------|----------|-------------|
 | `--request` | json | yes | {providerId, sourceId, revision?, title, kind?, sourceUrl?, license? (SPDX or alias), authors?, variant, format, stagingDir (under .skate/cache/store/), entries: [{stagedPath, targetPath}], material?: {name, textures}, modifications?} |
 
+### `asset.reimport` (file)
+
+Imports a model, texture or font again from its source file: deletes its import cache entry, so the next use or export cooks it again, and reloads it where it is loaded. Changes no project file; cannot be undone
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--path` | path | yes | The asset's file, relative to the project |
+
 ### `asset.replaceWithEngine` (edit)
 
 Overwrites project copies of engine defaults with the engine's version
@@ -228,7 +236,7 @@ Saves the session's edits, then validates, packs and exports the game
 | `--onlyReferenced` | bool | no | Pack only referenced assets (default true) |
 | `--embedPack` | bool | no | Put the pack inside the game jar |
 | `--server` | bool | no | Also write server/ (dedicated server jar, start scripts, server.properties); desktop targets |
-| `--excludedScenes` | string | no | Comma-separated scene paths left out (default: the test scenes; empty leaves none out) |
+| `--excludedScenes` | string | no | Comma-separated names or paths of the scenes left out (default: the test scenes; empty leaves none out); an unknown scene, a name two scenes share or the default scene is an error |
 | `--androidSdk` | path | no | Android SDK folder (default: ANDROID_HOME, ANDROID_SDK_ROOT, then %LOCALAPPDATA%\Android\Sdk) |
 | `--androidFormat` | string | no | Android target only: APK\|AAB (default APK; AAB is the App Bundle for Google Play, needs the project's upload keystore) |
 
@@ -261,6 +269,7 @@ Saves the session's edits, then packs the project's assets into Builds/game.bin,
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
 | `--stats` | bool | no | Also measure the pack index's size and decode time |
+| `--excludedScenes` | string | no | Comma-separated names or paths of the scenes left out (default: the test scenes; empty leaves none out); an unknown scene, a name two scenes share or the default scene is an error |
 
 ### `project.play` (file, needs display)
 
@@ -363,13 +372,21 @@ Window and executable icon; an image outside the project is copied into Assets/T
 |--------|------|----------|-------------|
 | `--path` | path | yes | Image file, or an engine default reference |
 
+### `project.setIncludeVideoExport` (edit)
+
+Whether Windows, Linux and macOS exports ship the FFmpeg program and its notices, which H.264 replay videos need; without it a game saves large Motion JPEG videos
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--include` | bool | yes | true ships FFmpeg |
+
 ### `project.setLanguages` (edit)
 
 Languages the exported game offers (supportedLanguages) and the one it starts in
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
-| `--languages` | string | yes | Comma-separated locale codes, e.g. en,fr |
+| `--languages` | string | yes | Comma-separated language codes, e.g. en,fr or pt-BR |
 | `--startup` | string | no | Start language, one of 'languages'; default: the current one when still offered, else the first |
 
 ### `project.setLod` (edit)
@@ -387,7 +404,7 @@ Name, version and description of the project
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
-| `--name` | string | no | Project name (not blank) |
+| `--name` | string | no | Project name (a valid folder name) |
 | `--version` | string | no | Project version |
 | `--description` | string | no | Project description |
 
@@ -456,6 +473,14 @@ Seed of the project's random streams (procedural content, gameplay)
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
 | `--seed` | string | yes | 64-bit integer (a string, so large seeds survive) |
+
+### `project.setReplaySettings` (edit)
+
+What scenes with a Replay component record and how videos of replays are exported
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--settings` | json | yes | The whole replay block, as in the .skateproject file: seconds (5 to 300) and recordRate (10 to 120) that a scene records unless its Replay component sets its own, preset (SHARE\|SMOOTH\|SMALL), hud, outputFolder (blank: the player's Videos folder; relative: inside it), exportSeconds (1 to 300); numbers are clamped and a missing field gets its default |
 
 ### `project.setSceneTest` (edit)
 

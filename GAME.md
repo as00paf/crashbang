@@ -573,8 +573,8 @@ How it was checked: every script read against the design, every mode played by t
 | 6 | 2.3 Off your GT: on foot to any free GT, `cb.reset` for +3 s, an empty GT slides on | back on alone after 2 s; reset does nothing while you are off | **Fixed** in CB-10 |
 | 7 | 2.3 steal by jumping onto a GT | partly there: *taking off* within 3.5 m of a wobbling or fallen racer steals at once, without landing on anything; you can take a GT by accident with a jump meant for a lip | **Fixed** in CB-11 |
 | 8 | 2.1 Last One Standing: endless, out after 5 s, last racer stays ahead | 1.9 km, 3 lives, the bottom counts as made it down | done, CB-12 |
-| 9 | 2.1 Mountain Cup against 5 AI, top 3 unlocks | 3 AI: the top 3 *of 4* unlocks, too easy | add to CB-13: `Racer_4` and `Racer_5` on every mountain (Last One Standing has them), before anything is tuned |
-| 10 | 2.3 jumps are worth taking | AI racers never jump, and tackle only to steal | add to CB-13: AI racers hold the jump on kickers and lips now and then |
+| 9 | 2.1 Mountain Cup against 5 AI, top 3 unlocks | ~~3 AI: the top 3 *of 4* unlocks, too easy~~ | built in CB-13 |
+| 10 | 2.3 jumps are worth taking | ~~AI racers never jump~~, and tackle only to steal | jumps built in CB-13 |
 | 11 | 2.2 `cb.look_back` (Q, right stick click) | ~~missing~~ | built in CB-20 |
 | 12 | 2.2 players can rebind | ~~the Controls page only shows the bindings~~ | built in CB-18 |
 | 13 | 2.4 bowl, gully, *switchbacks* | every run is straight down -Z; only the gates, islands and obstacles make you turn | new task after CB-13: bends. Gates, positions, the avalanche and the AI all count along z, so they must follow the course line instead. Question 7 |
@@ -671,8 +671,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
   or running to it gives 5 m/s): landing is the hard way, so it pays. When something stands within 7 m ahead of the empty
   GT you ride on beside it.
 - The GT you leave drops in behind, where you came from: two GTs do not fit in one place. No time bonus for that flight.
-- **AI racers do not take GTs this way** (**assumption**): they do not jump yet, and a fall off a kicker onto you would be
-  luck. To decide with their jumps in CB-13. In a duo the pilot's jump takes both along.
+- **AI racers do not take GTs this way** (decided in CB-13, by a measurement). In a duo the pilot's jump takes both along.
 - **Online**: as CB-8: the game of the player who jumps decides, the host passes on or refuses. `gt.steal` has `leap` for a landing.
 - `ctx.properties` holds the `@param` defaults: to try another value change the `@param` line, not the fallback in the code.
 - **Tests**: `landing` (new scene `Test_Landing`, `Tools/course.py test_landing`): beside a wobbling racer and right beside a
@@ -803,6 +802,23 @@ Manual steps: `docs/testing/CB-12.md`.
 - **Unsteady**: `Tools/rebind_test.sh` passed in full once in four tries; the others lost some of the real key presses, each time different ones.
   Cause not found.
 - **Not checked**: a real gamepad, and how it feels to a person. Steps: `docs/testing/CB-20.md`.
+
+## CB-13: race balance (2026-12-24)
+
+### Five rivals, and their jumps
+
+- **Five AI racers** on every mountain (design 2.1), so the top 3 *of 6* opens the next one: `Racer_4` (white) and `Racer_5` (navy).
+  Greyrock is too narrow for one row: they start 4.5 m behind. `Tools/course.py more_racers` adds them to a scene that
+  exists. Bunny Hill keeps its one dummy, which never jumps.
+- **AI racers jump** (`aiJump` in `GtController.kts`): riding straight at a kicker's edge or a lip, they hold the jump with a chance of
+  40 % (`aiJumpChance`) and let go at the edge; they crouch 0.35 to 0.8 s before it, so some jump further than others. The player's rules: same
+  strength, same bonus. In Last One Standing too.
+- **AI racers do not take GTs by a jump. Decided** by a measurement (`aiLand`, off): when allowed, 17 landings in 45 races among five racers,
+  all by luck, against about 3 steals by tackle a race. It would add little and look like an accident; landing stays the player's trick.
+- **Fixed on the way** (a GT could stand still for good, the player's too): on top of a log pile, or at the foot or on the edge
+  of a kicker, the wedge rescue found the spot it stood on clear and did nothing. It now hauls to another spot, with no
+  kicker ahead, and nobody gets back on a GT that lies on an obstacle.
+- **Tests**: `ai-jump` (new scene `Test_AiJump`: a lip, a kicker, and a racer with chance 0). Exports must exclude `Scenes/Test_AiJump.scene` too.
 
 ## Questions for the human
 

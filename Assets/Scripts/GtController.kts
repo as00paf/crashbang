@@ -9,6 +9,8 @@
 //   `jumpSpeed` (m/s straight up, on top of what the ground gives, so a release on a kicker or just before a lip goes far).
 //   The time bonus (gt.big_jump) needs `bigJumpAir` s of air off a kicker or a lip and a clean landing: hopping on an even
 //   slope earns nothing.
+// AI racers jump too (CB-13): when they ride straight at a kicker's edge or a lip they crouch for it with a chance of
+//   `aiJumpChance`, some sooner than others, and let go at the edge. By the player's rules: same button time, same jump, same bonus.
 // Tuck: less drag, wider turns (tuckTurn). Brake: more drag, tighter turns (brakeTurn).
 // Ice: on a slab named Ice (a raycast down every 0.1 s) the runners grip `iceGrip` times less and turn slower.
 // Falling: `fallAir` seconds with no run below (over a wall, into a gap), or down beside the run, puts the GT back at the
@@ -37,7 +39,7 @@
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
 // Events out: snowball.throw (Map thrower), gt.kick, gt.tackle, gt.hop (Map attacker/power 0..1),
-//   gt.flying (Map racer/air s; a player's GT, every physics step off the snow, Brawl.kts sees what it lands on),
+//   gt.flying (Map racer/air s; a player's GT, an AI's only with `aiLand`, every physics step off the snow, Brawl.kts sees what it lands on),
 //   gt.landed (Map racer/impact m/s/air s), gt.crouch (Map racer/amount: 1 = ready to jump, 0.5 tucked, -0.5 braking),
 //   gt.knocked_off, gt.reset (on a GT again), gt.reset_manual, gt.big_jump (racer name), gt.on_foot (Map racer/at: x, y, z,
 //   facing in degrees; every physics step while off), gt.seated (Map racer/at: x, y, z of the GT), gt.steal with take
@@ -67,6 +69,8 @@
 // @param aiDodge: Float = 5.0
 // @param aiKickEvery: Float = 0.5
 // @param aiStealEvery: Float = 1.0
+// @param aiJumpChance: Float = 0.4
+// @param aiLand: Bool = false
 // @param iceGrip: Float = 0.25
 // @param iceTurn: Float = 0.6
 // @param fallAir: Float = 1.2
@@ -133,12 +137,15 @@ var overNothing = 0f        // seconds with no run below
 var crouching = false       // cb.jump is held
 var released = false        // let go: jump at the next physics step
 var charge = 0f             // seconds held
+var aiEdgeIn = 0f           // AI: seconds until it looks for an edge to jump off again
+var aiEdgeSeen = false      // it made up its mind about the one ahead
+var aiLead = 0.6f           // how long before an edge it crouches: its next jump's strength
 var flatHop = false         // this flight began with a jump off even snow: no time bonus
 var crouch = 0f
 var lastV = Vector3f()
 var normal = Vector3f(0f, 1f, 0f)       // of the ground below
 
-fun underObstacles(e: ScriptEntity): Boolean {
+fun underObstacles(e: ScriptEntity?): Boolean {
     var p: ScriptEntity? = e
     while (p != null) {
         if (p.name == "Obstacles") return true
@@ -171,6 +178,53 @@ fun lipAhead(ctx: ScriptContext, v: Vector3f): Boolean {
         if (ctx.physics.raycastHit(Vector3f(x, y + 1f, z), Vector3f(x, y - 0.6f, z)) == null) return true
     }
     return false
+}
+
+fun isKicker(e: ScriptEntity?) = e != null && "Kicker" in e.name
+
+// Seconds of riding straight on to the next edge (a kicker's end, or where the ground falls `drop` m below its line here), up
+// to `within`; -1: none.
+fun edgeIn(ctx: ScriptContext, v: Vector3f, within: Float, drop: Float): Float {
+    val flat = sqrt(v.x * v.x + v.z * v.z)
+    val p = ctx.entity.transform.position
+    val here = ctx.physics.raycastHit(Vector3f(p.x, p.y + 0.2f, p.z), Vector3f(p.x, p.y - 3f, p.z)) ?: return -1f
+    val n = here.normal
+    if (flat < 6f || n.y < 0.3f) return -1f
+    val slope = -(n.x * v.x + n.z * v.z) / (n.y * flat)
+    var ramp = isKicker(here.entity)
+    var s = 0.05f
+    while (s <= within) {
+        val x = p.x + v.x * s
+        val z = p.z + v.z * s
+        val y = here.point.y + slope * flat * s
+        var hit = ctx.physics.raycastHit(Vector3f(x, y + 3f, z), Vector3f(x, y - drop, z)) ?: return s
+        // Its own nose: again from inside the body, which a ray does not hit.
+        if (hit.entity?.id == ctx.entity.id) hit = ctx.physics.raycastHit(Vector3f(x, y + 0.5f, z), Vector3f(x, y - drop, z)) ?: return s
+        if (!isGt(hit.entity)) {                    // another racer hides what it rides on
+            if (ramp && !isKicker(hit.entity)) return s
+            ramp = isKicker(hit.entity)
+        }
+        s += 0.05f
+    }
+    return -1f
+}
+
+// AI: whether to jump off what is ahead, and when. `straight`: nothing to steer for, so a flight does no harm.
+fun aiJump(ctx: ScriptContext, v: Vector3f, straight: Boolean, dt: Float) {
+    if (crouching) {
+        val edge = edgeIn(ctx, v, 0.1f, 0.25f)
+        if (edge >= 0f) { crouching = false; released = true }
+        else if (charge > 1.5f || airTime > 0.12f) crouching = false          // it was none, or rode past it
+        return
+    }
+    aiEdgeIn -= dt
+    if (aiEdgeIn > 0f || airTime > 0f) return
+    aiEdgeIn = 0.05f
+    if (edgeIn(ctx, v, aiLead, 0.6f) < 0f) { aiEdgeSeen = false; return }
+    if (aiEdgeSeen || !straight) return
+    aiEdgeSeen = true
+    if (ctx.random.chance(prop(ctx, "aiJumpChance", 0.4f))) { crouching = true; released = false; charge = 0f }
+    aiLead = ctx.random.range(0.35f, 0.8f)
 }
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
@@ -262,8 +316,10 @@ fun onRun(ctx: ScriptContext, p: Vector3f): Boolean {
 }
 
 // Where a GT at `p` can be ridden from: there, or beside it when something stands in its way; null: nowhere near.
-fun clearSpot(ctx: ScriptContext, p: Vector3f, gt: ScriptEntity): Vector3f? {
-    for (side in listOf(0f, 1.5f, -1.5f, 3f, -3f, 4.5f, -4.5f, 6f, -6f)) {
+// `stuck`: it gets nowhere where it is: somewhere else, and no kicker before it (too steep from a standstill).
+fun clearSpot(ctx: ScriptContext, p: Vector3f, gt: ScriptEntity, stuck: Boolean = false): Vector3f? {
+    val sides = if (stuck) (1..9).flatMap { listOf(it * 1.5f, it * -1.5f) } else listOf(0f, 1.5f, -1.5f, 3f, -3f, 4.5f, -4.5f, 6f, -6f)
+    for (side in sides) {
         val x = p.x + side
         var spot: Vector3f? = null
         var y = p.y
@@ -274,9 +330,12 @@ fun clearSpot(ctx: ScriptContext, p: Vector3f, gt: ScriptEntity): Vector3f? {
             val hit = ctx.physics.raycastHit(Vector3f(x, y + 2.5f, z), Vector3f(x, y - 6f, z))
             val e = hit?.entity
             if (d == 0f && (hit == null || (offRun(e) && !pastEnd(z)))) { clear = false; break }
+            if (stuck && isKicker(e)) { clear = false; break }
             if (hit == null) break                              // a gap ahead: the rider's business
             if (e != null && !isGt(e)) { if (underObstacles(e)) { clear = false; break }; y = hit.point.y }
             if (e == null) y = hit.point.y
+            // A GT there: on the snow, or up on a log pile or a rock (a ray does not hit the body it starts in)?
+            if (hit != null && isGt(e) && underObstacles(ctx.physics.raycastHit(Vector3f(x, hit.point.y - 0.1f, z), Vector3f(x, hit.point.y - 1.5f, z))?.entity)) { clear = false; break }
             if (d == 0f) spot = Vector3f(x, (if (isGt(e)) p.y - 0.3f else y) + 0.5f, z)
             val things = ctx.physics.overlapBox(Vector3f(x, y + 0.8f, z), Vector3f(0.8f, 0.5f, 1.5f), 0f)
             if (things.any { underObstacles(it) || it.name.startsWith("Fence") || ((d == 0f || it.name in free) && isGt(it) && it.id != gt.id && it.id != ctx.entity.id) }) { clear = false; break }
@@ -675,6 +734,8 @@ onFixedUpdate { ctx, dt ->
         steer = clamp(ang * 2.5f + dodge * 0.12f, -1f, 1f)
         tuck = aiTuck && abs(ang) < 0.2f
         brake = speed > 26f || (abs(ang) > 0.5f && speed > 14f)
+        if (!finished && isAi(ctx) && ctx.properties["autosteer"] != "true" && pace == null)
+            aiJump(ctx, v, abs(ang) < 0.25f && dodge == 0f && wobbleTime <= 0f, dt)
     }
     if (!isAi(ctx)) {
         val pilot = if (duo(ctx)) ctx.input.player(0) else ctx.input
@@ -720,8 +781,8 @@ onFixedUpdate { ctx, dt ->
     if (finished || brake || pos.distance(wedgedAt) > 1.5f) { wedged = 0f; wedgedAt = Vector3f(pos) } else wedged += dt
     if (wedged > prop(ctx, "wedgeTime", 2f)) {
         wedged = 0f
-        val spot = clearSpot(ctx, pos, ctx.entity)
-        if (spot != null && spot.distance(pos) > 1f) {
+        val spot = clearSpot(ctx, pos, ctx.entity, true)
+        if (spot != null) {
             ctx.log.info("GT ${ctx.entity.name}: wedged, hauled clear")
             body.teleport(spot, Vector3f(0f, 180f, 0f))
             body.linearVelocity = Vector3f(0f, 0f, -prop(ctx, "mountSpeed", 5f))
@@ -837,6 +898,6 @@ onFixedUpdate { ctx, dt ->
         body.linearVelocity = Vector3f(vx, v.y * slow, vz)
     }
     // Last: a landing on a GT moves this body.
-    if (airTime > 0.2f && !finished && (!isAi(ctx) || ctx.properties["autosteer"] == "true"))
+    if (airTime > 0.2f && !finished && (!isAi(ctx) || ctx.properties["aiLand"] == "true" || ctx.properties["autosteer"] == "true"))
         ctx.events.emit("gt.flying", mapOf("racer" to ctx.entity.name, "air" to airTime))
 }

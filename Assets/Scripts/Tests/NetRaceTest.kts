@@ -73,7 +73,9 @@ fun footing(ctx: ScriptContext, gts: List<ScriptEntity>) {
     val pair = gts.take(2)
     for (g in pair) lastFeet[g.name]?.let { if (g.name in afoot) walked[g.name] = maxOf(walked[g.name] ?: 0f, it.distance(g.transform.position)) }
     val me = pair.firstOrNull { rides(ctx, it) }
-    if (racing && me != null && raceT > 13f && footStep == 0 && me.name !in afoot) {
+    // Far enough from each other that each rider's nearest GT will be the other's.
+    val apart = pair.size == 2 && pair[0].transform.position.distance(pair[1].transform.position) > 14f
+    if (racing && me != null && raceT > 13f && (apart || raceT > 17f) && footStep == 0 && me.name !in afoot) {
         footStep = 1
         footAt = t
         ctx.events.emit("gt.knock", mapOf("target" to me.name, "by" to me.name))
@@ -174,7 +176,7 @@ onUpdate { ctx, dt ->
         roster = true
         val mine = gts.filter { rides(ctx, it) }
         val z = gts.map { it.transform.position.z }
-        val away = listOf("Player", "Racer_1", "Racer_2", "Racer_3").all { ctx.scene.find(it)?.active == false }
+        val away = listOf("Player", "Racer_1", "Racer_2", "Racer_3", "Racer_4", "Racer_5").all { ctx.scene.find(it)?.active == false }
         val cam = ctx.scene.find("Camera")?.getComponent(ScriptFollowCamera::class)?.target?.name
         if (n >= 2 && mine.size == 1 && cam == mine[0].name && away && z.all { it > 280f && it < 302f })
             ctx.log.info("TEST NetRoster: PASS $n GTs on the grid, mine ${mine[0].name}")

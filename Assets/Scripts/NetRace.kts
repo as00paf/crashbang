@@ -19,7 +19,7 @@
 // The panel OnlineResults (standings, back to the lobby (host), leave) replaces the results panel.
 // Events in: net.*, net.act, results.shown, ui.clicked, game.pause_requested, and the player's own GT states (below).
 // Events out: gt.on_foot, gt.seated (the other games' riders), racer.gone (GT name), the relayed events, race.message (Map key/args).
-// @param offline: String = Player,Racer_1,Racer_2,Racer_3
+// @param offline: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param pool: Int = 8
 // @param grid: String =
 // @param lobbyScene: String = Title

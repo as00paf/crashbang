@@ -6,7 +6,7 @@
 // Online it runs on the match clock, the same on every game, and each game judges only its own player's GT.
 // Events in: slope.chunk (Map z0/y0/z1/y1), race.state, race.racer_finished, racer.gone, gt.on_foot, gt.seated.
 // Events out: avalanche.caught (racer name), race.message (player only: hud.avalanche, hud.avalanche_caught).
-// @param racers: String = Player,Racer_1,Racer_2,Racer_3
+// @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
 // @param profile: String =
 // @param delay: Float = 6.0

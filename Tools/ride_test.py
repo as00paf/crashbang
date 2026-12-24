@@ -39,7 +39,7 @@ def ride(o, scene):
            ("script.setPath", dict(scene=scene, entity="RideProbe", path="Assets/Scripts/Tests/RideProbe.kts"))]
     if o.clear:
         ops.append(("entity.setEnabled", dict(scene=scene, entity="Obstacles", enabled=False)))
-        ops += [("entity.setEnabled", dict(scene=scene, entity=f"Racer_{i}", enabled=False)) for i in (1, 2, 3)]
+        ops += [("entity.setEnabled", dict(scene=scene, entity=f"Racer_{i}", enabled=False)) for i in range(1, 6)]
     styles = o.styles.split(",")
     for style in styles:
         ops.append(("scene.run", dict(scene=scene, frames=o.frames, input=json.dumps(timeline(style, o.frames)))))

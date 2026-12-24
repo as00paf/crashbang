@@ -14,7 +14,7 @@
 // Position (CB-22): always by total time, penalties in, on the HUD as in the result; a racer still riding counts with the rest
 // of the run at `pace`, the same for everyone, so 5 s of penalty weigh as much as 5 s behind.
 // Events in: gt.on_foot, gt.seated, gt.knocked_off, gt.reset_manual, gt.big_jump, racer.gone (racer names), net.shared.
-// @param racers: String = Player,Racer_1,Racer_2,Racer_3
+// @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
 // @param countdown: Float = 3.0
 // @param gateHalfWidth: Float = 6.5

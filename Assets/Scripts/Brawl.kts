@@ -28,7 +28,7 @@
 //   thief/target/take, once the riders changed GTs),
 //   brawl.result (Map attacker/kind/result/target: kick hit|miss, tackle steal|both|miss, land steal),
 //   race.message (player only).
-// @param racers: String = Player,Racer_1,Racer_2,Racer_3
+// @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
 // @param kickReach: Float = 3.2
 // @param kickAlong: Float = 2.8

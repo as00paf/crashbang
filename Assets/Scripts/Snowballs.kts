@@ -7,7 +7,7 @@
 // On the endless slope the piles come with its chunks (slope.chunk, Slope.kts).
 // Events in: slope.chunk (Map powder: list of x, z), gt.knocked_off, gt.reset, snowball.throw (Map thrower[, ai]), physics.collision (engine).
 // Events out: snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
-// @param racers: String = Player,Racer_1,Racer_2,Racer_3
+// @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
 // @param maxAmmo: Int = 3
 // @param speed: Float = 28.0

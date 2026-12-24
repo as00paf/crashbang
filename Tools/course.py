@@ -5,7 +5,7 @@ snow slabs going down -Z, with fences (or rock walls) on both sides. This file i
 course's layout: the slabs, the GT start grid, gates, kickers, obstacles and powder piles. COURSES holds one table
 per mountain; `bluebird` is the CB-2 layout as built.
 
-Usage: python3 Tools/course.py <section> <out.jsonl> [course]   (course: bluebird (default), greyrock)
+Usage: python3 Tools/course.py <section> <out.jsonl> [course] [scene, for more_racers]   (course: bluebird (default), greyrock)
   sections: scene (a whole new race scene), mountain, player, looks, content, snowballs, ai, runners, managers
 Then:  skate batch . <out.jsonl>
 """
@@ -57,6 +57,8 @@ COURSES = {
         # Log piles: (x, z, half length): three logs stacked across the line; ride round them or brake.
         "LOGS": [(-8, 120, 2.6), (10, 25, 2.4), (-7, -20, 2.4), (7, -130, 2.4)],
         "MEDALS": {"gold": 36.0, "silver": 42.0, "bronze": 50.0},
+        # 30 m wide: no room for the outer two beside the others.
+        "GRID": {"Racer_4": (6.0, 4.5), "Racer_5": (-6.0, 4.5)},
     },
     # CB-3 milestone 2. Bunny Hill (tutorial): gentle, wide, one slow dummy GT to practise on (Tutorial.kts).
     "bunny": {
@@ -75,7 +77,7 @@ COURSES = {
         "RACERS": ["Racer_1"],
         # The dummy: a slow AI GT that starts ahead and never throws or kicks.
         "AI_PROPS": {"drag": "0.03", "tuckDrag": "0.03", "aiThrowMin": "999", "aiThrowMax": "999",
-                     "aiNoise": "0.0"},
+                     "aiNoise": "0.0", "aiJumpChance": "0"},
         "GRID": {"Player": (0.0, 0.0), "Racer_1": (-4.0, -60.0)},
         "TUTORIAL": True,
     },
@@ -151,7 +153,6 @@ def _standing():
         "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 13.0,
         "GATES": [], "FINISH_Z": 240.0,
         "KICKERS": [], "POWDER": [], "TREES": [], "ROCKS": [], "CRATES": [], "BARRELS": [], "LOGS": [], "MEDALS": None,
-        "RACERS": ["Racer_1", "Racer_2", "Racer_3", "Racer_4", "Racer_5"],
         "STANDING": True, "NET_POOL": 16,
         # No end: faster and faster until nobody can outrun it (GAME.md, CB-12, has the sums).
         "AVALANCHE": {"delay": "10.0", "startSpeed": "12.0", "maxSpeed": "60.0", "accel": "0.1", "sweep": "true",
@@ -163,7 +164,7 @@ COURSES["standing"] = _standing()
 
 # Optional course keys and their defaults (use() resets them for each course).
 DEFAULTS = {"ICE": [], "GAPS": [], "ISLANDS": [], "NIGHT": False, "AVALANCHE": None,
-            "RACERS": ["Racer_1", "Racer_2", "Racer_3"], "AI_PROPS": {}, "GRID": None, "TUTORIAL": False,
+            "RACERS": ["Racer_1", "Racer_2", "Racer_3", "Racer_4", "Racer_5"], "AI_PROPS": {}, "GRID": None, "TUTORIAL": False,
             "STANDING": False,
             "NET_POOL": 8}
 
@@ -531,9 +532,32 @@ def test_jump(b):
         y -= length * math.sin(math.radians(pitch))
     gt(b, "Player", ai=False)
     b.op("entity.transform", entity="Player", position=v(0, 0.3, -4))
-    b.op("entity.create", name="JumpTest")
-    b.op("component.add", entity="JumpTest", type="ScriptComponent")
-    b.op("script.setPath", entity="JumpTest", path="Assets/Scripts/Tests/JumpTest.kts")
+    test_script(b, "JumpTest")
+
+
+def test_ai_jump(b):
+    """CB-13 test scene (not shipped): three AI racers, each in its own lane of a 10 degree slab that ends in a 24 degree one:
+    Racer_1 meets only that lip, Racer_2 a kicker half way down, Racer_3 (which never jumps) the lip too. AiJumpTest.kts."""
+    global SCENE
+    SCENE = "Test_AiJump"
+    b.op("scene.create", name=SCENE)
+    z, y = 0.0, 0.0
+    for i, (length, pitch) in enumerate(((120, 10), (260, 24))):
+        b.op("entity.create", name=f"Slope_{i}", position=v(0, y, z))
+        b.op("entity.transform", entity=f"Slope_{i}", rotation=v(-pitch, 0, 0))
+        p = prim(b, "CUBE", "Floor", v(40, 1, length / 2), parent=f"Slope_{i}", pos=v(0, -1, -length / 2), mat=SNOW)
+        b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+        z -= length * math.cos(math.radians(pitch))
+        y -= length * math.sin(math.radians(pitch))
+    hx, hz, a = 4.0, 3.5, math.radians(16)
+    p = prim(b, "CUBE", "Kicker_1", v(hx, 0.5, hz), parent="Slope_0", rot=v(16, 0, 0), mat=KICKER_MAT,
+             pos=v(-15, -0.05 - (0.5 * math.cos(a) - hz * math.sin(a)), -70 - (0.5 * math.sin(a) + hz * math.cos(a))))
+    b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    for name, x, chance in (("Racer_1", 0, "1"), ("Racer_2", -15, "1"), ("Racer_3", 15, "0")):
+        gt(b, name, ai=True)
+        b.op("entity.transform", entity=name, position=v(x, 0.3, -4))
+        b.op("script.editProperties", entity=name, properties={"ai": "true", "aiNoise": "0", "aiJumpChance": chance})
+    test_script(b, "AiJumpTest")
 
 
 def test_on_foot(b, part="own"):
@@ -869,7 +893,7 @@ SNOWBALL_MAT = "Assets/Materials/snowball.skmat"
 SNOWBALLS = 12
 
 
-def snowballs(b, racers="Player,Racer_1,Racer_2,Racer_3"):
+def snowballs(b, racers="Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5"):
     """The snowball manager (CB-3: each throw spawns its ball; no pool)."""
     b.op("entity.create", name="Snowballs")
     b.op("component.add", entity="Snowballs", type="ScriptComponent")
@@ -899,18 +923,15 @@ def managers(b):
     b.op("component.add", entity="RaceManager", type="ScriptComponent")
     b.op("script.setPath", entity="RaceManager", path="Assets/Scripts/RaceManager.kts")
     props = {k: str(v_) for k, v_ in (MEDALS or {}).items()}
-    racers = ",".join(["Player"] + RACERS)
-    if racers != "Player,Racer_1,Racer_2,Racer_3":
-        props["racers"] = racers
-    if props:
-        b.op("script.editProperties", entity="RaceManager", properties=props)
+    props["racers"] = ",".join(["Player"] + RACERS)
+    b.op("script.editProperties", entity="RaceManager", properties=props)
     b.op("entity.create", name="Progress")
     b.op("component.add", entity="Progress", type="ScriptComponent")
     b.op("script.setPath", entity="Progress", path="Assets/Scripts/Progress.kts")
     b.op("script.editProperties", entity="Progress", properties={"mountain": MOUNTAIN, "next": NEXT})
 
 
-def brawl(b, racers="Player,Racer_1,Racer_2,Racer_3"):
+def brawl(b, racers="Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5"):
     """CB-3: the brawl manager (kicks, tackles, steals)."""
     b.op("entity.create", name="Brawl")
     b.op("component.add", entity="Brawl", type="ScriptComponent")
@@ -1004,13 +1025,35 @@ def ai_racers(b):
         gt(b, name, ai=True)
 
 
+def more_racers(b, scene):
+    """CB-13: Racer_4 and Racer_5 added to a race scene that exists (a mountain or a test copy of one), and every script told."""
+    global SCENE
+    SCENE = scene
+    for name in ("Racer_4", "Racer_5"):
+        gt(b, name, ai=True)
+    racers = ",".join(["Player"] + RACERS)
+
+    def walk(n):
+        for c in n["components"]:
+            if c["type"].endswith("ScriptComponent"):
+                p = dict(c.get("properties") or {})
+                key = "offline" if n["name"] == "NetRace" else "racers"
+                if key in p or n["name"] == "RaceManager":
+                    b.op("script.editProperties", entity=n["name"], properties={**p, key: racers})
+        for k in n["children"]:
+            walk(k)
+    with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
+        for root in json.load(f)["children"]:
+            walk(root)
+
+
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
     use(sys.argv[3] if len(sys.argv) > 3 else "bluebird")
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
      "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_on_foot": test_on_foot,
+     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "test_on_foot": test_on_foot,
      "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

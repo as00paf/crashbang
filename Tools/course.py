@@ -39,7 +39,7 @@ COURSES = {
     # Greyrock Gulch (mountain 2: obstacles and braking): a narrow rocky gully between rock walls, two steep
     # drops, boulders in the line and log piles to brake around.
     "greyrock": {
-        "SCENE": "Greyrock", "MOUNTAIN": "greyrock", "NEXT": "",
+        "SCENE": "Greyrock", "MOUNTAIN": "greyrock", "NEXT": "yellowpine",
         "HALF_WIDTH": 15.0, "START_Z": 300.0,
         "SEGMENTS": [(40, 5), (60, 14), (50, 16), (35, 27), (60, 12), (50, 17),
                      (40, 28), (60, 12), (70, 15), (50, 9), (60, 3)],

@@ -682,6 +682,14 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
 - **Not checked**: how easy it is to a person, on the real mountains; an empty GT online (the same path as offline, no test).
   Steps: `docs/testing/CB-11.md`.
 
+## CB-21: the Cup opens all five mountains (2026-12-24)
+
+- `next` was empty on Greyrock Gulch, in the scene and in `Tools/course.py`: winning it opened nothing. Now `yellowpine` in both.
+- `TEST Progress` reads `mountain` and `next` in the six real race scenes (as files) and fails when the order breaks: a new
+  mountain goes in its list `cup`. Checked once more by playing: a 3rd place on each real scene opened the next one.
+- A player who already won Greyrock with an older build must finish it in the top 3 again: the profile keeps no position.
+- Manual steps: `docs/testing/CB-21.md`.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).

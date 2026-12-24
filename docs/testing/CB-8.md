@@ -10,7 +10,7 @@ Controls: **tackle / steal** L or pad Y, **kick** K or pad B, **hop** Space or p
 3. Your rider jumps across: you ride on with **their** GT (their paint and body, your jacket, helmet and hat), at their
    speed. *GT stolen!* The camera stays with you and you steer at once.
 4. Look back or wait: the other rider lies in the snow, gets up and rides on with **your** GT, a few seconds behind.
-5. Kick a racer (**K / B**), then hop (**Space / A**) right beside it while it wobbles: also a steal.
+5. Kick a racer (**K / B**), then jump onto it while it wobbles: also a steal (`CB-11.md`).
 6. Finish: time, missed gates and position are still yours.
 
 ## 2. An AI racer steals from you

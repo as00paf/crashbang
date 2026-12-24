@@ -603,6 +603,30 @@ def test_steal(b):
     b.op("script.setPath", entity="StealTest", path="Assets/Scripts/Tests/StealTest.kts")
 
 
+def test_landing(b):
+    """CB-11 test scene (not shipped): the player and two AI racers on a long slab; LandingTest.kts puts them in the
+    player's way."""
+    global SCENE
+    SCENE = "Test_Landing"
+    b.op("scene.create", name=SCENE)
+    b.op("entity.create", name="Slope", position=v(0, 0, 0))
+    b.op("entity.transform", entity="Slope", rotation=v(-12, 0, 0))
+    p = prim(b, "CUBE", "Floor", v(40, 1, 300), parent="Slope", pos=v(0, -1, -250), mat=SNOW)
+    b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    b.op("entity.create", name="Obstacles")
+    for name, x in (("Player", 0), ("Racer_1", 14), ("Racer_2", -14)):
+        gt(b, name, ai=name != "Player")
+        b.op("entity.transform", entity=name, position=v(x, 0.8, 0))
+        if name != "Player":
+            b.op("script.editProperties", entity=name, properties={"ai": "true", "aiThrowMin": "900", "aiThrowMax": "901"})
+    racers = "Player,Racer_1,Racer_2"
+    brawl(b, racers=racers)
+    b.op("script.editProperties", entity="Brawl", properties={"racers": racers, "aiKickChance": "0", "aiStealChance": "0"})
+    b.op("entity.create", name="LandingTest")
+    b.op("component.add", entity="LandingTest", type="ScriptComponent")
+    b.op("script.setPath", entity="LandingTest", path="Assets/Scripts/Tests/LandingTest.kts")
+
+
 def test_progress(b):
     """CB-3 test scene (not shipped): Progress (bluebird -> greyrock) and ProgressTest."""
     global SCENE
@@ -941,7 +965,7 @@ if __name__ == "__main__":
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
      "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_jump": test_jump, "test_on_foot": test_on_foot,
+     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_on_foot": test_on_foot,
      "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

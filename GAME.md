@@ -297,7 +297,7 @@ leaderboard (SCR-46/SCR-47 and the online service).
   racer (a second kick within 1.6 s, or after a snowball) knocks it off. Cooldown 1.5 s. AIs kick a racer beside them
   now and then (35 % per try, every 4 s at most).
 - Tackle: the nearest racer ahead or beside (up to 2.5 m behind) within 7 m. Within 4.5 m: a **steal**; farther: both
-  fall; nobody: you fall. Cooldown 3 s. A hop (`cb.jump`) next to a wobbling or knocked-off racer is a steal too.
+  fall; nobody: you fall. Cooldown 3 s. Landing on a wobbling racer or an empty GT takes it too (CB-11).
 - ~~Assumption: a steal swaps the places, every racer keeps its own GT~~: the riders change GTs since CB-8 (below).
 - Knock-offs shake the player's camera (`ScriptFollowCamera.shake`).
 
@@ -570,7 +570,7 @@ How it was checked: every script read against the design, every mode played by t
 | 4 | 2.6 the view widens with speed, shakes on hits and landings | fixed view, shakes only on a kick or a fall | **Fixed** with the camera's distance (no field of view for scripts, see below) |
 | 5 | 2.3 off the run: back at the last gate | over a wall the GT flew on beside the mountain until 2.5 s in the air, or rode on down there | **Fixed**: 1.2 s off the run, or touching ground beside it |
 | 6 | 2.3 Off your GT: on foot to any free GT, `cb.reset` for +3 s, an empty GT slides on | back on alone after 2 s; reset does nothing while you are off | **Fixed** in CB-10 |
-| 7 | 2.3 steal by jumping onto a GT | partly there: *taking off* within 3.5 m of a wobbling or fallen racer steals at once, without landing on anything; you can take a GT by accident with a jump meant for a lip | CB-11, reworded: replace that rule by the landing |
+| 7 | 2.3 steal by jumping onto a GT | partly there: *taking off* within 3.5 m of a wobbling or fallen racer steals at once, without landing on anything; you can take a GT by accident with a jump meant for a lip | **Fixed** in CB-11 |
 | 8 | 2.1 Last One Standing: endless, out after 5 s, last racer stays ahead | 1.9 km, 3 lives, the bottom counts as made it down | CB-12, as filed |
 | 9 | 2.1 Mountain Cup against 5 AI, top 3 unlocks | 3 AI: the top 3 *of 4* unlocks, too easy | add to CB-13: `Racer_4` and `Racer_5` on every mountain (Last One Standing has them), before anything is tuned |
 | 10 | 2.3 jumps are worth taking | AI racers never jump, and tackle only to steal | add to CB-13: AI racers hold the jump on kickers and lips now and then |
@@ -649,7 +649,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   clear to the nearest side. AI racers steer round empty GTs.
 - **Assumptions**: a rider who runs over the finish has finished, their empty GT has not. No snowballs, kicks or tackles on foot, and nobody
   can hit a rider on foot, but the avalanche can. The GT of a racer who is out is free too, if they went out on foot. A hop beside an *empty* GT no
-  longer takes it (it hardly moves; you lost all your speed by accident): landing on one is CB-11. A tackle still does,
+  longer takes it (it hardly moves; you lost all your speed by accident): landing on one does (CB-11). A tackle still does,
   when no ridden GT is in reach.
 - **Tests**: `on-foot-own` and `on-foot-other` (new scenes `Test_OnFoot`, `Test_OnFootOther`; `Tools/course.py test_on_foot[_other]`),
   `steal` (Doubles: only pad 1 runs), `standing-run` (`TEST StandingFoot`: AI riders get back on, the avalanche catches a
@@ -658,6 +658,29 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
 - For CB-18 (rebinding): `cb.run` shares W / S with tuck and brake; the Controls page names both on those rows.
 - **Not checked**: how it feels to a person, and real pads. Medal times still to tune (CB-13): falls cost less now.
 - Manual steps: `docs/testing/CB-10.md`.
+
+## CB-11: take a GT by landing on it (2026-12-23)
+
+- **Rule** (`land` in `Brawl.kts`): come down from a jump, or off a ramp, on a GT and it is yours, if its rider wobbled at any
+  time during your flight (a steal, as with a tackle: they fall) or is off it (taken: nobody falls). Taking off beside someone
+  does nothing any more, nor does landing on a racer who rides steadily.
+- *On a GT* = falling, more than 0.2 s in the air, 0.25 to 1.2 m above it, within 1.6 m sideways (`landSide`) and 2.4 m along
+  (`landAlong`), measured along the snow. About half a metre of help on each side. The 3 s and 1.5 s of peace after a fall
+  or getting on again hold here too.
+- **Speed** (**assumption**): from a wobbling racer you get theirs, as with a tackle; on an empty GT you keep your own (a tackle
+  or running to it gives 5 m/s): landing is the hard way, so it pays. When something stands within 7 m ahead of the empty
+  GT you ride on beside it.
+- The GT you leave drops in behind, where you came from: two GTs do not fit in one place. No time bonus for that flight.
+- **AI racers do not take GTs this way** (**assumption**): they do not jump yet, and a fall off a kicker onto you would be
+  luck. To decide with their jumps in CB-13. In a duo the pilot's jump takes both along.
+- **Online**: as CB-8: the game of the player who jumps decides, the host passes on or refuses. `gt.steal` has `leap` for a landing.
+- `ctx.properties` holds the `@param` defaults: to try another value change the `@param` line, not the fallback in the code.
+- **Tests**: `landing` (new scene `Test_Landing`, `Tools/course.py test_landing`): beside a wobbling racer and right beside a
+  steady one nothing happens; a wobbling racer's GT; an empty GT in front of a rock. It fails with the old rule back, and
+  without the way round the rock. `net_test.py trial` (`TEST NetLand`: a wobbling racer's GT). Exports must exclude
+  `Scenes/Test_Landing.scene` too.
+- **Not checked**: how easy it is to a person, on the real mountains; an empty GT online (the same path as offline, no test).
+  Steps: `docs/testing/CB-11.md`.
 
 ## Questions for the human
 

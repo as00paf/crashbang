@@ -4,6 +4,8 @@
 // - NetMoves: every other player's GT really moves down the run here, without jumping back and forth;
 // - NetSteal: the second player rides up beside another GT and tackles it; after every steal each game shows every rider
 //   on the right GT with their own looks, and the camera still follows this player;
+// - NetLand (CB-11): after NetFoot, the third player kicks Net_2 and comes down on them from above: every game saw that steal, once
+//   the host allowed it, and shows the same rider on each GT;
 // - NetFoot (CB-10): the host's rider and the first client's fall far from their own GTs, each beside the other's: both take
 //   the GT they are at, one after the other or one of them and the other resets. Every game saw both riders on foot, where
 //   their GTs were not, sees both seated again, and shows the same rider on each GT;
@@ -91,6 +93,39 @@ fun footing(ctx: ScriptContext, gts: List<ScriptEntity>) {
         ctx.log.info("TEST NetFoot: PASS seen on foot $walked, $takes free GTs taken")
     else ctx.log.error("TEST NetFoot: FAIL seen on foot $walked, still $afoot, $takes taken, wrong $wrong")
 }
+var lastDrop = -9f
+var landed = ""
+var landCheckIn = -1f
+fun landing(ctx: ScriptContext, gts: List<ScriptEntity>, dt: Float) {
+    val me = gts.firstOrNull { rides(ctx, it) } ?: return
+    if (landed.isEmpty() && raceT > 28f && ctx.net.localPlayer.id == 2 && me.name !in afoot && t > lastDrop + 1.5f) {
+        val other = gts.firstOrNull { it.name == "Net_2" && it.name !in afoot } ?: return
+        lastDrop = t
+        val p = other.transform.position
+        val v = other.getComponent(ScriptRigidBody::class)?.linearVelocity ?: Vector3f()
+        val body = me.getComponent(ScriptRigidBody::class) ?: return
+        body.teleport(Vector3f(p.x, p.y + 2.2f, p.z), Vector3f(0f, 180f, 0f))
+        body.linearVelocity = speeds[other.name]?.let { Vector3f(it) } ?: Vector3f(v)
+        ctx.events.emit("net.act", mapOf("event" to "gt.kicked", "data" to mapOf("target" to other.name, "attacker" to me.name)))
+    }
+    if (landCheckIn <= 0f) return
+    landCheckIn -= dt
+    if (landCheckIn > 0f) return
+    val wrong = gts.filter { partOf(ctx, it, "Body") != listOf(sled[it.name]) || partOf(ctx, it, "Rider") != listOf(rider[it.name]) }.map { it.name }
+    if (wrong.isEmpty()) ctx.log.info("TEST NetLand: PASS $landed") else ctx.log.error("TEST NetLand: FAIL $landed: wrong $wrong")
+}
+// How fast the other games' GTs go here (they report no velocity).
+val speeds = HashMap<String, Vector3f>()
+val seen = HashMap<String, Pair<Float, Vector3f>>()
+fun measure(gts: List<ScriptEntity>) {
+    for (g in gts) {
+        val p = Vector3f(g.transform.position)
+        val old = seen[g.name]
+        if (old != null && t - old.first < 0.2f) continue
+        if (old != null) speeds[g.name] = Vector3f(p).sub(old.second).div(t - old.first)
+        seen[g.name] = t to p
+    }
+}
 val since = HashMap<String, Float>()
 var raceT = 0f
 
@@ -119,6 +154,9 @@ onCreate { ctx ->
         sled[thief] = sled.getValue(target).also { sled[target] = sled.getValue(thief) }
         stealCheckIn = 1f
     }
+    ctx.events.on("gt.steal") { m ->
+        if ((m as Map<*, *>)["leap"] != null && landed.isEmpty()) { landed = "${m["thief"]} lands on ${m["target"]}"; landCheckIn = 1f }
+    }
     ctx.events.on("results.shown") { shown = true }
 }
 
@@ -129,6 +167,8 @@ onUpdate { ctx, dt ->
     val gts = (1..n).mapNotNull { ctx.scene.find("Net_$it") }
     stealing(ctx, gts, dt)
     if (racing) raceT += dt
+    measure(gts)
+    landing(ctx, gts, dt)
     footing(ctx, gts)
     if (!roster && t > 3f) {
         roster = true

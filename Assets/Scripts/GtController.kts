@@ -30,11 +30,12 @@
 //   which slides on empty, while the thrown rider falls where they were. The parts of the two GTs and the riders' leap,
 //   fall and run are drawn by Brawl.kts.
 // Events in: gt.pace (Map racer/target/dx/dz), avalanche.caught (racer name), race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower),
-//   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from[/take], see Brawl.kts),
+//   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from[/take][/leap], see Brawl.kts),
 //   gt.knocked_off, gt.reset, racer.gone (whose GTs are free).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
 //   bumps with other GTs, the fences, the snow and the kickers do not.
 // Events out: snowball.throw (Map thrower), gt.kick, gt.tackle, gt.hop (Map attacker/power 0..1),
+//   gt.flying (Map racer/air s; a player's GT, every physics step off the snow, Brawl.kts sees what it lands on),
 //   gt.landed (Map racer/impact m/s/air s), gt.crouch (Map racer/amount: 1 = ready to jump, 0.5 tucked, -0.5 braking),
 //   gt.knocked_off, gt.reset (on a GT again), gt.reset_manual, gt.big_jump (racer name), gt.on_foot (Map racer/at: x, y, z,
 //   facing in degrees; every physics step while off), gt.seated (Map racer/at: x, y, z of the GT), gt.steal with take
@@ -513,6 +514,10 @@ onCreate { ctx ->
         if (p.size < 9) return@on
         val body = ctx.entity.getComponent(ScriptRigidBody::class) ?: return@on
         body.teleport(Vector3f(p[0], p[1] + 0.1f, p[2]), Vector3f(p[3], p[4], p[5]))
+        // Landed on an empty GT: it often lies against what threw its rider off.
+        if (thief && map["leap"] != null && map["take"] == true) ctx.scene.find(map["target"].toString())?.let { empty ->
+            clearSpot(ctx, Vector3f(p[0], p[1], p[2]), empty)?.let { body.teleport(it, Vector3f(0f, 180f, 0f)) }
+        }
         val k = if (thief) 1f else 0.5f
         body.linearVelocity = Vector3f(p[6] * k, p[7], p[8] * k)
         gtLost = 0f
@@ -822,4 +827,7 @@ onFixedUpdate { ctx, dt ->
     } else {
         body.linearVelocity = Vector3f(vx, v.y * slow, vz)
     }
+    // Last: a landing on a GT moves this body.
+    if (airTime > 0.2f && !finished && (!isAi(ctx) || ctx.properties["autosteer"] == "true"))
+        ctx.events.emit("gt.flying", mapOf("racer" to ctx.entity.name, "air" to airTime))
 }

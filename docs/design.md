@@ -64,8 +64,8 @@ players can rebind.
   its speed; the thrown rider falls in the snow and is off their GT (below); the GT you left slides on, empty. The GT keeps its paint, runners and body; jacket, helmet, hat and gear go with the rider, and so do
   input, camera, gates, time, lives and snowballs. In Last One Standing it costs the thrown rider a life. Both riders of
   a duo go together. AI racers steal too, now and then, from each other and from the player.
-  Also possible by jumping (`cb.jump` near a racer, slightly above them, e.g. off a ramp) onto a GT whose rider is
-  mid-wobble (landing on any GT: CB-11).
+  Also by landing (CB-11): come down from a jump or a ramp on the GT of a racer who wobbles (a steal), or on an empty one
+  (taken, and you keep your speed). Only the landing counts, not taking off near someone.
 - **Off your GT** (CB-10): you stand up and run on foot (slow, snowy; `cb.run`, `cb.steer`) to any free GT nearby and jump on, or
   press `cb.reset` (+3 s, back at the last gate on your own GT). A GT is free while its rider is off it; taking another
   racer's changes your two GTs. An empty GT keeps sliding downhill for a few seconds, then stops. AI racers do the same.

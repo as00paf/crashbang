@@ -5,10 +5,13 @@
 //   (ahead, or beside up to 2.5 m behind) a steal (below); farther: both fall; nobody in reach: the tackler falls. `tackleCooldown` s.
 // - Steal (CB-8): the riders change GTs. The thief leaps onto the seat of the target's GT and rides on with it, at its
 //   speed; the target falls in the snow and runs to a free GT, such as the one the thief left (GtController.kts). Also by a
-//   hop (cb.jump) next to a racer who is wobbling. Both riders of a duo go. An AI racer (gt.tackle with ai) only
+//   landing (below). Both riders of a duo go. An AI racer (gt.tackle with ai) only
 //   lunges when it can steal, now and then (`aiStealChance` per try, one steal per `aiStealCooldown` s at most, none in
 //   the first `aiStealFrom` s). A rider thrown off is left alone for `stolenGrace` s, and any rider for `backGrace` s after
 //   getting on a GT again.
+// - Landing (CB-11): a player who comes down from a jump (or off a ramp) onto the GT of a racer who wobbled during the
+//   flight steals it; onto an empty GT, takes it (gt.steal with take) at the speed they came with. Only the landing
+//   counts, within `landSide` and `landAlong` m of the GT's middle. The GT they leave drops in behind.
 // - On foot (CB-10): this draws the riders who are off their GT (gt.on_foot): they tumble, lie, stand up, run and jump on.
 //   A rider who reaches the empty GT of another racer changes GTs with them: gt.steal with take, nobody falls.
 //   How: a racer entity (Player, Racer_n, Net_n) is a rider and the body under them: input, camera, lives, crew and race
@@ -17,12 +20,13 @@
 //   has the same physics, so this is the same as moving the riders. GtLooks.kts holds on to its own GT's parts.
 // Online (NetRace.kts): only this player's attacks are judged here, on what this player sees; the outcome goes through
 // net.act, the host decides, and gt.kicked, gt.knock and gt.steal then happen in every game.
-// Events in: gt.on_foot, gt.seated (Map racer/at), avalanche.caught, gt.crouch (Map racer/amount), gt.kick, gt.tackle, gt.hop (Map attacker[, ai]), snowball.hit, gt.kicked, gt.steal, gt.knocked_off, gt.reset,
+// Events in: gt.on_foot, gt.seated (Map racer/at), avalanche.caught, gt.crouch (Map racer/amount), gt.kick, gt.tackle, gt.flying (Map racer/air), snowball.hit, gt.kicked, gt.steal, gt.knocked_off, gt.reset,
 //   race.state, race.racer_finished.
-// Events out: gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from/take: to and
-//   from are poses x,y,z, turn x,y,z, speed x,y,z; take: the target's rider was off it already), gt.stolen (Map
+// Events out: gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from/take[/leap]: to and
+//   from are poses x,y,z, turn x,y,z, speed x,y,z; take: the target's rider was off it already;
+//   leap: a landing, x,y,z where the thief was), gt.stolen (Map
 //   thief/target/take, once the riders changed GTs),
-//   brawl.result (Map attacker/kind/result/target: kick hit|miss, tackle steal|both|miss, hop steal),
+//   brawl.result (Map attacker/kind/result/target: kick hit|miss, tackle steal|both|miss, land steal),
 //   race.message (player only).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -32,7 +36,8 @@
 // @param tackleReach: Float = 7.0
 // @param stealReach: Float = 4.5
 // @param tackleCooldown: Float = 3.0
-// @param hopStealReach: Float = 3.5
+// @param landSide: Float = 1.6
+// @param landAlong: Float = 2.4
 // @param aiKickChance: Float = 0.35
 // @param aiKickCooldown: Float = 4.0
 // @param aiStealChance: Float = 0.12
@@ -214,7 +219,10 @@ fun stolen(ctx: ScriptContext, m: Map<*, *>) {
     val take = m["take"] == true
     changeGts(thief, target)
     if (thief.name in walkers) jumpOn(ctx, thief.name, to)
-    else startMove(ctx, thief, Vector3f(from[0] - to[0], from[1] - to[1], from[2] - to[2]))
+    else {
+        val at = (m["leap"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f }?.takeIf { it.size >= 3 } ?: from
+        startMove(ctx, thief, Vector3f(at[0] - to[0], at[1] - to[1], at[2] - to[2]))
+    }
     if (!take) walk(ctx, mapOf("racer" to target.name, "at" to listOf(to[0], to[1] - 0.45f, to[2], 180f)))
     knocked.remove(thief.name)
     wobbleUntil.remove(thief.name)
@@ -316,18 +324,39 @@ fun tackle(ctx: ScriptContext, attacker: ScriptEntity) {
     }
 }
 
-// A hop next to a racer who is wobbling lands the hopper in its seat. (Not onto an empty GT: it hardly moves, and a jump
-// meant for a lip should not end on it.)
-fun hop(ctx: ScriptContext, attacker: ScriptEntity) {
-    if (attacker.name in knocked) return
-    val reach = prop(ctx, "hopStealReach", 3.5f)
-    val target = targets(attacker).filter {
-        dist(attacker, it) < reach &&
-            it.name !in knocked && (wobbleUntil[it.name] ?: 0f) > now &&
-            attacker.transform.position.y > it.transform.position.y - 0.3f
-    }.minByOrNull { dist(attacker, it) } ?: return
-    steal(ctx, attacker, target)
-    result(ctx, attacker.name, "hop", "steal", target.name)
+// One physics step of a player's flight, `air` s after it left the snow: whether they come down on a GT they can have.
+fun land(ctx: ScriptContext, thief: ScriptEntity, air: Float) {
+    if (thief.name in knocked || !ready(ctx, "land ${thief.name}")) return
+    val v = thief.getComponent(ScriptRigidBody::class)?.linearVelocity ?: return
+    val p = thief.transform.position
+    for (target in targets(thief)) {
+        val take = target.name in knocked
+        if (!take && (wobbleUntil[target.name] ?: 0f) <= now - air) continue
+        val d = Vector3f(p).sub(target.transform.position)
+        if (d.length() > 4f) continue
+        // Measured along the target GT, which lies as the snow does: up the slope is not above it.
+        val turn = Quaternionf(target.transform.orientation)
+        val up = turn.transform(Vector3f(0f, 1f, 0f))
+        if (up.y < 0.5f) up.set(0f, 1f, 0f)                  // tipped over
+        val high = d.dot(up)
+        val aside = abs(d.dot(turn.transform(Vector3f(1f, 0f, 0f))))
+        val ahead = abs(d.dot(turn.transform(Vector3f(0f, 0f, 1f))))
+        if (high < 0.25f || high > 1.2f || v.dot(up) >= 0f) continue
+        if (aside > prop(ctx, "landSide", 1.6f) || ahead > prop(ctx, "landAlong", 2.4f)) continue
+        cooldown["land ${thief.name}"] = now + 0.6f         // online: until the host answers
+        val to = pose(ctx, target).toMutableList()
+        val from = pose(ctx, thief).toMutableList()
+        // Along the snow: the way down is over.
+        val flat = Vector3f(v).sub(Vector3f(up).mul(v.dot(up)))
+        if (take) for (i in 0..5) to[3 + i] = if (i < 3) from[3 + i] else flat[i - 3]
+        // Two GTs do not fit in one place: the thief's own drops in behind, where both came from.
+        val back = if (flat.length() > 1f) flat.normalize(-2.4f) else Vector3f(0f, 0f, 2.4f)
+        for (i in 0..2) from[i] = to[i] + back[i] + up[i] * 0.3f
+        act(ctx, "gt.steal", mapOf("thief" to thief.name, "target" to target.name, "to" to to, "from" to from,
+            "take" to take, "leap" to listOf(p.x, p.y, p.z)))
+        result(ctx, thief.name, "land", "steal", target.name)
+        return
+    }
 }
 
 onCreate { ctx ->
@@ -346,7 +375,7 @@ onCreate { ctx ->
     fun attacker(m: Any?) = racer((m as? Map<*, *>)?.get("attacker"))
     ctx.events.on("gt.kick") { m -> attacker(m)?.let { kick(ctx, it, (m as Map<*, *>)["ai"] == true) } }
     ctx.events.on("gt.tackle") { m -> attacker(m)?.let { if ((m as Map<*, *>)["ai"] == true) aiTackle(ctx, it) else tackle(ctx, it) } }
-    ctx.events.on("gt.hop") { m -> attacker(m)?.let { hop(ctx, it) } }
+    ctx.events.on("gt.flying") { m -> (m as? Map<*, *>)?.let { f -> racer(f["racer"])?.let { land(ctx, it, (f["air"] as Number).toFloat()) } } }
     ctx.events.on("snowball.hit") { m -> (m as? Map<*, *>)?.get("target")?.let { wobbleUntil[it.toString()] = now + 1f } }
     ctx.events.on("gt.kicked") { m -> (m as? Map<*, *>)?.get("target")?.let { wobbleUntil[it.toString()] = now + 1.6f } }
     ctx.events.on("gt.knocked_off") { n -> knocked.add(n.toString()) }

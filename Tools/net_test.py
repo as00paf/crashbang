@@ -18,7 +18,7 @@ FEEL = ["TEST FeelJump: PASS", "TEST FeelView: PASS"]
 TESTS = {
     "trial": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=6600,
                   input=START + JUMP + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
-                  every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetLooks: PASS", "TEST NetMoves: PASS", "TEST NetSteal: PASS", "TEST NetFoot: PASS", "TEST NetFinish: PASS",
+                  every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetLooks: PASS", "TEST NetMoves: PASS", "TEST NetSteal: PASS", "TEST NetLand: PASS", "TEST NetFoot: PASS", "TEST NetFinish: PASS",
                          "TEST NetReturn: PASS"] + FEEL),
     "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9000,
                      input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START + JUMP,

@@ -28,7 +28,7 @@ bad=0
 mkdir -p .work
 bindings forget
 play menu Test_Rebind "2:DOWN 2.5:DOWN 3:DOWN 3.6:ENTER 5:DOWN 5.4:DOWN 5.8:DOWN 6.2:DOWN 6.6:DOWN 7:DOWN 7.4:DOWN 7.8:DOWN 8.6:ENTER
-  10:DOWN 10.5:DOWN 11:DOWN 11.5:DOWN 12.2:ENTER 13.2:ESC 14.4:ENTER 15.4:T 17:SPACE:0.3 18.5:T:0.3"
+  10:DOWN 10.5:DOWN 11:DOWN 11.5:DOWN 12.2:ENTER 13.2:ESC 14.4:ENTER 15.4:W 16.6:ENTER 17.6:T 19.2:SPACE:0.3 20.7:T:0.3"
 play jump Test_RebindJump "2:SPACE:0.3 4.5:T:0.3"
 bindings forget
 [[ $bad == 0 ]] && echo "rebind: passed"

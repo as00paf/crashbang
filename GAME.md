@@ -723,17 +723,18 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   as many as `input.actions.json` gives an action (a script cannot add or remove one). Press it, then the new key or
   button; Escape, Start or 8 s keep the old one. The engine applies it at once and saves it (`bindings` in the game's
   `game.settings.json`), also for the next run. *Reset to defaults* puts all of the game's own back. Pause stays Esc / Start.
-- **An input already taken**: the two actions change places and a line says so (*W was Tuck, which is now T*): nothing is ever left
-  without a key (**assumption**). Refused, with the reason: F11 (fullscreen); a gamepad stick that steers or runs.
+- **An input already taken**: refused, both actions keep theirs, and a line names the one that has it (*W is already Tuck*). **Decided
+  by the human** (2026-12-24, CB-24; CB-18 made the two change places). To exchange two keys, give one action a free key first;
+  the line says so. Reset still restores the defaults. Also refused, with the reason: F11 (fullscreen); a gamepad stick that steers or runs.
 - **Tuck and brake are also run down and up on foot**: `cb.run` has no row, its keys always change with theirs. Its gamepad stick
   stays. Steering takes a whole stick, left or right: one button for both directions.
-- **For the next change**: an action never holds one input twice; the engine drops the second and the slots move up. So
-  a swap goes through a spare key (`key.f24`). `ctx.controls.conflicts` also names engine actions the game never reads: not used.
+- **For the next change**: an action never holds one input twice; the engine drops the second and the slots move up.
+  `ctx.controls.conflicts` also names engine actions the game never reads: not used.
 - **Tutorial**: the prompts name the player's own keys, for the device in use (before: always the default ones). They stand on two lines: the
   French one for the kick was cut at both ends.
-- **Tests**: `menu-controls` (headless, `TEST Controls`): the page, 11 presses by a test script, every message, reset; it failed while a
-  swap within one action lost a binding. `bash Tools/rebind_test.sh` (`TEST Rebind`, needs a desktop): the real game with **real keys**
-  (`Tools/keys.ps1` posts them to the game's own window): Escape cancels and does not leave the page, Jump becomes T, T jumps and
+- **Tests**: `menu-controls` (headless, `TEST Controls`): the page, 14 presses by a test script, every message but *cancelled*, a refused
+  key and gamepad button (both actions keep theirs), W and T exchanged through a free key, reset; it fails on the CB-18 swap. `bash Tools/rebind_test.sh` (`TEST Rebind`, needs a desktop): the real game with **real keys**
+  (`Tools/keys.ps1` posts them to the game's own window): Escape cancels and does not leave the page, W is refused, Jump becomes T, T jumps and
   Space does not; the game starts again, Jump is still T and the GT jumps. It is not in `Scenarios/`: an input timeline presses
   actions, never keys (reported). Exports must exclude `Scenes/Test_Rebind.scene` and `Scenes/Test_RebindJump.scene` too.
 - **Not checked**: a real gamepad, a real mouse. Not built: changing keys from the pause menu in a race.
@@ -794,4 +795,4 @@ Manual steps: `docs/testing/CB-12.md`.
    design), or keep straight runs?
 8. **Leaderboards** (gap 15): keep one board per mountain for all modes (recommended: more names on each), or one per mode?
 9. **Last One Standing, on foot** (CB-12): *Back to track* does nothing there (recommended: otherwise nobody would ever be out), or
-   allow it once a round?
+   allow it once a round? The lead agreed with the recommendation (2026-12-24): it stays off; you may still change it.

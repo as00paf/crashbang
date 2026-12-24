@@ -2,7 +2,8 @@
 // at once and keeps it for the next run. On `ControlsPanel` (Tools/ui.py controls_page), page "Controls" of Title.kts.
 // - One button per binding, Bind_<row>_<column>: columns 1 and 2 are the keyboard (and mouse), 3 and 4 the gamepad. A press
 //   on it waits for the next key or button; Escape, Start or 8 seconds leave it as it was.
-// - An input another action has: the two change places, and ControlsMessage says so. It is refused when they cannot (below).
+// - An input another action has: refused, both keep theirs, and ControlsMessage names that action (CB-24). To exchange two
+//   inputs, the player gives one action a free one first.
 // - On foot, cb.run has no row: its keys are those of tuck and brake and always change with them. Its gamepad stick (left,
 //   up and down) stays: only tuck (up) and brake (down) may have it too.
 // - Steering takes a whole stick on the gamepad: one button for left and right, only a stick moved sideways will do.
@@ -75,20 +76,15 @@ fun pressed(ctx: ScriptContext, c: Cell, code: String, pressedName: String) {
     if (same) { answer(ctx, "same", says, title(c)); return }
     if (code == "key.f11") { answer(ctx, "reserved", says); return }       // the engine's fullscreen key
     if (!fits(c, code)) { if (c.stick) answer(ctx, "need_stick") else answer(ctx, "running", says); return }
-    val holders = cells.filter { h ->
+    val other = cells.firstOrNull { h ->
         val has = binding(ctx, h).code
         h !== c && (code == has || ((c.stick || h.stick) && isStick(code) && isStick(has) && stick(code) == stick(has)))
     }
-    val other = holders.firstOrNull()
     when {
         other == null ->
             if (set(ctx, c, code)) answer(ctx, "done", title(c), says) else answer(ctx, "refused", says)
         other.row == c.row -> answer(ctx, "same", says, title(c))
-        holders.size > 1 || c.stick || !fits(other, old.code) -> answer(ctx, "used", says, title(other))
-        // Through a spare key: an action never holds one input twice (steer left and right; tuck and brake in cb.run), the
-        // engine drops the second one and the slots after it move up.
-        set(ctx, other, "key.f24") && set(ctx, c, code) && set(ctx, other, old.code) -> answer(ctx, "swapped", says, title(other), name(other, old.code, old.name))
-        else -> answer(ctx, "refused", says)
+        else -> answer(ctx, "used", says, title(other))
     }
 }
 

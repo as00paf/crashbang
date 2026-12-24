@@ -1,9 +1,10 @@
 // TEST Rebind (CB-18), with real keys, which Tools/rebind_test.sh presses: in the real game, twice.
-// part menu (Test_Rebind, a copy of Title): Options > Controls > Jump, Escape (nothing changes, the page stays), Jump again, T.
+// part menu (Test_Rebind, a copy of Title): Options > Controls > Jump, Escape (nothing changes, the page stays), Jump again, W (refused:
+//   it is Tuck), Jump again, T.
 //   Then T is the jump action and Space is not. The game closes with the new key.
 // part jump (Test_RebindJump: the GT on a slope, the game started again): the key is still T; Space does nothing, T makes the GT
 //   jump. Puts the default keys back.
-// Logs TEST Rebind: PASS menu | cancelled | rebound | used | kept | jumped.
+// Logs TEST Rebind: PASS menu | cancelled | refused | rebound | used | kept | jumped.
 // @param part: String = menu
 
 val seen = HashSet<String>()
@@ -27,6 +28,8 @@ onCreate { ctx ->
     ctx.events.on("controls.answer") { m ->
         val said = (m as Map<*, *>)["message"].toString()
         if (said == "cancelled" && jumpKeys(ctx) == listOf("key.space", "pad.a")) seen.add("escape")
+        else if (said == "used" && jumpKeys(ctx) == listOf("key.space", "pad.a") &&
+            ctx.controls.action("cb.tuck")!!.bindings.first().code == "key.w") pass(ctx, "refused")
         else if (said == "done" && jumpKeys(ctx) == listOf("key.t", "pad.a")) {
             if ("escape" in seen && page == "Controls") pass(ctx, "cancelled")       // Escape did not close the page too
             pass(ctx, "rebound")

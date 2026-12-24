@@ -1,4 +1,6 @@
 // TEST RaceFinish: the player's GT reaches the finish and the race publishes a result (time, position, medal).
+// TEST SameResult (CB-22): the position and the time are the same everywhere. From the player's finish on, the HUD counts the
+//   penalties in; with the results, HUD, panel and the saved best time (ms cut to hundredths) agree, on the HUD's outline too.
 // TEST ResultsPanel: then the results panel shows (the HUD's resultsDelay is 1 s here) with Race again focused.
 // TEST BoardSubmit: the leaderboard (Leaderboard.kts with source = fake: never the live service) takes the time and
 //   loads the top 10 with the player's row in it (the fake's rivals start at 0:41.25, so a ~46 s run ranks 2 to 11).
@@ -10,6 +12,8 @@ var done = false
 var finishedAt = -1f
 var panelChecked = false
 var raceTime = ""
+var result: Map<*, *>? = null
+var hudAtFinish: List<String>? = null           // the HUD's position in the last frame before the result
 var submittedRank = -1
 var loadedRank = -1
 
@@ -30,6 +34,22 @@ fun boardEvents(ctx: ScriptContext) {
     }
 }
 
+fun args(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)?.args
+fun cut(ms: Long) = "%d:%02d.%02d".format(ms / 60000, ms / 1000 % 60, ms / 10 % 100)
+
+fun sameResult(ctx: ScriptContext) {
+    val r = result ?: return
+    val place = listOf(r["position"].toString(), r["racers"].toString())
+    val best = ((ctx.saves.data["progress"] as? Map<*, *>)?.get("bluebird") as? Map<*, *>)?.get("bestMs") as? Number
+    val time = listOf(cut(best?.toLong() ?: -1L))
+    val places = mapOf("HUD before the result" to hudAtFinish, "HUD" to args(ctx, "PositionText"),
+        "HUD outline" to args(ctx, "PositionTextEdge1"), "panel" to args(ctx, "ResultPosition"))
+    val times = mapOf("HUD" to args(ctx, "TimeText"), "HUD outline" to args(ctx, "TimeTextEdge4"), "panel" to args(ctx, "ResultTime"))
+    val wrong = places.filter { it.value != place } + times.filter { it.value != time }
+    if (wrong.isEmpty()) ctx.log.info("TEST SameResult: PASS ${place.joinToString(" of ")} and ${time[0]} everywhere")
+    else ctx.log.error("TEST SameResult: FAIL position $place, best time $time, but $wrong")
+}
+
 onCreate { ctx ->
     ctx.log.info("TEST RaceFinish: started")
     boardEvents(ctx)
@@ -37,6 +57,7 @@ onCreate { ctx ->
         if (done) return@on
         done = true
         val map = m as? Map<*, *>
+        result = map
         if (map == null || map["time"] == null || map["position"] == null || map["medal"] == null) {
             ctx.log.error("TEST RaceFinish: FAIL result incomplete: $m")
         } else {
@@ -48,9 +69,11 @@ onCreate { ctx ->
 }
 
 onUpdate { ctx, dt ->
+    if (!done) hudAtFinish = args(ctx, "PositionText")
     if (finishedAt >= 0f && !panelChecked &&
         ctx.time.elapsed > finishedAt + (ctx.properties["panelAfter"]?.toFloatOrNull() ?: 2f)) {
         panelChecked = true
+        sameResult(ctx)
         val panel = ctx.scene.find("ResultsPanel")?.getComponent(ScriptUiElement::class)
         val retry = ctx.scene.find("RetryButton")?.getComponent(ScriptUiElement::class)
         if (panel?.visible == true && retry?.focused == true) ctx.log.info("TEST ResultsPanel: PASS shown, Race again focused")

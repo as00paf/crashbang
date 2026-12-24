@@ -690,6 +690,24 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
 - A player who already won Greyrock with an older build must finish it in the top 3 again: the profile keeps no position.
 - Manual steps: `docs/testing/CB-21.md`.
 
+## CB-22: the same position, look and time everywhere (2026-12-24)
+
+- **Position**: one rule for the HUD and the result (`estimate` in `RaceManager.kts`): the total time, penalties and bonuses in; who
+  still rides counts with the rest of the run at `pace` (18 m/s, the same for everyone: before, it was each one's speed of the
+  moment). So the HUD drops you when you miss a gate, though you are in front. It goes on after your finish, until the result.
+- **Time**: one rule: whole milliseconds, cut to hundredths. From your finish on, the HUD shows the total.
+- **Title look**: `Title.kts` sends `looks.changed` once the profile is loaded; `GtLooks.kts` may have run before it.
+- **HUD texts** (`HUD_TEXTS` in `Tools/ui.py`): countdown and messages sit above the rider. The outline is four dark copies of
+  each text (`<Name>Edge1..4`), kept the same by `Hud.kts`: the engine's text has none. A new HUD text goes in `HUD_TEXTS` and in
+  `outlined` in `Hud.kts`. `Tools/ui.py readable` brings an older scene up to date.
+- **One lit button**: a button under the pointer no longer changes colour (`hoverColor` = `normalColor`); the yellow frame is the only
+  highlight. **Not done**: the selection does not move with the pointer, scripts get no pointer or hover (reported). The
+  Frame rate and Display rows, which the engine adds itself, still light up under the pointer.
+- **Tests**: `bluebird-finish` (`TEST SameResult`: HUD before and with the result, its outline, the panel, the saved best time) and
+  `title-looks` (new scene `Test_Looks`, `Tools/test_scenes.sh looks`). Both fail with the old scripts. Exports must exclude
+  `Scenes/Test_Looks.scene` too.
+- Manual steps: `docs/testing/CB-22.md`.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).

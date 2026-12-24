@@ -245,44 +245,9 @@
                     "enabled": true,
                     "name": "RenderComponent",
                     "model": {
-                        "path": "engine:Models/cylinder.obj",
-                        "skeleton": null
+                        "path": "engine:Models/cylinder.obj"
                     },
-                    "material": {
-                        "baseColorTexture": {
-                            "width": 0,
-                            "height": 0,
-                            "depth": 1,
-                            "channels": 0,
-                            "flip": false,
-                            "filePath": "engine:Textures/concrete_simple.png"
-                        },
-                        "normalMap": null,
-                        "metallicRoughnessTexture": null,
-                        "aoTexture": null,
-                        "emissiveTexture": null,
-                        "baseColor": {
-                            "x": 0.46,
-                            "y": 0.45,
-                            "z": 0.43,
-                            "w": 1.0
-                        },
-                        "baseColorFactor": 1.0,
-                        "metallicFactor": 0.0,
-                        "roughnessFactor": 0.92,
-                        "emissiveFactor": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0
-                        },
-                        "doubleSided": false,
-                        "alphaMode": "OPAQUE",
-                        "alphaCutoff": 0.5,
-                        "transmission": 0.0,
-                        "shader": null,
-                        "surface": "rock",
-                        "name": ""
-                    },
+                    "material": null,
                     "textureScale": 1.0,
                     "renderMode": "MESH",
                     "castShadow": true,
@@ -318,7 +283,12 @@
                     "linearDamping": 0.0,
                     "angularDamping": 0.0,
                     "buoyancy": "AUTO",
-                    "gravityScale": 1.0
+                    "gravityScale": 1.0,
+                    "centerOfMass": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
                 }
             ],
             "children": []
@@ -358,37 +328,9 @@
                     "enabled": true,
                     "name": "RenderComponent",
                     "model": {
-                        "path": "engine:Models/cube.obj",
-                        "skeleton": null
+                        "path": "engine:Models/cube.obj"
                     },
-                    "material": {
-                        "baseColorTexture": null,
-                        "normalMap": null,
-                        "metallicRoughnessTexture": null,
-                        "aoTexture": null,
-                        "emissiveTexture": null,
-                        "baseColor": {
-                            "x": 0.93,
-                            "y": 0.96,
-                            "z": 1.0,
-                            "w": 1.0
-                        },
-                        "baseColorFactor": 1.0,
-                        "metallicFactor": 0.0,
-                        "roughnessFactor": 0.85,
-                        "emissiveFactor": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0
-                        },
-                        "doubleSided": false,
-                        "alphaMode": "OPAQUE",
-                        "alphaCutoff": 0.5,
-                        "transmission": 0.0,
-                        "shader": null,
-                        "surface": "snow",
-                        "name": ""
-                    },
+                    "material": null,
                     "textureScale": 1.0,
                     "renderMode": "MESH",
                     "castShadow": true,
@@ -426,7 +368,12 @@
                     "linearDamping": 0.0,
                     "angularDamping": 0.0,
                     "buoyancy": "AUTO",
-                    "gravityScale": 1.0
+                    "gravityScale": 1.0,
+                    "centerOfMass": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
                 }
             ],
             "children": []
@@ -498,37 +445,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -573,37 +492,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -648,37 +539,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 0.18,
-                                    "y": 0.44,
-                                    "z": 0.85,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.6,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -723,37 +586,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 0.18,
-                                    "y": 0.44,
-                                    "z": 0.85,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.6,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -798,37 +633,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 0.18,
-                                    "y": 0.44,
-                                    "z": 0.85,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.7,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -873,37 +680,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/sphere.obj",
-                                "skeleton": null
+                                "path": "engine:Models/sphere.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -948,37 +727,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1023,37 +774,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1098,37 +821,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1173,37 +868,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1248,37 +915,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 0.8,
-                                    "y": 0.82,
-                                    "z": 0.86,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.2,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1323,37 +962,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1398,37 +1009,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1473,37 +1056,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 0.8,
-                                    "y": 0.82,
-                                    "z": 0.86,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.2,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1548,37 +1103,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 0.18,
-                                    "y": 0.44,
-                                    "z": 0.85,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.7,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1623,37 +1150,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/sphere.obj",
-                                "skeleton": null
+                                "path": "engine:Models/sphere.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.4,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1738,37 +1237,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1813,37 +1284,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/sphere.obj",
-                                "skeleton": null
+                                "path": "engine:Models/sphere.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1888,37 +1331,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -1963,37 +1378,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -2038,37 +1425,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.3,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -2113,37 +1472,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/sphere.obj",
-                                "skeleton": null
+                                "path": "engine:Models/sphere.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 0.78,
-                                    "z": 0.17,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.3,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -2188,37 +1519,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -2263,37 +1566,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -2338,37 +1613,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -2413,37 +1660,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cylinder.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cylinder.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -2488,37 +1707,9 @@
                             "enabled": true,
                             "name": "RenderComponent",
                             "model": {
-                                "path": "engine:Models/cube.obj",
-                                "skeleton": null
+                                "path": "engine:Models/cube.obj"
                             },
-                            "material": {
-                                "baseColorTexture": null,
-                                "normalMap": null,
-                                "metallicRoughnessTexture": null,
-                                "aoTexture": null,
-                                "emissiveTexture": null,
-                                "baseColor": {
-                                    "x": 1.0,
-                                    "y": 1.0,
-                                    "z": 1.0,
-                                    "w": 1.0
-                                },
-                                "baseColorFactor": 1.0,
-                                "metallicFactor": 0.0,
-                                "roughnessFactor": 0.5,
-                                "emissiveFactor": {
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "z": 0.0
-                                },
-                                "doubleSided": false,
-                                "alphaMode": "OPAQUE",
-                                "alphaCutoff": 0.5,
-                                "transmission": 0.0,
-                                "shader": null,
-                                "surface": "concrete",
-                                "name": ""
-                            },
+                            "material": null,
                             "textureScale": 1.0,
                             "renderMode": "MESH",
                             "castShadow": true,
@@ -2980,9 +2171,9 @@
                                         "w": 1.0
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.55,
-                                        "z": 0.95,
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
                                         "w": 1.0
                                     },
                                     "pressedColor": {
@@ -3179,9 +2370,9 @@
                                         "w": 1.0
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.55,
-                                        "z": 0.95,
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
                                         "w": 1.0
                                     },
                                     "pressedColor": {
@@ -3378,9 +2569,9 @@
                                         "w": 1.0
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.55,
-                                        "z": 0.95,
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
                                         "w": 1.0
                                     },
                                     "pressedColor": {
@@ -3662,9 +2853,9 @@
                                         "w": 1.0
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.55,
-                                        "z": 0.95,
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
                                         "w": 1.0
                                     },
                                     "pressedColor": {
@@ -3861,9 +3052,9 @@
                                         "w": 1.0
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.55,
-                                        "z": 0.95,
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
                                         "w": 1.0
                                     },
                                     "pressedColor": {
@@ -4060,9 +3251,9 @@
                                         "w": 1.0
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.55,
-                                        "z": 0.95,
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
                                         "w": 1.0
                                     },
                                     "pressedColor": {
@@ -4259,9 +3450,9 @@
                                         "w": 1.0
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.55,
-                                        "z": 0.95,
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
                                         "w": 1.0
                                     },
                                     "pressedColor": {
@@ -4548,9 +3739,9 @@
                                 "w": 1.0
                             },
                             "hoverColor": {
-                                "x": 0.3,
-                                "y": 0.55,
-                                "z": 0.95,
+                                "x": 0.18,
+                                "y": 0.44,
+                                "z": 0.85,
                                 "w": 1.0
                             },
                             "pressedColor": {

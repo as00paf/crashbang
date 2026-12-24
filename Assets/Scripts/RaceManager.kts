@@ -2,7 +2,8 @@
 // Racers are entities named in `racers`; gates are Gate_1..n (by name), the finish line is Finish.
 // Events out: race.state ("countdown", "racing"), race.countdown (3, 2, 1, 0 = GO),
 //   race.checkpoint (Map racer/gate/x/y/z), race.gate (Map racer/gate/missed), race.racer_finished (racer),
-//   race.hud (Map time/gate/gates/position/racers, every frame), race.message (string key, player only),
+//   race.hud (Map time/gate/gates/position/racers, every frame until the result; from the finish on the time is the total),
+//   race.message (string key, player only),
 //   race.finished (Map timeMs/time/position/racers/penalties/penaltySeconds/bonusSeconds/medal, player only,
 //   once the other racers finished or maxWait seconds after the player).
 // Time Trial (ctx.saves.data["mode"] == "timetrial"): the player races alone; the other racers are switched off.
@@ -10,6 +11,8 @@
 // is measured here and sent to the host ("race.result" ride/missed/extra), and the shared "results" (host) say when the
 // others finished and with what total. Everyone is told to wait until "go" is known.
 // A racer on foot (CB-10) passes gates and the finish where they run; their empty GT does not.
+// Position (CB-22): always by total time, penalties in, on the HUD as in the result; a racer still riding counts with the rest
+// of the run at `pace`, the same for everyone, so 5 s of penalty weigh as much as 5 s behind.
 // Events in: gt.on_foot, gt.seated, gt.knocked_off, gt.reset_manual, gt.big_jump, racer.gone (racer names), net.shared.
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -22,6 +25,7 @@
 // @param silver: Float = 38.0
 // @param bronze: Float = 45.0
 // @param maxWait: Float = 10.0
+// @param pace: Float = 18.0
 
 import kotlin.math.abs
 import kotlin.math.max
@@ -72,8 +76,10 @@ var waitingShown = false
 fun matchGo(ctx: ScriptContext) = (ctx.net.shared["go"] as? Number)?.toDouble()
 fun racer(name: Any?) = racers.firstOrNull { it.entity.name == name }
 
+// Whole milliseconds cut to hundredths, as the best time and the leaderboard show the saved ones.
+fun millis(t: Float) = Math.round(t * 1000f)
 fun formatTime(t: Float): String {
-    val cs = Math.round(max(t, 0f) * 100f)
+    val cs = max(millis(t), 0) / 10
     return "%d:%02d.%02d".format(cs / 6000, (cs / 100) % 60, cs % 100)
 }
 
@@ -81,29 +87,24 @@ fun totalTime(ctx: ScriptContext, r: Racer): Float = if (r.total >= 0f) r.total 
     r.finishTime + r.missed * prop(ctx, "missPenalty", 5f) + r.resets * prop(ctx, "resetPenalty", 3f) -
         r.jumps * prop(ctx, "jumpBonus", 0.5f)
 
-// Finished racers first (by total time), then the others by how far down the course they are.
-fun ranking(ctx: ScriptContext): List<Racer> = racers.sortedWith(compareBy<Racer>(
-    { if (it.finishTime >= 0f) 0 else 1 },
-    { if (it.finishTime >= 0f) totalTime(ctx, it) else place(it.entity).z }))
-
 fun message(ctx: ScriptContext, r: Racer, key: String) {
     if (r.entity.name == playerName) ctx.events.emit("race.message", key)
 }
 
-// A racer still on the course is ranked by an estimate: time so far, plus the rest of the run at its speed.
+// The total time a racer has or, still on the course, is heading for.
 fun estimate(ctx: ScriptContext, r: Racer): Float {
     if (r.finishTime >= 0f) return totalTime(ctx, r)
     val f = finish ?: return Float.MAX_VALUE
     val left = max(place(r.entity).z - f.transform.position.z, 0f)
-    val v = r.entity.getComponent(ScriptRigidBody::class)?.linearVelocity
-    val speed = if (v == null) 10f else max(kotlin.math.sqrt(v.x * v.x + v.z * v.z), 10f)
-    return raceTime + left / speed + r.missed * prop(ctx, "missPenalty", 5f) + r.resets * prop(ctx, "resetPenalty", 3f)
+    return raceTime + left / prop(ctx, "pace", 18f) + r.missed * prop(ctx, "missPenalty", 5f) +
+        r.resets * prop(ctx, "resetPenalty", 3f) - r.jumps * prop(ctx, "jumpBonus", 0.5f)
 }
+fun position(ctx: ScriptContext, r: Racer) = racers.sortedBy { estimate(ctx, it) }.indexOf(r) + 1
 
 fun publishResult(ctx: ScriptContext) {
     val r = racer(playerName) ?: return
     val total = totalTime(ctx, r)
-    val position = racers.sortedBy { estimate(ctx, it) }.indexOf(r) + 1
+    val position = position(ctx, r)
     val medal = when {
         total <= prop(ctx, "gold", 33f) -> "gold"
         total <= prop(ctx, "silver", 38f) -> "silver"
@@ -112,7 +113,7 @@ fun publishResult(ctx: ScriptContext) {
     }
     val penalty = r.missed * prop(ctx, "missPenalty", 5f) + r.resets * prop(ctx, "resetPenalty", 3f)
     ctx.events.emit("race.finished", mapOf(
-        "timeMs" to Math.round(total * 1000f), "time" to formatTime(total),
+        "timeMs" to millis(total), "time" to formatTime(total),
         "position" to position, "racers" to racers.size, "penalties" to r.missed,
         "penaltySeconds" to penalty, "bonusSeconds" to r.jumps * prop(ctx, "jumpBonus", 0.5f),
         "medal" to medal))
@@ -240,9 +241,11 @@ onUpdate { ctx, dt ->
                 }
             }
             val player = racer(playerName)
-            if (player != null && state == "racing") {
-                ctx.events.emit("race.hud", mapOf("time" to formatTime(raceTime), "gate" to player.nextGate,
-                    "gates" to gates.size, "position" to ranking(ctx).indexOf(player) + 1, "racers" to racers.size))
+            // The result is final, but online the others' times still come in.
+            if (player != null && (state != "results" || online)) {
+                val time = if (player.finishTime >= 0f) totalTime(ctx, player) else raceTime
+                ctx.events.emit("race.hud", mapOf("time" to formatTime(time), "gate" to player.nextGate,
+                    "gates" to gates.size, "position" to position(ctx, player), "racers" to racers.size))
             }
         }
     }

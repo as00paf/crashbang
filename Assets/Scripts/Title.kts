@@ -16,7 +16,8 @@
 // finished in the top 3 of a race (Progress.kts). Loads the save slot `slot` at start (progress, unlocks, looks, ghosts).
 // Sets ctx.saves.data["mode"] ("solo", "timetrial", "doubles" or "standing") for the race scenes.
 // Starts on the Lobby when an online race brought the players back, on Online when it was lost ("net.notice").
-// Events in: ui.clicked, menu.show (Map page[, focus]), game.pause_requested (Android back). Events out: board.open, title.page (Map page/focus).
+// Events in: ui.clicked, menu.show (Map page[, focus]), game.pause_requested (Android back). Events out: board.open, looks.changed (the profile was loaded),
+// title.page (Map page/focus).
 // @param slot: String = profile
 // @param turnSpeed: Float = 20.0
 
@@ -215,6 +216,7 @@ onCreate { ctx ->
     val sessionVolume = number(ctx, "volume")
     if (ctx.saves.data["progress"] == null && ctx.saves.exists(slot)) {
         if (ctx.saves.load(slot)) ctx.log.info("Title: profile loaded") else ctx.log.warn("Title: cannot load $slot")
+        ctx.events.emit("looks.changed", "profile")         // GtLooks.kts may have dressed the GT before the profile was here
     }
     restoreVolume(ctx, sessionVolume)
     val total = countStars(ctx)

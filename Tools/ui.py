@@ -1,7 +1,8 @@
 """CrashBang! game UI as skate batch files: the race HUD and results panel, the Title menus and the Garage.
 
 Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
-  sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel and roles (CB-3 additions to an existing race HUD),
+  sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel (CB-3 addition to an existing race HUD),
+            readable (CB-22: outline, places and one highlight on a scene that exists),
             title (CB-7: rebuilds the home menu: the Title canvas and its Options menu), garage (the Garage canvas),
             net_results (CB-6: the online standings panel of a race scene),
             board_results (CB-4: the board panel beside an existing race scene's results panel; needs the mountain id)
@@ -51,9 +52,10 @@ class Ui:
 
     def button(self, name, key, rect, parent="Canvas", focus=False, size=40):
         path = self.element("BUTTON", name, rect, parent)
+        # hoverColor = normalColor (CB-22): a resting pointer must not light a second button beside the selected one.
         self.op("component.set", entity=path, component="UIButtonComponent",
                 fields={"labelKey": key, "fontSize": size, "normalColor": vec4(BLUE), "focusColor": vec4(YELLOW),
-                        "hoverColor": vec4([0.3, 0.55, 0.95, 1.0]), "labelColor": vec4(WHITE)})
+                        "hoverColor": vec4(BLUE), "labelColor": vec4(WHITE)})
         if focus:
             self.op("component.set", entity=path, component="UIElementComponent", fields={"initialFocus": True})
         return path
@@ -93,23 +95,68 @@ def corner(ax, ay, x, y, w, h):
             "x": x, "y": y, "width": w, "height": h}
 
 
+# The race HUD's texts: name, string key, rect, size, colour, align, args, shown from the start (else Hud.kts shows it).
+# Countdown and messages end at y 480: the rider's head is at about 560 (CB-22). The tutorial's lines fit above them.
+HUD_TEXTS = (
+    ("TimeText", "hud.time", corner(0, 0, 40, 30, 420, 70), 56, WHITE, 0.0, ["0:00.00"], True),
+    ("GateText", "hud.gate", corner(0, 0, 40, 100, 420, 50), 36, YELLOW, 0.0, ["1", "8"], True),
+    ("PositionText", "hud.position", corner(1, 0, -40, 30, 300, 80), 64, YELLOW, 1.0, ["1", "4"], True),
+    ("SnowballText", "hud.snowballs", corner(1, 1, -40, -30, 420, 56), 40, WHITE, 1.0, ["3"], True),
+    ("CountdownText", "hud.countdown", corner(0.5, 0, 0, 250, 1400, 160), 150, YELLOW, 0.5, ["3"], False),
+    ("MessageText", "hud.missed_gate", corner(0.5, 0, 0, 410, 1500, 70), 52, WHITE, 0.5, None, False),
+    ("RolesText", "hud.roles", corner(0.5, 0, 0, 30, 1000, 50), 34, YELLOW, 0.5, None, False))   # doubles: who does what
+TUTORIAL_TEXTS = (          # Bunny Hill: the lesson prompt (under the roles line) and the lesson count (Tutorial.kts)
+    ("TutorialText", "tut.steer", corner(0.5, 0, 0, 160, 1500, 120), 44, WHITE, 0.5, None, False),
+    ("StepText", "tut.step", corner(0.5, 0, 0, 110, 600, 50), 32, YELLOW, 0.5, ["1", "8"], False))
+
+
+def hud_text(u, name, key, rect, size, color, align, args, shown):
+    path = u.text(name, key, rect, size=size, color=color, align=align, args=args)
+    if not shown:
+        u.op("component.set", entity=path, component="UIElementComponent", fields={"visible": False})
+    edges(u, name, key, rect, size, color, align, args, shown)
+
+
+def edges(u, name, key, rect, size, color, align, args, shown):
+    """A dark outline (CB-22: white and yellow on snow): four dark copies behind the text, which Hud.kts keeps the same."""
+    d = max(2, size / 22)
+    for i, (dx, dy) in enumerate(((-d, -d), (d, -d), (-d, d), (d, d)), 1):
+        path = u.text(f"{name}Edge{i}", key, {**rect, "x": rect["x"] + dx, "y": rect["y"] + dy}, size=size, color=INK,
+                      align=align, args=args)
+        u.op("component.set", entity=path, component="UIElementComponent", fields={"zOrder": -1, "visible": shown})
+
+
 def hud(u):
     u.op("entity.createUi", kind="CANVAS")
-    u.text("TimeText", "hud.time", corner(0, 0, 40, 30, 420, 70), size=56, color=WHITE, args=["0:00.00"])
-    u.text("GateText", "hud.gate", corner(0, 0, 40, 100, 420, 50), size=36, color=YELLOW, args=["1", "8"])
-    u.text("PositionText", "hud.position", corner(1, 0, -40, 30, 300, 80), size=64, color=YELLOW, align=1.0,
-           args=["1", "4"])
-    u.text("SnowballText", "hud.snowballs", corner(1, 1, -40, -30, 420, 56), size=40, color=WHITE, align=1.0,
-           args=["3"])
-    u.text("CountdownText", "hud.countdown", corner(0.5, 0.4, 0, 0, 900, 200), size=150, color=YELLOW, align=0.5,
-           args=["3"])
-    u.text("MessageText", "hud.missed_gate", corner(0.5, 0.62, 0, 0, 1200, 80), size=52, color=WHITE, align=0.5)
-    for name in ("CountdownText", "MessageText"):     # shown by Hud.kts when needed
-        u.op("component.set", entity=f"Canvas/{name}", component="UIElementComponent", fields={"visible": False})
+    for row in HUD_TEXTS:
+        hud_text(u, *row)
     u.script("Canvas", "Assets/Scripts/Hud.kts")
-    roles(u)
     results_panel(u)
     pause(u)
+
+
+def readable(u):
+    """CB-22, on a scene made before it: the outline and the new places of the HUD texts, one highlight on the buttons."""
+    with open(f"Scenes/{u.scene}.scene") as f:
+        roots = json.load(f)["children"]
+
+    def walk(nodes, parent=""):
+        for n in nodes:
+            path = f"{parent}/{n['name']}" if parent else n["name"]
+            yield path, n
+            yield from walk(n.get("children", []), path)
+    found = dict(walk(roots))
+    for path, n in found.items():
+        for c in n["components"]:
+            if c["type"].endswith(".UIButtonComponent") and c["hoverColor"] != c["normalColor"]:
+                u.op("component.set", entity=path, component="UIButtonComponent", fields={"hoverColor": c["normalColor"]})
+    if "Canvas/TimeText" not in found:
+        return
+    for row in HUD_TEXTS + TUTORIAL_TEXTS:
+        name, rect = row[0], row[2]
+        if f"Canvas/{name}" in found and f"Canvas/{name}Edge1" not in found:
+            u.op("entity.setUiRect", entity=f"Canvas/{name}", **rect)
+            edges(u, *row)
 
 
 def pause(u):
@@ -131,19 +178,8 @@ def pause(u):
 
 
 def tutorial(u):
-    """Bunny Hill: the lesson prompt (top centre, under the roles line) and the lesson count (Tutorial.kts)."""
-    for name, key, rect, size in (
-            ("TutorialText", "tut.steer", corner(0.5, 0, 0, 160, 1500, 120), 44),
-            ("StepText", "tut.step", corner(0.5, 0, 0, 110, 600, 50), 32)):
-        path = u.text(name, key, rect, size=size, color=YELLOW if name == "StepText" else WHITE, align=0.5,
-                      args=["1", "8"] if name == "StepText" else None)
-        u.op("component.set", entity=path, component="UIElementComponent", fields={"visible": False})
-
-
-def roles(u):
-    """Doubles: who does what, top centre (Hud.kts shows it in doubles only)."""
-    path = u.text("RolesText", "hud.roles", corner(0.5, 0, 0, 30, 1000, 50), size=34, color=YELLOW, align=0.5)
-    u.op("component.set", entity=path, component="UIElementComponent", fields={"visible": False})
+    for row in TUTORIAL_TEXTS:
+        hud_text(u, *row)
 
 
 def results_panel(u):
@@ -271,7 +307,7 @@ def controls_page(u, tint):
 
 
 # The look of the rows the engine adds to its pause menu (Frame rate, Display): our rows in that menu match it.
-ENGINE_BUTTON = {"normalColor": vec4([0.2, 0.2, 0.25, 0.9]), "hoverColor": vec4([0.3, 0.45, 0.8, 0.95]),
+ENGINE_BUTTON = {"normalColor": vec4([0.2, 0.2, 0.25, 0.9]), "hoverColor": vec4([0.2, 0.2, 0.25, 0.9]),
                  "focusColor": vec4([1.0, 0.8, 0.2, 1.0]), "fontSize": 44.0}
 
 
@@ -382,7 +418,7 @@ def garage(u):
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
-    default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "roles": "Bluebird", "title": "Title",
+    default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "title": "Title",
                "garage": "Garage"}.get(section)
     if section == "board_results":
         scene, mountain = sys.argv[3], sys.argv[4]
@@ -393,6 +429,6 @@ if __name__ == "__main__":
         sys.exit(0)
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "roles": roles, "title": title, "net_results": net_results, "garage": garage}[section](u)
+    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "readable": readable, "title": title, "net_results": net_results, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

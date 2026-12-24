@@ -3,6 +3,7 @@
 # Scenes/Test_*.scene, see docs/testing).
 #   bash Tools/test_scenes.sh menu [type]   Test_Board, Test_NetLobby (copies of Title); type: what NetLobbyTest puts in
 #                                        the code box (127.0.0.1, or "code": the last host's code)
+#   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
 #   bash Tools/test_scenes.sh standing   Test_NetStanding (the same with LastStanding)
 #   bash Tools/test_scenes.sh race       Test_NetRace (a copy of Bluebird whose online GTs ride by themselves; cb.jump still jumps)
 set -euo pipefail
@@ -43,6 +44,11 @@ menu)
   props Test_NetLobby Canvas/OnlinePanel '{"scene.bluebird":"Test_NetRace","scene.standing":"Test_NetStanding"}'
   script Test_NetLobby NetLobbyTest
   props Test_NetLobby NetLobbyTest "{\"type\":\"${2:-127.0.0.1}\"}" ;;
+looks)
+  copy Title Test_Looks
+  props Test_Looks Canvas '{"slot":"looks_test"}'
+  props Test_Looks Canvas/BoardPanel '{"source":"fake"}'
+  script Test_Looks TitleLooksTest ;;
 race)
   copy Bluebird Test_NetRace
   for i in 1 2 3 4 5 6 7 8; do props Test_NetRace "Net_$i" '{"ai":"true","autosteer":"true"}'; done
@@ -55,6 +61,6 @@ standing)
   for i in $(seq 16); do props Test_NetStanding "Net_$i" '{"ai":"true","autosteer":"true"}'; done
   lobby LastStanding Test_NetStanding
   script Test_NetStanding NetStandingTest; script Test_NetStanding FeelTest ;;
-*) echo "menu, race or standing"; exit 1 ;;
+*) echo "menu, looks, race or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

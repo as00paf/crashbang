@@ -6,7 +6,7 @@
 // ctx.saves.data["looks.catalog"]: per option key the names, and "<key>.stars" the stars each one needs.
 // Online (CB-6), on a GT of the pool (Net_1..n): the looks its pilot sent ("looks" in their player data), or, for a
 // player who never opened the Garage, a paint of the GT's own so the pack can be told apart. The gunner of a duo wears their own jacket and helmet.
-// Events in: net.playerChanged, net.playerLeft, looks.changed (re-apply after the Garage changed ctx.saves.data["looks"]).
+// Events in: net.playerChanged, net.playerLeft, looks.changed (re-apply: the Garage changed ctx.saves.data["looks"], or Title loaded them).
 
 val colorNames = listOf("Yellow", "Blue", "Red", "Green", "White", "Black", "Grey")
 val colors = listOf(

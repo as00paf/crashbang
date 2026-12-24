@@ -7,6 +7,8 @@
 // Online (CB-6): the player's GT is their crew's; the results panel stays hidden, NetRace.kts shows the standings instead.
 // Time Trial: no position; the ghost's best time is shown at the start, "New best: ghost saved" after the finish.
 // race.message is a string key, or Map key/args.
+// Outline (CB-22): the engine's text has none, so each HUD text <Name> has four dark copies behind it, <Name>Edge1..4
+// (Tools/ui.py), which this script keeps the same as the text, whichever script writes it.
 // Off the GT (CB-10): once the player is up in the snow, a hint to run to a GT stays until they sit on one.
 // Events in: gt.on_foot, gt.seated, ghost.info, ghost.saved, race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
 //   progress.updated, ui.clicked. Events out: results.shown (the online board beside the panel shows with it, CB-4).
@@ -23,6 +25,18 @@ var offFor = -1f                      // seconds since the player fell off, -1 o
 var doubles = false
 var standing = false
 var padLost = -1
+val edges = ArrayList<Pair<ScriptUiText, ScriptUiText>>()         // a HUD text, one of its dark copies
+val outlined = listOf("TimeText", "GateText", "PositionText", "SnowballText", "CountdownText", "MessageText", "RolesText",
+    "TutorialText", "StepText")
+
+fun outline() {
+    for ((t, e) in edges) {
+        if (e.visible != t.visible) e.visible = t.visible
+        if (!t.visible) continue
+        if (e.key != t.key) e.key = t.key
+        if (e.args != t.args) e.args = t.args
+    }
+}
 val medalColors = mapOf(
     "gold" to Vector4f(1f, 0.78f, 0.17f, 1f),
     "silver" to Vector4f(0.75f, 0.8f, 0.85f, 1f),
@@ -101,6 +115,10 @@ fun showRole(ctx: ScriptContext) {
 }
 
 onCreate { ctx ->
+    for (name in outlined) {
+        val t = text(ctx, name) ?: continue
+        for (i in 1..4) text(ctx, "${name}Edge$i")?.let { edges.add(t to it) }
+    }
     val player = myName(ctx)
     val mode = ctx.saves.data["mode"]
     doubles = !ctx.net.isOnline && (mode == "doubles" || (mode == "standing" && ctx.saves.data["duo"] == true))
@@ -134,6 +152,7 @@ onCreate { ctx ->
         val gate = if (standing) (map["gate"] as Number).toInt() else minOf((map["gate"] as Number).toInt() + 1, gates)
         text(ctx, "GateText")?.args = if (standing) listOf(gate.toString()) else listOf(gate.toString(), gates.toString())
         if (!trial) text(ctx, "PositionText")?.args = listOf(map["position"].toString(), map["racers"].toString())
+        outline()
     }
     ctx.events.on("gt.on_foot") { m -> if (offFor < 0f && (m as? Map<*, *>)?.get("racer") == player) offFor = 0f }
     ctx.events.on("gt.seated") { m ->
@@ -173,6 +192,7 @@ onCreate { ctx ->
         show(ctx, "CountdownText", banner, listOf())
         show(ctx, "MessageText", if (standing) "results.lasted" else "results.time", listOf(map["time"].toString()))
         text(ctx, "TimeText")?.args = listOf(map["time"].toString())
+        if (!standing && !trial) text(ctx, "PositionText")?.args = listOf(map["position"].toString(), map["racers"].toString())
         countdownHide = 0f
         messageHide = 0f
         resultsIn = prop(ctx, "resultsDelay", 3f)
@@ -231,4 +251,5 @@ onUpdate { ctx, dt ->
             messageHide = if (lost >= 0) 0f else messageHide
         }
     }
+    outline()
 }

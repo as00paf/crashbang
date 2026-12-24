@@ -77,7 +77,7 @@ fun inPlay() = racers.filter { !it.out && !it.safe }
 fun alive() = racers.count { !it.out }
 
 fun formatTime(t: Float): String {
-    val cs = Math.round(max(t, 0f) * 100f)
+    val cs = Math.round(max(t, 0f) * 1000f) / 10            // cut like every other time on screen (CB-22)
     return "%d:%02d.%02d".format(cs / 6000, (cs / 100) % 60, cs % 100)
 }
 

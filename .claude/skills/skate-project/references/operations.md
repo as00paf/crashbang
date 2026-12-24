@@ -159,7 +159,7 @@ Rebinds, removes, clears or resets an action's bindings in the project's binding
 | `--action` | string | yes | Action id, e.g. jump or ui.pause |
 | `--index` | int | no | Binding slot (rebind: omit to add; remove: required) |
 | `--binding` | json | no | rebind: the binding, e.g. {"type":"key","key":32} |
-| `--resolution` | string | no | rebind conflicts: REJECT\|UNBIND_OTHERS\|SWAP (default REJECT) |
+| `--resolution` | string | no | rebind conflicts: REJECT\|UNBIND_OTHERS\|SWAP\|SHARE (default REJECT) |
 
 ### `input.editProjectActions` (edit)
 
@@ -216,7 +216,7 @@ Creates a project from a template and opens it in this session
 
 ### `project.export` (file)
 
-Saves, validates, packs and exports the game
+Saves the session's edits, then validates, packs and exports the game
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
@@ -256,7 +256,7 @@ Loads another project into this session; the open one is closed first
 
 ### `project.pack` (file)
 
-Packs the project's assets into Builds/game.bin, as an export does
+Saves the session's edits, then packs the project's assets into Builds/game.bin, as an export does
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
@@ -273,7 +273,7 @@ Plays the real game in a window, in real time, as a child process (a crash or a 
 | `--window` | string | no | visible or hidden (a hidden window still renders; for a shared desktop) (default visible) |
 | `--width` | int | no | Window width in pixels (default: the project's resolution) |
 | `--height` | int | no | Window height in pixels (default: the project's resolution) |
-| `--input` | string | no | Input timeline in real time: a JSONL file (one {"t", "action", "value"\|"press"\|"tap"} per line, t in seconds since the first frame) or the events inline as a JSON array; actions are project input action ids |
+| `--input` | string | no | Input timeline in real time: a JSONL file (one {"t", "action", "value"\|"press"\|"tap"} or {"t", "text"} per line, t in seconds since the first frame) or the events inline as a JSON array; actions are project input action ids, text is typed into the focused UI text input |
 | `--shotAt` | string | no | Screenshots at these times in seconds since the window showed, comma-separated, such as 2.5,10 |
 | `--shotEvery` | float | no | A screenshot every N seconds until the end |
 | `--record` | bool | no | Record the session at the window size: an H.264 mp4 with ffmpeg on the PATH, else the JPEG frames (no audio) (default false) |
@@ -310,7 +310,7 @@ Scene the game starts with
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
-| `--scene` | path | yes | Scene file path, as listed in the project |
+| `--scene` | path | yes | Name or file (absolute or relative to the project, Scenes/Title.scene) of a scene in the project's scene list |
 
 ### `project.setDisplay` (edit)
 
@@ -421,7 +421,7 @@ Shows or hides a built-in pause menu row (game.settings.json)
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
-| `--entry` | string | yes | Restart\|SaveLoad\|Language\|Display\|Volume |
+| `--entry` | string | yes | Replay\|Restart\|SaveLoad\|Language\|Display\|Volume |
 | `--shown` | bool | yes | false hides the row |
 
 ### `project.setPauseMenuOptionShown` (edit)
@@ -463,7 +463,7 @@ Flags (or unflags) a scene of the project's scene list as a test scene: exports 
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
-| `--scene` | path | yes | Scene name or file path, as listed in the project |
+| `--scene` | path | yes | Name or file (absolute or relative to the project, Scenes/Title.scene) of a scene in the project's scene list |
 | `--test` | bool | yes | true flags the scene, false unflags it |
 
 ### `project.setShadowQuality` (edit)

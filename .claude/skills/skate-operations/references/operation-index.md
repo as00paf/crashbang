@@ -59,11 +59,12 @@
 | `entity.createUi` | edit | skate-scenes, skate-game-ui | Creates a UI element (and a canvas when the scene has none) |
 | `entity.delete` | edit | skate-scenes | Deletes an object and its children |
 | `entity.duplicate` | edit | skate-scenes | Duplicates an object next to the original |
-| `entity.get` | query | skate-scenes | One entity with all its components, as saved in the scene file |
+| `entity.get` | query | skate-scenes | One entity with all its components, as saved in the scene file, and the bone names of its model's rig ('bones') |
 | `entity.rename` | edit | skate-scenes | Renames an object |
 | `entity.reparent` | edit | skate-scenes | Moves an object under another one, or to the scene root |
 | `entity.setEnabled` | edit | skate-scenes | Enables or disables an object (and so its children) |
 | `entity.setLocked` | edit | skate-scenes | Locks an object against picking and moving in the viewport |
+| `entity.setTag` | edit | skate-scenes | Sets the tag the engine and scripts find an object by, such as AmmoWidget; an empty tag clears it |
 | `entity.setUiRect` | edit | skate-scenes, skate-game-ui | Sets a UI element's rect: position, size, pivot and anchors |
 | `entity.setVisible` | edit | skate-scenes | Shows or hides an object in the editor views |
 | `entity.transform` | edit | skate-scenes | Sets an object's local position, rotation (Euler degrees) and scale |
@@ -84,12 +85,12 @@
 | `material.assign` | edit | skate-scenes | Creates, removes, loads, links or unlinks an entity's material override |
 | `material.edit` | edit | skate-scenes | Sets values of an entity's material override (colour, PBR factors, alpha, textures by path) |
 | `material.save` | file | skate-scenes | Writes an entity's material override to a .skmat file; with 'path', links the override to it |
-| `material.saveFile` | edit | skate-scenes | Writes a .skmat file and reloads every open object linked to it |
+| `material.saveFile` | edit | skate-scenes | Writes a .skmat file, its project textures as GUIDs, and reloads every open object linked to it |
 | `material.setModel` | edit | skate-scenes | Changes the model an entity's RenderComponent draws |
 | `navigation.bake` | async | skate-scenes | Bakes a scene's navigation on its colliders: writes Scenes/<scene>.nav (or the component's own .nav) and sets navData |
 | `online.syncBoards` | file | skate-online | Sends the project's leaderboard declarations (Online settings) to the Skate online service: creates the game id if needed and upserts every board (a project with no boards, join codes only, just creates the game); needs SKATE_ONLINE_ADMIN_TOKEN in the environment |
 | `operations.search` | query | skate-operations | Finds operations whose id, description or options contain every word of the query |
-| `physics.applyVehiclePreset` | edit | skate-physics | Sets a vehicle to a preset (Car, Kart, Sled on runners): wheels fitted to the chassis collider, engine, gears, differentials and anti-roll bars, and the body's mass, as one undo step |
+| `physics.applyVehiclePreset` | edit | skate-physics | Sets a vehicle to a preset (Car, Kart, Sled on runners): wheels fitted to the chassis collider, engine, gears, differentials, anti-roll bars and air drag, and the body's mass and centre of mass, as one undo step |
 | `physics.editJoint` | edit | skate-physics | A joint's type, connected body, anchors, axes and limits, as one undo step |
 | `physics.fitWheels` | edit | skate-physics | Lays out a vehicle's wheels on its chassis collider: axles of two (front first), at the chassis bottom, inset one wheel width from its sides; radii and every other wheel setting are kept |
 | `postprocess.setDefaults` | edit | skate-scenes | The project's default post-processing profile (the whole profile) |
@@ -100,11 +101,11 @@
 | `prefab.spawn` | edit | skate-scenes | Spawns a prefab of the built-in catalog (ledge, rail, skater, ...) into a scene |
 | `project.addScene` | edit | skate-project | Adds a scene file to the project's scene list, which the project opens (the default scene if the list was empty); test flags it as a test scene, which exports leave out |
 | `project.create` | file | skate-project | Creates a project from a template and opens it in this session |
-| `project.export` | file | skate-project, skate-ship | Saves, validates, packs and exports the game |
+| `project.export` | file | skate-project, skate-ship | Saves the session's edits, then validates, packs and exports the game |
 | `project.info` | query | skate-project | Name, file, scenes and missing asset references of the open project |
 | `project.installAndroid` | file | skate-project, skate-ship | Installs the Android export on the connected device or emulator (adb install) |
 | `project.load` | file | skate-project | Loads another project into this session; the open one is closed first |
-| `project.pack` | file | skate-project, skate-ship | Packs the project's assets into Builds/game.bin, as an export does |
+| `project.pack` | file | skate-project, skate-ship | Saves the session's edits, then packs the project's assets into Builds/game.bin, as an export does |
 | `project.play` | file, needs display | skate-project, skate-testing | Plays the real game in a window, in real time, as a child process (a crash or a hang never takes the tool down): exports the project (as saved on disk) or plays an exported build, presses input actions from a timeline in seconds, takes screenshots and a contact sheet (the MCP tool returns it as an image), records an mp4 with ffmpeg on the PATH, and reports the exit (ok, crash with its stack, timeout), logged errors and warnings, the frame rate and the end position of tracked entities |
 | `project.save` | file | skate-project | Writes the project file (settings, scene list); scenes are saved with scene.save |
 | `project.setAndroidSettings` | edit | skate-project, skate-ship | Android export: package id, keystore and key alias (passwords are never saved) |
@@ -144,7 +145,8 @@
 | `quests.reset` | edit | skate-scenes | Clears the state and progress of a quest, or of every quest when no id is given; one undo step |
 | `quests.start` | edit | skate-scenes | Starts an available quest; one undo step |
 | `render.raiseFarPlane` | edit | skate-scenes | Raises the scene camera's far plane to 4000 m (ocean, streamed terrain) |
-| `scenario.run` | file | skate-testing | Runs scenario files (docs/scenarios.md): each plays a scene headless for some frames (scene.run) or the real game in a window for some seconds (project.play, only with 'windowed'), with an input timeline, then checks its expectations: tracked positions inside boxes, no ERROR log, script PASS lines, the 1% low frame rate, shots against baseline images (expect.images: needs a display, writes a diff PNG and a compare sheet per failed shot) |
+| `replay.export` | file, needs display | skate-testing | Plays a scene copy offscreen at a fixed step, records it as a replay and exports a range of it to a video file with sound, through the game's own replay exporter |
+| `scenario.run` | file | skate-testing | Runs scenario files (docs/scenarios.md): each plays a scene headless for some frames (scene.run) or the real game in a window for some seconds (project.play, only with 'windowed'), with an input timeline, then checks its expectations: tracked positions inside boxes, no ERROR log, script PASS lines (with 'clients', a host and its clients online, also on every one of them), the 1% low frame rate, shots against baseline images (expect.images: needs a display, writes a diff PNG and a compare sheet per failed shot) |
 | `scene.addCity` | edit | skate-scenes | Adds an instance of a generated OpenStreetMap city prefab to a scene |
 | `scene.alignAlongPath` | edit | skate-scenes | Spreads the objects, in the given order, at equal distances along the polyline through the points (first object on the first point, last on the last); one undo step |
 | `scene.array` | edit | skate-scenes | Array: count copies of each object (children and components included), each one step further than the last, under the original's parent; one undo step |

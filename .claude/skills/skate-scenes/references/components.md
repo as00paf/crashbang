@@ -302,6 +302,23 @@ default shown.
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"WaterComponent"` |  |
 
+### `WorldTextComponent` (World Text)
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `key` | String | `""` | String-table key of the text, shown in the game's current language. |
+| `args` | List<String> | `[]` | Values for the text's placeholders, in order. A value written @some.key shows that key's text in the current language. |
+| `text` | String | `""` | Text shown as is when Text Key is empty, such as a name or a number. It is not translated. Enter starts a new line. |
+| `size` | Float | `0.5` | Height of one line of text in metres, multiplied by the object's scale. |
+| `facing` | WorldTextFacing | `TRANSFORM` | Transform: stands up in the object's plane. Floor: lies flat, read from above. Camera: stands up and turns toward the camera. |
+| `color` | Vector4f | `(1, 1, 1, 1)` | Text color and opacity. The text is not affected by lights or shadows. |
+| `outline` | Float | `0` | Opacity of a black edge around the letters, for text over mixed colors. 0 = no edge. |
+| `alignX` | Float | `0.5` | Where the object sits across the text: 0 = left edge, 0.5 = middle, 1 = right edge. |
+| `alignY` | Float | `0.5` | Where the object sits down the text: 0 = top edge, 0.5 = middle, 1 = bottom edge. |
+| `fontPath` | String | `null` | Font asset of this text. Empty = the default UI font. |
+| `enabled` | Boolean | `true` |  |
+| `name` | String | `"WorldTextComponent"` |  |
+
 ## Lighting
 
 ### `DayNightCycleComponent` (Day/Night Cycle)
@@ -458,6 +475,9 @@ default shown.
 | `swimPivotHeight` | Float | `0.6` | Height in metres above the target of the point the camera looks at while the target swims. A swimmer's head is lower than a walker's. |
 | `underwaterMinPitch` | Float | `-70` | Lowest orbit angle in degrees while the target swims under water, to look up toward the surface. |
 | `underwaterMaxPitch` | Float | `70` | Highest orbit angle in degrees while the target swims under water, to look down and dive. |
+| `duckUnderCeilings` | Boolean | `true` | Lowers and levels the camera under a low bar or in a tunnel so the target stays in view. Needs Spring Arm Collision. |
+| `duckHeadroom` | Float | `0.4` | The camera starts to duck when the ceiling is closer than this above the point it looks at, in metres. |
+| `duckSharpness` | Float | `12` | How fast the camera ducks under a low ceiling and rises again after it. Higher values move faster; 0 moves at once. |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"FollowCameraComponent"` |  |
 
@@ -721,6 +741,7 @@ default shown.
 | `tricks` | TrickTuning |  | Air time of each board trick, body spins and named grinds. |
 | `preferredStance` | PreferredStance | `REGULAR` | Foot forward on the board; decides which way a spin is frontside. |
 | `spotCamera` | SpotCameraTuning |  | The camera that films this skater from the nearest spot of each park zone. |
+| `lookPreview` | LookPreviewTuning |  | The shot of the skater and the board behind the pause menu's Customize screen. |
 | `prediction` | PredictionTuning |  | Mass, gravity and ground height of the skater stepped without physics in network play. |
 | `surfaceResponse` | SurfaceResponseTuning |  | How sand, snow, ice and other surfaces slow, steer, soften and sink the skater. |
 | `skeletonConfig` | String | `""` | Skeleton file with the skater's sockets and equip slots. Empty uses the built-in humanoid. |
@@ -736,6 +757,14 @@ default shown.
 | `controlsPath` | String | `"engine:Data/skater.character.json"` | Character config whose controls section sets each control scheme's trick and flick thresholds. By default the skater config: edit the project's copy (Assets/Data/skater.character.json) in the Properties window. Read when the game starts. |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"SkateTrickInputComponent"` |  |
+
+### `StatsComponent` (Stats)
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `stats` | List<String> | `[]` | One stat per line: name=base (health=100), name=base:min:max (health=100:0:100) or, derived from another stat, name=other*factor (damage=strength*2). |
+| `enabled` | Boolean | `true` |  |
+| `name` | String | `"StatsComponent"` |  |
 
 ### `SwimComponent` (Swim)
 
@@ -947,6 +976,7 @@ default shown.
 |-------|------|---------|-------------|
 | `seconds` | Float | `60` | Seconds of play the replay keeps in memory: the last ones, the oldest dropped first. |
 | `recordRate` | Float | `30` | Frames recorded per second. Playback blends between them, so 30 plays smoothly at any frame rate. |
+| `poseMemoryMb` | Int | `128` | Most memory for character animation, in megabytes (a quarter of the game's memory at most). 128 MB keeps 60 s of about 26 characters at Record Rate 30. When it is full, the replay keeps fewer seconds: the log and the Replay screen say how many. |
 | `camera` | ReplayCameraMode | `GAME` | The camera a replay starts with. The player switches camera while it plays. |
 | `targetName` | String | `""` | Object the Follow and Orbit cameras film. Blank: the follow camera's target, else the player. |
 | `followDistance` | Float | `4.5` | Metres the Follow camera stays behind the target, scaled by the player's camera distance setting. |

@@ -31,7 +31,7 @@ ctx.reloadCount says how many times it happened. In the `.kts` file, the script 
 |---|---|
 | This entity, its transform | `ctx.entity`, `ctx.entity.transform.position` (mutable, world space) |
 | Other entities | `ctx.scene.find("Name")`, `ctx.scene.findAll("Coin")`, `ctx.scene.destroy(e)` |
-| A component of an entity | `e.getComponent(ScriptRigidBody::class)` (also `ScriptVehicle`, `ScriptAudioSource`, `ScriptUiText`, `ScriptMaterial`, `ScriptHealth`, `ScriptAi`, `ScriptNavAgent`); null when it has none |
+| A component of an entity | `e.getComponent(ScriptRigidBody::class)` (also `ScriptVehicle`, `ScriptAudioSource`, `ScriptUiText`, `ScriptWorldText`, `ScriptMaterial`, `ScriptHealth`, `ScriptAi`, `ScriptNavAgent`); null when it has none. Lua and TypeScript ask by name, without `Script`: `e.getComponent("Material")` |
 | Player input | `ctx.input.action("game.move_x")` (-1 to 1), `ctx.input.isActionDown`, `ctx.input.wasActionPressed`; local multiplayer (one gamepad each, keyboard single-player only): `ctx.input.player(1).action(...)`, `.isConnected`, `ctx.input.playerCount` |
 | Physics queries | `ctx.physics.raycastHit(from, to)`, `ctx.physics.overlapBox(center, halfExtents)` (see `skate-physics`) |
 | Talk to other scripts | `ctx.events.emit("score.changed", 10)`, `ctx.events.on("score.changed") { payload -> }` |
@@ -40,6 +40,7 @@ ctx.reloadCount says how many times it happened. In the `.kts` file, the script 
 | Saves | `ctx.saves.save("slot1")`, `ctx.saves.load("slot1")`, `ctx.saves.exists("slot1")` |
 | Change scene | `ctx.scene.load("Level2")` (the scene must be in the project) |
 | Online play, leaderboards | `ctx.net` (host, join, shared state, messages), `ctx.leaderboards` (submit, top): see `skate-online` |
+| Replays, highlight videos | `ctx.replay` (open, export, cancel; below) |
 | Inspector values | `ctx.properties["speed"]` (a string; declare it, below) |
 | Logging | `ctx.log.info`, `ctx.log.warn`, `ctx.log.error` |
 
@@ -109,6 +110,38 @@ a string key (`skate-game-ui`). Write the script file directly or with `script.s
 - **Game state machine**: an `Int` or enum in a top-level `var`, a `when` in `onUpdate`.
 - **Engine events**: AI scripts receive `ai.state_changed` and `ai.target_spotted` through `ctx.events.on`.
 - **Repeatable runs**: use `ctx.random` (seeded), never `kotlin.random.Random` or `Math.random()`.
+
+## Letting players rebind controls
+
+`ctx.controls` lists the actions, waits for a press and rebinds; the choice is kept for the next run and
+`{action:<id>}` texts follow at once. The press triggers nothing else; Escape and gamepad Start cancel (null).
+
+```kotlin
+ctx.controls.listen(timeout = 5f) { pressed ->
+    if (pressed != null) ctx.controls.rebind("jump", pressed.code, onConflict = "swap")
+}
+```
+
+`rebind` replaces the action's binding on the same device (or its `slot`), `conflicts` names the actions using a
+binding, `reset`/`resetAll` give the project's bindings back.
+
+## Replays and highlight videos
+
+A scene whose root has a Replay component records its last seconds. `ctx.replay.open()` shows the Replay screen;
+`export` saves a clip as a video in the player's videos folder, without a screen:
+
+```kotlin
+if (ctx.replay.isAvailable && ctx.replay.canExport) {
+    ctx.replay.export(start = ctx.replay.seconds - 10f) { video ->
+        ctx.log.info(if (video.ok) video.name else video.code)
+    }
+}
+```
+
+The game stands still during a replay or an export: no `onUpdate`, only events and these callbacks. `code` says why
+there is no video: `no_replay`, `unsupported` (headless runs too), `busy`, `invalid_preset`, `invalid_clip`,
+`not_enough_space`, `disk_full`, `cancelled` or `failed`. In Lua and TypeScript the options are one table or object:
+`ctx.replay.export({start = 5, preset = "small"}, onDone)`.
 
 ## Lua and TypeScript
 

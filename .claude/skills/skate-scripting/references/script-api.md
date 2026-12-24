@@ -9,10 +9,11 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | Member | Signature | Description |
 |--------|-----------|-------------|
 | `achievements` | `val achievements: ScriptAchievements` | The game's achievements: report, unlock, progress, isUnlocked, onUnlocked. |
+| `controls` | `val controls: ScriptControls` | The actions and their bindings, for players to rebind: actions, listen, conflicts, rebind, reset. |
 | `currency` | `val currency: ScriptCurrency` | The player's wallet: balance, add, spend, canAfford, onChanged. |
 | `entity` | `val entity: ScriptEntity` | The entity this script is attached to. |
 | `events` | `val events: ScriptEvents` | String-keyed event bus shared by all scripts. |
-| `game` | `val game: ScriptGame` | The game's player settings, pause and quitting: masterVolume, language, setLanguage, paused, quit. |
+| `game` | `val game: ScriptGame` | The game's saved player settings, pause and quitting: masterVolume, frameRate, fullscreen, language, paused, quit. |
 | `input` | `val input: ScriptInput` | Keyboard, mouse and named-action input. |
 | `leaderboards` | `val leaderboards: ScriptLeaderboards` | Online leaderboards (local board when offline): submit, top, aroundMe, setName; isOnline, name. |
 | `log` | `val log: ScriptLog` | Writes to the editor console (Engine tab). |
@@ -23,6 +24,7 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `quests` | `val quests: ScriptQuests` | The game's quests: start, report, complete, fail, state, progress, onCompleted. |
 | `random` | `val random: ScriptRandom` | Seeded random numbers: this script's own stream; same seed, same values every Play. |
 | `reloadCount` | `val reloadCount: Int` | How many times this script was hot reloaded; 0 on first creation. |
+| `replay` | `val replay: ScriptReplay` | The scene's replay: isAvailable, canExport, seconds, open its screen, export a clip to a video, cancel. |
 | `saves` | `val saves: ScriptSaves` | Save slots of the running game: save, load, exists, slots, delete; data, the values kept in a save. |
 | `scene` | `val scene: ScriptScene` | Find other entities in the running scene. |
 | `shop` | `val shop: ScriptShop` | The game's shops, trading with this entity's inventory: buy, sell, stock, onPurchased. |
@@ -125,6 +127,15 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `stop` | `fun stop(): Unit` | Stops playback and rewinds to the start. |
 | `volume` | `var volume: Float` | Playback volume, clamped to [0, 1]. |
 
+## `ScriptBinding`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `code` | `val code: String` | What rebind takes: key.space, mouse.left, pad.a, axis.rt, axis.left_y.neg. |
+| `device` | `val device: String` | keyboard (the mouse too) or gamepad. |
+| `name` | `val name: String` | Its name for the player, in the current language. |
+| `scale` | `val scale: Float` | What it gives the action: 1, or -1 for the opposite direction. |
+
 ## `ScriptCollision`
 
 | Member | Signature | Description |
@@ -142,6 +153,32 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `other` | `val other: ScriptEntity` | The other entity. |
 | `self` | `val self: ScriptEntity` | The entity this report is for; for trigger events, the trigger. |
 
+## `ScriptControl`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `bindings` | `val bindings: List<ScriptBinding>` | Its bindings; the position in the list is rebind's slot. |
+| `category` | `val category: String` | The action's group, for a menu. |
+| `changed` | `val changed: Boolean` | True when the player changed its bindings. |
+| `context` | `val context: String` | The input context the action belongs to. |
+| `id` | `val id: String` | The action id. |
+| `name` | `val name: String` | The action's name for the player, in the current language when it is translated. |
+| `project` | `val project: Boolean` | True for an action of the project, false for one the engine defines. |
+
+## `ScriptControls`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `action` | `fun action(id: String): ScriptControl?` | The action with that id; null when there is none. |
+| `actions` | `val actions: List<ScriptControl>` | Every action, the engine's and the project's, with its current bindings. |
+| `cancel` | `fun cancel(): Unit` | Stops waiting for a press. |
+| `conflicts` | `fun conflicts(action: String, binding: String): List<String>` | The other actions of the same context that use the binding. |
+| `listen` | `fun listen(device: String, timeout: Float, onDone: (ScriptBinding?) -> Unit): Boolean` | Gives the next press on the device (any, keyboard or gamepad) to onDone; it triggers nothing else. Escape, gamepad Start, cancel and the timeout (seconds, 0: none) give null. |
+| `listening` | `val listening: Boolean` | True while a script waits for a press. |
+| `rebind` | `fun rebind(action: String, binding: String, onConflict: String, slot: Int): Boolean` | Binds the action to a binding code, in place of its binding on the same device or of the slot (0-based). onConflict: reject, swap, unbind or share. Kept for the next run; false when refused. |
+| `reset` | `fun reset(action: String): Boolean` | Gives the action the project's bindings back; false for an unknown action. |
+| `resetAll` | `fun resetAll(): Unit` | Gives every action the project's bindings back. |
+
 ## `ScriptCurrency`
 
 | Member | Signature | Description |
@@ -156,7 +193,7 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 
 | Member | Signature | Description |
 |--------|-----------|-------------|
-| `active` | `var active: Boolean` | False disables the entity: systems skip it (its scripts stop, and start again when active) and it and its children are not drawn. |
+| `active` | `var active: Boolean` | False disables the entity: systems skip it (its scripts stop, and start again when active) and it and its children are not drawn and leave physics. Active again, bodies return at their Transform, at rest or with a velocity set meanwhile. |
 | `children` | `val children: List<ScriptEntity>` | The entities directly under this one, in hierarchy order; empty without children. |
 | `component` | `fun component(name: String): Any?` | Looks a component facade up by name (e.g. "RigidBody", "Ragdoll", "ParticleEmitter", "FollowCamera", "MountRider"); null when absent. |
 | `data` | `fun data(type: String): MutableMap<String, Any?>?` | Fields of a script component (e.g. data("Coin")["value"]), live and typed; null when the entity lacks it. |
@@ -190,9 +227,12 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 
 | Member | Signature | Description |
 |--------|-----------|-------------|
+| `frameRate` | `var frameRate: String` | The player's frame rate limit, one of frameRates (the pause menu's row); applied now and saved. |
+| `frameRates` | `val frameRates: List<String>` | The values frameRate takes: project, 30, 60, 120, 144, uncapped. |
+| `fullscreen` | `var fullscreen: Boolean` | Fullscreen (true) or window (false), saved; an exported game switches now, editor Play only keeps it. |
 | `language` | `val language: String` | Language of the game's UI text, e.g. en or fr. |
-| `masterVolume` | `var masterVolume: Float` | Volume of everything the game plays, 0 to 1 (the pause menu's slider); clamped, NaN ignored. |
-| `paused` | `var paused: Boolean` | Freezes (true) or resumes (false) the game like the pause menu; paused scripts get events, not onUpdate. |
+| `masterVolume` | `var masterVolume: Float` | Volume of everything the game plays, 0 to 1 (the pause menu's slider); clamped, NaN ignored, saved. |
+| `paused` | `var paused: Boolean` | Freezes (true) or resumes (false) the game; scripts then get events, not onUpdate. Never freezes online. |
 | `quit` | `fun quit(): Boolean` | Quits after this frame like the pause menu's Quit (game closes, Play stops); false when unavailable. |
 | `setLanguage` | `fun setLanguage(language: String): Boolean` | Switches the UI text to a language (en, fr, pt-BR) now and for the next runs; false for a bad code. |
 
@@ -337,6 +377,7 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `code` | `val code: String?` | The hosted game's join code, null when there is none. |
 | `despawn` | `fun despawn(entity: ScriptEntity): Boolean` | Host or offline: removes the entity for everyone. |
 | `failure` | `val failure: String?` | Why the last join failed or the game ended; null after a clean leave. |
+| `failureCause` | `val failureCause: String?` | The failure as a stable code to compare (hostUnreachable, codeNotFound, serverFull, hostLeft...), the cause of net.failed and net.disconnected; null when failure is. |
 | `findGames` | `fun findGames(tags: Map<String, String>, onResult: (List<ScriptNetGame>) -> Unit): Unit` | Lists public Steam games whose tags include the given ones, to the callback; empty without Steam. |
 | `host` | `fun host(options: Map<String, Any?>): Boolean` | Starts hosting; options maxPlayers, visibility (public, friends, code), name, tags. Then net.hosted or net.failed. |
 | `input` | `fun input(playerId: Int): ScriptInput?` | A player's actions on the host (any player); elsewhere only the local player's. Null otherwise. |
@@ -344,10 +385,10 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `isHost` | `val isHost: Boolean` | True on the host, and offline (the local game is its own host). |
 | `isMine` | `fun isMine(entity: ScriptEntity): Boolean` | True when the local player owns the entity; offline always true. |
 | `isOnline` | `val isOnline: Boolean` | True while hosting or connected; false offline and while joining. |
-| `join` | `fun join(code: String): Boolean` | Joins by join code (Steam or the online service). Then net.connected or net.failed. |
-| `joinAddress` | `fun joinAddress(address: String): Boolean` | Joins a host by address: 203.0.113.5 (the project's port) or 203.0.113.5:27016. |
-| `joinGame` | `fun joinGame(game: ScriptNetGame): Boolean` | Joins a game from findGames. |
-| `joinLobby` | `fun joinLobby(lobbyId: String): Boolean` | Joins a Steam lobby by id, the id of net.inviteAccepted (leave a game first). |
+| `join` | `fun join(code: String, options: Map<String, Any?>): Boolean` | Joins by join code (Steam or the online service); option name, the player's name. Then net.connected or net.failed. |
+| `joinAddress` | `fun joinAddress(address: String, options: Map<String, Any?>): Boolean` | Joins a host by address: 203.0.113.5 (the project's port) or 203.0.113.5:27016; option name, as join. |
+| `joinGame` | `fun joinGame(game: ScriptNetGame, options: Map<String, Any?>): Boolean` | Joins a game from findGames; option name, as join. |
+| `joinLobby` | `fun joinLobby(lobbyId: String, options: Map<String, Any?>): Boolean` | Joins a Steam lobby by id, the id of net.inviteAccepted (leave a game first); option name, as join. |
 | `leave` | `fun leave(): Unit` | Ends the session (the host's leaving ends it for everyone) and goes back offline. |
 | `loadScene` | `fun loadScene(name: String): Boolean` | Host: every player loads the scene; net.sceneReady once all did. Offline: a plain load. |
 | `localPlayer` | `val localPlayer: ScriptNetPlayer` | This game's player. |
@@ -462,6 +503,31 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `normal` | `val normal: Vector3f` | World-space surface normal at the hit. |
 | `point` | `val point: Vector3f` | World-space hit position. |
 
+## `ScriptReplay`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `canExport` | `val canExport: Boolean` | True when this platform makes videos; false in headless runs. |
+| `cancel` | `fun cancel(): Boolean` | Cancels the export: onDone gets the code cancelled and no file is left; false when none runs. |
+| `export` | `fun export(preset: String, start: Float, end: Float, hud: Boolean, onProgress: (progress: Float, stage: String) -> Unit, onDone: (ScriptReplayVideo) -> Unit): Unit` | Exports from start to end seconds of the recording to a video, the game standing still meanwhile. onProgress gets 0 to 1 and the stage (preparing, sound, picture, saving), onDone the result, once. In Lua and TypeScript: export({preset, start, end, hud, onProgress}, onDone). |
+| `isAvailable` | `val isAvailable: Boolean` | True when the scene records a replay and has played a moment. |
+| `isExporting` | `val isExporting: Boolean` | True while an export started by a script runs. |
+| `isOpen` | `val isOpen: Boolean` | True while the Replay screen is open. |
+| `open` | `fun open(): Boolean` | Opens the Replay screen after this frame; false when there is nothing to replay or a video is exported. |
+| `presets` | `val presets: List<String>` | The export presets: share (1080p, 30 fps), smooth (1080p, 60 fps), small (720p). |
+| `seconds` | `val seconds: Float` | Seconds recorded, up to what the Replay component keeps. |
+
+## `ScriptReplayVideo`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `code` | `val code: String` | saved, no_replay, unsupported, busy, invalid_preset, invalid_clip, not_enough_space, disk_full, cancelled or failed. |
+| `freeMegabytes` | `val freeMegabytes: Int` | Space left, for not_enough_space. |
+| `name` | `val name: String` | The file's name, to show the player. |
+| `neededMegabytes` | `val neededMegabytes: Int` | Space the video needs, for not_enough_space. |
+| `ok` | `val ok: Boolean` | True when the video is saved. |
+| `uri` | `val uri: String` | Where the video is. |
+
 ## `ScriptRigidBody`
 
 | Member | Signature | Description |
@@ -529,8 +595,8 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 
 | Member | Signature | Description |
 |--------|-----------|-------------|
-| `addModifier` | `fun addModifier(stat: String, op: String, amount: Float, source: String, duration: Float): Unit` | Applies a modifier (op: add, percentAdd or multiply) to a stat; a duration above 0 expires it. The source names who applied it. Pass a ScriptStatModifier for a buff that stacks. |
-| `addModifier` | `fun addModifier(modifier: ScriptStatModifier): Unit` | Applies a modifier (op: add, percentAdd or multiply) to a stat; a duration above 0 expires it. The source names who applied it. Pass a ScriptStatModifier for a buff that stacks. |
+| `addModifier` | `fun addModifier(stat: String, op: String, amount: Float, source: String, duration: Float): Unit` | Applies a modifier (op: add, percentAdd or multiply) to a stat; a duration above 0 expires it. The source names who applied it. Pass a ScriptStatModifier (a table or object with its fields in Lua and TypeScript) for a buff that stacks. |
+| `addModifier` | `fun addModifier(modifier: ScriptStatModifier): Unit` | Applies a modifier (op: add, percentAdd or multiply) to a stat; a duration above 0 expires it. The source names who applied it. Pass a ScriptStatModifier (a table or object with its fields in Lua and TypeScript) for a buff that stacks. |
 | `base` | `fun base(stat: String): Float` | The base value of a stat, before modifiers. |
 | `get` | `fun get(stat: String): Float` | The final value of a stat: base, modifiers and limits applied; 0 for an unknown stat. |
 | `of` | `fun of(entity: ScriptEntity): ScriptStats` | The stats of another entity. |
@@ -626,8 +692,10 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 |--------|-----------|-------------|
 | `brake` | `var brake: Float` | 0 (off) to 1 (full brake). |
 | `forward` | `val forward: Vector3f` | Chassis forward direction in world space. |
+| `gear` | `val gear: Int` | Gear after the last physics step: 1 is first, 0 neutral, -1 the first reverse gear. |
 | `groundedWheels` | `val groundedWheels: Int` | Wheels touching the ground at the last physics step. |
 | `handBrake` | `var handBrake: Float` | 0 (off) to 1 (full hand brake), usually on the rear wheels. |
+| `rpm` | `val rpm: Float` | Engine RPM after the last physics step, never negative; 0 before the first. |
 | `speed` | `val speed: Float` | Speed along forward in m/s; negative while reversing. |
 | `steering` | `var steering: Float` | -1 (left) to 1 (right). |
 | `throttle` | `var throttle: Float` | -1 (reverse) to 1 (forward); set every frame. |
@@ -670,6 +738,15 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `longitudinalSlip` | `val longitudinalSlip: Float` | Slip ratio along the wheel: high while spinning up or locked. |
 | `rotationAngle` | `val rotationAngle: Float` | Spin angle in radians, 0 to 2π. |
 | `steerAngle` | `val steerAngle: Float` | Steering angle in radians; positive steers right. |
+
+## `ScriptWorldText`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `args` | `var args: List<String>` | Values filling the key's placeholders; an @some.key arg is that key's text. |
+| `color` | `var color: Vector4f` | Text color, RGBA in [0, 1] (alpha 0 hides it); reads a copy, assign to change it. |
+| `key` | `var key: String` | String-table key of the text, translated in the current language; empty shows text. |
+| `text` | `var text: String` | Text shown as is, only while key is empty; \n starts a new line. |
 
 ## `Vector3f`
 

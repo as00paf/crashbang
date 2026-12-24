@@ -1,0 +1,195 @@
+{
+    "schema": 3,
+    "id": "Slope_Tree",
+    "template": {
+        "name": "Slope_Tree",
+        "guid": "0090fad57f354b729633f1b0eae65f01",
+        "isDead": false,
+        "isEnabled": true,
+        "isVisible": true,
+        "isLocked": false,
+        "tag": "",
+        "layer": 0,
+        "components": [
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                "enabled": true,
+                "name": "Transform",
+                "translation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "children": [
+            {
+                "name": "Trunk",
+                "guid": "912ef7cf5cee4f479accf969732dd558",
+                "isDead": false,
+                "isEnabled": true,
+                "isVisible": true,
+                "isLocked": false,
+                "tag": "",
+                "layer": 0,
+                "components": [
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                        "enabled": true,
+                        "name": "Transform",
+                        "translation": {
+                            "x": 0.0,
+                            "y": 1.6,
+                            "z": 0.0
+                        },
+                        "scale": {
+                            "x": 0.35,
+                            "y": 1.6,
+                            "z": 0.35
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                        "enabled": true,
+                        "name": "RenderComponent",
+                        "model": {
+                            "path": "engine:Models/cylinder.obj"
+                        },
+                        "material": null,
+                        "textureScale": 1.0,
+                        "renderMode": "MESH",
+                        "castShadow": true,
+                        "receiveShadow": true,
+                        "materialPath": "1e3d5f8ae04543d78f1c002eed64c571"
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.CylinderCollider3D",
+                        "enabled": true,
+                        "name": "CylinderCollider3D",
+                        "radius": 1.0,
+                        "height": 2.85,
+                        "axis": 1,
+                        "offset": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "margin": 0.04
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                        "enabled": true,
+                        "name": "RigidBody3D",
+                        "mass": 1.0,
+                        "bodyType": "Static",
+                        "useCCD": false,
+                        "friction": 0.5,
+                        "restitution": 0.0,
+                        "collisionLayer": 1,
+                        "collisionMask": -1,
+                        "isTrigger": false,
+                        "linearDamping": 0.0,
+                        "angularDamping": 0.0,
+                        "buoyancy": "AUTO",
+                        "gravityScale": 1.0,
+                        "centerOfMass": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    }
+                ],
+                "children": []
+            },
+            {
+                "name": "Crown",
+                "guid": "6cdb0e6d930d4d6b997306eebf5839c5",
+                "isDead": false,
+                "isEnabled": true,
+                "isVisible": true,
+                "isLocked": false,
+                "tag": "",
+                "layer": 0,
+                "components": [
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                        "enabled": true,
+                        "name": "Transform",
+                        "translation": {
+                            "x": 0.0,
+                            "y": 0.5,
+                            "z": 0.0
+                        },
+                        "scale": {
+                            "x": 1.6,
+                            "y": 1.6,
+                            "z": 1.6
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                        "enabled": true,
+                        "name": "RenderComponent",
+                        "model": {
+                            "path": "engine:Models/Foliage/tree_pine_lod0.glb"
+                        },
+                        "material": {
+                            "baseColorTexture": null,
+                            "normalMap": null,
+                            "metallicRoughnessTexture": null,
+                            "aoTexture": null,
+                            "emissiveTexture": null,
+                            "baseColor": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0,
+                                "w": 1.0
+                            },
+                            "baseColorFactor": 1.0,
+                            "metallicFactor": 0.0,
+                            "roughnessFactor": 0.5,
+                            "emissiveFactor": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "doubleSided": false,
+                            "alphaMode": "OPAQUE",
+                            "alphaCutoff": 0.5,
+                            "transmission": 0.0,
+                            "shader": null,
+                            "surface": "concrete",
+                            "name": ""
+                        },
+                        "textureScale": 1.0,
+                        "renderMode": "MESH",
+                        "castShadow": true,
+                        "receiveShadow": true,
+                        "materialPath": null
+                    }
+                ],
+                "children": []
+            }
+        ]
+    }
+}

@@ -1,0 +1,89 @@
+{
+    "schema": 3,
+    "id": "Slope_Kicker",
+    "template": {
+        "name": "Slope_Kicker",
+        "guid": "3e26a766666341da9f4d0db0e5908d37",
+        "isDead": false,
+        "isEnabled": true,
+        "isVisible": true,
+        "isLocked": false,
+        "tag": "",
+        "layer": 0,
+        "components": [
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                "enabled": true,
+                "name": "Transform",
+                "translation": {
+                    "x": 0.0,
+                    "y": 1.0,
+                    "z": 0.0
+                },
+                "scale": {
+                    "x": 3.0,
+                    "y": 0.5,
+                    "z": 3.5
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                "enabled": true,
+                "name": "RenderComponent",
+                "model": {
+                    "path": "engine:Models/cube.obj"
+                },
+                "material": null,
+                "textureScale": 1.0,
+                "renderMode": "MESH",
+                "castShadow": true,
+                "receiveShadow": true,
+                "materialPath": "913b011b058c48f4a34870a13a828c91"
+            },
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                "enabled": true,
+                "name": "BoxCollider3D",
+                "halfExtents": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "margin": 0.04
+            },
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                "enabled": true,
+                "name": "RigidBody3D",
+                "mass": 1.0,
+                "bodyType": "Static",
+                "useCCD": false,
+                "friction": 0.03,
+                "restitution": 0.0,
+                "collisionLayer": 1,
+                "collisionMask": -1,
+                "isTrigger": false,
+                "linearDamping": 0.0,
+                "angularDamping": 0.0,
+                "buoyancy": "AUTO",
+                "gravityScale": 1.0,
+                "centerOfMass": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "children": []
+    }
+}

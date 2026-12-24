@@ -29,6 +29,8 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
 
 ## CB-3 milestone 3: Last One Standing (2026-12-18)
 
+**Replaced by CB-12** (below): the slope is endless, there are no lives and no bottom. Kept for the history.
+
 - **Offline, against AI** (answer to the old question 1: the recommended option; no reply came). Title > Last One
   Standing opens `LastStanding` (built by `Tools/rebuild.sh standing LastStanding`; course key `standing` in
   `Tools/course.py`: 36 segments, about 1.9 km down, seeded obstacles, kickers and powder piles, 6 racers = player +
@@ -498,7 +500,7 @@ Main: Play, Garage, Leaderboards, Options, Quit
 - **Assumptions**: 8 GTs at most in Time Trial; the host may choose the mountains they unlocked (Bluebird Bowl always);
   an online race unlocks nothing and saves no ghost, but its time counts on the leaderboard; attacks are on.
 
-- **Last One Standing** online (`Survival.kts`): the host counts lives, outs and places from what every game reports and
+- **Last One Standing** online (`Survival.kts`): the host decides outs and places from what every game reports and
   publishes the rows (`shared["standing"]`); every game shows only that. Up to 16 GTs, no AI racers. Out: the camera
   follows a rider in play until the round is over. A player who leaves is out.
 
@@ -570,7 +572,7 @@ How it was checked: every script read against the design, every mode played by t
 | 5 | 2.3 off the run: back at the last gate | over a wall the GT flew on beside the mountain until 2.5 s in the air, or rode on down there | **Fixed**: 1.2 s off the run, or touching ground beside it |
 | 6 | 2.3 Off your GT: on foot to any free GT, `cb.reset` for +3 s, an empty GT slides on | back on alone after 2 s; reset does nothing while you are off | **Fixed** in CB-10 |
 | 7 | 2.3 steal by jumping onto a GT | partly there: *taking off* within 3.5 m of a wobbling or fallen racer steals at once, without landing on anything; you can take a GT by accident with a jump meant for a lip | **Fixed** in CB-11 |
-| 8 | 2.1 Last One Standing: endless, out after 5 s, last racer stays ahead | 1.9 km, 3 lives, the bottom counts as made it down | CB-12, as filed |
+| 8 | 2.1 Last One Standing: endless, out after 5 s, last racer stays ahead | 1.9 km, 3 lives, the bottom counts as made it down | done, CB-12 |
 | 9 | 2.1 Mountain Cup against 5 AI, top 3 unlocks | 3 AI: the top 3 *of 4* unlocks, too easy | add to CB-13: `Racer_4` and `Racer_5` on every mountain (Last One Standing has them), before anything is tuned |
 | 10 | 2.3 jumps are worth taking | AI racers never jump, and tackle only to steal | add to CB-13: AI racers hold the jump on kickers and lips now and then |
 | 11 | 2.2 `cb.look_back` (Q, right stick click) | missing | new task: needs an engine way to turn the chase camera round (reported) |
@@ -737,6 +739,48 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
 - **Not checked**: a real gamepad, a real mouse. Not built: changing keys from the pause menu in a race.
 - Manual steps: `docs/testing/CB-18.md`.
 
+## CB-12: the endless slope (2026-12-24)
+
+Last One Standing as the design has it. This replaces the 1.9 km run, the 3 lives and the bottom that counted as made it down (CB-3).
+
+- **The slope** (`Slope.kts`, entity `Slope` in `LastStanding`): 60 m chunks, made ahead and removed behind. Chunk n (pitch, the way
+  through, trees, rocks, logs, kickers, powder) comes from the seed and n only, by the script's own number generator: `ctx.random` is
+  one stream for the whole game, which every game draws from differently. Online the seed travels in `shared["match"]`; offline
+  every round has a new one (`seed` 0). Nothing that throws you off stands within 4.5 m of the way through, and the AI rides along it.
+- **Pieces are used again**: a spawn costs up to 10 ms, so 140 are made at the start, and one nobody needs is switched off, moved, and
+  switched on again **a frame or more later**. Off and on within one frame leaves its body at the old place: a hole in the snow.
+- **How much is there**: 330 m before to 80 m behind the player and the camera, 130 / 50 m around each rival. At most about 280 pieces.
+- **For exports**: the `Slope` entity's properties `prefab...` name the six prefabs. The script does not read them: an export left out a
+  prefab that only a script names, and the slope was missing in the real game (reported).
+- **Out** (`Survival.kts`): 5.0 s off a GT, or the avalanche. The hint counts down. The last racer in play wins at once.
+  Online the rider's own game says when the 5 s are over, so the delay costs nobody a second; the host decides 1.5 s later if it says nothing.
+- **The avalanche** waits 10 s, starts at 12 m/s and gains 0.1 m/s every second, without a limit that matters. Someone who averages 17 m/s is
+  caught at about 2:25, 20 m/s at 3:10, 23 m/s (nearly the top pace of the slope) at 4:10. Six rounds of a player that steers by
+  itself and tucks two thirds of the time ended at 2:49 to 3:52. It lies up to 600 m behind in the middle of a round: the corner says how far.
+- **Assumptions**: `cb.reset` does nothing on foot here (it would undo the 5 s rule); AI racers who fell run for a GT until they
+  are out; a fall over the fence puts you back at your last 40 m mark, and the 5 s run on.
+- The day's clock is switched off in this scene, not set to `timeScale` 0: the clock runs on with 0, and a round ended at night (reported).
+
+**Measured** (4.5 km among five AI racers, seed 1, no avalanche; `TEST Slope`):
+
+| Where | Time | Frame, first / second half | Memory after a collection | Pieces at most |
+|---|---|---|---|---|
+| Real game, window | 4:16 | 33.33 / 33.32 ms, 1 in 100 at 47 ms or more, slowest 55 ms | 30 / 30 MB | 172 |
+| Headless (the game's own work, no drawing) | 4:10 | 2.6 / 3.8 ms, on a busy computer | 48 / 48 MB | 200 |
+| Headless, on to 6 km | 4:54 | 1.6 to 2.9 ms per 500 m, no trend | 49 / 50 MB | 170 at the end |
+
+33.3 ms is this desktop's own limit (30 frames a second, the title screen has it too, with vsync off as well): the real game is steady, but
+how much time is left in a frame could not be measured here.
+
+**Tests**: `standing-run` (out after 5 s, steal, AI back on foot), `standing-duo` (two pads; the last ones win), `standing-online` and
+`standing-online-duo` (three and four games: the same slope, out after 5 s on every screen; the test lobby
+fixes the seed, `seed` of `Online.kts`: on a random slope the host's test jumps sometimes met a tree),
+`standing-slope` (4.5 km headless), `standing-slope-window` (the same in the real game, `--windowed`). `Tools/slope_test.py` rides any
+seed with any value changed and saves nothing. Each was seen to fail: a 7.5 s limit, pieces reused in the same frame (a hole at 2.6 km), nothing removed
+(574 pieces). Exports must also exclude `Scenes/Test_Slope.scene`, `Test_StandingDuo`, `Test_Standing` and `Test_NetStanding`.
+
+Manual steps: `docs/testing/CB-12.md`.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).
@@ -749,3 +793,5 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
 7. **Bends** (gap 13): build courses that turn, as a task after CB-13 (recommended: carving is the first pillar of the
    design), or keep straight runs?
 8. **Leaderboards** (gap 15): keep one board per mountain for all modes (recommended: more names on each), or one per mode?
+9. **Last One Standing, on foot** (CB-12): *Back to track* does nothing there (recommended: otherwise nobody would ever be out), or
+   allow it once a round?

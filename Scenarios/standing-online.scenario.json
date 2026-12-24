@@ -1,0 +1,66 @@
+{
+  "name": "Last One Standing online: a host and two clients on one slope, out after 5 s, the same winner",
+  "scene": "Test_NetLobby",
+  "clients": 2,
+  "latencyMs": 60,
+  "loss": 0.03,
+  "frames": 9600,
+  "input": [
+    {
+      "frame": 140,
+      "action": "ui.confirm",
+      "tap": true
+    },
+    {
+      "frame": 150,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 165,
+      "action": "ui.confirm",
+      "tap": true
+    },
+    {
+      "frame": 1100,
+      "action": "cb.jump",
+      "press": true
+    },
+    {
+      "frame": 1145,
+      "action": "cb.jump",
+      "press": false
+    },
+    {
+      "frame": 1300,
+      "action": "cb.jump",
+      "press": true
+    },
+    {
+      "frame": 1345,
+      "action": "cb.jump",
+      "press": false
+    },
+    {
+      "frame": 1500,
+      "action": "cb.jump",
+      "press": true
+    },
+    {
+      "frame": 1545,
+      "action": "cb.jump",
+      "press": false
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "passEveryPeer": [
+      "TEST NetLobby",
+      "TEST NetSlope",
+      "TEST NetLate",
+      "TEST NetFinish",
+      "TEST FeelJump",
+      "TEST FeelView"
+    ]
+  }
+}

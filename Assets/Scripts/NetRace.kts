@@ -27,7 +27,7 @@
 import kotlin.math.abs
 
 // What a GT's own game already did to it: the others are told.
-val states = listOf("gt.knocked_off", "gt.reset", "gt.reset_manual", "gt.big_jump", "avalanche.caught", "standing.safe", "snowball.thrown", "gt.landed")
+val states = listOf("gt.knocked_off", "gt.reset", "gt.reset_manual", "gt.big_jump", "avalanche.caught", "standing.late", "snowball.thrown", "gt.landed")
 // Who a state is about: a name, or a map with one.
 fun actor(data: Any?) = (data as? Map<*, *>)?.let { it["thrower"] ?: it["racer"] } ?: data
 // Attacks: they happen when the host says so. event -> the key naming who does it, the reach in m, seconds between two.

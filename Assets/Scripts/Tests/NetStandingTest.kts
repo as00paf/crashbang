@@ -1,6 +1,9 @@
 // TEST NetStanding (Test_NetStanding: a copy of LastStanding whose online GTs ride by themselves): on every game
 // - NetWatch: once this player is out while others ride, the camera follows a GT still in play;
-// - NetStanding: when the round is over every crew has a place of its own, the lives are 0 to 3, the panel shows, and
+// - NetSlope (CB-12): this game built the same slope as the host: the first 10 chunks, their pieces' places in the sums (slope.chunk);
+// - NetLate (CB-12): the rider of Net_2 is thrown off and never gets near a GT (this test moves theirs away): every game sees
+//   them out 5 s later, not before, by their own game's word;
+// - NetFinish: when the round is over every crew has a place of its own, the panel shows, and
 //   the list is the same on every game (Tools/net_test.py compares them).
 // - NetDuoSteal (duos): the pilot of Net_1 rides up beside Net_2 and their gunner, from their own game, steals its GT: on
 //   every game both riders of both duos sit on the GT the steals say;
@@ -19,7 +22,54 @@ fun me(ctx: ScriptContext) = "Net_" + (crews(ctx).indexOfFirst { c -> (c as List
 
 var gunned = 0              // duos: the gunner's throws from this player's GT, as this game saw them
 
+// The slope as numbers: the same on every game.
+var slope = 17L
+var chunks = 0
+var slopeTold = false
+fun sameSlope(ctx: ScriptContext) {
+    if (slopeTold || chunks < 10) return
+    val host = (ctx.net.shared["test.slope"] as? String)
+    if (host == null) { if (ctx.net.isHost) ctx.net.shared["test.slope"] = "$slope"; return }
+    slopeTold = true
+    if (host == "$slope") ctx.log.info("TEST NetSlope: PASS seed ${(ctx.net.shared["match"] as Map<*, *>)["seed"]}, 10 chunks $slope")
+    else ctx.log.error("TEST NetSlope: FAIL the host's 10 chunks are $host, here $slope")
+}
+
+// Net_2 thrown off for good.
+var raceT = 0f
+var lateFell = -1f
+var lateOut = -1f
+var lateTold = false
+fun late(ctx: ScriptContext) {
+    val e = ctx.scene.find("Net_2") ?: return
+    val crew = (crews(ctx).getOrNull(1) as? List<*>)?.map { (it as Number).toInt() } ?: return
+    val pilot = crew.firstOrNull { ctx.net.player(it) != null } == ctx.net.localPlayer.id
+    if (pilot && raceT > 30f && lateFell < 0f && "Net_2" !in gone) ctx.events.emit("gt.knock", mapOf("target" to "Net_2", "by" to "Net_2"))
+    if (pilot && lateFell >= 0f && lateOut < 0f) {
+        // Back up the run, further than anyone runs in 5 s; the snow there is still there.
+        val z = e.transform.position.z + 45f
+        val y = e.transform.position.y
+        if (away == null) away = ctx.physics.raycastHit(Vector3f(0f, y + 60f, z), Vector3f(0f, y - 60f, z))?.let { Vector3f(0f, it.point.y + 0.4f, z) }
+        away?.let { p -> e.getComponent(ScriptRigidBody::class)?.let { it.teleport(p, Vector3f(0f, 180f, 0f)); it.linearVelocity = Vector3f() } }
+    }
+    if (lateOut < 0f || lateTold) return
+    lateTold = true
+    val s = lateOut - lateFell
+    if (s > 4.4f && s < 6.2f) ctx.log.info("TEST NetLate: PASS Net_2 out %.2f s after the fall, as seen here".format(s))
+    else ctx.log.error("TEST NetLate: FAIL Net_2 out %.2f s after the fall, as seen here".format(s))
+}
+var away: Vector3f? = null
+
 onCreate { ctx ->
+    ctx.events.on("slope.chunk") { m ->
+        if (chunks >= 10) return@on
+        chunks++
+        val map = m as Map<*, *>
+        for (k in listOf("z1", "y1", "x")) slope = slope * 31 + Math.round((map[k] as Number).toFloat() * 100f)
+        for (p in map["powder"] as List<*>) for (v in p as List<*>) slope = slope * 31 + Math.round((v as Number).toFloat() * 100f)
+    }
+    ctx.events.on("gt.knocked_off") { n -> if (n == "Net_2" && raceT > 30f && lateFell < 0f) lateFell = raceT }
+    ctx.events.on("race.racer_finished") { n -> if (n == "Net_2" && lateFell >= 0f && lateOut < 0f) lateOut = raceT }
     ctx.events.on("race.state") { s -> racing = s == "racing" }
     ctx.events.on("gt.stolen") { m ->
         val thief = (m as Map<*, *>)["thief"].toString()
@@ -77,6 +127,9 @@ var thrown = false
 onUpdate { ctx, dt ->
     if (!ctx.net.isOnline) return@onUpdate
     t += dt
+    if (racing) raceT += dt
+    sameSlope(ctx)
+    late(ctx)
     duoSteal(ctx, dt)
     // A riding-by-itself gunner throws only at someone close ahead: one throw for sure.
     if (!thrown && t > 12f) {
@@ -105,8 +158,8 @@ onUpdate { ctx, dt ->
     val rows = ((ctx.net.shared["standing"] as? List<*>) ?: listOf<Any?>()).map { r -> (r as List<*>).map { (it as Number).toInt() } }
     val n = crews(ctx).size
     val last = ctx.scene.find("StandingRow$n")?.getComponent(ScriptUiText::class)
-    val ok = rows.size == n && rows.map { it[4] }.toSet() == (1..n).toSet() && rows.all { it[1] in 0..3 && it[2] != 0 } &&
-        rows.count { it[2] == 3 } <= 1 && ui(ctx, "OnlineResults")?.visible == true && last?.visible == true && last.args[0] == "$n"
+    val ok = rows.size == n && rows.map { it[3] }.toSet() == (1..n).toSet() && rows.all { it[1] != 0 } &&
+        rows.count { it[1] == 2 } == 1 && rows.first { it[1] == 2 }[3] == 1 && ui(ctx, "OnlineResults")?.visible == true && last?.visible == true && last.args[0] == "$n"
     if (ok) ctx.log.info("TEST NetFinish: PASS $rows, last row ${last?.args}")
     else ctx.log.error("TEST NetFinish: FAIL $rows, last row ${last?.args}")
 }

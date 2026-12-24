@@ -1,0 +1,287 @@
+{
+    "schema": 3,
+    "id": "Slope_Logs",
+    "template": {
+        "name": "Slope_Logs",
+        "guid": "873bc33e068d4b0a9a61882dbe451c91",
+        "isDead": false,
+        "isEnabled": true,
+        "isVisible": true,
+        "isLocked": false,
+        "tag": "",
+        "layer": 0,
+        "components": [
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                "enabled": true,
+                "name": "Transform",
+                "translation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "children": [
+            {
+                "name": "Log_1",
+                "guid": "594972d7fc3a4bab877044604b273982",
+                "isDead": false,
+                "isEnabled": true,
+                "isVisible": true,
+                "isLocked": false,
+                "tag": "",
+                "layer": 0,
+                "components": [
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                        "enabled": true,
+                        "name": "Transform",
+                        "translation": {
+                            "x": 0.0,
+                            "y": 0.3,
+                            "z": -0.32
+                        },
+                        "scale": {
+                            "x": 0.3,
+                            "y": 2.4,
+                            "z": 0.3
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 90.0
+                        }
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                        "enabled": true,
+                        "name": "RenderComponent",
+                        "model": {
+                            "path": "engine:Models/cylinder.obj"
+                        },
+                        "material": null,
+                        "textureScale": 1.0,
+                        "renderMode": "MESH",
+                        "castShadow": true,
+                        "receiveShadow": true,
+                        "materialPath": "1e3d5f8ae04543d78f1c002eed64c571"
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.CylinderCollider3D",
+                        "enabled": true,
+                        "name": "CylinderCollider3D",
+                        "radius": 1.0,
+                        "height": 2.85,
+                        "axis": 1,
+                        "offset": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "margin": 0.04
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                        "enabled": true,
+                        "name": "RigidBody3D",
+                        "mass": 1.0,
+                        "bodyType": "Static",
+                        "useCCD": false,
+                        "friction": 0.5,
+                        "restitution": 0.0,
+                        "collisionLayer": 1,
+                        "collisionMask": -1,
+                        "isTrigger": false,
+                        "linearDamping": 0.0,
+                        "angularDamping": 0.0,
+                        "buoyancy": "AUTO",
+                        "gravityScale": 1.0,
+                        "centerOfMass": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    }
+                ],
+                "children": []
+            },
+            {
+                "name": "Log_2",
+                "guid": "ab796eca9ee24bb3b8f5c3f4258532f3",
+                "isDead": false,
+                "isEnabled": true,
+                "isVisible": true,
+                "isLocked": false,
+                "tag": "",
+                "layer": 0,
+                "components": [
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                        "enabled": true,
+                        "name": "Transform",
+                        "translation": {
+                            "x": 0.0,
+                            "y": 0.3,
+                            "z": 0.32
+                        },
+                        "scale": {
+                            "x": 0.3,
+                            "y": 2.4,
+                            "z": 0.3
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 90.0
+                        }
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                        "enabled": true,
+                        "name": "RenderComponent",
+                        "model": {
+                            "path": "engine:Models/cylinder.obj"
+                        },
+                        "material": null,
+                        "textureScale": 1.0,
+                        "renderMode": "MESH",
+                        "castShadow": true,
+                        "receiveShadow": true,
+                        "materialPath": "1e3d5f8ae04543d78f1c002eed64c571"
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.CylinderCollider3D",
+                        "enabled": true,
+                        "name": "CylinderCollider3D",
+                        "radius": 1.0,
+                        "height": 2.85,
+                        "axis": 1,
+                        "offset": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "margin": 0.04
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                        "enabled": true,
+                        "name": "RigidBody3D",
+                        "mass": 1.0,
+                        "bodyType": "Static",
+                        "useCCD": false,
+                        "friction": 0.5,
+                        "restitution": 0.0,
+                        "collisionLayer": 1,
+                        "collisionMask": -1,
+                        "isTrigger": false,
+                        "linearDamping": 0.0,
+                        "angularDamping": 0.0,
+                        "buoyancy": "AUTO",
+                        "gravityScale": 1.0,
+                        "centerOfMass": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    }
+                ],
+                "children": []
+            },
+            {
+                "name": "Log_3",
+                "guid": "207d14302e9941278acf27d8fca79b54",
+                "isDead": false,
+                "isEnabled": true,
+                "isVisible": true,
+                "isLocked": false,
+                "tag": "",
+                "layer": 0,
+                "components": [
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                        "enabled": true,
+                        "name": "Transform",
+                        "translation": {
+                            "x": 0.0,
+                            "y": 0.85,
+                            "z": 0.0
+                        },
+                        "scale": {
+                            "x": 0.3,
+                            "y": 2.4,
+                            "z": 0.3
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 90.0
+                        }
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                        "enabled": true,
+                        "name": "RenderComponent",
+                        "model": {
+                            "path": "engine:Models/cylinder.obj"
+                        },
+                        "material": null,
+                        "textureScale": 1.0,
+                        "renderMode": "MESH",
+                        "castShadow": true,
+                        "receiveShadow": true,
+                        "materialPath": "1e3d5f8ae04543d78f1c002eed64c571"
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.CylinderCollider3D",
+                        "enabled": true,
+                        "name": "CylinderCollider3D",
+                        "radius": 1.0,
+                        "height": 2.85,
+                        "axis": 1,
+                        "offset": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "margin": 0.04
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                        "enabled": true,
+                        "name": "RigidBody3D",
+                        "mass": 1.0,
+                        "bodyType": "Static",
+                        "useCCD": false,
+                        "friction": 0.5,
+                        "restitution": 0.0,
+                        "collisionLayer": 1,
+                        "collisionMask": -1,
+                        "isTrigger": false,
+                        "linearDamping": 0.0,
+                        "angularDamping": 0.0,
+                        "buoyancy": "AUTO",
+                        "gravityScale": 1.0,
+                        "centerOfMass": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    }
+                ],
+                "children": []
+            }
+        ]
+    }
+}

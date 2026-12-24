@@ -5,7 +5,7 @@
 #                                        the code box (127.0.0.1, or "code": the last host's code)
 #   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
 #   bash Tools/test_scenes.sh rebind     Test_Rebind (a copy of Title) and Test_RebindJump (of Test_Jump), for Tools/rebind_test.sh
-#   bash Tools/test_scenes.sh standing   Test_NetStanding (the same with LastStanding)
+#   bash Tools/test_scenes.sh standing   Test_NetStanding, Test_Standing, Test_StandingDuo, Test_Slope (copies of LastStanding)
 #   bash Tools/test_scenes.sh race       Test_NetRace (a copy of Bluebird whose online GTs ride by themselves; cb.jump still jumps)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,6 +22,19 @@ script() {
   op "{\"op\":\"entity.create\",\"args\":{\"scene\":\"$1\",\"name\":\"$2\"}}"
   op "{\"op\":\"component.add\",\"args\":{\"scene\":\"$1\",\"entity\":\"$2\",\"type\":\"ScriptComponent\"}}"
   op "{\"op\":\"script.setPath\",\"args\":{\"scene\":\"$1\",\"entity\":\"$2\",\"path\":\"Assets/Scripts/Tests/$2.kts\"}}"
+}
+merge() {   # merge <from> <to> <Entity> <json>: the entity's script properties as in <from>, with these changed
+  python3 - "$@" >> "$out" <<'P'
+import json, sys
+scene, to, name, more = sys.argv[1:]
+def find(n):
+    if n["name"] == name:
+        return dict(next(c for c in n["components"] if "Script" in c["type"])["properties"])
+    return next((p for p in map(find, n["children"]) if p is not None), None)
+p = find(json.load(open(f"Scenes/{scene}.scene")))
+p.update(json.loads(more))
+print(json.dumps({"op": "script.editProperties", "args": {"scene": to, "entity": name, "properties": p}}))
+P
 }
 lobby() {   # lobby <from> <to>: the copy's race goes back to the test lobby
   python3 - "$1" "$2" >> "$out" <<'P'
@@ -43,7 +56,7 @@ menu)
   copy Title Test_NetLobby
   props Test_NetLobby Canvas '{"slot":"menu_test"}'
   props Test_NetLobby Canvas/BoardPanel '{"source":"fake"}'
-  props Test_NetLobby Canvas/OnlinePanel '{"scene.bluebird":"Test_NetRace","scene.standing":"Test_NetStanding"}'
+  props Test_NetLobby Canvas/OnlinePanel '{"scene.bluebird":"Test_NetRace","scene.standing":"Test_NetStanding","seed":"6"}'
   script Test_NetLobby NetLobbyTest
   props Test_NetLobby NetLobbyTest "{\"type\":\"${2:-127.0.0.1}\"}" ;;
 looks)
@@ -68,10 +81,27 @@ race)
   lobby Bluebird Test_NetRace
   script Test_NetRace NetRaceTest; script Test_NetRace FeelTest ;;
 standing)
+  # The online copy: its avalanche comes late and fast, so that a round holds every check and ends within two minutes.
   copy LastStanding Test_NetStanding
   for i in $(seq 16); do props Test_NetStanding "Net_$i" '{"ai":"true","autosteer":"true"}'; done
   lobby LastStanding Test_NetStanding
-  script Test_NetStanding NetStandingTest; script Test_NetStanding FeelTest ;;
+  merge LastStanding Test_NetStanding Avalanche '{"delay":"40","startSpeed":"30","accel":"0.5"}'
+  script Test_NetStanding NetStandingTest; script Test_NetStanding FeelTest
+  copy LastStanding Test_Standing
+  # A slope where a player who does nothing rides on for half a minute, and no rival who throws them off before the test does.
+  merge LastStanding Test_Standing Slope '{"seed":"6"}'
+  merge LastStanding Test_Standing Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
+  script Test_Standing StandingTest; script Test_Standing FeelTest
+  copy LastStanding Test_StandingDuo
+  merge LastStanding Test_StandingDuo Slope '{"seed":"3"}'
+  script Test_StandingDuo StandingTest; props Test_StandingDuo StandingTest '{"part":"duo"}'
+  # The long ride: the player's GT steers itself, no avalanche, no 5 s.
+  copy LastStanding Test_Slope
+  merge LastStanding Test_Slope Slope '{"seed":"1"}'
+  merge LastStanding Test_Slope Player '{"autosteer":"true"}'
+  merge LastStanding Test_Slope Avalanche '{"delay":"100000"}'
+  merge LastStanding Test_Slope RaceManager '{"offLimit":"100000"}'
+  script Test_Slope SlopeProbe; props Test_Slope SlopeProbe '{"metres":"4500","quit":"true"}' ;;
 *) echo "menu, looks, rebind, race or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

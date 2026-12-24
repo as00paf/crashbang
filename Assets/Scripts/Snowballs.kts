@@ -4,7 +4,8 @@
 // Online (NetRace.kts): this game throws and judges its own player's balls ("snowball.hit" goes through net.act, the host
 // decides); the others' balls (snowball.thrown, Map thrower/by (player id)/ball: start x,y,z and speed x,y,z) are only shown.
 // A rider off their GT (CB-10) does not throw, and nobody aims at an empty GT.
-// Events in: gt.knocked_off, gt.reset, snowball.throw (Map thrower[, ai]), physics.collision (engine).
+// On the endless slope the piles come with its chunks (slope.chunk, Slope.kts).
+// Events in: slope.chunk (Map powder: list of x, z), gt.knocked_off, gt.reset, snowball.throw (Map thrower[, ai]), physics.collision (engine).
 // Events out: snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -28,7 +29,7 @@ class Ball(val entity: ScriptEntity, val thrower: String, val counts: Boolean) {
 
 val balls = ArrayList<Ball>()
 val racers = ArrayList<ScriptEntity>()
-val powder = ArrayList<ScriptEntity>()
+val powder = ArrayList<Vector3f>()
 val off = HashSet<String>()          // racers off their GTs
 val ammo = HashMap<String, Int>()
 var playerName = "Player"
@@ -149,7 +150,11 @@ onCreate { ctx ->
     }
     var i = 1
     while (true) {
-        powder.add(ctx.scene.find("Powder_$i") ?: break); i++
+        powder.add(Vector3f(ctx.scene.find("Powder_$i")?.transform?.position ?: break)); i++
+    }
+    ctx.events.on("slope.chunk") { m ->
+        for (p in (m as? Map<*, *>)?.get("powder") as? List<*> ?: return@on) (p as? List<*>)?.let { powder.add(Vector3f((it[0] as Number).toFloat(), 0f, (it[1] as Number).toFloat())) }
+        while (powder.size > 60) powder.removeAt(0)                  // long behind everyone
     }
     ctx.log.info("Snowballs: ${racers.size} racers, ${powder.size} powder piles")
     ctx.events.on("snowball.throw") { m ->
@@ -211,7 +216,7 @@ onFixedUpdate { ctx, dt ->
     for (racer in racers) {
         if (racer.name in off) continue
         val q = racer.transform.position
-        if (powder.any { abs(it.transform.position.x - q.x) < pr && abs(it.transform.position.z - q.z) < pr }) {
+        if (powder.any { abs(it.x - q.x) < pr && abs(it.z - q.z) < pr }) {
             if ((ammo[racer.name] ?: 0) < maxAmmo(ctx)) {
                 setAmmo(ctx, racer.name, maxAmmo(ctx))
                 if (racer.name == playerName) ctx.events.emit("race.message", "hud.refill")

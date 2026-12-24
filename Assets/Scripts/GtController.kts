@@ -24,12 +24,14 @@
 //   GT slides on and stops. This body is the GT, `feet` the rider: whoever wants the rider's place listens to gt.on_foot.
 //   Back at the last gate without the +3 s when the rider or their GT went off the run. AI riders run to the nearest free
 //   GT, and reset when that takes `aiGiveUp` s.
+// Last One Standing (CB-12): slope.chunk (Slope.kts) tells the way down the endless slope, one point per chunk, in place of
+//   gates. There, cb.reset does nothing off the GT: getting on one within 5 s is the rule (Survival.kts), so AI riders do not give up either.
 // Wedged: a GT that gets no further than 1.5 m in `wedgeTime` s without braking (against a tree, on a log pile, behind an
 //   empty GT) is hauled clear to the nearest side.
 // Stolen (CB-8): the thief's body takes the target's place and speed; the target's takes the thief's: the GT the thief left,
 //   which slides on empty, while the thrown rider falls where they were. The parts of the two GTs and the riders' leap,
 //   fall and run are drawn by Brawl.kts.
-// Events in: gt.pace (Map racer/target/dx/dz), avalanche.caught (racer name), race.state (String), race.checkpoint (Map racer/x/y/z), snowball.hit (Map target/thrower),
+// Events in: gt.pace (Map racer/target/dx/dz), avalanche.caught (racer name), race.state (String), race.checkpoint (Map racer/x/y/z[/gate]), slope.chunk, snowball.hit (Map target/thrower),
 //   gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from[/take][/leap], see Brawl.kts),
 //   gt.knocked_off, gt.reset, racer.gone (whose GTs are free).
 // Contacts: hitting an obstacle (an entity under Obstacles) with an impulse above knockImpulse knocks the rider off;
@@ -110,7 +112,8 @@ var aiThrowIn = 8f
 var aiTuck = false
 var aiDecisionIn = 0f
 var aiOffset = 0f
-var gates = ArrayList<ScriptEntity>()
+var gates = ArrayList<Vector3f>()        // where they are, the finish last; or the way down the endless slope
+var endless = false
 var nextGate = 0
 var airTime = 0f
 var pushOff = false
@@ -250,7 +253,7 @@ fun noJump(ctx: ScriptContext) {
 }
 
 fun isGt(e: ScriptEntity?) = e != null && e.hasComponent(ScriptVehicle::class)
-fun pastEnd(z: Float) = gates.isNotEmpty() && z < gates.last().transform.position.z
+fun pastEnd(z: Float) = !endless && gates.isNotEmpty() && z < gates.last().z
 
 // Whether there is run below (or the valley past the finish).
 fun onRun(ctx: ScriptContext, p: Vector3f): Boolean {
@@ -373,7 +376,8 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
     }
     // Down to the snow.
     val below = ctx.physics.raycastHit(Vector3f(feet.x, feet.y + 1f, feet.z), Vector3f(feet.x, feet.y - 60f, feet.z))
-    if (below == null || (below.point.y < feet.y - 0.3f && !isGt(below.entity))) {
+    if (below == null && finished) fall = 0f              // out: the slope they lie on goes away behind the others
+    else if (below == null || (below.point.y < feet.y - 0.3f && !isGt(below.entity))) {
         fall += 9.8f * dt
         feet.y = max(feet.y - fall * dt, if (below != null) below.point.y else -Float.MAX_VALUE)
     } else {
@@ -385,7 +389,7 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
     ctx.events.emit("gt.on_foot", mapOf("racer" to me.name, "at" to listOf(feet.x, feet.y, feet.z, facing)))
     if (finished) return
 
-    val reset = if (isAi(ctx)) up && (offTime > prop(ctx, "aiGiveUp", 9f) || goal == null || flat(free.getValue(goal).transform.position) > 45f)
+    val reset = if (endless) false else if (isAi(ctx)) up && (offTime > prop(ctx, "aiGiveUp", 9f) || goal == null || flat(free.getValue(goal).transform.position) > 45f)
         else pilot.wasActionPressed("cb.reset") || (auto && offTime > prop(ctx, "aiGiveUp", 9f))
     if (reset || feetLost > 0.7f || (up && gtLost > 0.7f)) {
         if (!reset) ctx.log.info("GT ${me.name}: the ${if (feetLost > 0.7f) "rider" else "empty GT"} went off the run")
@@ -440,9 +444,14 @@ onCreate { ctx ->
     var i = 1
     while (true) {
         val g = ctx.scene.find("Gate_$i") ?: break
-        gates.add(g); i++
+        gates.add(Vector3f(g.transform.position)); i++
     }
-    ctx.scene.find("Finish")?.let { gates.add(it) }
+    ctx.scene.find("Finish")?.let { gates.add(Vector3f(it.transform.position)) }
+    ctx.events.on("slope.chunk") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        endless = true
+        gates.add(Vector3f((map["x"] as Number).toFloat(), (map["y1"] as Number).toFloat(), (map["z1"] as Number).toFloat()))
+    }
     aiThrowIn = ctx.random.range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
     // Without a race manager (a test scene), race at once.
     if (ctx.scene.find("RaceManager") == null) racing = true
@@ -609,12 +618,12 @@ onFixedUpdate { ctx, dt ->
     val auto = !isAi(ctx) && ctx.properties["autosteer"] == "true"
     if (isAi(ctx) || auto) {
         val pos = ctx.entity.transform.position
-        while (nextGate < gates.size - 1 && gates[nextGate].transform.position.z > pos.z + 2f) nextGate++
-        var target = if (nextGate < gates.size) gates[nextGate].transform.position else Vector3f(pos.x, pos.y, pos.z - 50f)
+        while (nextGate < gates.size - 1 && gates[nextGate].z > pos.z + 2f) nextGate++
+        var target = if (nextGate < gates.size) Vector3f(gates[nextGate]) else Vector3f(pos.x, pos.y, pos.z - 50f)
         // Look ahead: once lined up with the gate and close to it, start the turn toward the next one.
         if (nextGate + 1 < gates.size) {
-            val g = gates[nextGate].transform.position
-            val n = gates[nextGate + 1].transform.position
+            val g = gates[nextGate]
+            val n = gates[nextGate + 1]
             val near = (pos.z - g.z) / max(speed * 0.7f, 4f)
             if (near < 1f && abs(pos.x - g.x) < 4f) {
                 val t = clamp(1f - near, 0f, 0.6f)
@@ -686,7 +695,7 @@ onFixedUpdate { ctx, dt ->
         val hit = ctx.physics.raycastHit(Vector3f(pos.x, pos.y + 0.2f, pos.z), Vector3f(pos.x, pos.y - 2f, pos.z))
         onIce = hit?.entity?.name == "Ice"
         if (hit != null) normal = Vector3f(hit.normal)
-        val end = gates.lastOrNull()?.transform?.position?.z ?: -Float.MAX_VALUE
+        val end = gates.lastOrNull()?.takeIf { !endless }?.z ?: -Float.MAX_VALUE
         val far = hit ?: ctx.physics.raycastHit(Vector3f(pos.x, pos.y - 1f, pos.z), Vector3f(pos.x, pos.y - 60f, pos.z))
         overNothing = if (offRun(far?.entity) && pos.z > end) overNothing + 0.1f else 0f
         fell = overNothing > prop(ctx, "fallAir", 1.2f) || (hit != null && overNothing > 0f) || airTime > 6f

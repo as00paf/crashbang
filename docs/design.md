@@ -28,7 +28,7 @@ Pillars:
 | **Time Trial** (single player) | 1 + ghost | Any unlocked mountain, no rivals, the best run as a ghost. Feeds the mountain's leaderboard. |
 | **Doubles** (single player, local) | 2 on one GT | One player pilots (steer, brake, jump), the other is the gunner (snowballs, kicks, tackles, steals). Same races as the Mountain Cup, shared screen. Needs two gamepads (one per player); the keyboard is for single player only. |
 | **Online Time Trial** | 2 to 8 | Everybody races the same mountain at once; collisions and attacks on; ranked by time; the times go to the leaderboard. |
-| **Last One Standing** | 2 to 16, singles or duos | An endless slope that keeps generating. Knocked off your GT and not back on one (yours or a stolen one) within 5 s: out. A slow avalanche chases the pack, so the last racer is the one who stays on and ahead. Duos share a GT (pilot + gunner) as in Doubles. |
+| **Last One Standing** | 2 to 16, singles or duos | An endless slope that keeps generating. Knocked off your GT and not back on one (yours or a stolen one) within 5 s: out. A slow avalanche chases the pack, faster and faster, so the last racer is the one who stays on and ahead; a good player lasts 2 to 4 minutes (CB-12). Duos share a GT (pilot + gunner) as in Doubles. |
 
 ### 2.2 Controls (input actions)
 
@@ -62,12 +62,12 @@ players can rebind.
   fall. Nobody in reach: you fall. Big risk, big reward.
 - **Steal** (CB-8, owner 2026-12-22): the riders really change GTs. You leap onto the target's GT and ride on with it, at
   its speed; the thrown rider falls in the snow and is off their GT (below); the GT you left slides on, empty. The GT keeps its paint, runners and body; jacket, helmet, hat and gear go with the rider, and so do
-  input, camera, gates, time, lives and snowballs. In Last One Standing it costs the thrown rider a life. Both riders of
+  input, camera, gates, time and snowballs. In Last One Standing the thrown rider has 5 s to get on a GT. Both riders of
   a duo go together. AI racers steal too, now and then, from each other and from the player.
   Also by landing (CB-11): come down from a jump or a ramp on the GT of a racer who wobbles (a steal), or on an empty one
   (taken, and you keep your speed). Only the landing counts, not taking off near someone.
 - **Off your GT** (CB-10): you stand up and run on foot (slow, snowy; `cb.run`, `cb.steer`) to any free GT nearby and jump on, or
-  press `cb.reset` (+3 s, back at the last gate on your own GT). A GT is free while its rider is off it; taking another
+  press `cb.reset` (+3 s, back at the last gate on your own GT; not in Last One Standing). A GT is free while its rider is off it; taking another
   racer's changes your two GTs. An empty GT keeps sliding downhill for a few seconds, then stops. AI racers do the same.
 - **Obstacles**: pine trees, rocks, snowmen, fences, log piles, a frozen pond (ice: low grip). Hitting one at speed
   knocks you off.

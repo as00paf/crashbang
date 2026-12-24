@@ -1,23 +1,15 @@
 {
-  "name": "Last One Standing: the avalanche comes, racers go out one by one, the idle player is out and sees the results",
+  "name": "Last One Standing alone: robbed and 5 s off a GT is out, AI riders get back on in time, the results",
   "scene": "Test_Standing",
-  "frames": 5400,
+  "frames": 5100,
   "input": "standing.jsonl",
   "expect": {
-    "positions": {
-      "Avalanche": {
-        "max": [
-          null,
-          null,
-          150
-        ]
-      }
-    },
     "noErrors": true,
     "pass": [
-      "TEST Standing: PASS",
-      "TEST StandingSteal: PASS",
+      "TEST StandingSteal",
+      "TEST StandingOff",
       "TEST StandingFoot",
+      "TEST Standing:",
       "TEST FeelJump",
       "TEST FeelView"
     ]

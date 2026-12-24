@@ -1,8 +1,10 @@
 // Mount CrashBang's finale (CB-3): an avalanche that starts at the top `delay` seconds after GO and chases the pack
 // down the run, faster and faster (from `startSpeed` up to `maxSpeed` m/s). A racer inside it (between its front
 // and its back) is knocked off; it stops at the finish. Its height follows the run's profile.
+// On the endless slope (Last One Standing, CB-12) the profile comes chunk by chunk (slope.chunk, Slope.kts), it never stops, and
+// nobody is safe behind it (`sweep`).
 // Online it runs on the match clock, the same on every game, and each game judges only its own player's GT.
-// Events in: race.state, race.racer_finished, racer.gone, gt.on_foot, gt.seated.
+// Events in: slope.chunk (Map z0/y0/z1/y1), race.state, race.racer_finished, racer.gone, gt.on_foot, gt.seated.
 // Events out: avalanche.caught (racer name), race.message (player only: hud.avalanche, hud.avalanche_caught).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3
 // @param player: String = Player
@@ -13,6 +15,7 @@
 // @param accel: Float = 0.5
 // @param depth: Float = 8.0
 // @param stopZ: Float = -200.0
+// @param sweep: Bool = false
 
 val racers = ArrayList<ScriptEntity>()
 val done = HashSet<String>()
@@ -64,10 +67,13 @@ fun travelled(ctx: ScriptContext, s: Float): Float {
 var startZ = 0f
 var me = "Player"
 
+var at = 0                             // where in the profile it is: it only goes down
 fun surfaceY(z: Float): Float {
     if (profile.isEmpty()) return 0f
     if (z >= profile[0].first) return profile[0].second
-    for (i in 0 until profile.size - 1) {
+    if (at >= profile.size || profile[at].first < z) at = 0
+    for (i in at until profile.size - 1) {
+        at = i
         val (z0, y0) = profile[i]
         val (z1, y1) = profile[i + 1]
         if (z <= z0 && z >= z1) return y0 + (y1 - y0) * (z0 - z) / (z0 - z1)
@@ -89,6 +95,11 @@ onCreate { ctx ->
     for (pair in (ctx.properties["profile"] ?: "").split(";")) {
         val parts = pair.split(":")
         if (parts.size == 2) profile.add(Pair(parts[0].toFloat(), parts[1].toFloat()))
+    }
+    ctx.events.on("slope.chunk") { m ->
+        fun n(key: String) = ((m as? Map<*, *>)?.get(key) as? Number)?.toFloat() ?: 0f
+        if (profile.isEmpty()) profile.add(Pair(n("z0"), n("y0")))
+        profile.add(Pair(n("z1"), n("y1")))
     }
     z = ctx.entity.transform.position.z
     startZ = z
@@ -129,7 +140,7 @@ onUpdate { ctx, dt ->
         if (!rides(ctx, r.name)) continue
         if (r.name in done || t < (immuneUntil[r.name] ?: 0f)) continue
         val rz = place(r).z
-        if (rz <= z + half && rz >= front) {
+        if ((rz <= z + half || ctx.properties["sweep"] == "true") && rz >= front) {
             immuneUntil[r.name] = t + 4f
             ctx.events.emit("avalanche.caught", r.name)
             if (r.name == me) ctx.events.emit("race.message", "hud.avalanche_caught")

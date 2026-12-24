@@ -144,43 +144,18 @@ COURSES = {
 }
 
 def _standing():
-    """Last One Standing (CB-3): a long wide slope (about 1.9 km, 7 pitches repeated) with obstacles, kickers and
-    powder piles scattered by a seeded generator; the avalanche from the top is what ends the race."""
-    pattern = [(60, 10), (55, 14), (45, 18), (60, 9), (50, 13), (40, 20), (60, 11)]
-    segments = pattern * 5 + [(60, 3)]
-    rnd = random.Random(61)
-    half, start = 22.0, 300.0
-    z, zs = start, [start]
-    for length, pitch in segments:
-        z -= length * math.cos(math.radians(pitch))
-        zs.append(z)
-    end = zs[-1]
-    zone = [zz for zz in range(int(start - 90), int(end + 60), -1)]
-    pick = lambda n, gap: sorted(rnd.sample(range(len(zone) // gap), min(n, len(zone) // gap)))
-    def at(i, gap):
-        return zone[min(i * gap + rnd.randrange(gap), len(zone) - 1)]
-    trees = [(rnd.choice((-1, 1)) * rnd.uniform(4, half - 3), at(i, 20)) for i in pick(55, 20)]
-    rocks = [(rnd.choice((-1, 1)) * rnd.uniform(3, half - 4), at(i, 25), round(rnd.uniform(1.0, 1.6), 1))
-             for i in pick(36, 25)]
-    logs = [(rnd.uniform(-half + 6, half - 6), at(i, 140), 2.4) for i in pick(10, 140)]
-    # Kickers sit inside one segment (a 3.5 m deep box at the lip): keep them 20 m from a junction.
-    kickers = []
-    for i in pick(14, 120):
-        kz = at(i, 120)
-        seg = next(k for k in range(len(segments)) if zs[k + 1] <= kz <= zs[k])
-        if kz - zs[seg + 1] > 20 and zs[seg] - kz > 20 and segments[seg][1] <= 14:
-            kickers.append((round(rnd.uniform(-half + 6, half - 6), 1), kz, 3.0, 3.5, 16))
-    powder = [(rnd.uniform(-half + 8, half - 8), at(i, 150)) for i in pick(12, 150)]
+    """Last One Standing (CB-12): the start of the endless slope; Slope.kts makes the rest while they ride."""
     return {
         "SCENE": "LastStanding", "MOUNTAIN": "standing", "NEXT": "",
-        "HALF_WIDTH": half, "START_Z": start, "SEGMENTS": segments,
-        "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 16.0,
-        "GATES": [], "FINISH_Z": end + 30.0,
-        "KICKERS": kickers, "POWDER": powder, "TREES": trees, "ROCKS": rocks, "CRATES": [], "BARRELS": [],
-        "LOGS": logs, "MEDALS": None,
+        "HALF_WIDTH": 22.0, "START_Z": 300.0, "SEGMENTS": [(60, 10)],
+        "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 13.0,
+        "GATES": [], "FINISH_Z": 240.0,
+        "KICKERS": [], "POWDER": [], "TREES": [], "ROCKS": [], "CRATES": [], "BARRELS": [], "LOGS": [], "MEDALS": None,
         "RACERS": ["Racer_1", "Racer_2", "Racer_3", "Racer_4", "Racer_5"],
         "STANDING": True, "NET_POOL": 16,
-        "AVALANCHE": {"delay": "8.0", "startSpeed": "12.0", "maxSpeed": "22.0", "accel": "0.3"},
+        # No end: faster and faster until nobody can outrun it (GAME.md, CB-12, has the sums).
+        "AVALANCHE": {"delay": "10.0", "startSpeed": "12.0", "maxSpeed": "60.0", "accel": "0.1", "sweep": "true",
+                      "stopZ": "-1000000000", "profile": ""},
     }
 
 
@@ -334,6 +309,8 @@ def mountain(b):
         depth = ((y0 + y1) / 2 + 20) / 2
         prim(b, "CUBE", "Body", v(HALF_WIDTH + 60, depth, half_len), parent=parent, pos=v(0, -2 - depth, -0.5),
              mat=SNOW_SIDE, collider=False, body="NONE")
+    if STANDING:
+        return endless(b)
     # The valley: a flat snow terrain at y = 0 around the finish.
     b.op("entity.create", name="Valley", position=v(0, 0, 0))
     b.op("component.add", entity="Valley", type="TerrainComponent")
@@ -351,6 +328,64 @@ def mountain(b):
              fields={"skyColor": NIGHT_SKY, "fogColor": NIGHT_SKY, "renderFog": True, "fogDensity": 0.006,
                      "skyLightIntensity": 0.15})
         b.op("component.set", component="DayNightCycleComponent", fields={"timeScale": 0.0})
+
+
+def endless(b):
+    """The endless slope: its sky (the fog hides where the slope is still being made, the sun stands still) and Slope.kts."""
+    slope_prefabs(b)
+    b.op("environment.applyPreset", preset=PRESET)
+    b.op("environment.set", property="timeOfDay", value=TIME)
+    b.op("environment.set", property="sunIntensity", value=1.2)
+    b.op("component.set", component="EnvironmentComponent", fields={"fogDensity": 0.006})
+    # Off, not timeScale 0: the clock runs on with that (CB-12, reported), and a round would end at night.
+    b.op("component.setEnabled", component="DayNightCycleComponent", enabled=False)
+    b.op("entity.create", name="Slope")
+    b.op("component.add", entity="Slope", type="ScriptComponent")
+    b.op("script.setPath", entity="Slope", path="Assets/Scripts/Slope.kts")
+    b.op("script.editProperties", entity="Slope",
+         properties={"racers": ",".join(["Player"] + RACERS), "edge": f"{END_Z:.4f}:0", "halfWidth": str(HALF_WIDTH),
+                     # The script does not read these: an export packs a prefab only when a scene names it (a path in a
+                     # script is not enough, CB-12, reported).
+                     **{f"prefab{n}": f"Assets/Prefabs/Slope/Slope_{n}.prefab" for n in ("Slab", "Tree", "Rock", "Logs", "Kicker", "Powder")}})
+
+
+def slope_prefabs(b):
+    """What the endless slope is made of (Slope.kts spawns them): each is built in the scene, written and taken out."""
+    material(b, TRUNK, "Pine trunk", [0.36, 0.26, 0.18, 1.0], roughness=0.9, surface="wood")
+    material(b, KICKER_MAT, "Kicker yellow", [1.0, 0.78, 0.17, 1.0], roughness=0.6, surface="wood")
+    material(b, POWDER_MAT, "Powder", [1.0, 1.0, 1.0, 1.0], roughness=1.0, surface="snow")
+
+    def save(name):
+        b.op("prefab.create", entity=name, path=f"Assets/Prefabs/Slope/{name}.prefab", overwrite=True)
+        b.op("entity.delete", entity=name)
+
+    # 60 m of slope (the origin in the middle of the surface): as mountain()'s slabs, 1 m longer, under the next one.
+    b.op("entity.create", name="Slope_Slab")
+    p = prim(b, "CUBE", "Floor", v(HALF_WIDTH, 1, 30.5), parent="Slope_Slab", pos=v(0, -1, -0.5), mat=SNOW)
+    b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    for side, x in (("FenceL", -HALF_WIDTH - 0.25), ("FenceR", HALF_WIDTH + 0.25)):
+        prim(b, "CUBE", side, v(0.25, WALL_HALF_H, 30.5), parent="Slope_Slab", pos=v(x, WALL_HALF_H, -0.5), mat=FENCE)
+    prim(b, "CUBE", "Body", v(HALF_WIDTH + 60, 20, 30.5), parent="Slope_Slab", pos=v(0, -22, -0.5), mat=SNOW_SIDE,
+         collider=False, body="NONE")
+    save("Slope_Slab")
+    b.op("entity.create", name="Slope_Tree")
+    prim(b, "CYLINDER", "Trunk", "0.35,1.6,0.35", parent="Slope_Tree", pos=v(0, 1.6, 0), mat=TRUNK)
+    crown = prim(b, "CUBE", "Crown", "0.5,0.5,0.5", parent="Slope_Tree", pos=v(0, 0.5, 0), collider=False, body="NONE")
+    b.op("material.setModel", entity=crown, model="Assets/Models/Foliage/tree_pine_lod0.glb")
+    b.op("entity.transform", entity=crown, scale="1.6,1.6,1.6")
+    save("Slope_Tree")
+    prim(b, "SPHERE", "Slope_Rock", v(1.3, 0.8, 1), mat=ROCK)
+    save("Slope_Rock")
+    b.op("entity.create", name="Slope_Logs")
+    for j, (dz, dy) in enumerate(((-0.32, 0.3), (0.32, 0.3), (0.0, 0.85))):
+        prim(b, "CYLINDER", f"Log_{j + 1}", v(0.3, 2.4, 0.3), parent="Slope_Logs", pos=v(0, dy, dz), rot=v(0, 0, 90), mat=TRUNK)
+    save("Slope_Logs")
+    p = prim(b, "CUBE", "Slope_Kicker", v(3, 0.5, 3.5), mat=KICKER_MAT)
+    b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    save("Slope_Kicker")
+    b.op("entity.create", name="Slope_Powder")
+    prim(b, "SPHERE", "Mound", "3.2,0.7,3.2", parent="Slope_Powder", pos=v(0, 0, 0), mat=POWDER_MAT, collider=False, body="NONE")
+    save("Slope_Powder")
 
 
 GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0],
@@ -708,7 +743,7 @@ def player(b):
          fields={"targetName": "Player", "distance": 7.0, "pivotHeight": 1.6, "pitch": 14.0,
                  "usePlayerPresets": False, "followSharpness": 10.0, "autoAlignDelay": 0.3,
                  "autoAlignSharpness": 4.0, "autoAlignMaxAngle": 120.0})
-    b.op("component.set", entity="Camera", component="CameraComponent", fields={"fov": 60.0, "farPlane": 2500.0 if STANDING else 1500.0})
+    b.op("component.set", entity="Camera", component="CameraComponent", fields={"fov": 60.0, "farPlane": 900.0 if STANDING else 1500.0})
     chase_camera(b)
 
 
@@ -755,7 +790,8 @@ def content(b):
     arch(b, "Start", 0, START_LINE_Z, HALF_WIDTH, GATE_BLUE, height=5)
     for i, (x, z) in enumerate(GATES, start=1):
         arch(b, f"Gate_{i}", x, z, GATE_HALF, GATE_YELLOW if i % 2 else GATE_BLUE)
-    arch(b, "Finish", 0, FINISH_Z, HALF_WIDTH, GATE_YELLOW, height=5)
+    if not STANDING:
+        arch(b, "Finish", 0, FINISH_Z, HALF_WIDTH, GATE_YELLOW, height=5)
     # Kickers: a yellow box tilted up toward -Z, sunk in the slab so its uphill edge meets the snow.
     b.op("entity.create", name="Jumps")
     for i, (x, z, hx, hz, ang) in enumerate(KICKERS, start=1):

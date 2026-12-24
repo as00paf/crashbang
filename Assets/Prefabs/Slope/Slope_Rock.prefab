@@ -1,0 +1,86 @@
+{
+    "schema": 3,
+    "id": "Slope_Rock",
+    "template": {
+        "name": "Slope_Rock",
+        "guid": "9a2d48e6d24b46b1bfd02ad5c3ad5942",
+        "isDead": false,
+        "isEnabled": true,
+        "isVisible": true,
+        "isLocked": false,
+        "tag": "",
+        "layer": 0,
+        "components": [
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                "enabled": true,
+                "name": "Transform",
+                "translation": {
+                    "x": 0.0,
+                    "y": 1.0,
+                    "z": 0.0
+                },
+                "scale": {
+                    "x": 1.3,
+                    "y": 0.8,
+                    "z": 1.0
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                "enabled": true,
+                "name": "RenderComponent",
+                "model": {
+                    "path": "engine:Models/sphere.obj"
+                },
+                "material": null,
+                "textureScale": 1.0,
+                "renderMode": "MESH",
+                "castShadow": true,
+                "receiveShadow": true,
+                "materialPath": "engine:Materials/rock.skmat"
+            },
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.CapsuleCollider3D",
+                "enabled": true,
+                "name": "CapsuleCollider3D",
+                "radius": 0.7,
+                "height": 0.01,
+                "axis": 1,
+                "offset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                "enabled": true,
+                "name": "RigidBody3D",
+                "mass": 1.0,
+                "bodyType": "Static",
+                "useCCD": false,
+                "friction": 0.5,
+                "restitution": 0.0,
+                "collisionLayer": 1,
+                "collisionMask": -1,
+                "isTrigger": false,
+                "linearDamping": 0.0,
+                "angularDamping": 0.0,
+                "buoyancy": "AUTO",
+                "gravityScale": 1.0,
+                "centerOfMass": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "children": []
+    }
+}

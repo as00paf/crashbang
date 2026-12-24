@@ -100,7 +100,7 @@ def corner(ax, ay, x, y, w, h):
 # Countdown and messages end at y 480: the rider's head is at about 560 (CB-22). The tutorial's lines fit above them.
 HUD_TEXTS = (
     ("TimeText", "hud.time", corner(0, 0, 40, 30, 420, 70), 56, WHITE, 0.0, ["0:00.00"], True),
-    ("GateText", "hud.gate", corner(0, 0, 40, 100, 420, 50), 36, YELLOW, 0.0, ["1", "8"], True),
+    ("GateText", "hud.gate", corner(0, 0, 40, 100, 900, 50), 36, YELLOW, 0.0, ["1", "8"], True),
     ("PositionText", "hud.position", corner(1, 0, -40, 30, 300, 80), 64, YELLOW, 1.0, ["1", "4"], True),
     ("SnowballText", "hud.snowballs", corner(1, 1, -40, -30, 420, 56), 40, WHITE, 1.0, ["3"], True),
     ("CountdownText", "hud.countdown", corner(0.5, 0, 0, 250, 1400, 160), 150, YELLOW, 0.5, ["3"], False),

@@ -14,6 +14,7 @@
 // @param maxPlayers: Int = 16
 // @param scene.bluebird: String =
 // @param scene.standing: String =
+// @param seed: Int = 0
 
 val mountains = listOf("bluebird" to "Bluebird", "greyrock" to "Greyrock", "yellowpine" to "Yellowpine",
     "frostbite" to "Frostbite", "crashbang" to "CrashBang")
@@ -118,7 +119,9 @@ fun start(ctx: ScriptContext) {
     ctx.net.shared["go"] = null
     ctx.net.shared["results"] = null
     ctx.net.shared["standing"] = null
-    ctx.net.shared["match"] = mapOf("mode" to mode(ctx), "mountain" to m, "crews" to crews(ctx))
+    ctx.net.shared["match"] = mapOf("mode" to mode(ctx), "mountain" to m, "crews" to crews(ctx),
+        // The slope every game builds (Slope.kts): `seed`, for a test, or with 0 a new one each match.
+        "seed" to (ctx.properties["seed"]?.toIntOrNull()?.takeIf { it != 0 } ?: (System.nanoTime() / 1000L % 1000000000L).toInt()))
     ctx.log.info("Online: start ${mode(ctx)} on $scene, crews ${crews(ctx)}")
     if (!ctx.net.loadScene(scene)) message(ctx, "online.lost")
 }

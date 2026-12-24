@@ -1,6 +1,6 @@
 """Online tests (CB-6): plays the lobby and a race with a host and clients in one process (scene.run with clients, no
-sockets, with latency and loss) and checks the PASS lines of the test scripts on every game. `skate test` cannot run
-these: a scenario has no clients.
+sockets, with latency and loss) and checks the PASS lines of the test scripts on every game. The
+standing and duos runs are scenarios too (standing-online*.scenario.json); here the games' results are also compared.
 
 Usage: python3 Tools/net_test.py [name...] [-v]      (no name: all; -v prints every game's log lines)
 Exits 1 when a run fails, logs an ERROR, or a game misses a PASS line.
@@ -20,12 +20,12 @@ TESTS = {
                   input=START + JUMP + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
                   every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetLooks: PASS", "TEST NetMoves: PASS", "TEST NetSteal: PASS", "TEST NetLand: PASS", "TEST NetFoot: PASS", "TEST NetFinish: PASS",
                          "TEST NetReturn: PASS"] + FEEL),
-    "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9000,
+    "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9600,
                      input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START + JUMP,
-                     every=["TEST NetLobby: PASS", "TEST NetFinish: PASS"] + FEEL),
-    "duos": dict(scene="Test_NetLobby", clients=3, latencyMs=60, loss=0.03, frames=9000,
+                     every=["TEST NetLobby: PASS", "TEST NetSlope: PASS", "TEST NetLate: PASS", "TEST NetFinish: PASS"] + FEEL),
+    "duos": dict(scene="Test_NetLobby", clients=3, latencyMs=60, loss=0.03, frames=9600,
                  input=[{"frame": 135, "action": "ui.confirm", "tap": True}, {"frame": 143, "action": "ui.confirm", "tap": True}] + START + JUMP,
-                 every=["TEST NetLobby: PASS", "TEST NetFinish: PASS", "TEST NetDuo: PASS", "TEST NetDuoSteal: PASS"] + FEEL),
+                 every=["TEST NetLobby: PASS", "TEST NetSlope: PASS", "TEST NetLate: PASS", "TEST NetFinish: PASS", "TEST NetDuo: PASS", "TEST NetDuoSteal: PASS"] + FEEL),
 }
 
 

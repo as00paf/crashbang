@@ -2,7 +2,7 @@
 // seconds after the player's finish (time, position, gate penalties, medal, a mountain unlocked), with Race again
 // (focused) and Title screen. In doubles (ctx.saves.data["mode"] == "doubles") it shows the players' roles and warns
 // when a player's gamepad is unplugged.
-// Last One Standing (mode "standing"): lives instead of gates, racers still in play instead of the position, the
+// Last One Standing (mode "standing"): how far down the slope (and how far behind the avalanche is) instead of gates, racers still in play instead of the position, the
 // results show how long the player lasted.
 // Online (CB-6): the player's GT is their crew's; the results panel stays hidden, NetRace.kts shows the standings instead.
 // Time Trial: no position; the ghost's best time is shown at the start, "New best: ghost saved" after the finish.
@@ -25,6 +25,7 @@ var offFor = -1f                      // seconds since the player fell off, -1 o
 var doubles = false
 var standing = false
 var padLost = -1
+var outLeft = -1                      // Last One Standing: whole seconds left to get on a GT, -1 on one
 val edges = ArrayList<Pair<ScriptUiText, ScriptUiText>>()         // a HUD text, one of its dark copies
 val outlined = listOf("TimeText", "GateText", "PositionText", "SnowballText", "CountdownText", "MessageText", "RolesText",
     "TutorialText", "StepText")
@@ -53,7 +54,7 @@ fun syncMode(ctx: ScriptContext) {
     if (standing || (if (match != null) match["mode"] == "trial" else ctx.saves.data["mode"] != "standing")) return
     standing = true
     text(ctx, "PositionText")?.key = "hud.alive"
-    text(ctx, "GateText")?.key = "hud.lives"
+    text(ctx, "GateText")?.key = "hud.slope"
 }
 
 fun showResults(ctx: ScriptContext) {
@@ -71,7 +72,7 @@ fun showResults(ctx: ScriptContext) {
     text(ctx, "ResultPenalties")?.args = listOf(v("penalties"), seconds)
     val medal = r?.get("medal")?.toString() ?: "none"
     if (standing) text(ctx, "ResultsTitle")?.key = "results.${v("outcome")}"
-    text(ctx, "ResultPenalties")?.visible = !standing
+    if (standing) text(ctx, "ResultPenalties")?.let { it.key = "results.distance"; it.args = listOf(v("distance")) }
     text(ctx, "ResultMedal")?.visible = !standing
     text(ctx, "ResultMedal")?.let {
         it.key = "results.medal_$medal"
@@ -150,7 +151,9 @@ onCreate { ctx ->
         text(ctx, "TimeText")?.args = listOf(map["time"].toString())
         val gates = (map["gates"] as Number).toInt()
         val gate = if (standing) (map["gate"] as Number).toInt() else minOf((map["gate"] as Number).toInt() + 1, gates)
-        text(ctx, "GateText")?.args = if (standing) listOf(gate.toString()) else listOf(gate.toString(), gates.toString())
+        outLeft = (map["left"] as? Number)?.toInt() ?: -1
+        if (standing) text(ctx, "GateText")?.key = if (gates < 0) "hud.slope" else "hud.slope_avalanche"
+        text(ctx, "GateText")?.args = if (standing) listOf(gate.toString(), maxOf(gates, 0).toString()) else listOf(gate.toString(), gates.toString())
         if (!trial) text(ctx, "PositionText")?.args = listOf(map["position"].toString(), map["racers"].toString())
         outline()
     }
@@ -176,6 +179,8 @@ onCreate { ctx ->
         val args = (map?.get("args") as? List<*>)?.map { it.toString() } ?: listOf()
         // Why the player fell says more than that they fell.
         if (key == "hud.knocked_off" && messageHide > 0f && text(ctx, "MessageText")?.key in listOf("hud.stolen", "hud.taken", "hud.tackled", "hud.tackle_both", "hud.tackle_miss")) return@on
+        // The seconds left to get on a GT come before anything but the end.
+        if (standing && offFor > 1.5f && key != "hud.out") return@on
         show(ctx, "MessageText", (map?.get("key") ?: key).toString(), args)
         messageHide = prop(ctx, "messageSeconds", 2f)
     }
@@ -233,9 +238,11 @@ onUpdate { ctx, dt ->
         val told = text(ctx, "MessageText")
         // After what threw them off was read.
         if (offFor > 1.5f && (messageHide <= 0f || told?.key == "hud.knocked_off") && !(told?.visible == true && told.key in runHints)) {
-            show(ctx, "MessageText", if (standing) "hud.run_standing" else "hud.run", listOf())
+            show(ctx, "MessageText", if (standing) "hud.run_standing" else "hud.run", if (standing) listOf(maxOf(outLeft, 0).toString()) else listOf())
             messageHide = 0f
         }
+        // The seconds left count down in the hint.
+        if (standing && told?.visible == true && told.key == "hud.run_standing" && outLeft >= 0) told.args = listOf(outLeft.toString())
     }
     if (resultsIn > 0f) {
         resultsIn -= dt

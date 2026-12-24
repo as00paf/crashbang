@@ -732,7 +732,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gaps 11
   `ctx.controls.conflicts` also names engine actions the game never reads: not used.
 - **Tutorial**: the prompts name the player's own keys, for the device in use (before: always the default ones). They stand on two lines: the
   French one for the kick was cut at both ends.
-- **Tests**: `menu-controls` (headless, `TEST Controls`): the page, 14 presses by a test script, every message but *cancelled*, a refused
+- **Tests**: `menu-controls` (headless, `TEST Controls`): the page, 14 presses by a test script, every message but `cancelled` (rebind_test) and `refused` (the engine says no: never seen), a taken
   key and gamepad button (both actions keep theirs), W and T exchanged through a free key, reset; it fails on the CB-18 swap. `bash Tools/rebind_test.sh` (`TEST Rebind`, needs a desktop): the real game with **real keys**
   (`Tools/keys.ps1` posts them to the game's own window): Escape cancels and does not leave the page, W is refused, Jump becomes T, T jumps and
   Space does not; the game starts again, Jump is still T and the GT jumps. It is not in `Scenarios/`: an input timeline presses

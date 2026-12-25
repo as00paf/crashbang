@@ -51,7 +51,7 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
   `Survival.kts`). No leaderboard, medal or unlock for it.
 - Tests: `Test_Standing` (copy of `LastStanding` + `StandingTest`: scenario `standing-run`, the idle player is put out,
   the results panel shows) and `standing-title` (Title button opens the scene). 18 scenarios pass (`pause-display`
-  needs `--windowed`). Export: exclude `Scenes/Test_Standing.scene` too.
+  needs `--windowed`).
 - **Not done**: duos in Last One Standing (Doubles needs two gamepads and there is no way to test it here), Online
   Time Trial and online Last One Standing (`ctx.net` hosts and joins, but one computer cannot check a session with
   two installs, and the live service is not up), rider customization beyond the GT garage.
@@ -156,7 +156,7 @@ See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end
 
 ## Tests (CB-2 step 11)
 
-- Test scenes, never shipped (`--excludedScenes` on export): `Test_Race` (a copy of `Bluebird`, made with
+- Test scenes, never shipped (CB-26): `Test_Race` (a copy of `Bluebird`, made with
   `scene.saveAs`, plus `RaceFinishTest`; the HUD waits 30 s before Results there) and `Test_Snowball` (a floor, a
   `Thrower` marker, a parked `Target` box, the snowball pool and `SnowballHitTest`). `Test_Race` is a copy: after a
   change to `Bluebird`, make it again (delete it, `scene.saveAs`, `project.addScene`, add the test entity).
@@ -166,7 +166,7 @@ See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end
 
 ## Export (CB-2)
 
-- `skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene`
+- `skate op project.export . --target WINDOWS --launcher JAR`
   writes `Builds/` (`run-game.bat`, `skate-game.jar`, `game.bin`); `skate op project.play . --build Builds` plays it.
 - The default EXE launcher also exports (`Builds/CrashBang.exe`), but on the developer machine Windows Application
   Control blocks the unsigned exe; a relative `--outputDir` makes the EXE export fail (doubled icon path).
@@ -252,8 +252,7 @@ Not replaced: vehicle presets (PHY-75 / CLI-38: no `physics.applyVehiclePreset` 
   it back). `Test_Race` remade from Bluebird; `RaceFinishTest` also checks the results panel and its focus.
 - Scenarios: `bluebird-smoke`, `bluebird-finish`, `greyrock-smoke`, `snowball-hit`, `doubles`, `progress-unlock`,
   `garage-cycle`, `title-start`. `doubles` was run with keyboard-only input and failed as expected.
-- Export: `--excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene`;
-  the exported build plays Title -> Bluebird (`project.play`). Manual steps: `docs/testing/CB-3.md`.
+- The exported build plays Title -> Bluebird (`project.play`). Manual steps: `docs/testing/CB-3.md`.
 
 ### Engine gaps met in CB-3 (reported to the lead)
 
@@ -361,7 +360,6 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
   `brawl` and `tutorial` failed as expected before their timelines were right and with the kick left out.
 - The pause menu is checked with `project.play` (`Scenarios/pause-title.jsonl`, by hand): a scenario rejects `ui.pause`
   (engine gap).
-- Export: `--excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene`.
 - `.skate/` (the `project.play` build) is git-ignored now; milestone 1 had committed it.
 
 ### Engine gaps met in milestone 2 (reported to the lead)
@@ -415,8 +413,7 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
   *Online* or *Local* (the engine's local board answers when the service does not).
 - `source = fake` (script property) answers from an in-script board seeded with 11 rivals: the game tests use it, so
   they never reach the live service. `Test_Race` (bluebird-finish: `TEST BoardSubmit`, `TEST BoardPanel`) and
-  `Test_Board` (a copy of Title, `BoardTest`, scenario `board-title`) use it. Export: exclude `Scenes/Test_Board.scene`
-  too.
+  `Test_Board` (a copy of Title, `BoardTest`, scenario `board-title`) use it.
 - **Headless runs never answer `ctx.leaderboards`**: in `scene.run` (and so `skate test`) no request leaves and the
   callback never runs, not even from the local board (checked against a fake service for 9 s of wall time). So the
   real client is only checked in the exported game: `Tools/fake_online.py` (a fake of the service's `/v1` routes,
@@ -440,8 +437,7 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
   touched. Keep the tool for the next format change; it also copies a scene (`--as`) or some objects (`--only`).
 - The project file names scenes by GUID now: `Tools/rebuild.sh` looks for the scene file instead.
 - `ghost.skmat` had an unknown parameter (`emissive`, now `emissiveFactor`): the ghost's glow never worked before.
-- Test scenes are **not** flagged with `project.setSceneTest`: it writes absolute paths of this computer in the project
-  file. Exports still need `--excludedScenes` (`docs/testing/CB-7.md`).
+- ~~Test scenes are not flagged with `project.setSceneTest`~~: they are since CB-26 (it wrote absolute paths then).
 
 ### The menu (`Title` scene, `Title.kts`, `Tools/ui.py title`)
 
@@ -553,7 +549,7 @@ Main: Play, Garage, Leaderboards, Options, Quit
   overwritten by *Knocked off!* (nor are the tackle messages).
 - **Tests**: `brawl` (the player steals: the parts, the seats, where both ride on), `steal` (new scene `Test_Steal`: a duo
   steals, then an AI by itself steals back), `standing-run` (`TEST StandingSteal`: lives, camera), `net_test.py trial`
-  (`TEST NetSteal`: every game agrees who sits where) and `duos` (`TEST NetDuoSteal`: the gunner steals from their own game). Exports must exclude `Scenes/Test_Steal.scene` too.
+  (`TEST NetSteal`: every game agrees who sits where) and `duos` (`TEST NetDuoSteal`: the gunner steals from their own game).
 - Manual steps: `docs/testing/CB-8.md`.
 
 ## CB-9: every mode against the design, and the riding feel (2026-12-23)
@@ -618,7 +614,6 @@ and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
   held jump and the view opening, in the Cup (`bluebird-finish`), Doubles (`doubles`: pad 2 and the keyboard do not jump), Last
   One Standing (`standing-run`), and online on every game (`net_test.py`: the others see the host's GT up in the air).
 - `brawl` puts the rival beside the player itself now: its input counted on the old speeds.
-- Exports must exclude `Scenes/Test_Jump.scene` too.
 - Scenes saved with today's engine no longer hold a copy of each linked material, so they shrank by 100 000 lines; compared
   field by field with the old ones, nothing else changed. `Tools/replay_scene.py` reads both.
 
@@ -654,7 +649,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
 - **Tests**: `on-foot-own` and `on-foot-other` (new scenes `Test_OnFoot`, `Test_OnFootOther`; `Tools/course.py test_on_foot[_other]`),
   `steal` (Doubles: only pad 1 runs), `standing-run` (`TEST StandingFoot`: AI riders get back on, the avalanche catches a
   rider on foot), `net_test.py trial` (`TEST NetFoot`: every game sees both riders on foot, one takes the other's GT, all agree).
-  `Tools/ride_test.py`: all 25 rides finish. Exports must exclude the two new scenes too.
+  `Tools/ride_test.py`: all 25 rides finish.
 - `cb.run` shares W / S with tuck and brake; rebinding changes them together (CB-18).
 - **Not checked**: how it feels to a person, and real pads. Medal times still to tune (CB-13): falls cost less now.
 - Manual steps: `docs/testing/CB-10.md`.
@@ -676,8 +671,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
 - `ctx.properties` holds the `@param` defaults: to try another value change the `@param` line, not the fallback in the code.
 - **Tests**: `landing` (new scene `Test_Landing`, `Tools/course.py test_landing`): beside a wobbling racer and right beside a
   steady one nothing happens; a wobbling racer's GT; an empty GT in front of a rock. It fails with the old rule back, and
-  without the way round the rock. `net_test.py trial` (`TEST NetLand`: a wobbling racer's GT). Exports must exclude
-  `Scenes/Test_Landing.scene` too.
+  without the way round the rock. `net_test.py trial` (`TEST NetLand`: a wobbling racer's GT).
 - **Not checked**: how easy it is to a person, on the real mountains; an empty GT online (the same path as offline, no test).
   Steps: `docs/testing/CB-11.md`.
 
@@ -702,8 +696,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
   highlight. **Not done**: the selection does not move with the pointer, scripts get no pointer or hover (reported). The
   Frame rate and Display rows, which the engine adds itself, still light up under the pointer.
 - **Tests**: `bluebird-finish` (`TEST SameResult`: HUD before and with the result, the panel, the saved best time) and
-  `title-looks` (new scene `Test_Looks`, `Tools/test_scenes.sh looks`). Both fail with the old scripts. Exports must exclude
-  `Scenes/Test_Looks.scene` too.
+  `title-looks` (new scene `Test_Looks`, `Tools/test_scenes.sh looks`). Both fail with the old scripts.
 - Manual steps: `docs/testing/CB-22.md`.
 
 ## CB-25: the engine's own outline (2026-12-24)
@@ -744,7 +737,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
   key and gamepad button (both actions keep theirs), W and T exchanged through a free key, reset; it fails on the CB-18 swap. `bash Tools/rebind_test.sh` (`TEST Rebind`, needs a desktop): the real game with **real keys**
   (`Tools/keys.ps1` posts them to the game's own window): Escape cancels and does not leave the page, W is refused, Jump becomes T, T jumps and
   Space does not; the game starts again, Jump is still T and the GT jumps. It is not in `Scenarios/`: an input timeline presses
-  actions, never keys (reported). Exports must exclude `Scenes/Test_Rebind.scene` and `Scenes/Test_RebindJump.scene` too.
+  actions, never keys (reported).
 - **Not checked**: a real gamepad, a real mouse. Not built: changing keys from the pause menu in a race.
 - Manual steps: `docs/testing/CB-18.md`.
 
@@ -786,7 +779,7 @@ how much time is left in a frame could not be measured here.
 fixes the seed, `seed` of `Online.kts`: on a random slope the host's test jumps sometimes met a tree),
 `standing-slope` (4.5 km headless), `standing-slope-window` (the same in the real game, `--windowed`). `Tools/slope_test.py` rides any
 seed with any value changed and saves nothing. Each was seen to fail: a 7.5 s limit, pieces reused in the same frame (a hole at 2.6 km), nothing removed
-(574 pieces). Exports must also exclude `Scenes/Test_Slope.scene`, `Test_StandingDuo`, `Test_Standing` and `Test_NetStanding`.
+(574 pieces).
 
 Manual steps: `docs/testing/CB-12.md`.
 
@@ -828,7 +821,7 @@ Manual steps: `docs/testing/CB-12.md`.
 - **Fixed on the way** (a GT could stand still for good, the player's too): on top of a log pile, or at the foot or on the edge
   of a kicker, the wedge rescue found the spot it stood on clear and did nothing. It now hauls to another spot, with no
   kicker ahead, and nobody gets back on a GT that lies on an obstacle.
-- **Tests**: `ai-jump` (new scene `Test_AiJump`: a lip, a kicker, and a racer with chance 0). Exports must exclude `Scenes/Test_AiJump.scene` too.
+- **Tests**: `ai-jump` (new scene `Test_AiJump`: a lip, a kicker, and a racer with chance 0).
 
 ### Pace, attacks, medals
 
@@ -853,6 +846,13 @@ Manual steps: `docs/testing/CB-12.md`.
   figures and the test steps: `docs/testing/CB-13.md`. All runs are on slabs, not on terrain.
 - **Not checked**: people. The stand-ins steer better than a beginner and never jump, steal or look back. With `Yellowpine` they still hit
   a tree about once a ride.
+
+## CB-26: exports leave the test scenes out (2026-12-24)
+
+- Every `Test_*` scene is flagged as a test scene (`project.setSceneTest`), so a plain `skate op project.export . --target WINDOWS --launcher JAR`
+  leaves them out. No list to keep any more.
+- `Tools/course.py` and `Tools/replay_scene.py` (so `Tools/test_scenes.sh`) flag every scene they make whose name starts with `Test_`. For one
+  made by hand: `bash Tools/test_scenes.sh flags`, or `--test true` with `scene.saveAs` / `project.addScene`.
 
 ## Questions for the human
 

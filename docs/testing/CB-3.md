@@ -130,6 +130,6 @@ skate op project.play . --seconds 16 --input Scenarios/pause-title.jsonl --shotE
 ## Exported build
 
 ```
-skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene,Scenes/Test_Standing.scene
+skate op project.export . --target WINDOWS --launcher JAR
 skate op project.play . --build Builds --seconds 30
 ```

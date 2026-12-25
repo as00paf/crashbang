@@ -3,7 +3,7 @@
 Export the game (needs the rebuilt engine install, `SKATE_DIST=.../dist/skate`):
 
 ```
-skate op project.export . --target WINDOWS --launcher JAR --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene,Scenes/Test_Doubles.scene,Scenes/Test_Progress.scene,Scenes/Test_Brawl.scene,Scenes/Test_Tutorial.scene,Scenes/Test_Trial.scene
+skate op project.export . --target WINDOWS --launcher JAR
 ```
 
 Then start `Builds/run-game.bat`. The game remembers your last Display choice, so on a machine where you already

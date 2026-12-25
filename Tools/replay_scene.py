@@ -84,6 +84,8 @@ def replay(old, scene, only=None):
 
     if not only:
         ops.append({"op": "scene.create", "args": {"name": scene}})
+        if scene.startswith("Test_"):          # exports leave it out (CB-26)
+            ops.append({"op": "project.setSceneTest", "args": {"scene": scene, "test": True}})
         for name in NEW_SCENE:
             op("entity.delete", entity=name)
         for c in old["components"]:

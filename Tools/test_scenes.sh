@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Remakes the test copies of a game scene (CB-6): run it after a change to the scene. Never shipped (exports leave out
-# Scenes/Test_*.scene, see docs/testing).
+# Remakes the test copies of a game scene (CB-6): run it after a change to the scene. Never shipped: replay_scene.py and course.py
+# flag every Test_* scene they make as a test scene, and exports leave those out (CB-26).
+#   bash Tools/test_scenes.sh flags      flags every Scenes/Test_*.scene (one made by hand)
 #   bash Tools/test_scenes.sh menu [type]   Test_Board, Test_NetLobby (copies of Title); type: what NetLobbyTest puts in
 #                                        the code box (127.0.0.1, or "code": the last host's code)
 #   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
@@ -47,6 +48,8 @@ print(json.dumps({"op": "script.editProperties", "args": {"scene": sys.argv[2], 
 P
 }
 case ${1:-} in
+flags)
+  for f in Scenes/Test_*.scene; do op "{\"op\":\"project.setSceneTest\",\"args\":{\"scene\":\"$(basename "$f" .scene)\",\"test\":true}}"; done ;;
 menu)
   copy Title Test_Board
   props Test_Board Canvas '{"slot":"menu_test"}'
@@ -102,6 +105,6 @@ standing)
   merge LastStanding Test_Slope Avalanche '{"delay":"100000"}'
   merge LastStanding Test_Slope RaceManager '{"offLimit":"100000"}'
   script Test_Slope SlopeProbe; props Test_Slope SlopeProbe '{"metres":"4500","quit":"true"}' ;;
-*) echo "menu, looks, rebind, race or standing"; exit 1 ;;
+*) echo "flags, menu, looks, rebind, race or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

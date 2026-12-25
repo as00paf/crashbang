@@ -43,7 +43,7 @@ What to try by hand (headless checks cannot judge feel, looks or sound). Open th
 
 ## Exported build
 
-`skate op project.export . --target WINDOWS --outputDir Builds/windows --excludedScenes Scenes/Test_Race.scene,Scenes/Test_Snowball.scene`,
+`skate op project.export . --target WINDOWS --outputDir Builds/windows`,
 then run `Builds/windows/CrashBang.exe` (or `skate op project.play . --build Builds/windows --seconds 20`).
 
 ## Automated checks

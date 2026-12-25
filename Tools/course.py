@@ -225,6 +225,8 @@ class Batch:
         if op_name.startswith(("file.", "material.saveFile", "script.save", "project.", "scene.create")):
             args.pop("scene")
         self.ops.append({"op": op_name, "args": args})
+        if op_name == "scene.create" and args["name"].startswith("Test_"):          # exports leave it out (CB-26)
+            self.ops.append({"op": "project.setSceneTest", "args": {"scene": args["name"], "test": True}})
 
     def write(self, path):
         with open(path, "w") as f:

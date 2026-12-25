@@ -1,13 +1,12 @@
 {
     "schema": 4,
     "name": "Test_Progress",
-    "guid": "9cb3f6369c074dd6a3600cb9298718e2",
+    "guid": "caf46bcaaff447219e6ee50e6d45bed6",
     "isDead": false,
     "isEnabled": true,
     "isVisible": true,
     "isLocked": false,
     "tag": "",
-    "layer": 0,
     "components": [
         {
             "type": "com.pafoid.skate.engine.ecs.components.EnvironmentComponent",
@@ -104,13 +103,12 @@
     "children": [
         {
             "name": "Sun",
-            "guid": "2f6c3d5564bd4f3f8430050506e63490",
+            "guid": "ca09ed1b51224e14a13c9aa6526829de",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -165,14 +163,27 @@
         },
         {
             "name": "Camera",
-            "guid": "8c53d371515d49099f6ac627a4875bde",
+            "guid": "401d64d477934ec0b40c3360e1d0aae9",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
+                    "enabled": true,
+                    "name": "CameraComponent",
+                    "isOrthographic": false,
+                    "fov": 45.0,
+                    "nearPlane": 0.1,
+                    "farPlane": 1000.0,
+                    "zoom": 1.0,
+                    "isDefault": true,
+                    "fovAxis": "FIT",
+                    "referenceAspect": 1.7777778,
+                    "orthoSize": 540.0
+                },
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
                     "enabled": true,
@@ -188,37 +199,22 @@
                         "z": 1.0
                     },
                     "rotation": {
-                        "x": 21.801407,
+                        "x": 21.801409,
                         "y": 0.0,
                         "z": 0.0
                     }
-                },
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
-                    "enabled": true,
-                    "name": "CameraComponent",
-                    "isOrthographic": false,
-                    "fov": 45.0,
-                    "nearPlane": 0.1,
-                    "farPlane": 1000.0,
-                    "zoom": 1.0,
-                    "isDefault": true,
-                    "fovAxis": "FIT",
-                    "referenceAspect": 1.7777778,
-                    "orthoSize": 540.0
                 }
             ],
             "children": []
         },
         {
             "name": "Progress",
-            "guid": "72657d8477564e918d3976abcfbe9e9f",
+            "guid": "aa29f38b44db4b10bceac9d93ac48d6a",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -255,13 +251,12 @@
         },
         {
             "name": "ProgressTest",
-            "guid": "b2be6cc964e44a7d85e4dfb1d8d5fc31",
+            "guid": "d9496d8e987c43f0ac4060b362240e04",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
             "isLocked": false,
             "tag": "",
-            "layer": 0,
             "components": [
                 {
                     "type": "com.pafoid.skate.engine.ecs.components.Transform",

@@ -32,6 +32,8 @@
 //   GT, and reset when that takes `aiGiveUp` s.
 // Last One Standing (CB-12): slope.chunk (Slope.kts) tells the way down the endless slope, one point per chunk, in place of
 //   gates. There, cb.reset does nothing off the GT: getting on one within 5 s is the rule (Survival.kts), so AI riders do not give up either.
+// Bends (CB-19): down, sideways and the way ahead go by the course line (Course.kts); the AI racers aim at a point ahead on it, on their
+//   way from gate to gate, and brake for a bend too tight for their speed.
 // Back at a gate with a gap in the run close below it: at `gapSpeed` m/s, enough to clear it.
 // Wedged: a GT that gets no further than 1.5 m in `wedgeTime` s, or three times that while braking (against a tree, on a log pile, behind an
 //   empty GT) is hauled clear to the nearest side.
@@ -157,6 +159,27 @@ var crouch = 0f
 var lastV = Vector3f()
 var normal = Vector3f(0f, 1f, 0f)       // of the ground below
 
+// The course line (Course.kts, CB-19): how far down the run a place is, how far right of its middle, and the way down there (x, z).
+// Without one the run goes straight down -Z.
+var bends = false
+var way: (Vector3f) -> FloatArray = { floatArrayOf(-it.z, it.x, 0f, -1f) }
+var spot: (Float, Float) -> Vector3f = { down, side -> Vector3f(side, 0f, -down) }
+@Suppress("UNCHECKED_CAST")
+fun watchLine(ctx: ScriptContext) {
+    ctx.events.on("course.line") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        bends = true
+        way = map["at"] as (Vector3f) -> FloatArray
+        spot = map["spot"] as (Float, Float) -> Vector3f
+    }
+    ctx.events.emit("course.ask", null)
+}
+fun yawOf(w: FloatArray) = Math.toDegrees(atan2(w[2], w[3]).toDouble()).toFloat()          // degrees; 180 down a straight run
+// The place `side` m to the right of `p` and `ahead` m further down the run, straight on from there.
+fun beside(p: Vector3f, w: FloatArray, side: Float, ahead: Float) =
+    Vector3f(p.x - w[3] * side + w[2] * ahead, p.y, p.z + w[2] * side + w[3] * ahead)
+fun downRun(w: FloatArray, speed: Float) = Vector3f(w[2] * speed, 0f, w[3] * speed)
+
 fun underObstacles(e: ScriptEntity?): Boolean {
     var p: ScriptEntity? = e
     while (p != null) {
@@ -239,6 +262,27 @@ fun aiJump(ctx: ScriptContext, v: Vector3f, straight: Boolean, dt: Float) {
     aiLead = dice(ctx).range(0.35f, 0.8f)
 }
 
+// AI, on a run with bends: the place to steer at, a little ahead on the way from the last gate to the next. It leaves one gate and meets
+// the next along the run, so it cuts no corner.
+var startSide: Float? = null
+fun onLine(here: FloatArray, speed: Float): Vector3f {
+    val first = startSide ?: here[1].also { startSide = it }
+    val d = here[0] + clamp(speed * 0.8f, 9f, 20f)
+    var i = nextGate
+    while (i < gates.size && way(gates[i])[0] < d) i++
+    val a = if (i > 0) way(gates[i - 1]) else floatArrayOf(0f, first)
+    val b = if (i < gates.size) way(gates[i]) else a
+    val k = if (b[0] > a[0]) clamp((d - a[0]) / (b[0] - a[0]), 0f, 1f) else 1f
+    return spot(d, a[1] + (b[1] - a[1]) * k * k * (3f - 2f * k))
+}
+
+// How sharply the run turns from 8 to 28 m ahead: radians per metre.
+fun bendAhead(down: Float): Float {
+    val a = way(spot(down + 8f, 0f))
+    val b = way(spot(down + 28f, 0f))
+    return abs(atan2(a[2] * b[3] - a[3] * b[2], a[2] * b[2] + a[3] * b[3])) / 20f
+}
+
 // This race's own dice (CB-13): ctx.random rolls the same numbers every time a scene opens, so the rivals would do the same in every
 // race. RaceManager.kts counts the races in the profile; a test starts without one, so it always sees the first race.
 var dice: ScriptRandomStream? = null
@@ -294,7 +338,6 @@ fun knockOff(ctx: ScriptContext) {
     feetLost = 0f
     gtLost = 0f
     fall = 0f
-    facing = 180f
     noJump(ctx)
     val body = ctx.entity.getComponent(ScriptRigidBody::class)
     val p = Vector3f(fallFrom ?: ctx.entity.transform.position)
@@ -306,7 +349,10 @@ fun knockOff(ctx: ScriptContext) {
     // GT stays there, so the rider bounces back: either way the GT is ahead of them, in view.
     val k = min(if (crashed) 0.4f else 0.6f, (if (crashed) 8f else 14f) / max(sqrt(v.x * v.x + v.z * v.z), 0.1f)) * (if (crashed) -1f else 1f)
     crashed = false
-    fling.set(v.x * k + (if (p.x > 0f) -2f else 2f), 0f, v.z * k)
+    val w = way(p)
+    facing = yawOf(w)
+    val inward = if (w[1] > 0f) -2f else 2f
+    fling.set(v.x * k - w[3] * inward, 0f, v.z * k + w[2] * inward)
     body?.angularVelocity = Vector3f(0f, 1.2f, 0f)
     ctx.events.emit("gt.knocked_off", ctx.entity.name)
 }
@@ -324,29 +370,31 @@ fun noJump(ctx: ScriptContext) {
 }
 
 fun isGt(e: ScriptEntity?) = e != null && e.hasComponent(ScriptVehicle::class)
-fun pastEnd(z: Float) = !endless && gates.isNotEmpty() && z < gates.last().z
+fun pastEnd(p: Vector3f) = !endless && gates.isNotEmpty() && way(p)[0] > way(gates.last())[0]
 
 // Whether there is run below (or the valley past the finish).
 fun onRun(ctx: ScriptContext, p: Vector3f): Boolean {
     val hit = ctx.physics.raycastHit(Vector3f(p.x, p.y + 0.2f, p.z), Vector3f(p.x, p.y - 20f, p.z))
-    return !offRun(hit?.entity) || pastEnd(p.z)
+    return !offRun(hit?.entity) || pastEnd(p)
 }
 
 // Where a GT at `p` can be ridden from: there, or beside it when something stands in its way; null: nowhere near.
 // `stuck`: it gets nowhere where it is: somewhere else, and no kicker before it (too steep from a standstill).
 fun clearSpot(ctx: ScriptContext, p: Vector3f, gt: ScriptEntity, stuck: Boolean = false): Vector3f? {
     val sides = if (stuck) (1..9).flatMap { listOf(it * 1.5f, it * -1.5f) } else listOf(0f, 1.5f, -1.5f, 3f, -3f, 4.5f, -4.5f, 6f, -6f)
+    val w = way(p)
     for (side in sides) {
-        val x = p.x + side
         var spot: Vector3f? = null
         var y = p.y
         var clear = true
         for (d in listOf(0f, 3f, 6f)) {
-            val z = p.z - d
+            val q = beside(p, w, side, d)
+            val x = q.x
+            val z = q.z
             // From a little above the snow; what stands there (a trunk, another GT) is not snow.
             val hit = ctx.physics.raycastHit(Vector3f(x, y + 2.5f, z), Vector3f(x, y - 6f, z))
             val e = hit?.entity
-            if (d == 0f && (hit == null || (offRun(e) && !pastEnd(z)))) { clear = false; break }
+            if (d == 0f && (hit == null || (offRun(e) && !pastEnd(q)))) { clear = false; break }
             if (stuck && isKicker(e)) { clear = false; break }
             if (hit == null) break                              // a gap ahead: the rider's business
             if (e != null && !isGt(e)) { if (underObstacles(e)) { clear = false; break }; y = hit.point.y }
@@ -354,7 +402,7 @@ fun clearSpot(ctx: ScriptContext, p: Vector3f, gt: ScriptEntity, stuck: Boolean 
             // A GT there: on the snow, or up on a log pile or a rock (a ray does not hit the body it starts in)?
             if (hit != null && isGt(e) && underObstacles(ctx.physics.raycastHit(Vector3f(x, hit.point.y - 0.1f, z), Vector3f(x, hit.point.y - 1.5f, z))?.entity)) { clear = false; break }
             if (d == 0f) spot = Vector3f(x, (if (isGt(e)) p.y - 0.3f else y) + 0.5f, z)
-            val things = ctx.physics.overlapBox(Vector3f(x, y + 0.8f, z), Vector3f(0.8f, 0.5f, 1.5f), 0f)
+            val things = ctx.physics.overlapBox(Vector3f(x, y + 0.8f, z), Vector3f(0.8f, 0.5f, 1.5f), yawOf(w) - 180f)
             if (things.any { underObstacles(it) || it.name.startsWith("Fence") || ((d == 0f || it.name in free) && isGt(it) && it.id != gt.id && it.id != ctx.entity.id) }) { clear = false; break }
         }
         if (clear && spot != null) return spot
@@ -416,6 +464,7 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
     val pilot = if (duo(ctx)) ctx.input.player(0) else ctx.input
 
     // The rider: tumbles, then runs.
+    val w = way(feet)
     var x = 0f
     var z = 0f
     val up = offTime >= prop(ctx, "standUp", 1.5f)
@@ -429,9 +478,11 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
                 .minByOrNull { (n, e) -> flat(e.transform.position) + if (n == me.name) 0f else 3f }?.key
             free[goal]?.transform?.position?.let { x = it.x - feet.x; z = it.z - feet.z }
         } else {
-            x = pilot.action("cb.steer")
+            val aside = pilot.action("cb.steer")
             // The triggers run too: down the run and back up, as they speed up and brake on the GT.
-            z = -clamp(pilot.action("cb.run") + (if (pilot.isActionDown("cb.tuck")) 1f else 0f) - (if (pilot.isActionDown("cb.brake")) 1f else 0f), -1f, 1f)
+            val on = clamp(pilot.action("cb.run") + (if (pilot.isActionDown("cb.tuck")) 1f else 0f) - (if (pilot.isActionDown("cb.brake")) 1f else 0f), -1f, 1f)
+            x = -w[3] * aside + w[2] * on
+            z = w[2] * aside + w[3] * on
             // Running roughly at a free GT close by goes straight to it.
             val near = free.values.map { it.transform.position }.filter { flat(it) < 7f }.minByOrNull { flat(it) }
             if (near != null) {
@@ -443,7 +494,7 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
         }
         val len = sqrt(x * x + z * z)
         if (len > 0.15f) {
-            val pace = prop(ctx, "runSpeed", 4.2f) * (if (auto) 1f else min(len, 1f)) * (1f - 0.25f * z / len)      // the snow is deeper uphill
+            val pace = prop(ctx, "runSpeed", 4.2f) * (if (auto) 1f else min(len, 1f)) * (1f + 0.25f * (x * w[2] + z * w[3]) / len)      // the snow is deeper uphill
             x *= pace / len
             z *= pace / len
             go(ctx, x, z, dt, auto)
@@ -460,7 +511,7 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
         fall = 0f
         if (!isGt(below.entity) && below.entity?.name != "Snowball") feet.y = below.point.y
     }
-    feetLost = if (offRun(below?.entity) && !pastEnd(feet.z)) feetLost + dt else 0f
+    feetLost = if (offRun(below?.entity) && !pastEnd(feet)) feetLost + dt else 0f
     gtLost = if (!onRun(ctx, gt)) gtLost + dt else 0f
     ctx.events.emit("gt.on_foot", mapOf("racer" to me.name, "at" to listOf(feet.x, feet.y, feet.z, facing)))
     if (finished) return
@@ -483,8 +534,9 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
         val spot = clearSpot(ctx, gt, me)
         ctx.log.info("GT ${me.name}: back on after %.1f s on foot%s".format(offTime, if (spot == null) ", at the gate: no room there" else ""))
         if (spot == null) { backAtGate(ctx, body); return }
-        body.teleport(spot, Vector3f(0f, 180f, 0f))
-        body.linearVelocity = Vector3f(0f, 0f, -prop(ctx, "mountSpeed", 5f))
+        val down = way(spot)
+        body.teleport(spot, Vector3f(0f, yawOf(down), 0f))
+        body.linearVelocity = downRun(down, prop(ctx, "mountSpeed", 5f))
         sit(ctx, spot)
         return
     }
@@ -492,8 +544,10 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
     val other = free.entries.firstOrNull { (n, e) -> n != me.name && close(e) && (goal == null || goal == n) } ?: return
     val spot = clearSpot(ctx, other.value.transform.position, other.value) ?: return
     val r = me.transform.rotation
+    val there = way(spot)
+    val push = downRun(there, prop(ctx, "mountSpeed", 5f))
     val data = mapOf("thief" to me.name, "target" to other.key, "take" to true,
-        "to" to listOf(spot.x, spot.y, spot.z, 0f, 180f, 0f, 0f, 0f, -prop(ctx, "mountSpeed", 5f)),
+        "to" to listOf(spot.x, spot.y, spot.z, 0f, yawOf(there), 0f, push.x, 0f, push.z),
         "from" to listOf(gt.x, gt.y, gt.z, r.x, r.y, r.z, v.x, v.y, v.z))
     asking = 0.6f
     ctx.log.info("GT ${me.name}: takes the free GT of ${other.key} after %.1f s on foot".format(offTime))
@@ -505,11 +559,13 @@ fun flat(p: Vector3f): Float = sqrt((p.x - feet.x) * (p.x - feet.x) + (p.z - fee
 
 // Whether the run breaks off within 40 m below `p`: from a gate that near nobody gets up the speed to clear a gap.
 fun gapAhead(ctx: ScriptContext, p: Vector3f): Boolean {
+    if (endless) return false
     var y = p.y
+    val w = way(p)
     for (i in 1..16) {
-        val z = p.z - i * 2.5f
-        if (pastEnd(z) || endless) return false
-        val hit = ctx.physics.raycastHit(Vector3f(p.x, y + 3f, z), Vector3f(p.x, y - 5f, z))
+        val q = if (bends) spot(w[0] + i * 2.5f, w[1]) else beside(p, w, 0f, i * 2.5f)
+        if (pastEnd(q)) return false
+        val hit = ctx.physics.raycastHit(Vector3f(q.x, y + 3f, q.z), Vector3f(q.x, y - 5f, q.z))
         if (hit == null || offRun(hit.entity)) return true
         if (!isGt(hit.entity) && !underObstacles(hit.entity)) y = hit.point.y
     }
@@ -518,8 +574,9 @@ fun gapAhead(ctx: ScriptContext, p: Vector3f): Boolean {
 
 fun resetToCheckpoint(ctx: ScriptContext, body: ScriptRigidBody) {
     noJump(ctx)
-    body.teleport(Vector3f(checkpoint.x, checkpoint.y + 0.8f, checkpoint.z), Vector3f(0f, 180f, 0f))
-    body.linearVelocity = Vector3f(0f, 0f, if (gapAhead(ctx, checkpoint)) -prop(ctx, "gapSpeed", 18f) else -4f)
+    val w = way(checkpoint)
+    body.teleport(Vector3f(checkpoint.x, checkpoint.y + 0.8f, checkpoint.z), Vector3f(0f, yawOf(w), 0f))
+    body.linearVelocity = downRun(w, if (gapAhead(ctx, checkpoint)) prop(ctx, "gapSpeed", 18f) else 4f)
     body.angularVelocity = Vector3f(0f, 0f, 0f)
 }
 
@@ -530,6 +587,7 @@ onCreate { ctx ->
         val crews = (ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*>
         crew = (crews?.getOrNull(ctx.entity.name.removePrefix("Net_").toInt() - 1) as? List<*>)?.map { (it as Number).toInt() } ?: listOf()
     }
+    watchLine(ctx)
     var i = 1
     while (true) {
         val g = ctx.scene.find("Gate_$i") ?: break
@@ -616,7 +674,7 @@ onCreate { ctx ->
         body.teleport(Vector3f(p[0], p[1] + 0.1f, p[2]), Vector3f(p[3], p[4], p[5]))
         // Landed on an empty GT: it often lies against what threw its rider off.
         if (thief && map["leap"] != null && map["take"] == true) ctx.scene.find(map["target"].toString())?.let { empty ->
-            clearSpot(ctx, Vector3f(p[0], p[1], p[2]), empty)?.let { body.teleport(it, Vector3f(0f, 180f, 0f)) }
+            clearSpot(ctx, Vector3f(p[0], p[1], p[2]), empty)?.let { body.teleport(it, Vector3f(0f, yawOf(way(it)), 0f)) }
         }
         val k = if (thief) 1f else 0.5f
         body.linearVelocity = Vector3f(p[6] * k, p[7], p[8] * k)
@@ -624,7 +682,7 @@ onCreate { ctx ->
         if (thief) {
             // An empty GT hardly moves: a push, as when getting on one's own.
             val push = prop(ctx, "mountSpeed", 5f)
-            if (p[6] * p[6] + p[8] * p[8] < push * push) body.linearVelocity = Vector3f(0f, p[7], -push)
+            if (p[6] * p[6] + p[8] * p[8] < push * push) body.linearVelocity = downRun(way(Vector3f(p[0], p[1], p[2])), push).also { it.y = p[7] }
             noJump(ctx)
             wobbleTime = 0f
             hitTimes.clear()
@@ -709,10 +767,13 @@ onFixedUpdate { ctx, dt ->
     val auto = !isAi(ctx) && ctx.properties["autosteer"] == "true"
     if (isAi(ctx) || auto) {
         val pos = ctx.entity.transform.position
-        while (nextGate < gates.size - 1 && gates[nextGate].z > pos.z + 2f) nextGate++
+        val here = way(pos)
+        while (nextGate < gates.size - 1 && (if (bends) way(gates[nextGate])[0] else -gates[nextGate].z) < here[0] - 2f) nextGate++
         var target = if (nextGate < gates.size) Vector3f(gates[nextGate]) else Vector3f(pos.x, pos.y, pos.z - 50f)
         // Look ahead: once lined up with the gate and close to it, start the turn toward the next one.
-        if (nextGate + 1 < gates.size) {
+        val bend = if (bends) bendAhead(here[0]) * speed else 0f          // radians a second to follow it
+        if (bends) target = onLine(here, speed)
+        else if (nextGate + 1 < gates.size) {
             val n = gates[nextGate + 1]
             // Through the side of the gate nearer the next one, as anybody would ride it.
             val g = Vector3f(gates[nextGate])
@@ -734,7 +795,7 @@ onFixedUpdate { ctx, dt ->
             aiDecisionIn = dice(ctx).range(1f, 3f)
             // Beyond 0..1 this only says yes or no more surely.
             val skill = if (endless || auto) 0.5f else prop(ctx, "aiSkill", 0.5f)
-            val lead = if (endless || auto) 0f else (rival ?: ctx.scene.find("Player")?.also { rival = it })?.let { it.transform.position.z - pos.z } ?: 0f
+            val lead = if (endless || auto) 0f else (rival ?: ctx.scene.find("Player")?.also { rival = it })?.let { here[0] - way(it.transform.position)[0] } ?: 0f
             aiTuck = dice(ctx).chance(clamp((if (endless) 0.6f else prop(ctx, "aiTuckChance", 0.4f)) + (skill - 0.5f) * 0.6f - lead * prop(ctx, "aiKeepUp", 0.012f), 0f, 1f))
             aiTop = if (endless || auto) 26f else 22f + 4f * skill + clamp(-lead * 0.06f, -4f, 2f)
             aiOffset = dice(ctx).range(-1f, 1f) * prop(ctx, "aiNoise", 0.25f) * 10f * (1.5f - skill)
@@ -766,16 +827,16 @@ onFixedUpdate { ctx, dt ->
         val fl2 = max(sqrt(f.x * f.x + f.z * f.z), 0.01f)
         val rx = -f.z / fl2
         val rz = f.x / fl2
-        val dx = target.x + aiOffset + rx * dodge - pos.x
-        val dz = target.z + rz * dodge - pos.z
+        val dx = target.x - here[3] * aiOffset + rx * dodge - pos.x
+        val dz = target.z + here[2] * aiOffset + rz * dodge - pos.z
         // Signed angle from the GT's heading to the target, in the ground plane; positive = target to the right.
         val ang = atan2(dx * -f.z + dz * f.x, dx * f.x + dz * f.z)
         steer = clamp(ang * 2.5f + dodge * 0.12f, -1f, 1f)
-        tuck = aiTuck && abs(ang) < 0.2f
+        tuck = aiTuck && abs(ang) < 0.2f && bend < 0.5f
         // Where this way passes the next gate, and whether steering alone can still mend it.
         val toGate = (pos.z - target.z) / max(-v.z, 1f)
-        val wide = nextGate < gates.size - 1 && !endless && toGate in 0.1f..1.6f && abs(pos.x + v.x * toGate - gates[nextGate].x) > 5f
-        brake = speed > aiTop || (abs(ang) > 0.5f && speed > 14f) || (wide && speed > 13f)
+        val wide = !bends && nextGate < gates.size - 1 && !endless && toGate in 0.1f..1.6f && abs(pos.x + v.x * toGate - gates[nextGate].x) > 5f
+        brake = speed > aiTop || (abs(ang) > 0.5f && speed > 14f) || (wide && speed > 13f) || bend > 0.75f
         if (!finished && isAi(ctx) && ctx.properties["autosteer"] != "true" && pace == null)
             aiJump(ctx, v, abs(ang) < 0.25f && dodge == 0f && wobbleTime <= 0f, dt)
     }
@@ -798,9 +859,8 @@ onFixedUpdate { ctx, dt ->
         val hit = ctx.physics.raycastHit(Vector3f(pos.x, pos.y + 0.2f, pos.z), Vector3f(pos.x, pos.y - 2f, pos.z))
         onIce = hit?.entity?.name == "Ice"
         if (hit != null) normal = Vector3f(hit.normal)
-        val end = gates.lastOrNull()?.takeIf { !endless }?.z ?: -Float.MAX_VALUE
         val far = hit ?: ctx.physics.raycastHit(Vector3f(pos.x, pos.y - 1f, pos.z), Vector3f(pos.x, pos.y - 60f, pos.z))
-        overNothing = if (offRun(far?.entity) && pos.z > end) overNothing + 0.1f else 0f
+        overNothing = if (offRun(far?.entity) && !pastEnd(pos)) overNothing + 0.1f else 0f
         fell = overNothing > prop(ctx, "fallAir", 1.2f) || (hit != null && overNothing > 0f) || airTime > 6f
     }
     // Fell off the run (a gap, over a wall): back at the last gate, as a knock-off.
@@ -830,8 +890,9 @@ onFixedUpdate { ctx, dt ->
             return@onFixedUpdate
         } else {
             ctx.log.info("GT ${ctx.entity.name}: wedged, hauled clear")
-            body.teleport(spot, Vector3f(0f, 180f, 0f))
-            body.linearVelocity = Vector3f(0f, 0f, -prop(ctx, "mountSpeed", 5f))
+            val down = way(spot)
+            body.teleport(spot, Vector3f(0f, yawOf(down), 0f))
+            body.linearVelocity = downRun(down, prop(ctx, "mountSpeed", 5f))
             dodgeTime = 0f
             return@onFixedUpdate
         }

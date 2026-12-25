@@ -7,7 +7,7 @@
 // - Shakes: landings (harder from higher), snowballs, kicks, leaping onto a GT, falling off.
 // - On foot (CB-10): while the racer it follows is off their GT it follows the rider, through a marker named Feet that always
 //   faces down the run, so the view does not swing round. `followed` is the racer, whichever of the two it looks at.
-// Events in: gt.on_foot, gt.seated, gt.landed (Map racer/impact/air), snowball.hit, gt.kicked (Map target), gt.stolen (Map thief), gt.knocked_off,
+// Events in: course.line, gt.on_foot, gt.seated, gt.landed (Map racer/impact/air), snowball.hit, gt.kicked (Map target), gt.stolen (Map thief), gt.knocked_off,
 //   camera.look_back (Boolean: as if held; for the online tests, whose timeline presses on the host only).
 // @param near: Float = 6.5
 // @param trail: Float = 1.5
@@ -24,6 +24,20 @@ val feet = HashMap<String, Vector3f>()
 var marker: ScriptEntity? = null
 var told = false
 
+// The course line (Course.kts, CB-19): how far down the run a place is, how far right of its middle, and the way down there (x, z).
+// Without one the run goes straight down -Z.
+var bends = false
+var way: (Vector3f) -> FloatArray = { floatArrayOf(-it.z, it.x, 0f, -1f) }
+@Suppress("UNCHECKED_CAST")
+fun watchLine(ctx: ScriptContext) {
+    ctx.events.on("course.line") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        bends = true
+        way = map["at"] as (Vector3f) -> FloatArray
+    }
+    ctx.events.emit("course.ask", null)
+}
+
 fun looksBack(ctx: ScriptContext): Boolean {
     val duo = !ctx.net.isOnline &&
         (ctx.saves.data["mode"] == "doubles" || (ctx.saves.data["mode"] == "standing" && ctx.saves.data["duo"] == true))
@@ -37,6 +51,7 @@ fun shake(ctx: ScriptContext, who: Any?, amount: Float) {
 }
 
 onCreate { ctx ->
+    watchLine(ctx)
     fun of(m: Any?, key: String) = (m as? Map<*, *>)?.get(key)
     ctx.events.on("gt.landed") { m ->
         val impact = (of(m, "impact") as? Number)?.toFloat() ?: 0f
@@ -75,7 +90,9 @@ onUpdate { ctx, dt ->
             marker = it
         } ?: return@onUpdate
         val to = Vector3f(foot.x, foot.y + 0.4f, foot.z)
-        if (target.name != "Feet") { m.transform.position.set(to); m.transform.rotation.set(0f, 180f, 0f); cam.target = m }
+        val w = way(foot)
+        m.transform.rotation.set(0f, Math.toDegrees(kotlin.math.atan2(w[2], w[3]).toDouble()).toFloat(), 0f)
+        if (target.name != "Feet") { m.transform.position.set(to); cam.target = m }
         else m.transform.position.lerp(to, minOf(18f * dt, 1f))
     } else if (target.name == "Feet") cam.target = ctx.scene.find(racer)
     followed = racer

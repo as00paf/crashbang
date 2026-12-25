@@ -14,7 +14,7 @@ class Tally {
 var names = listOf<String>()
 val all = LinkedHashMap<String, Tally>()
 val ammo = HashMap<String, Int>()
-val feet = HashMap<String, Float>()
+val feet = HashMap<String, Vector3f>()
 var racing = false
 var t = 0f
 var told = false
@@ -24,10 +24,25 @@ var gapSum = 0f
 var gaps = ArrayList<String>()
 var nextGap = 5f
 
+// The course line (Course.kts, CB-19): how far down the run a place is, how far right of its middle, and the way down there (x, z).
+// Without one the run goes straight down -Z.
+var bends = false
+var way: (Vector3f) -> FloatArray = { floatArrayOf(-it.z, it.x, 0f, -1f) }
+@Suppress("UNCHECKED_CAST")
+fun watchLine(ctx: ScriptContext) {
+    ctx.events.on("course.line") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        bends = true
+        way = map["at"] as (Vector3f) -> FloatArray
+    }
+    ctx.events.emit("course.ask", null)
+}
+
 fun of(n: Any?) = all[n.toString()] ?: Tally()
-fun z(ctx: ScriptContext, n: String) = feet[n] ?: ctx.scene.find(n)!!.transform.position.z
+fun z(ctx: ScriptContext, n: String) = -way(feet[n] ?: ctx.scene.find(n)!!.transform.position)[0]
 
 onCreate { ctx ->
+    watchLine(ctx)
     names = (listOf("Player") + (1..5).map { "Racer_$it" }).filter { ctx.scene.find(it) != null }
     for (n in names) all[n] = Tally()
     ctx.events.on("race.state") { s -> if (s == "racing") racing = true }
@@ -50,7 +65,7 @@ onCreate { ctx ->
         if (it["leap"] != null) of(it["thief"]).landed++
         if (it["take"] == true) of(it["thief"]).takes++ else { of(it["thief"]).steals++; of(it["target"]).stolen++ }
     } }
-    ctx.events.on("gt.on_foot") { m -> (m as Map<*, *>).let { feet[it["racer"].toString()] = ((it["at"] as List<*>)[2] as Number).toFloat() } }
+    ctx.events.on("gt.on_foot") { m -> (m as Map<*, *>).let { feet[it["racer"].toString()] = (it["at"] as List<*>).map { v -> (v as Number).toFloat() }.let { v -> Vector3f(v[0], v[1], v[2]) } } }
     ctx.events.on("gt.seated") { m -> feet.remove((m as Map<*, *>)["racer"].toString()) }
 }
 

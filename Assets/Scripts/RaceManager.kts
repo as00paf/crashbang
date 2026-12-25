@@ -13,7 +13,8 @@
 // A racer on foot (CB-10) passes gates and the finish where they run; their empty GT does not.
 // Position (CB-22): always by total time, penalties in, on the HUD as in the result; a racer still riding counts with the rest
 // of the run at `pace`, the same for everyone, so 5 s of penalty weigh as much as 5 s behind.
-// Events in: gt.on_foot, gt.seated, gt.knocked_off, gt.reset_manual, gt.big_jump, racer.gone (racer names), net.shared.
+// Bends (CB-19): how far down someone is goes by the course line (Course.kts); beside the run nobody passes a gate or the finish.
+// Events in: course.line, gt.on_foot, gt.seated, gt.knocked_off, gt.reset_manual, gt.big_jump, racer.gone (racer names), net.shared.
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
 // @param countdown: Float = 3.0
@@ -29,6 +30,22 @@
 
 import kotlin.math.abs
 import kotlin.math.max
+
+// The course line (Course.kts, CB-19): how far down the run a place is, how far right of its middle, and the way down there (x, z).
+// Without one the run goes straight down -Z.
+var bends = false
+var edge = 0f                  // further from the middle than this is off the run
+var way: (Vector3f) -> FloatArray = { floatArrayOf(-it.z, it.x, 0f, -1f) }
+@Suppress("UNCHECKED_CAST")
+fun watchLine(ctx: ScriptContext) {
+    ctx.events.on("course.line") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        bends = true
+        way = map["at"] as (Vector3f) -> FloatArray
+        edge = (map["edge"] as Number).toFloat() + 3f
+    }
+    ctx.events.emit("course.ask", null)
+}
 
 class Racer(val entity: ScriptEntity) {
     var nextGate = 0
@@ -95,7 +112,7 @@ fun message(ctx: ScriptContext, r: Racer, key: String) {
 fun estimate(ctx: ScriptContext, r: Racer): Float {
     if (r.finishTime >= 0f) return totalTime(ctx, r)
     val f = finish ?: return Float.MAX_VALUE
-    val left = max(place(r.entity).z - f.transform.position.z, 0f)
+    val left = max(way(f.transform.position)[0] - way(place(r.entity))[0], 0f)
     return raceTime + left / prop(ctx, "pace", 18f) + r.missed * prop(ctx, "missPenalty", 5f) +
         r.resets * prop(ctx, "resetPenalty", 3f) - r.jumps * prop(ctx, "jumpBonus", 0.5f)
 }
@@ -124,6 +141,7 @@ fun publishResult(ctx: ScriptContext) {
 onCreate { ctx ->
     online = crews(ctx) != null
     watchFeet(ctx)
+    watchLine(ctx)
     playerName = myName(ctx)
     val trial = ctx.saves.data["mode"] == "timetrial" && !online
     for (name in racerNames(ctx)) {
@@ -206,14 +224,16 @@ onUpdate { ctx, dt ->
             for (r in racers) {
                 if (r.finishTime >= 0f) continue
                 val p = place(r.entity)
+                val here = way(p)
+                if (bends && abs(here[1]) > edge) continue
                 // Gates are passed (or missed) when the racer goes below their line.
-                while (r.nextGate < gates.size && p.z < gates[r.nextGate].transform.position.z) {
+                while (r.nextGate < gates.size && here[0] > way(gates[r.nextGate].transform.position)[0]) {
                     val g = gates[r.nextGate].transform.position
-                    val missed = abs(p.x - g.x) > prop(ctx, "gateHalfWidth", 6.5f)
+                    val missed = abs(here[1] - way(g)[1]) > prop(ctx, "gateHalfWidth", 6.5f)
                     if (missed) {
                         r.missed++
                         message(ctx, r, "hud.missed_gate")
-                        ctx.log.info("RaceManager: ${r.entity.name} missed Gate_${r.nextGate + 1} at x %.1f (gate x %.1f)".format(p.x, g.x))
+                        ctx.log.info("RaceManager: ${r.entity.name} missed Gate_${r.nextGate + 1} at x %.1f (gate x %.1f)".format(here[1], way(g)[1]))
                     }
                     r.nextGate++
                     ctx.events.emit("race.gate", mapOf("racer" to r.entity.name, "gate" to r.nextGate, "missed" to missed))
@@ -221,7 +241,7 @@ onUpdate { ctx, dt ->
                         "x" to g.x, "y" to g.y, "z" to g.z))
                 }
                 val f = finish ?: continue
-                if (p.z < f.transform.position.z && (!online || r.entity.name == playerName)) {
+                if (here[0] > way(f.transform.position)[0] && (!online || r.entity.name == playerName)) {
                     r.finishTime = raceTime
                     r.nextGate = gates.size
                     ctx.events.emit("race.racer_finished", r.entity.name)

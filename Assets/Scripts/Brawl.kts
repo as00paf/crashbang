@@ -20,7 +20,8 @@
 //   has the same physics, so this is the same as moving the riders. GtLooks.kts holds on to its own GT's parts.
 // Online (NetRace.kts): only this player's attacks are judged here, on what this player sees; the outcome goes through
 // net.act, the host decides, and gt.kicked, gt.knock and gt.steal then happen in every game.
-// Events in: gt.on_foot, gt.seated (Map racer/at), avalanche.caught, gt.crouch (Map racer/amount), gt.kick, gt.tackle, gt.flying (Map racer/air), snowball.hit, gt.kicked, gt.steal, gt.knocked_off, gt.reset,
+// Ahead and beside go by the course line (Course.kts, CB-19).
+// Events in: course.line, gt.on_foot, gt.seated (Map racer/at), avalanche.caught, gt.crouch (Map racer/amount), gt.kick, gt.tackle, gt.flying (Map racer/air), snowball.hit, gt.kicked, gt.steal, gt.knocked_off, gt.reset,
 //   race.state, race.racer_finished.
 // Events out: gt.kicked (Map target/attacker), gt.knock (Map target/by), gt.steal (Map thief/target/to/from/take[/leap]: to and
 //   from are poses x,y,z, turn x,y,z, speed x,y,z; take: the target's rider was off it already;
@@ -51,6 +52,21 @@ import org.joml.Quaternionf
 import kotlin.math.abs
 import kotlin.math.sin
 import kotlin.math.sqrt
+
+// The course line (Course.kts, CB-19): how far down the run a place is, how far right of its middle, and the way down there (x, z).
+// Without one the run goes straight down -Z.
+var bends = false
+var way: (Vector3f) -> FloatArray = { floatArrayOf(-it.z, it.x, 0f, -1f) }
+@Suppress("UNCHECKED_CAST")
+fun watchLine(ctx: ScriptContext) {
+    ctx.events.on("course.line") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        bends = true
+        way = map["at"] as (Vector3f) -> FloatArray
+    }
+    ctx.events.emit("course.ask", null)
+}
+fun yawOf(w: FloatArray) = Math.toDegrees(kotlin.math.atan2(w[2], w[3]).toDouble()).toFloat()          // degrees; 180 down a straight run
 
 val racers = ArrayList<ScriptEntity>()
 var playerName = "Player"
@@ -228,7 +244,7 @@ fun stolen(ctx: ScriptContext, m: Map<*, *>) {
         val at = (m["leap"] as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f }?.takeIf { it.size >= 3 } ?: from
         startMove(ctx, thief, Vector3f(at[0] - to[0], at[1] - to[1], at[2] - to[2]))
     }
-    if (!take) walk(ctx, mapOf("racer" to target.name, "at" to listOf(to[0], to[1] - 0.45f, to[2], 180f)))
+    if (!take) walk(ctx, mapOf("racer" to target.name, "at" to listOf(to[0], to[1] - 0.45f, to[2], yawOf(way(Vector3f(to[0], to[1], to[2]))))))
     knocked.remove(thief.name)
     wobbleUntil.remove(thief.name)
     if (take) stolenAt[thief.name] = now + prop(ctx, "backGrace", 1.5f)
@@ -249,9 +265,19 @@ fun result(ctx: ScriptContext, attacker: String, kind: String, res: String, targ
     ctx.log.info("Brawl: $attacker $kind -> $res${if (target != null) " ($target)" else ""}")
 }
 
-// World offsets of `other` from `self`: along = how far ahead down the run (the run goes -Z), side = |dx|.
-fun along(self: ScriptEntity, other: ScriptEntity) = self.transform.position.z - other.transform.position.z
-fun side(self: ScriptEntity, other: ScriptEntity) = abs(other.transform.position.x - self.transform.position.x)
+// Where `other` is from `self`: along = how far ahead down the run, side = how far beside.
+fun along(self: ScriptEntity, other: ScriptEntity): Float {
+    val a = self.transform.position
+    val b = other.transform.position
+    val w = way(a)
+    return (b.x - a.x) * w[2] + (b.z - a.z) * w[3]
+}
+fun side(self: ScriptEntity, other: ScriptEntity): Float {
+    val a = self.transform.position
+    val b = other.transform.position
+    val w = way(a)
+    return abs((b.x - a.x) * -w[3] + (b.z - a.z) * w[2])
+}
 fun dist(self: ScriptEntity, other: ScriptEntity): Float {
     val a = self.transform.position
     val b = other.transform.position
@@ -355,7 +381,7 @@ fun land(ctx: ScriptContext, thief: ScriptEntity, air: Float) {
         val flat = Vector3f(v).sub(Vector3f(up).mul(v.dot(up)))
         if (take) for (i in 0..5) to[3 + i] = if (i < 3) from[3 + i] else flat[i - 3]
         // Two GTs do not fit in one place: the thief's own drops in behind, where both came from.
-        val back = if (flat.length() > 1f) flat.normalize(-2.4f) else Vector3f(0f, 0f, 2.4f)
+        val back = if (flat.length() > 1f) flat.normalize(-2.4f) else way(p).let { Vector3f(it[2] * -2.4f, 0f, it[3] * -2.4f) }
         for (i in 0..2) from[i] = to[i] + back[i] + up[i] * 0.3f
         act(ctx, "gt.steal", mapOf("thief" to thief.name, "target" to target.name, "to" to to, "from" to from,
             "take" to take, "leap" to listOf(p.x, p.y, p.z)))
@@ -366,6 +392,7 @@ fun land(ctx: ScriptContext, thief: ScriptEntity, air: Float) {
 
 onCreate { ctx ->
     playerName = myName(ctx)
+    watchLine(ctx)
     for (name in racerNames(ctx)) {
         if (ctx.saves.data["mode"] == "timetrial" && !ctx.net.isOnline && name != playerName) continue
         val e = ctx.scene.find(name)

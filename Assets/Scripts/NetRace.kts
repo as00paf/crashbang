@@ -17,7 +17,7 @@
 //   screen with a message (net.notice).
 // - The pause menu does not pause an online race; its Restart row is hidden.
 // The panel OnlineResults (standings, back to the lobby (host), leave) replaces the results panel.
-// Events in: net.*, net.act, results.shown, ui.clicked, game.pause_requested, and the player's own GT states (below).
+// Events in: course.line, net.*, net.act, results.shown, ui.clicked, game.pause_requested, and the player's own GT states (below).
 // Events out: gt.on_foot, gt.seated (the other games' riders), racer.gone (GT name), the relayed events, race.message (Map key/args).
 // @param offline: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param pool: Int = 8
@@ -35,6 +35,20 @@ fun actor(data: Any?) = (data as? Map<*, *>)?.let { it["thrower"] ?: it["racer"]
 class Rule(val actor: String, val reach: Float, val every: Float)
 val attacks = mapOf("snowball.hit" to Rule("thrower", 90f, 0.05f), "gt.kicked" to Rule("attacker", 30f, 0.8f),
     "gt.knock" to Rule("by", 35f, 0f), "gt.steal" to Rule("thief", 35f, 0.5f))
+
+// The course line (Course.kts, CB-19): how far down the run a place is, how far right of its middle, and the way down there (x, z).
+// Without one the run goes straight down -Z.
+var bends = false
+var way: (Vector3f) -> FloatArray = { floatArrayOf(-it.z, it.x, 0f, -1f) }
+@Suppress("UNCHECKED_CAST")
+fun watchLine(ctx: ScriptContext) {
+    ctx.events.on("course.line") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        bends = true
+        way = map["at"] as (Vector3f) -> FloatArray
+    }
+    ctx.events.emit("course.ask", null)
+}
 
 var online = false
 var crews: List<List<Int>> = listOf()
@@ -155,10 +169,10 @@ fun takeResult(ctx: ScriptContext, from: Int, data: Any?) {
     val list = (ctx.net.shared["results"] as? List<*>) ?: listOf<Any?>()
     if (crew < 0 || list.any { num((it as? List<*>)?.get(0)).toInt() == crew }) return
     val now = raceTime(ctx)
-    val finish = ctx.scene.find("Finish")?.transform?.position?.z ?: return
-    val z = gt(ctx, crew)?.transform?.position?.z ?: return
+    val finish = way(ctx.scene.find("Finish")?.transform?.position ?: return)[0]
+    val down = way(gt(ctx, crew)?.transform?.position ?: return)[0]
     var ride = num(map["ride"])
-    if (z > finish + 60f) { ctx.log.warn("NetRace: a finish from player $from who is ${z - finish} m from it: refused"); return }
+    if (down < finish - 60f) { ctx.log.warn("NetRace: a finish from player $from who is ${finish - down} m from it: refused"); return }
     if (ride > now + 0.5f || ride < now - 3f) {
         ctx.log.warn("NetRace: player $from rode $ride s, the host's clock says $now: the host's counts")
         ride = now
@@ -233,7 +247,8 @@ fun stolen(ctx: ScriptContext, m: Map<*, *>) {
         track.poses.clear()
         // Thrown off: they fall where they sat. Already on foot: they stay there.
         val walk = if (key == "to") null else if (m["take"] == true) feet[gtName(crew)] else
-            (m["to"] as? List<*>)?.map { num(it) }?.let { listOf(it[0], it[1] - 0.45f, it[2], 180f) }
+            (m["to"] as? List<*>)?.map { num(it) }?.let { way(Vector3f(it[0], it[1], it[2])).let { w ->
+                listOf(it[0], it[1] - 0.45f, it[2], Math.toDegrees(kotlin.math.atan2(w[2], w[3]).toDouble()).toFloat()) } }
         track.poses.add(Pose(at - 0.1, Vector3f(p[0] - p[6] * k, p[1] - p[7] * k, p[2] - p[8] * k), r, walk))
         track.poses.add(Pose(at, Vector3f(p[0], p[1], p[2]), r, walk))
         showRemote(ctx, crew)
@@ -341,6 +356,7 @@ onCreate { ctx ->
     mine = crewOf(ctx.net.localPlayer.id)
     online = crews.isNotEmpty()
     ui(ctx, "OnlineResults")?.visible = false
+    watchLine(ctx)
     val pool = ctx.properties["pool"]?.toIntOrNull() ?: 8
     for (i in crews.size until pool) gt(ctx, i)?.let { park(it, i) }
     if (!online) return@onCreate

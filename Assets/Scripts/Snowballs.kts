@@ -5,7 +5,8 @@
 // decides); the others' balls (snowball.thrown, Map thrower/by (player id)/ball: start x,y,z and speed x,y,z) are only shown.
 // A rider off their GT (CB-10) does not throw, and nobody aims at an empty GT.
 // On the endless slope the piles come with its chunks (slope.chunk, Slope.kts).
-// Events in: slope.chunk (Map powder: list of x, z), gt.knocked_off, gt.reset, snowball.throw (Map thrower[, ai]), physics.collision (engine).
+// Who is ahead goes by the course line (Course.kts, CB-19).
+// Events in: course.line, slope.chunk (Map powder: list of x, z), gt.knocked_off, gt.reset, snowball.throw (Map thrower[, ai]), physics.collision (engine).
 // Events out: snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
@@ -22,6 +23,20 @@
 
 import kotlin.math.abs
 import kotlin.math.sqrt
+
+// The course line (Course.kts, CB-19): how far down the run a place is, how far right of its middle, and the way down there (x, z).
+// Without one the run goes straight down -Z.
+var bends = false
+var way: (Vector3f) -> FloatArray = { floatArrayOf(-it.z, it.x, 0f, -1f) }
+@Suppress("UNCHECKED_CAST")
+fun watchLine(ctx: ScriptContext) {
+    ctx.events.on("course.line") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        bends = true
+        way = map["at"] as (Vector3f) -> FloatArray
+    }
+    ctx.events.emit("course.ask", null)
+}
 
 class Ball(val entity: ScriptEntity, val thrower: String, val counts: Boolean) {
     var age = 0f
@@ -83,18 +98,20 @@ fun setAmmo(ctx: ScriptContext, name: String, count: Int) {
     ctx.events.emit("snowball.ammo", mapOf("racer" to name, "count" to count))
 }
 
-// The racer to aim at: the nearest one ahead of the thrower (lower z) within range; AIs prefer the player now and then
+// The racer to aim at: the nearest one ahead of the thrower down the run within range; AIs prefer the player now and then
 // (`aiPlayerFirst`: five of them would hit nobody else).
 fun pickTarget(ctx: ScriptContext, thrower: ScriptEntity, range: Float, preferPlayer: Boolean): ScriptEntity? {
     val p = thrower.transform.position
+    val w = way(p)
     var best: ScriptEntity? = null
     var bestScore = Float.MAX_VALUE
     for (r in racers) {
         if (r.name == thrower.name || r.name in off) continue
         val q = r.transform.position
-        val ahead = p.z - q.z
-        if (ahead < 1f || ahead > range || abs(q.x - p.x) > ahead * 0.8f + 3f) continue
-        var score = ahead + abs(q.x - p.x)
+        val ahead = (q.x - p.x) * w[2] + (q.z - p.z) * w[3]
+        val aside = abs((q.x - p.x) * -w[3] + (q.z - p.z) * w[2])
+        if (ahead < 1f || ahead > range || aside > ahead * 0.8f + 3f) continue
+        var score = ahead + aside
         if (preferPlayer && r.name == playerName) score -= 1000f
         if (score < bestScore) { bestScore = score; best = r }
     }
@@ -110,7 +127,8 @@ fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
     if (ai && target == null) return                   // AIs only throw at someone close ahead
     val tv = velocity(ctx, thrower)
     val p = thrower.transform.position
-    val start = Vector3f(p.x, p.y + 1.4f, p.z - 1.8f)
+    val w = way(p)
+    val start = Vector3f(p.x + w[2] * 1.8f, p.y + 1.4f, p.z + w[3] * 1.8f)
     val speed = prop(ctx, "speed", 28f)
     val dir: Vector3f
     if (target != null) {
@@ -123,7 +141,7 @@ fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
             q.z + (qv.z - tv.z) * t - start.z)
     } else {
         val car = thrower.getComponent(ScriptVehicle::class)
-        val f = car?.forward ?: Vector3f(0f, 0f, -1f)
+        val f = car?.forward ?: Vector3f(w[2], 0f, w[3])
         dir = Vector3f(f.x, 0.05f, f.z)
     }
     dir.normalize().mul(speed)
@@ -152,6 +170,7 @@ fun launch(ctx: ScriptContext, throwerName: String, start: Vector3f, v: Vector3f
 
 onCreate { ctx ->
     playerName = myName(ctx)
+    watchLine(ctx)
     for (name in racerNames(ctx)) {
         if (ctx.saves.data["mode"] == "timetrial" && !ctx.net.isOnline && name != playerName) continue
         ctx.scene.find(name)?.let { racers.add(it); setAmmo(ctx, it.name, maxAmmo(ctx)) }

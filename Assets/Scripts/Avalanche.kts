@@ -4,7 +4,9 @@
 // On the endless slope (Last One Standing, CB-12) the profile comes chunk by chunk (slope.chunk, Slope.kts), it never stops, and
 // nobody is safe behind it (`sweep`).
 // Online it runs on the match clock, the same on every game, and each game judges only its own player's GT.
-// Events in: slope.chunk (Map z0/y0/z1/y1), race.state, race.racer_finished, racer.gone, gt.on_foot, gt.seated.
+// On a run with bends (CB-19) it follows the course line (Course.kts) to the finish: `z` is then minus the metres down, and profile and
+// stopZ are not used.
+// Events in: course.line, slope.chunk (Map z0/y0/z1/y1), race.state, race.racer_finished, racer.gone, gt.on_foot, gt.seated.
 // Events out: avalanche.caught (racer name), race.message (player only: hud.avalanche, hud.avalanche_caught).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
@@ -29,6 +31,25 @@ var moving = false
 var stopped = false
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
+
+// The course line (Course.kts, CB-19): how far down the run a place is, how far right of its middle, and the way down there (x, z).
+// Without one the run goes straight down -Z.
+var bends = false
+var way: (Vector3f) -> FloatArray = { floatArrayOf(-it.z, it.x, 0f, -1f) }
+var spot: (Float, Float) -> Vector3f = { down, side -> Vector3f(side, 0f, -down) }
+@Suppress("UNCHECKED_CAST")
+fun watchLine(ctx: ScriptContext) {
+    ctx.events.on("course.line") { m ->
+        val map = m as? Map<*, *> ?: return@on
+        bends = true
+        way = map["at"] as (Vector3f) -> FloatArray
+        spot = map["spot"] as (Float, Float) -> Vector3f
+        z = -way(ctx.entity.transform.position)[0]
+        startZ = z
+        move(ctx)
+    }
+    ctx.events.emit("course.ask", null)
+}
 
 // Where a racer is: on foot (CB-10) the rider, not the empty GT.
 val feet = HashMap<String, Vector3f>()
@@ -83,7 +104,10 @@ fun surfaceY(z: Float): Float {
 
 fun move(ctx: ScriptContext) {
     val p = ctx.entity.transform.position
-    p.set(p.x, surfaceY(z), z)
+    if (!bends) { p.set(p.x, surfaceY(z), z); return }
+    p.set(spot(-z, 0f))
+    val w = way(p)
+    ctx.entity.transform.rotation.set(0f, Math.toDegrees(kotlin.math.atan2(w[2], w[3]).toDouble()).toFloat() - 180f, 0f)
 }
 
 onCreate { ctx ->
@@ -104,6 +128,7 @@ onCreate { ctx ->
     z = ctx.entity.transform.position.z
     startZ = z
     watchFeet(ctx)
+    watchLine(ctx)
     move(ctx)
     ctx.entity.visible = false
     ctx.log.info("Avalanche: ${racers.size} racers, ${profile.size} profile points, waits ${prop(ctx, "delay", 6f)} s")
@@ -129,7 +154,8 @@ onUpdate { ctx, dt ->
     move(ctx)
     val half = prop(ctx, "depth", 8f)
     val front = z - half
-    if (front < prop(ctx, "stopZ", -200f)) {
+    val end = if (bends) ctx.scene.find("Finish")?.let { -way(it.transform.position)[0] } else null
+    if (front < (end ?: prop(ctx, "stopZ", -200f))) {
         stopped = true
         ctx.entity.visible = false
         ctx.log.info("Avalanche: stopped at the finish")
@@ -139,7 +165,7 @@ onUpdate { ctx, dt ->
     for (r in racers) {
         if (!rides(ctx, r.name)) continue
         if (r.name in done || t < (immuneUntil[r.name] ?: 0f)) continue
-        val rz = place(r).z
+        val rz = -way(place(r))[0]
         if ((rz <= z + half || ctx.properties["sweep"] == "true") && rz >= front) {
             immuneUntil[r.name] = t + 4f
             ctx.events.emit("avalanche.caught", r.name)

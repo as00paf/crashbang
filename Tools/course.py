@@ -344,10 +344,7 @@ def endless(b):
     b.op("component.add", entity="Slope", type="ScriptComponent")
     b.op("script.setPath", entity="Slope", path="Assets/Scripts/Slope.kts")
     b.op("script.editProperties", entity="Slope",
-         properties={"racers": ",".join(["Player"] + RACERS), "edge": f"{END_Z:.4f}:0", "halfWidth": str(HALF_WIDTH),
-                     # The script does not read these: an export packs a prefab only when a scene names it (a path in a
-                     # script is not enough, CB-12, reported).
-                     **{f"prefab{n}": f"Assets/Prefabs/Slope/Slope_{n}.prefab" for n in ("Slab", "Tree", "Rock", "Logs", "Kicker", "Powder")}})
+         properties={"racers": ",".join(["Player"] + RACERS), "edge": f"{END_Z:.4f}:0", "halfWidth": str(HALF_WIDTH)})
 
 
 def slope_prefabs(b):

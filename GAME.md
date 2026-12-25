@@ -759,8 +759,8 @@ Last One Standing as the design has it. This replaces the 1.9 km run, the 3 live
 - **Pieces are used again**: a spawn costs up to 10 ms, so 140 are made at the start, and one nobody needs is switched off, moved, and
   switched on again **a frame or more later**. Off and on within one frame leaves its body at the old place: a hole in the snow.
 - **How much is there**: 330 m before to 80 m behind the player and the camera, 130 / 50 m around each rival. At most about 280 pieces.
-- **For exports**: the `Slope` entity's properties `prefab...` name the six prefabs. The script does not read them: an export left out a
-  prefab that only a script names, and the slope was missing in the real game (reported).
+- **For exports**: `Slope.kts` names the six prefabs in full, and an export packs what a script names (checked with the install v0.46.0.1.19,
+  CB-25: a prefab named only in a script is packed, one named nowhere is not). The `Slope` entity's properties `prefab...` are gone.
 - **Out** (`Survival.kts`): 5.0 s off a GT, or the avalanche. The hint counts down. The last racer in play wins at once.
   Online the rider's own game says when the 5 s are over, so the delay costs nobody a second; the host decides 1.5 s later if it says nothing.
 - **The avalanche** waits 10 s, starts at 12 m/s and gains 0.1 m/s every second, without a limit that matters. Someone who averages 17 m/s is

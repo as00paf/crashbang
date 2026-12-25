@@ -34,7 +34,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 val LENGTH = 60f
-// The Slope entity's properties prefab... name the same files (Tools/course.py): an export packs only prefabs a scene names.
+// Whole names, not put together: an export packs a prefab that a script names (CB-25).
 val SLAB = "Assets/Prefabs/Slope/Slope_Slab.prefab"
 val TREE = "Assets/Prefabs/Slope/Slope_Tree.prefab"
 val ROCK = "Assets/Prefabs/Slope/Slope_Rock.prefab"

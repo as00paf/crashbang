@@ -1,6 +1,7 @@
 // TEST RaceFinish: the player's GT reaches the finish and the race publishes a result (time, position, medal).
 // TEST SameResult (CB-22): the position and the time are the same everywhere. From the player's finish on, the HUD counts the
-//   penalties in; with the results, HUD, panel and the saved best time (ms cut to hundredths) agree, on the HUD's outline too.
+//   penalties in; with the results, HUD, panel and the saved best time (ms cut to hundredths) agree.
+// TEST HudOutline (CB-25): every HUD text has the engine's outline (white and yellow on snow).
 // TEST ResultsPanel: then the results panel shows (the HUD's resultsDelay is 1 s here) with Race again focused.
 // TEST BoardSubmit: the leaderboard (Leaderboard.kts with source = fake: never the live service) takes the time and
 //   loads the top 10 with the player's row in it (the fake's rivals start at 0:41.25, so a ~46 s run ranks 2 to 11).
@@ -43,11 +44,18 @@ fun sameResult(ctx: ScriptContext) {
     val best = ((ctx.saves.data["progress"] as? Map<*, *>)?.get("bluebird") as? Map<*, *>)?.get("bestMs") as? Number
     val time = listOf(cut(best?.toLong() ?: -1L))
     val places = mapOf("HUD before the result" to hudAtFinish, "HUD" to args(ctx, "PositionText"),
-        "HUD outline" to args(ctx, "PositionTextEdge1"), "panel" to args(ctx, "ResultPosition"))
-    val times = mapOf("HUD" to args(ctx, "TimeText"), "HUD outline" to args(ctx, "TimeTextEdge4"), "panel" to args(ctx, "ResultTime"))
+        "panel" to args(ctx, "ResultPosition"))
+    val times = mapOf("HUD" to args(ctx, "TimeText"), "panel" to args(ctx, "ResultTime"))
     val wrong = places.filter { it.value != place } + times.filter { it.value != time }
     if (wrong.isEmpty()) ctx.log.info("TEST SameResult: PASS ${place.joinToString(" of ")} and ${time[0]} everywhere")
     else ctx.log.error("TEST SameResult: FAIL position $place, best time $time, but $wrong")
+}
+
+fun hudOutline(ctx: ScriptContext) {
+    val names = listOf("TimeText", "GateText", "PositionText", "SnowballText", "CountdownText", "MessageText", "RolesText")
+    val bare = names.filter { n -> ctx.scene.find(n)?.getComponent(ScriptUiText::class).let { it == null || it.outlineWidth <= 0f } }
+    if (bare.isEmpty()) ctx.log.info("TEST HudOutline: PASS on all ${names.size} texts")
+    else ctx.log.error("TEST HudOutline: FAIL no outline on $bare")
 }
 
 onCreate { ctx ->
@@ -74,6 +82,7 @@ onUpdate { ctx, dt ->
         ctx.time.elapsed > finishedAt + (ctx.properties["panelAfter"]?.toFloatOrNull() ?: 2f)) {
         panelChecked = true
         sameResult(ctx)
+        hudOutline(ctx)
         val panel = ctx.scene.find("ResultsPanel")?.getComponent(ScriptUiElement::class)
         val retry = ctx.scene.find("RetryButton")?.getComponent(ScriptUiElement::class)
         if (panel?.visible == true && retry?.focused == true) ctx.log.info("TEST ResultsPanel: PASS shown, Race again focused")

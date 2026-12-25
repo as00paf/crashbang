@@ -696,16 +696,26 @@ and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
   moment). So the HUD drops you when you miss a gate, though you are in front. It goes on after your finish, until the result.
 - **Time**: one rule: whole milliseconds, cut to hundredths. From your finish on, the HUD shows the total.
 - **Title look**: `Title.kts` sends `looks.changed` once the profile is loaded; `GtLooks.kts` may have run before it.
-- **HUD texts** (`HUD_TEXTS` in `Tools/ui.py`): countdown and messages sit above the rider. The outline is four dark copies of
-  each text (`<Name>Edge1..4`), kept the same by `Hud.kts`: the engine's text has none. A new HUD text goes in `HUD_TEXTS` and in
-  `outlined` in `Hud.kts`. `Tools/ui.py readable` brings an older scene up to date.
+- **HUD texts** (`HUD_TEXTS` in `Tools/ui.py`): countdown and messages sit above the rider. The outline is the
+  engine's own (CB-25). A new HUD text goes in `HUD_TEXTS`. `Tools/ui.py readable` brings an older scene up to date.
 - **One lit button**: a button under the pointer no longer changes colour (`hoverColor` = `normalColor`); the yellow frame is the only
   highlight. **Not done**: the selection does not move with the pointer, scripts get no pointer or hover (reported). The
   Frame rate and Display rows, which the engine adds itself, still light up under the pointer.
-- **Tests**: `bluebird-finish` (`TEST SameResult`: HUD before and with the result, its outline, the panel, the saved best time) and
+- **Tests**: `bluebird-finish` (`TEST SameResult`: HUD before and with the result, the panel, the saved best time) and
   `title-looks` (new scene `Test_Looks`, `Tools/test_scenes.sh looks`). Both fail with the old scripts. Exports must exclude
   `Scenes/Test_Looks.scene` too.
 - Manual steps: `docs/testing/CB-22.md`.
+
+## CB-25: the engine's own outline (2026-12-24)
+
+- Every HUD text (and Bunny Hill's two tutorial texts) has `outlineColor` / `outlineWidth` in place of the four dark copies: 28
+  entities fewer in a race scene, 36 fewer on Bunny Hill, and `Hud.kts` copies nothing any more. The width is `OUTLINE` in `Tools/ui.py`
+  (0.08 of the font size; the engine stops at about 0.1). `Tools/ui.py readable` converts an older scene.
+- Read in captures at 1920x1080 and 1280x720, on snow and on rock (Greyrock Gulch) and on Bunny Hill: better than before, the big
+  *3* no longer has gaps. `bluebird-finish` checks that each text has its outline (`TEST HudOutline`), not how it looks.
+- Last One Standing's pause menu, rebuilt in CB-12, had the second lit button of CB-22 again: put right. After `Tools/rebuild.sh`,
+  run `readable` on the scene.
+- Manual steps: `docs/testing/CB-25.md`.
 
 ## CB-23: the leaderboard's long lines (2026-12-24)
 

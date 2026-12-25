@@ -256,12 +256,12 @@ Duplicates an object next to the original
 
 ### `entity.get` (query)
 
-One entity with all its components, as saved in the scene file, and the bone names of its model's rig ('bones')
+One entity, or the scene itself, with all its components, as saved in the scene file, and the bone names of its model's rig ('bones')
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
 | `--scene` | string | yes | Scene name |
-| `--path` | entity | yes | Entity path, Parent/Child |
+| `--path` | entity | no | Entity path, Parent/Child; omit for the scene's own components, without its entities |
 
 ### `entity.rename` (edit)
 
@@ -358,7 +358,7 @@ Sets an object's local position, rotation (Euler degrees) and scale
 
 ### `environment.applyPreset` (edit)
 
-Sets a scene's sky colour and fog from a weather preset
+Sets a scene's sky colour, fog and clouds (if it has a cloud layer) from a weather preset
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
@@ -379,7 +379,7 @@ Sets one scene lighting value: time of day, sun, shadows or ambient light
 
 ### `material.applyTexture` (edit)
 
-Gives an entity a new model part textured with an image (as dropping a texture on it)
+Shows an image on an entity (as dropping a texture on it): the base colour texture of its material override, made if there is none
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|

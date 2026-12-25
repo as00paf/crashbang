@@ -63,7 +63,7 @@
 | `entity.createUi` | edit | skate-scenes, skate-game-ui | Creates a UI element (and a canvas when the scene has none) |
 | `entity.delete` | edit | skate-scenes | Deletes an object and its children |
 | `entity.duplicate` | edit | skate-scenes | Duplicates an object next to the original |
-| `entity.get` | query | skate-scenes | One entity with all its components, as saved in the scene file, and the bone names of its model's rig ('bones') |
+| `entity.get` | query | skate-scenes | One entity, or the scene itself, with all its components, as saved in the scene file, and the bone names of its model's rig ('bones') |
 | `entity.rename` | edit | skate-scenes | Renames an object |
 | `entity.reparent` | edit | skate-scenes | Moves an object under another one, or to the scene root |
 | `entity.setEnabled` | edit | skate-scenes | Enables or disables an object (and so its children) |
@@ -72,10 +72,10 @@
 | `entity.setUiRect` | edit | skate-scenes, skate-game-ui | Sets a UI element's rect: position, size, pivot and anchors |
 | `entity.setVisible` | edit | skate-scenes | Shows or hides an object in the editor views |
 | `entity.transform` | edit | skate-scenes | Sets an object's local position, rotation (Euler degrees) and scale |
-| `environment.applyPreset` | edit | skate-scenes | Sets a scene's sky colour and fog from a weather preset |
+| `environment.applyPreset` | edit | skate-scenes | Sets a scene's sky colour, fog and clouds (if it has a cloud layer) from a weather preset |
 | `environment.set` | edit | skate-scenes | Sets one scene lighting value: time of day, sun, shadows or ambient light |
 | `file.create` | file | skate-project | Creates a file (with optional text) or a folder in the project |
-| `file.delete` | file | skate-project | Deletes a file or folder from the project (undo restores it) |
+| `file.delete` | file | skate-project | Deletes a file or folder from the project (undo restores it); 'usedBy' in the result lists the scenes and other files that still use it |
 | `file.move` | file | skate-project | Moves a file or folder into another project folder; its asset GUID is kept |
 | `file.rename` | file | skate-project | Renames a file or folder in place; its asset GUID is kept |
 | `fracture.create` | edit | skate-physics | Writes <model>.skfracture beside a pre-fractured model: one piece per mesh part, parts named *anchor* stay fixed |
@@ -85,7 +85,7 @@
 | `input.setDeadZones` | edit | skate-project | Gamepad stick and trigger dead zones, response curve, sensitivity and press threshold |
 | `input.setRumbleProfiles` | edit | skate-project | The project's rumble profiles (the whole list) |
 | `logs.list` | query | skate-testing | Engine log entries of this session, newest last |
-| `material.applyTexture` | edit | skate-scenes | Gives an entity a new model part textured with an image (as dropping a texture on it) |
+| `material.applyTexture` | edit | skate-scenes | Shows an image on an entity (as dropping a texture on it): the base colour texture of its material override, made if there is none |
 | `material.assign` | edit | skate-scenes | Creates, removes, loads, links or unlinks an entity's material override |
 | `material.edit` | edit | skate-scenes | Sets values of an entity's material override (colour, PBR factors, alpha, textures by path) |
 | `material.save` | file | skate-scenes | Writes an entity's material override to a .skmat file; with 'path', links the override to it |

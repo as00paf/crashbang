@@ -137,6 +137,17 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `name` | `val name: String` | Its name for the player, in the current language. |
 | `scale` | `val scale: Float` | What it gives the action: 1, or -1 for the opposite direction. |
 
+## `ScriptClouds`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `applyPreset` | `fun applyPreset(preset: String): Boolean` | The clouds of CLEAR_DAY, CLOUDY, FOGGY, SUNSET or NO_FOG (no change), at once; false (warned) if unknown. |
+| `coverage` | `val coverage: Float` | How much of the sky is covered, 0 to 1; the value on the way during a transition. |
+| `density` | `val density: Float` | How thick the clouds are, 0 to 2; the value on the way during a transition. |
+| `transitionTo` | `fun transitionTo(preset: String, seconds: Float): Boolean` | Eases the clouds to a preset, or to a coverage and density, over seconds of game time; false (warned) for bad input. |
+| `transitionTo` | `fun transitionTo(coverage: Float, density: Float, seconds: Float): Boolean` | Eases the clouds to a preset, or to a coverage and density, over seconds of game time; false (warned) for bad input. |
+| `transitioning` | `val transitioning: Boolean` | True while a transitionTo is under way. |
+
 ## `ScriptCollision`
 
 | Member | Signature | Description |
@@ -221,13 +232,14 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 
 | Member | Signature | Description |
 |--------|-----------|-------------|
+| `currentFov` | `val currentFov: Float` | Vertical field of view (degrees) the camera has now: fov with speedFov's widening and the player's choice; read-only. |
 | `distance` | `var distance: Float` | Orbit distance from the target (m); negative, NaN or infinite values are ignored. |
 | `fov` | `var fov: Float` | Vertical field of view (degrees, 1 to 170) before speedFov; one the player picked in the options widens or narrows by as much. |
 | `lookAhead` | `var lookAhead: Float` | The view turns into a corner, to where the target heads in this many seconds; 0 = off. |
 | `lookAheadMax` | `var lookAheadMax: Float` | Most degrees the view turns for lookAhead, 0 to 45. |
 | `maxTrail` | `var maxTrail: Float` | Farthest the camera falls behind a fast target, beyond distance (m); 0 = no limit. |
 | `shake` | `fun shake(amount: Float): Boolean` | Adds 0..1 shake trauma (0.2 a bump, 0.5 a crash, 1 an explosion), capped at 1; false for a non-positive amount. |
-| `speedFov` | `var speedFov: Float` | Degrees the view widens by when the target moves at speedFovAt; 0 = off. |
+| `speedFov` | `var speedFov: Float` | Degrees the view widens by when the target's body moves at speedFovAt; 0 = off. A target moved by position widens nothing. |
 | `speedFovAt` | `var speedFovAt: Float` | Target speed (m/s) at which the whole speedFov is reached. |
 | `target` | `var target: ScriptEntity?` | Entity it follows (by name; give it a unique one), or null; setting it eases over to the new target. |
 | `trauma` | `val trauma: Float` | Shake left to play, 0 to 1; decays over time. |
@@ -572,6 +584,7 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 
 | Member | Signature | Description |
 |--------|-----------|-------------|
+| `clouds` | `val clouds: ScriptClouds?` | The scene's clouds, to change the weather; null when its root has no Cloud Layer. |
 | `destroy` | `fun destroy(entity: ScriptEntity): Boolean` | Removes the entity and its children at the end of this frame's script update; false when not in the scene. |
 | `find` | `fun find(name: String): ScriptEntity?` | First entity with the given name, or null. |
 | `findAll` | `fun findAll(name: String): List<ScriptEntity>` | All entities with the given name. |

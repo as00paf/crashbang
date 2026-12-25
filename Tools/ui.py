@@ -4,7 +4,7 @@ Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
   sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel (CB-3 addition to an existing race HUD),
             board_fit (CB-23: the board's texts in their new places on a scene that exists),
             controls_fit (CB-20: the Look back row on a title that exists),
-            readable (CB-22: outline, places and one highlight on a scene that exists),
+            readable (CB-22, CB-25: outline, places and one highlight on a scene that exists),
             title (CB-7: rebuilds the home menu: the Title canvas and its Options menu), garage (the Garage canvas),
             net_results (CB-6: the online standings panel of a race scene),
             board_results (CB-4: the board panel beside an existing race scene's results panel; needs the mountain id)
@@ -107,6 +107,7 @@ HUD_TEXTS = (
     ("CountdownText", "hud.countdown", corner(0.5, 0, 0, 250, 1400, 160), 150, YELLOW, 0.5, ["3"], False),
     ("MessageText", "hud.missed_gate", corner(0.5, 0, 0, 410, 1500, 70), 52, WHITE, 0.5, None, False),
     ("RolesText", "hud.roles", corner(0.5, 0, 0, 30, 1000, 50), 34, YELLOW, 0.5, None, False))   # doubles: who does what
+OUTLINE = 0.08      # the outline's width for each unit of font size; the engine stops at about 0.1
 TUTORIAL_TEXTS = (          # Bunny Hill: the lesson prompt (under the roles line) and the lesson count (Tutorial.kts)
     ("TutorialText", "tut.steer", corner(0.5, 0, 0, 160, 1500, 120), 44, WHITE, 0.5, None, False),
     ("StepText", "tut.step", corner(0.5, 0, 0, 110, 600, 50), 32, YELLOW, 0.5, ["1", "8"], False))
@@ -116,16 +117,13 @@ def hud_text(u, name, key, rect, size, color, align, args, shown):
     path = u.text(name, key, rect, size=size, color=color, align=align, args=args)
     if not shown:
         u.op("component.set", entity=path, component="UIElementComponent", fields={"visible": False})
-    edges(u, name, key, rect, size, color, align, args, shown)
+    outline(u, name, size)
 
 
-def edges(u, name, key, rect, size, color, align, args, shown):
-    """A dark outline (CB-22: white and yellow on snow): four dark copies behind the text, which Hud.kts keeps the same."""
-    d = max(2, size / 22)
-    for i, (dx, dy) in enumerate(((-d, -d), (d, -d), (-d, d), (d, d)), 1):
-        path = u.text(f"{name}Edge{i}", key, {**rect, "x": rect["x"] + dx, "y": rect["y"] + dy}, size=size, color=INK,
-                      align=align, args=args)
-        u.op("component.set", entity=path, component="UIElementComponent", fields={"zOrder": -1, "visible": shown})
+def outline(u, name, size):
+    """A dark edge round the letters (CB-22: white and yellow on snow), drawn by the engine (CB-25)."""
+    u.op("component.set", entity=f"Canvas/{name}", component="UITextComponent",
+         fields={"outlineColor": vec4(INK), "outlineWidth": round(size * OUTLINE, 1)})
 
 
 def hud(u):
@@ -138,7 +136,8 @@ def hud(u):
 
 
 def readable(u):
-    """CB-22, on a scene made before it: the outline and the new places of the HUD texts, one highlight on the buttons."""
+    """On a scene made before CB-22 or CB-25: the outline (without the dark copies it once was) and the places of the HUD texts,
+    one highlight on the buttons."""
     with open(f"Scenes/{u.scene}.scene") as f:
         roots = json.load(f)["children"]
 
@@ -155,10 +154,13 @@ def readable(u):
     if "Canvas/TimeText" not in found:
         return
     for row in HUD_TEXTS + TUTORIAL_TEXTS:
-        name, rect = row[0], row[2]
-        if f"Canvas/{name}" in found and f"Canvas/{name}Edge1" not in found:
+        name, rect, size = row[0], row[2], row[3]
+        if f"Canvas/{name}" in found:
             u.op("entity.setUiRect", entity=f"Canvas/{name}", **rect)
-            edges(u, *row)
+            outline(u, name, size)
+        for i in range(1, 5):
+            if f"Canvas/{name}Edge{i}" in found:
+                u.op("entity.delete", entity=f"Canvas/{name}Edge{i}")
 
 
 def pause(u):

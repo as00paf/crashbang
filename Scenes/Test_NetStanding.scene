@@ -31927,6 +31927,7 @@
                     "match": 0.5,
                     "visible": true,
                     "modal": false,
+                    "pointerSelects": true,
                     "screenMatch": "EXPAND",
                     "useSafeArea": true,
                     "minAspect": 0.0,
@@ -32022,351 +32023,22 @@
                             "alignX": 0.0,
                             "alignY": 0.5,
                             "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "TimeTextEdge1",
-                    "guid": "462cda9f814d424cbd2a1744d47ff1d9",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.0,
-                            "pivotY": 0.0,
-                            "x": 37.454544,
-                            "y": 27.454546,
-                            "width": 420.0,
-                            "height": 70.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.time",
-                            "args": [
-                                "0:00.00"
-                            ],
-                            "color": {
+                            "fontPath": null,
+                            "outlineColor": {
                                 "x": 0.08,
                                 "y": 0.09,
                                 "z": 0.11,
                                 "w": 1.0
                             },
-                            "fontSize": 56.0,
-                            "alignX": 0.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "TimeTextEdge2",
-                    "guid": "b9ac0d4b3f93477e87d75e47e94c75c9",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
+                            "outlineWidth": 4.5,
+                            "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
-                                "z": 0.0
+                                "z": 0.0,
+                                "w": 0.6
                             },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.0,
-                            "pivotY": 0.0,
-                            "x": 42.545456,
-                            "y": 27.454546,
-                            "width": 420.0,
-                            "height": 70.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.time",
-                            "args": [
-                                "0:00.00"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 56.0,
-                            "alignX": 0.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "TimeTextEdge3",
-                    "guid": "ae1a5b5d61f34926bd23f18a41154133",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.0,
-                            "pivotY": 0.0,
-                            "x": 37.454544,
-                            "y": 32.545456,
-                            "width": 420.0,
-                            "height": 70.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.time",
-                            "args": [
-                                "0:00.00"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 56.0,
-                            "alignX": 0.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "TimeTextEdge4",
-                    "guid": "339b422f77ca4ea4a1c0508cc9009db2",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.0,
-                            "pivotY": 0.0,
-                            "x": 42.545456,
-                            "y": 32.545456,
-                            "width": 420.0,
-                            "height": 70.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.time",
-                            "args": [
-                                "0:00.00"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 56.0,
-                            "alignX": 0.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
+                            "shadowX": 0.0,
+                            "shadowY": 0.0
                         }
                     ],
                     "children": []
@@ -32453,355 +32125,22 @@
                             "alignX": 0.0,
                             "alignY": 0.5,
                             "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "GateTextEdge1",
-                    "guid": "4b48fd9ed65e45d7aca585efe489d364",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.0,
-                            "pivotY": 0.0,
-                            "x": 38.0,
-                            "y": 98.0,
-                            "width": 900.0,
-                            "height": 50.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.gate",
-                            "args": [
-                                "1",
-                                "8"
-                            ],
-                            "color": {
+                            "fontPath": null,
+                            "outlineColor": {
                                 "x": 0.08,
                                 "y": 0.09,
                                 "z": 0.11,
                                 "w": 1.0
                             },
-                            "fontSize": 36.0,
-                            "alignX": 0.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "GateTextEdge2",
-                    "guid": "010c062f201b4852a75f170918b89805",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
+                            "outlineWidth": 2.9,
+                            "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
-                                "z": 0.0
+                                "z": 0.0,
+                                "w": 0.6
                             },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.0,
-                            "pivotY": 0.0,
-                            "x": 42.0,
-                            "y": 98.0,
-                            "width": 900.0,
-                            "height": 50.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.gate",
-                            "args": [
-                                "1",
-                                "8"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 36.0,
-                            "alignX": 0.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "GateTextEdge3",
-                    "guid": "c121e0cdcad94e0aa501fc23f40c791d",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.0,
-                            "pivotY": 0.0,
-                            "x": 38.0,
-                            "y": 102.0,
-                            "width": 900.0,
-                            "height": 50.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.gate",
-                            "args": [
-                                "1",
-                                "8"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 36.0,
-                            "alignX": 0.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "GateTextEdge4",
-                    "guid": "0af13055d24a473bb266eb14541f3296",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.0,
-                            "pivotY": 0.0,
-                            "x": 42.0,
-                            "y": 102.0,
-                            "width": 900.0,
-                            "height": 50.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.gate",
-                            "args": [
-                                "1",
-                                "8"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 36.0,
-                            "alignX": 0.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
+                            "shadowX": 0.0,
+                            "shadowY": 0.0
                         }
                     ],
                     "children": []
@@ -32888,355 +32227,22 @@
                             "alignX": 1.0,
                             "alignY": 0.5,
                             "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "PositionTextEdge1",
-                    "guid": "d51403bca0db462d8e1aebf4fea6ee93",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 1.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 1.0,
-                            "pivotY": 0.0,
-                            "x": -42.909092,
-                            "y": 27.09091,
-                            "width": 300.0,
-                            "height": 80.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.position",
-                            "args": [
-                                "1",
-                                "4"
-                            ],
-                            "color": {
+                            "fontPath": null,
+                            "outlineColor": {
                                 "x": 0.08,
                                 "y": 0.09,
                                 "z": 0.11,
                                 "w": 1.0
                             },
-                            "fontSize": 64.0,
-                            "alignX": 1.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "PositionTextEdge2",
-                    "guid": "b093ea3fbdb649d9ab938f57397e65f8",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
+                            "outlineWidth": 5.1,
+                            "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
-                                "z": 0.0
+                                "z": 0.0,
+                                "w": 0.6
                             },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 1.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 1.0,
-                            "pivotY": 0.0,
-                            "x": -37.090908,
-                            "y": 27.09091,
-                            "width": 300.0,
-                            "height": 80.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.position",
-                            "args": [
-                                "1",
-                                "4"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 64.0,
-                            "alignX": 1.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "PositionTextEdge3",
-                    "guid": "ad6188c508ce4a4990a0e318fc5b18f0",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 1.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 1.0,
-                            "pivotY": 0.0,
-                            "x": -42.909092,
-                            "y": 32.909092,
-                            "width": 300.0,
-                            "height": 80.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.position",
-                            "args": [
-                                "1",
-                                "4"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 64.0,
-                            "alignX": 1.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "PositionTextEdge4",
-                    "guid": "3b73f4b9e9994d1fa1d659b6057836d0",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 1.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 1.0,
-                            "pivotY": 0.0,
-                            "x": -37.090908,
-                            "y": 32.909092,
-                            "width": 300.0,
-                            "height": 80.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.position",
-                            "args": [
-                                "1",
-                                "4"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 64.0,
-                            "alignX": 1.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
+                            "shadowX": 0.0,
+                            "shadowY": 0.0
                         }
                     ],
                     "children": []
@@ -33322,351 +32328,22 @@
                             "alignX": 1.0,
                             "alignY": 0.5,
                             "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "SnowballTextEdge1",
-                    "guid": "f1ed8e63b7ae4ac18fd3c72925481ee7",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 1.0,
-                            "anchorMinY": 1.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 1.0,
-                            "pivotX": 1.0,
-                            "pivotY": 1.0,
-                            "x": -42.0,
-                            "y": -32.0,
-                            "width": 420.0,
-                            "height": 56.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.snowballs",
-                            "args": [
-                                "3"
-                            ],
-                            "color": {
+                            "fontPath": null,
+                            "outlineColor": {
                                 "x": 0.08,
                                 "y": 0.09,
                                 "z": 0.11,
                                 "w": 1.0
                             },
-                            "fontSize": 40.0,
-                            "alignX": 1.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "SnowballTextEdge2",
-                    "guid": "f9273f58c4a346449fae2fc97b273365",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
+                            "outlineWidth": 3.2,
+                            "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
-                                "z": 0.0
+                                "z": 0.0,
+                                "w": 0.6
                             },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 1.0,
-                            "anchorMinY": 1.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 1.0,
-                            "pivotX": 1.0,
-                            "pivotY": 1.0,
-                            "x": -38.0,
-                            "y": -32.0,
-                            "width": 420.0,
-                            "height": 56.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.snowballs",
-                            "args": [
-                                "3"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 40.0,
-                            "alignX": 1.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "SnowballTextEdge3",
-                    "guid": "ef3f1bbd872b431d86ae0c0069b03240",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 1.0,
-                            "anchorMinY": 1.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 1.0,
-                            "pivotX": 1.0,
-                            "pivotY": 1.0,
-                            "x": -42.0,
-                            "y": -28.0,
-                            "width": 420.0,
-                            "height": 56.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.snowballs",
-                            "args": [
-                                "3"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 40.0,
-                            "alignX": 1.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "SnowballTextEdge4",
-                    "guid": "558e16558df345838703c767a14d7827",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 1.0,
-                            "anchorMinY": 1.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 1.0,
-                            "pivotX": 1.0,
-                            "pivotY": 1.0,
-                            "x": -38.0,
-                            "y": -28.0,
-                            "width": 420.0,
-                            "height": 56.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.snowballs",
-                            "args": [
-                                "3"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 40.0,
-                            "alignX": 1.0,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
+                            "shadowX": 0.0,
+                            "shadowY": 0.0
                         }
                     ],
                     "children": []
@@ -33752,351 +32429,22 @@
                             "alignX": 0.5,
                             "alignY": 0.5,
                             "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "CountdownTextEdge1",
-                    "guid": "3fdf6cafd6714934bc1a1cd0a5d47e4b",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": -6.818182,
-                            "y": 243.18182,
-                            "width": 1400.0,
-                            "height": 160.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.countdown",
-                            "args": [
-                                "3"
-                            ],
-                            "color": {
+                            "fontPath": null,
+                            "outlineColor": {
                                 "x": 0.08,
                                 "y": 0.09,
                                 "z": 0.11,
                                 "w": 1.0
                             },
-                            "fontSize": 150.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "CountdownTextEdge2",
-                    "guid": "f1a6cf942cef409784bc881a210ecec7",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
+                            "outlineWidth": 12.0,
+                            "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
-                                "z": 0.0
+                                "z": 0.0,
+                                "w": 0.6
                             },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": 6.818182,
-                            "y": 243.18182,
-                            "width": 1400.0,
-                            "height": 160.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.countdown",
-                            "args": [
-                                "3"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 150.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "CountdownTextEdge3",
-                    "guid": "fbc967d1a1d845b19b897b91575578ad",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": -6.818182,
-                            "y": 256.81818,
-                            "width": 1400.0,
-                            "height": 160.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.countdown",
-                            "args": [
-                                "3"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 150.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "CountdownTextEdge4",
-                    "guid": "461a95ebdc2e4f41b8616f099295352f",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": 6.818182,
-                            "y": 256.81818,
-                            "width": 1400.0,
-                            "height": 160.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.countdown",
-                            "args": [
-                                "3"
-                            ],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 150.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
+                            "shadowX": 0.0,
+                            "shadowY": 0.0
                         }
                     ],
                     "children": []
@@ -34180,343 +32528,22 @@
                             "alignX": 0.5,
                             "alignY": 0.5,
                             "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "MessageTextEdge1",
-                    "guid": "495562cb50a3472cabcc2348ec2468b4",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": -2.3636363,
-                            "y": 407.63635,
-                            "width": 1500.0,
-                            "height": 70.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.missed_gate",
-                            "args": [],
-                            "color": {
+                            "fontPath": null,
+                            "outlineColor": {
                                 "x": 0.08,
                                 "y": 0.09,
                                 "z": 0.11,
                                 "w": 1.0
                             },
-                            "fontSize": 52.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "MessageTextEdge2",
-                    "guid": "cd55b6f12e1d4edf81a79e9beabae00d",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
+                            "outlineWidth": 4.2,
+                            "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
-                                "z": 0.0
+                                "z": 0.0,
+                                "w": 0.6
                             },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": 2.3636363,
-                            "y": 407.63635,
-                            "width": 1500.0,
-                            "height": 70.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.missed_gate",
-                            "args": [],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 52.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "MessageTextEdge3",
-                    "guid": "d11c307e3c1d40708afe1df9fcfae856",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": -2.3636363,
-                            "y": 412.36365,
-                            "width": 1500.0,
-                            "height": 70.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.missed_gate",
-                            "args": [],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 52.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "MessageTextEdge4",
-                    "guid": "dbba93ba57e24d46b328365b4bf6cd14",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": 2.3636363,
-                            "y": 412.36365,
-                            "width": 1500.0,
-                            "height": 70.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.missed_gate",
-                            "args": [],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 52.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
+                            "shadowX": 0.0,
+                            "shadowY": 0.0
                         }
                     ],
                     "children": []
@@ -34600,343 +32627,22 @@
                             "alignX": 0.5,
                             "alignY": 0.5,
                             "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "RolesTextEdge1",
-                    "guid": "1088ca6a27c14924b1de12a761eadb56",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": -2.0,
-                            "y": 28.0,
-                            "width": 1000.0,
-                            "height": 50.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.roles",
-                            "args": [],
-                            "color": {
+                            "fontPath": null,
+                            "outlineColor": {
                                 "x": 0.08,
                                 "y": 0.09,
                                 "z": 0.11,
                                 "w": 1.0
                             },
-                            "fontSize": 34.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "RolesTextEdge2",
-                    "guid": "8792c4941fd54d2ca1be4a64ba34a1cd",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
+                            "outlineWidth": 2.7,
+                            "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
-                                "z": 0.0
+                                "z": 0.0,
+                                "w": 0.6
                             },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": 2.0,
-                            "y": 28.0,
-                            "width": 1000.0,
-                            "height": 50.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.roles",
-                            "args": [],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 34.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "RolesTextEdge3",
-                    "guid": "a4513a34c1d14f7e9746d394e0f27615",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": -2.0,
-                            "y": 32.0,
-                            "width": 1000.0,
-                            "height": 50.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.roles",
-                            "args": [],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 34.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "RolesTextEdge4",
-                    "guid": "cdcb002fe4cb475f8bb9015fa2a2394b",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                            "enabled": true,
-                            "name": "Transform",
-                            "translation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            },
-                            "scale": {
-                                "x": 1.0,
-                                "y": 1.0,
-                                "z": 1.0
-                            },
-                            "rotation": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0
-                            }
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.0,
-                            "x": 2.0,
-                            "y": 32.0,
-                            "width": 1000.0,
-                            "height": 50.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": false,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": -1,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                            "enabled": true,
-                            "name": "UITextComponent",
-                            "key": "hud.roles",
-                            "args": [],
-                            "color": {
-                                "x": 0.08,
-                                "y": 0.09,
-                                "z": 0.11,
-                                "w": 1.0
-                            },
-                            "fontSize": 34.0,
-                            "alignX": 0.5,
-                            "alignY": 0.5,
-                            "quantity": null,
-                            "fontPath": null
+                            "shadowX": 0.0,
+                            "shadowY": 0.0
                         }
                     ],
                     "children": []
@@ -35101,7 +32807,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -35187,7 +32908,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -35274,7 +33010,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -35361,7 +33112,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -35445,7 +33211,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -35531,7 +33312,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -35918,7 +33714,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36006,7 +33817,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36094,7 +33920,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36182,7 +34023,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36270,7 +34126,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36358,7 +34229,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36446,7 +34332,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36534,7 +34435,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36622,7 +34538,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36710,7 +34641,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36798,7 +34744,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36886,7 +34847,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -36974,7 +34950,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -37062,7 +35053,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -37150,7 +35156,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -37238,7 +35259,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -37326,7 +35362,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -37410,7 +35461,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -37679,6 +35745,7 @@
                     "match": 0.5,
                     "visible": false,
                     "modal": true,
+                    "pointerSelects": true,
                     "screenMatch": "BLEND",
                     "useSafeArea": true,
                     "minAspect": 0.0,
@@ -37908,7 +35975,22 @@
                                     "alignX": 0.5,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []
@@ -37968,10 +36050,10 @@
                                         "w": 0.9
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.45,
-                                        "z": 0.8,
-                                        "w": 0.95
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
                                     },
                                     "pressedColor": {
                                         "x": 0.12,
@@ -38058,10 +36140,10 @@
                                         "w": 0.9
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.45,
-                                        "z": 0.8,
-                                        "w": 0.95
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
                                     },
                                     "pressedColor": {
                                         "x": 0.12,
@@ -38193,10 +36275,10 @@
                                                 "w": 0.9
                                             },
                                             "hoverColor": {
-                                                "x": 0.3,
-                                                "y": 0.45,
-                                                "z": 0.8,
-                                                "w": 0.95
+                                                "x": 0.2,
+                                                "y": 0.2,
+                                                "z": 0.25,
+                                                "w": 0.9
                                             },
                                             "pressedColor": {
                                                 "x": 0.12,
@@ -38283,10 +36365,10 @@
                                                 "w": 0.9
                                             },
                                             "hoverColor": {
-                                                "x": 0.3,
-                                                "y": 0.45,
-                                                "z": 0.8,
-                                                "w": 0.95
+                                                "x": 0.2,
+                                                "y": 0.2,
+                                                "z": 0.25,
+                                                "w": 0.9
                                             },
                                             "pressedColor": {
                                                 "x": 0.12,
@@ -38375,10 +36457,10 @@
                                         "w": 0.9
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.45,
-                                        "z": 0.8,
-                                        "w": 0.95
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
                                     },
                                     "pressedColor": {
                                         "x": 0.12,
@@ -38485,10 +36567,10 @@
                                         "w": 0.9
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.45,
-                                        "z": 0.8,
-                                        "w": 0.95
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
                                     },
                                     "pressedColor": {
                                         "x": 0.12,
@@ -38575,10 +36657,10 @@
                                         "w": 0.9
                                     },
                                     "hoverColor": {
-                                        "x": 0.3,
-                                        "y": 0.45,
-                                        "z": 0.8,
-                                        "w": 0.95
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
                                     },
                                     "pressedColor": {
                                         "x": 0.12,
@@ -38669,7 +36751,22 @@
                                     "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
-                                    "fontPath": null
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
                                 }
                             ],
                             "children": []

@@ -14,6 +14,14 @@ import math
 import random
 import sys
 
+import bends
+
+
+def down(*places):
+    """Places given as (side, metres down the line, ...) as this file's (x, z, ...), for a course with BENDS."""
+    return [(p[0], 300.0 - p[1], *p[2:]) for p in places]
+
+
 COURSES = {
     "bluebird": {
         "SCENE": "Bluebird", "MOUNTAIN": "bluebird", "NEXT": "greyrock",
@@ -81,25 +89,28 @@ COURSES = {
         "GRID": {"Player": (0.0, 0.0), "Racer_1": (-4.0, -60.0)},
         "TUTORIAL": True,
     },
-    # Yellowpine Pass (mountain 3: kicks and tackles, shortcuts): a wide forest run split in two lanes by tree
-    # islands (no gate inside a split: pick a lane; the left lane of the second split has a kicker).
+    # Yellowpine Pass (mountain 3: carving, kicks and tackles, shortcuts): forest switchbacks (CB-19). Two bowls, two gullies and three
+    # hairpins with a berm outside; between the second and the third a tree island splits the run (the left lane has a kicker).
     "yellowpine": {
         "SCENE": "Yellowpine", "MOUNTAIN": "yellowpine", "NEXT": "frostbite",
         "HALF_WIDTH": 22.0, "START_Z": 300.0,
-        "SEGMENTS": [(40, 4), (70, 13), (60, 16), (50, 12), (40, 22), (70, 12), (60, 15), (50, 11), (40, 20),
-                     (60, 10), (60, 3)],
+        # (slope length m, pitch degrees down, turn degrees, + = right; cross-section, Tools/bends.py)
+        "BENDS": [(45, 5, 0, "flat"), (75, 13, 55, "bowl"), (45, 15, 0, "flat"), (100, 11, -135, "berm"), (75, 16, 0, "gully"),
+                  (112, 11, 150, "berm"), (90, 17, 0, "flat"), (105, 11, -140, "berm"), (45, 21, 0, "flat"), (85, 12, 95, "bowl"),
+                  (60, 14, -25, "gully"), (50, 9, 0, "flat"), (60, 3, 0, "flat")],
         "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 9.0,
-        "GATES": [(7, 245), (-7, 215), (9, 118), (-6, 75), (-9, 35), (-9, -95), (6, -150), (0, -190)],
-        "FINISH_Z": -240.0,
-        "KICKERS": [(-11, 0, 3.0, 3.5, 16), (8, 100, 3.0, 3.0, 15)],
-        "POWDER": [(12, 140), (-12, -125)],
-        "TREES": [(-19, 280), (19, 265), (-18, 230), (18, 100), (-19, 60), (19, 10), (-19, -90), (18, -160),
-                  (-17, -200), (19, -215)],
+        # In the hairpins the gates stand on the inside.
+        "GATES": down((7, 95), (-6, 150), (-9, 210), (5, 285), (9, 385), (0, 440), (-9, 580), (5, 650), (4, 718), (-6, 785), (0, 830)),
+        "FINISH_Z": -582.0,
+        "KICKERS": down((-11, 478, 3.0, 3.5, 16), (0, 846, 5.0, 4.0, 16)),
+        "POWDER": down((-3, 262), (12, 540), (-10, 748)),
+        "TREES": down((-19, 25), (19, 38), (19, 70), (-18, 125), (18, 158), (14, 205), (-20, 270), (20, 312), (-14, 372), (19, 445),
+                      (-19, 525), (14, 590), (18, 665), (-16, 705), (-19, 770), (19, 800), (-19, 850)),
         # Tree islands: (x, z top, z bottom): a row of pines down the middle every 7 m.
-        "ISLANDS": [(0, 200, 140), (1, 20, -70)],
-        "ROCKS": [(-14, 180, 1.2), (14, 50, 1.3), (12, -20, 1.1), (-6, -165, 1.2)],
-        "CRATES": [(15, 225)], "BARRELS": [(-15, 90)], "LOGS": [(10, -122, 2.4)],
-        "MEDALS": {"gold": 33.0, "silver": 38.0, "bronze": 47.0},
+        "ISLANDS": [(0, -160.0, -212.0)],         # 460 to 512 m down
+        "ROCKS": down((-12, 135, 1.2), (12, 240, 1.1), (-13, 330, 1.2), (13, 470, 1.2), (13, 630, 1.1), (-13, 735, 1.1), (13, 820, 1.2)),
+        "CRATES": down((15, 60)), "BARRELS": down((-16, 45)), "LOGS": down((12, 142, 2.2), (-12, 655, 2.4)),
+        "MEDALS": {"gold": 41.0, "silver": 46.0, "bronze": 56.0},
     },
     # Frostbite Falls (mountain 4: ice, jumps over gaps): frozen waterfalls (steep ice), a gap to clear off a
     # full-width kicker, and an ice lake before the finish.
@@ -165,7 +176,7 @@ COURSES["standing"] = _standing()
 # Optional course keys and their defaults (use() resets them for each course).
 DEFAULTS = {"ICE": [], "GAPS": [], "ISLANDS": [], "NIGHT": False, "AVALANCHE": None,
             "RACERS": ["Racer_1", "Racer_2", "Racer_3", "Racer_4", "Racer_5"], "AI_PROPS": {}, "GRID": None, "TUTORIAL": False,
-            "STANDING": False,
+            "STANDING": False, "BENDS": None, "LINE": None,
             "NET_POOL": 8}
 
 
@@ -185,7 +196,13 @@ def use(course):
     g = globals()
     g.update(DEFAULTS)
     g.update(COURSES[course])
-    g["PROFILE"] = _profile()
+    if BENDS:
+        g["LINE"] = bends.Line(BENDS, HALF_WIDTH, START_Z)
+        LINE.check()
+        g["SEGMENTS"] = [s[:2] for s in BENDS]
+        g["PROFILE"] = [(START_Z - d, LINE.row(d)[1]) for d in LINE.joints]
+    else:
+        g["PROFILE"] = _profile()
     g["END_Z"] = g["PROFILE"][-1][0]
     g["GRID_Z"] = g["START_Z"] - 8.0
     g["START_LINE_Z"] = g["START_Z"] - 4.0
@@ -203,6 +220,27 @@ def surface_y(z):
             t = (z0 - z) / (z0 - z1)
             return y0 + (y1 - y0) * t
     return 0.0
+
+
+def at(x, z):
+    """Where this file's (x, z) is in the world: (x, y, z) on the snow, and the turn about Y that faces it down the run."""
+    if not LINE:
+        return x, surface_y(z), z, 0.0
+    wx, wy, wz, head = LINE.world(x, START_Z - z)
+    return wx, wy, wz, -head
+
+
+def rise(x, z, side):
+    """How much higher than at x the snow is `side` metres to its right (a bowl, a gully, a berm)."""
+    return LINE.lift(x + side, START_Z - z) - LINE.lift(x, START_Z - z) if LINE else 0.0
+
+
+def spot(b, name, parent, x, z, up=0.0, turned=False):
+    """An empty entity on the run, facing down it when `turned`."""
+    wx, wy, wz, yaw = at(x, z)
+    b.op("entity.create", name=name, parent=parent, position=v(wx, wy + up, wz))
+    if turned and yaw:
+        b.op("entity.transform", entity=f"{parent}/{name}", rotation=v(0, yaw, 0))
 
 
 def pitch_at(z):
@@ -288,7 +326,9 @@ def mountain(b):
     material(b, SNOW_SIDE, "Snow side", [0.80, 0.85, 0.92, 1.0], roughness=0.9, surface="snow")
     material(b, FENCE, "Fence blue", [0.18, 0.44, 0.85, 1.0], roughness=0.6, surface="wood")
     b.op("entity.create", name="Course")
-    for i, ((length, pitch), (z0, y0), (z1, y1)) in enumerate(zip(SEGMENTS, PROFILE, PROFILE[1:])):
+    if LINE:
+        bent(b)
+    for i, ((length, pitch), (z0, y0), (z1, y1)) in enumerate(() if LINE else zip(SEGMENTS, PROFILE, PROFILE[1:])):
         seg = f"Seg_{i:02d}"
         b.op("entity.create", name=seg, parent="Course", position=v(0, (y0 + y1) / 2, (z0 + z1) / 2))
         b.op("entity.transform", entity=f"Course/{seg}", rotation=v(-pitch, 0, 0))
@@ -331,6 +371,68 @@ def mountain(b):
              fields={"skyColor": NIGHT_SKY, "fogColor": NIGHT_SKY, "renderFog": True, "fogDensity": 0.006,
                      "skyLightIntensity": 0.15})
         b.op("component.set", component="DayNightCycleComponent", fields={"timeScale": 0.0})
+
+
+def model(b, name, parent, path, mat, friction=None):
+    """A mesh of the run (Tools/bends.py), solid with `friction`. Its vertices are where they stand in the world."""
+    full = prim(b, "CUBE", name, "1,1,1", parent=parent, pos=v(0, 0, 0), body=None if friction is not None else "NONE", collider=False)
+    b.op("material.setModel", entity=full, model=path)
+    b.op("material.assign", entity=full, kind="link", path=mat)
+    if friction is not None:
+        b.op("component.add", entity=full, type="MeshCollider3D")
+        b.op("component.set", entity=full, component="MeshCollider3D", fields={"meshRef": path})
+        b.op("component.set", entity=full, component="RigidBody3D", fields={"friction": friction})
+
+
+SIGN = "Assets/Materials/kicker_yellow.skmat"
+
+
+def bent(b):
+    """A run with bends (CB-19): its meshes, the course line for the scripts, signs outside the hairpins and the forest beside it."""
+    material(b, SIGN, "Kicker yellow", [1.0, 0.78, 0.17, 1.0], roughness=0.6, surface="wood")
+    made = bends.meshes(LINE, f"Assets/Models/Courses/{MOUNTAIN}", WALL_HALF_H * 2)
+    for i in range(len(BENDS)):
+        b.op("entity.create", name=f"Seg_{i:02d}", parent="Course")
+    for i, part, path in made:
+        parent = "Course" if i < 0 else f"Course/Seg_{i:02d}"
+        ice = part == "Floor" and i in ICE
+        mat = {"Floor": ICE_MAT if ice else SNOW, "Bank": SNOW_SIDE, "Body": SNOW_SIDE}.get(part, FENCE if WALL == "fence" else ROCK)
+        model(b, "Ice" if ice else part, parent, path, mat, {"Floor": ICE_FRICTION if ice else SLAB_FRICTION, "Bank": None}.get(part, 0.5))
+    b.op("component.add", entity="Course", type="ScriptComponent")
+    b.op("script.setPath", entity="Course", path="Assets/Scripts/Course.kts")
+    # In pieces: an export dies on one long property (a StackOverflowError at 7000 characters; reported, CB-19).
+    pts = [f"{r[1]:.2f}:{r[2]:.2f}:{r[3]:.2f}" for r in LINE.rows]
+    pieces = {f"line{i // 40 + 1}": ";".join(pts[i:i + 40]) for i in range(0, len(pts), 40)}
+    b.op("script.editProperties", entity="Course", properties={"halfWidth": str(HALF_WIDTH), **pieces})
+    b.op("entity.create", name="Signs")
+    n = 0
+    for (_, _, turn, shape), top, end in zip(BENDS, LINE.joints, LINE.joints[1:]):
+        if shape != "berm":
+            continue
+        side = -1 if turn > 0 else 1
+        d = top + 6
+        while d < end - 4:
+            n += 1
+            spot(b, f"Sign_{n}", "Signs", side * (HALF_WIDTH + 0.9), START_Z - d, up=0, turned=True)
+            up = rise(side * (HALF_WIDTH + 0.9), START_Z - d, -side * 0.9) + LINE.wall(side > 0, d, WALL_HALF_H * 2) - WALL_HALF_H * 2
+            for part, dy, tilt in (("Upper", 0.42, -40), ("Lower", -0.42, 40)):          # an arrow head, seen from the run
+                prim(b, "CUBE", part, "0.12,0.16,0.75", parent=f"Signs/Sign_{n}", pos=v(0, up + 3.2 + dy, 0), rot=v(-tilt, 0, 0),
+                     mat=SIGN, collider=False, body="NONE")
+            prim(b, "CYLINDER", "Pole", "0.07,2.3,0.07", parent=f"Signs/Sign_{n}", pos=v(0, up + 0.4, 0), mat=FENCE, collider=False, body="NONE")
+            d += 14
+    b.op("entity.create", name="Forest")
+    dice, n = random.Random(19), 0
+    while n < 140:
+        r = dice.choice(LINE.rows[4:])
+        side = dice.choice((-1, 1)) * dice.uniform(HALF_WIDTH + 6, HALF_WIDTH + 38)
+        x, z = r[1] + math.cos(r[4]) * side, r[3] + math.sin(r[4]) * side
+        if LINE.nearest(x, z)[0] < HALF_WIDTH + 5:
+            continue
+        n += 1
+        size = dice.uniform(1.5, 2.6)
+        pine = prim(b, "CUBE", f"Pine_{n}", "0.5,0.5,0.5", parent="Forest", pos=v(x, LINE.ground(x, z) - 0.3, z), collider=False, body="NONE")
+        b.op("material.setModel", entity=pine, model="Assets/Models/Foliage/tree_pine_lod0.glb")
+        b.op("entity.transform", entity=pine, scale=v(size, size, size))
 
 
 def endless(b):
@@ -822,10 +924,10 @@ def segment_of(z):
 
 def arch(b, name, x, z, half, mat, height=3.6):
     """A gate-like arch: a marker entity on the run with two poles and a banner (no colliders)."""
-    b.op("entity.create", name=name, parent="Gates", position=v(x, surface_y(z), z))
+    spot(b, name, "Gates", x, z, turned=True)
     path = f"Gates/{name}"
     for side, px in (("PoleL", -half), ("PoleR", half)):
-        prim(b, "CYLINDER", side, v(0.12, height / 2, 0.12), parent=path, pos=v(px, height / 2, 0), mat=mat,
+        prim(b, "CYLINDER", side, v(0.12, height / 2, 0.12), parent=path, pos=v(px, height / 2 + rise(x, z, px), 0), mat=mat,
              collider=False, body="NONE")
     prim(b, "CUBE", "Banner", v(half, 0.4, 0.05), parent=path, pos=v(0, height, 0), mat=mat, collider=False,
          body="NONE")
@@ -854,20 +956,27 @@ def content(b):
         y_c = -0.05 - (0.5 * math.cos(a) - hz * math.sin(a))
         z_c = local_z - (0.5 * math.sin(a) + hz * math.cos(a))  # uphill edge at local_z
         name = f"Kicker_{i}"
+        if LINE:              # in a frame of its own that faces down the run; the slope's tilt is in the kicker's
+            spot(b, f"Ramp_{i}", "Jumps", x, z, turned=True)
+            z_c -= local_z
+            path = prim(b, "CUBE", name, v(hx, 0.5, hz), parent=f"Jumps/Ramp_{i}", rot=v(ang - SEGMENTS[seg][1], 0, 0), mat=KICKER_MAT,
+                        pos=v(0, y_c * math.cos(pitch) + z_c * math.sin(pitch), z_c * math.cos(pitch) - y_c * math.sin(pitch)))
+            b.op("component.set", entity=path, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+            continue
         path = prim(b, "CUBE", name, v(hx, 0.5, hz), parent=f"Course/Seg_{seg:02d}", pos=v(x, y_c, z_c),
                     rot=v(ang, 0, 0), mat=KICKER_MAT)
         b.op("component.set", entity=path, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
     # Powder piles: a soft mound (no collider) the racers ride through to refill snowballs.
     b.op("entity.create", name="Pickups")
     for i, (x, z) in enumerate(POWDER, start=1):
-        b.op("entity.create", name=f"Powder_{i}", parent="Pickups", position=v(x, surface_y(z), z))
+        spot(b, f"Powder_{i}", "Pickups", x, z)
         prim(b, "SPHERE", "Mound", "3.2,0.7,3.2", parent=f"Pickups/Powder_{i}", pos=v(0, 0, 0), mat=POWDER_MAT,
              collider=False, body="NONE")
     # Obstacles.
     b.op("entity.create", name="Obstacles")
     for i, (x, z) in enumerate(TREES, start=1):
         name = f"Tree_{i:02d}"
-        b.op("entity.create", name=name, parent="Obstacles", position=v(x, surface_y(z), z))
+        spot(b, name, "Obstacles", x, z)
         path = f"Obstacles/{name}"
         prim(b, "CYLINDER", "Trunk", "0.35,1.6,0.35", parent=path, pos=v(0, 1.6, 0), mat=TRUNK)
         crown = prim(b, "CUBE", "Crown", "0.5,0.5,0.5", parent=path, pos=v(0, 0.5, 0), collider=False, body="NONE")
@@ -879,7 +988,7 @@ def content(b):
         while z >= z_bottom:
             n += 1
             name = f"Tree_{n:02d}"
-            b.op("entity.create", name=name, parent="Obstacles", position=v(ix, surface_y(z), z))
+            spot(b, name, "Obstacles", ix, z)
             path = f"Obstacles/{name}"
             prim(b, "CYLINDER", "Trunk", "0.35,1.6,0.35", parent=path, pos=v(0, 1.6, 0), mat=TRUNK)
             crown = prim(b, "CUBE", "Crown", "0.5,0.5,0.5", parent=path, pos=v(0, 0.5, 0), collider=False,
@@ -888,19 +997,21 @@ def content(b):
             b.op("entity.transform", entity=crown, scale="1.6,1.6,1.6")
             z -= 7.0
     for i, (x, z, r) in enumerate(ROCKS, start=1):
-        prim(b, "SPHERE", f"Rock_{i}", v(r * 1.3, r * 0.8, r), parent="Obstacles", pos=v(x, surface_y(z) + r * 0.2, z),
+        wx, wy, wz, _ = at(x, z)
+        prim(b, "SPHERE", f"Rock_{i}", v(r * 1.3, r * 0.8, r), parent="Obstacles", pos=v(wx, wy + r * 0.2, wz),
              rot=v(0, i * 37 % 180, 0), mat=ROCK)
     # Log piles: three logs stacked across the line (two side by side, one on top).
     for i, (x, z, half) in enumerate(LOGS, start=1):
         name = f"Logs_{i}"
-        b.op("entity.create", name=name, parent="Obstacles", position=v(x, surface_y(z), z))
+        spot(b, name, "Obstacles", x, z, turned=True)
         path = f"Obstacles/{name}"
         for j, (dz, dy) in enumerate(((-0.32, 0.3), (0.32, 0.3), (0.0, 0.85))):
             prim(b, "CYLINDER", f"Log_{j + 1}", v(0.3, half, 0.3), parent=path, pos=v(0, dy, dz), rot=v(0, 0, 90),
                  mat=TRUNK)
     for kind, items in (("CRATE", CRATES), ("BARREL", BARRELS)):
         for i, (x, z) in enumerate(items, start=1):
-            b.op("prefab.spawn", prefab=kind, position={"x": x, "y": surface_y(z) + 0.6, "z": z})
+            wx, wy, wz, _ = at(x, z)
+            b.op("prefab.spawn", prefab=kind, position={"x": wx, "y": wy + 0.6, "z": wz})
             name = f"{kind.title()}_{i}"
             b.op("entity.rename", entity=kind.title(), name=name)
             b.op("entity.reparent", entity=name, parent="Obstacles")
@@ -946,7 +1057,12 @@ def managers(b):
     b.op("entity.create", name="Progress")
     b.op("component.add", entity="Progress", type="ScriptComponent")
     b.op("script.setPath", entity="Progress", path="Assets/Scripts/Progress.kts")
-    b.op("script.editProperties", entity="Progress", properties={"mountain": MOUNTAIN, "next": NEXT})
+    b.op("script.editProperties", entity="Progress", properties={"mountain": MOUNTAIN, "next": NEXT, **version()})
+
+
+def version():
+    """The bends are the mountain's second course: ghosts and best times of the first one do not count on it."""
+    return {"course": "2"} if BENDS else {}
 
 
 def brawl(b, racers="Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5"):
@@ -991,6 +1107,13 @@ def avalanche(b):
     b.op("script.editProperties", entity="Avalanche", properties=props)
 
 
+def late_avalanche(b):
+    """CB-19, for Test_Bends: an avalanche that comes once everybody is in, and fast."""
+    global SCENE, AVALANCHE
+    SCENE, AVALANCHE = sys.argv[4], {"delay": "72.0", "startSpeed": "45.0", "maxSpeed": "45.0", "accel": "0.1"}
+    avalanche(b)
+
+
 GHOST_MAT = "Assets/Materials/ghost.skmat"
 
 
@@ -1008,7 +1131,7 @@ def ghost(b):
          body="NONE")
     b.op("component.add", entity="Ghost", type="ScriptComponent")
     b.op("script.setPath", entity="Ghost", path="Assets/Scripts/Ghost.kts")
-    b.op("script.editProperties", entity="Ghost", properties={"mountain": MOUNTAIN})
+    b.op("script.editProperties", entity="Ghost", properties={"mountain": MOUNTAIN, **version()})
 
 
 def whole_scene(b):
@@ -1091,7 +1214,7 @@ if __name__ == "__main__":
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
      "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "balance": lambda b: balance(b, sys.argv[4]), "test_on_foot": test_on_foot,
+     "avalanche": late_avalanche, "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "balance": lambda b: balance(b, sys.argv[4]), "test_on_foot": test_on_foot,
      "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

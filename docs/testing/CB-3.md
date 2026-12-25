@@ -86,8 +86,8 @@ before you start.
 
 Each opens after a top-3 finish on the one before (Mountain Cup or Doubles, not Time Trial).
 
-1. **Yellowpine Pass**: a wide forest run; twice a row of pines splits it in two lanes (no gate inside: pick a lane;
-   the left lane of the second split has a kicker). Medals 38 / 44 / 52 s.
+1. **Yellowpine Pass**: forest switchbacks with three hairpins; a row of pines splits it in two lanes (the left one has a
+   kicker). Medals 41 / 46 / 56 s. Rebuilt with bends in CB-19: `docs/testing/CB-19.md`.
 2. **Frostbite Falls**: foggy, steep pale-blue ice (you slide wide and turn slower on it), then a full-width yellow
    kicker over a gap: keep your speed. Falling in puts you back at the last gate. Ice lake before the finish.
    Medals 32 / 38 / 46 s.

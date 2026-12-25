@@ -276,11 +276,11 @@ fun onLine(here: FloatArray, speed: Float): Vector3f {
     return spot(d, a[1] + (b[1] - a[1]) * k * k * (3f - 2f * k))
 }
 
-// How sharply the run turns from 8 to 28 m ahead: radians per metre.
-fun bendAhead(down: Float): Float {
-    val a = way(spot(down + 8f, 0f))
-    val b = way(spot(down + 28f, 0f))
-    return abs(atan2(a[2] * b[3] - a[3] * b[2], a[2] * b[2] + a[3] * b[3])) / 20f
+// How sharply the run turns from a third of a second to that and 15 m ahead: radians per metre, + = right.
+fun bendAhead(down: Float, speed: Float): Float {
+    val a = way(spot(down + speed * 0.33f, 0f))
+    val b = way(spot(down + speed * 0.33f + 15f, 0f))
+    return atan2(a[2] * b[3] - a[3] * b[2], a[2] * b[2] + a[3] * b[3]) / 15f
 }
 
 // This race's own dice (CB-13): ctx.random rolls the same numbers every time a scene opens, so the rivals would do the same in every
@@ -771,7 +771,8 @@ onFixedUpdate { ctx, dt ->
         while (nextGate < gates.size - 1 && (if (bends) way(gates[nextGate])[0] else -gates[nextGate].z) < here[0] - 2f) nextGate++
         var target = if (nextGate < gates.size) Vector3f(gates[nextGate]) else Vector3f(pos.x, pos.y, pos.z - 50f)
         // Look ahead: once lined up with the gate and close to it, start the turn toward the next one.
-        val bend = if (bends) bendAhead(here[0]) * speed else 0f          // radians a second to follow it
+        val turning = if (bends) bendAhead(here[0], speed) * speed else 0f          // radians a second to follow the run, + = right
+        val bend = abs(turning)
         if (bends) target = onLine(here, speed)
         else if (nextGate + 1 < gates.size) {
             val n = gates[nextGate + 1]
@@ -831,12 +832,13 @@ onFixedUpdate { ctx, dt ->
         val dz = target.z + here[2] * aiOffset + rz * dodge - pos.z
         // Signed angle from the GT's heading to the target, in the ground plane; positive = target to the right.
         val ang = atan2(dx * -f.z + dz * f.x, dx * f.x + dz * f.z)
-        steer = clamp(ang * 2.5f + dodge * 0.12f, -1f, 1f)
+        steer = clamp(ang * 2.5f + dodge * 0.12f + turning * 0.6f, -1f, 1f)
         tuck = aiTuck && abs(ang) < 0.2f && bend < 0.5f
         // Where this way passes the next gate, and whether steering alone can still mend it.
-        val toGate = (pos.z - target.z) / max(-v.z, 1f)
-        val wide = !bends && nextGate < gates.size - 1 && !endless && toGate in 0.1f..1.6f && abs(pos.x + v.x * toGate - gates[nextGate].x) > 5f
-        brake = speed > aiTop || (abs(ang) > 0.5f && speed > 14f) || (wide && speed > 13f) || bend > 0.75f
+        val toGate = if (bends) (way(gates[nextGate])[0] - here[0]) / max(v.x * here[2] + v.z * here[3], 1f) else (pos.z - target.z) / max(-v.z, 1f)
+        val drift = if (bends) here[1] + (v.z * here[2] - v.x * here[3]) * toGate - way(gates[nextGate])[1] else pos.x + v.x * toGate - (gates.getOrNull(nextGate)?.x ?: 0f)
+        val wide = nextGate < gates.size - 1 && !endless && toGate in 0.1f..1.6f && abs(drift) > 5f
+        brake = speed > aiTop || (abs(ang) > 0.5f && speed > 14f) || (wide && speed > 13f) || bend > 0.65f
         if (!finished && isAi(ctx) && ctx.properties["autosteer"] != "true" && pace == null)
             aiJump(ctx, v, abs(ang) < 0.25f && dodge == 0f && wobbleTime <= 0f, dt)
     }

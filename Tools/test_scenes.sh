@@ -7,6 +7,7 @@
 #   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
 #   bash Tools/test_scenes.sh rebind     Test_Rebind (a copy of Title) and Test_RebindJump (of Test_Jump), for Tools/rebind_test.sh
 #   bash Tools/test_scenes.sh standing   Test_NetStanding, Test_Standing, Test_StandingDuo, Test_Slope (copies of LastStanding)
+#   bash Tools/test_scenes.sh bends      Test_Bends and Test_NetBends (copies of Yellowpine: the player, or the online GTs, steer themselves)
 #   bash Tools/test_scenes.sh race       Test_NetRace (a copy of Bluebird whose online GTs ride by themselves; cb.jump still jumps)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -83,6 +84,20 @@ race)
   props Test_NetRace Progress '{"mountain":"bluebird","next":"greyrock","slot":"net_test"}'
   lobby Bluebird Test_NetRace
   script Test_NetRace NetRaceTest; script Test_NetRace FeelTest; script Test_NetRace LookBackTest ;;
+bends)
+  copy Yellowpine Test_Bends
+  props Test_Bends Player '{"ai":"false","autosteer":"true","aiBrake":"true"}'
+  props Test_Bends Canvas/BoardPanel '{"mountain":"yellowpine","source":"fake"}'
+  props Test_Bends Progress '{"mountain":"yellowpine","next":"frostbite","slot":"bends_test","course":"2"}'
+  props Test_Bends Ghost '{"mountain":"yellowpine","slot":"bends_test","course":"2"}'
+  python3 Tools/course.py avalanche .work/snow.jsonl yellowpine Test_Bends > /dev/null; cat .work/snow.jsonl >> "$out"
+  script Test_Bends BendsTest
+  copy Yellowpine Test_NetBends
+  for i in 1 2 3 4 5 6 7 8; do props Test_NetBends "Net_$i" '{"ai":"true","autosteer":"true"}'; done
+  props Test_NetBends Canvas/BoardPanel '{"mountain":"yellowpine","source":"fake"}'
+  props Test_NetBends Progress '{"mountain":"yellowpine","next":"frostbite","slot":"net_test","course":"2"}'
+  lobby Yellowpine Test_NetBends
+  script Test_NetBends NetBendsTest ;;
 standing)
   # The online copy: its avalanche comes late and fast, so that a round holds every check and ends within two minutes.
   copy LastStanding Test_NetStanding
@@ -105,6 +120,6 @@ standing)
   merge LastStanding Test_Slope Avalanche '{"delay":"100000"}'
   merge LastStanding Test_Slope RaceManager '{"offLimit":"100000"}'
   script Test_Slope SlopeProbe; props Test_Slope SlopeProbe '{"metres":"4500","quit":"true"}' ;;
-*) echo "flags, menu, looks, rebind, race or standing"; exit 1 ;;
+*) echo "flags, menu, looks, rebind, race, bends or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

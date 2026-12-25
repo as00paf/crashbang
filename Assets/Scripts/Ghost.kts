@@ -6,6 +6,8 @@
 // Events out: ghost.info (Map has/bestMs, on the first frame), ghost.saved (Map ms).
 // @param mountain: String = bluebird
 // @param player: String = Player
+// `course` (CB-19) goes up when the run is rebuilt: a ghost of another course would ride through the mountain, so it is left out.
+// @param course: Int = 1
 // @param step: Float = 0.1
 // @param slot: String = profile
 
@@ -21,12 +23,14 @@ var infoPending: Map<String, Any?>? = null      // sent on the first update, onc
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun key(ctx: ScriptContext) = "ghost." + (ctx.properties["mountain"] ?: "bluebird")
+fun stored(ctx: ScriptContext) = (ctx.saves.data[key(ctx)] as? Map<*, *>)?.takeIf { ((it["course"] as? Number)?.toInt() ?: 1) == course(ctx) }
+fun course(ctx: ScriptContext) = ctx.properties["course"]?.toIntOrNull() ?: 1
 fun num(v: Any?) = (v as? Number)?.toFloat() ?: 0f
 
 onCreate { ctx ->
     active = ctx.saves.data["mode"] == "timetrial" && !ctx.net.isOnline
     player = ctx.scene.find(ctx.properties["player"] ?: "Player")
-    val stored = ctx.saves.data[key(ctx)] as? Map<*, *>
+    val stored = stored(ctx)
     replay = (stored?.get("frames") as? List<*>) ?: listOf<Any?>()
     ctx.entity.visible = false
     if (!active) return@onCreate
@@ -40,9 +44,9 @@ onCreate { ctx ->
     ctx.events.on("race.racer_finished") { r -> if (r == player?.name) recording = false }
     ctx.events.on("race.finished") { m ->
         val ms = ((m as? Map<*, *>)?.get("timeMs") as? Number)?.toLong() ?: return@on
-        val old = ((ctx.saves.data[key(ctx)] as? Map<*, *>)?.get("ms") as? Number)?.toLong() ?: Long.MAX_VALUE
+        val old = (stored(ctx)?.get("ms") as? Number)?.toLong() ?: Long.MAX_VALUE
         if (ms >= old || record.isEmpty()) return@on
-        ctx.saves.data[key(ctx)] = hashMapOf<String, Any?>("ms" to ms, "frames" to ArrayList(record))
+        ctx.saves.data[key(ctx)] = hashMapOf<String, Any?>("ms" to ms, "course" to course(ctx), "frames" to ArrayList(record))
         if (!ctx.saves.save(ctx.properties["slot"] ?: "profile")) ctx.log.warn("Ghost: could not write the save slot")
         ctx.events.emit("ghost.saved", mapOf("ms" to ms))
         ctx.log.info("Ghost: new best $ms ms (${record.size / 4} samples) saved")

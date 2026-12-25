@@ -22,6 +22,10 @@ TESTS = {
                   input=START + JUMP + LOOK + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
                   every=["TEST NetLobby: PASS", "TEST NetRoster: PASS", "TEST NetLooks: PASS", "TEST NetMoves: PASS", "TEST NetSteal: PASS", "TEST NetLand: PASS", "TEST NetFoot: PASS", "TEST NetFinish: PASS",
                          "TEST NetReturn: PASS"] + FEEL),
+    # The bends (CB-19): the lobby's Bluebird Bowl is Test_NetBends for this run.
+    "bends": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=6600, bluebird="Test_NetBends",
+                  input=START + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
+                  every=["TEST NetLobby: PASS", "TEST NetBends: PASS", "TEST NetFinish: PASS", "TEST NetReturn: PASS"]),
     "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9600,
                      input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START + JUMP + LOOK,
                      every=["TEST NetLobby: PASS", "TEST NetSlope: PASS", "TEST NetLate: PASS", "TEST NetFinish: PASS"] + FEEL),
@@ -37,9 +41,12 @@ def run(name, verbose):
     args["input"] = json.dumps(t["input"])
     os.makedirs(".work", exist_ok=True)
     with open(".work/net-test.jsonl", "w") as f:
+        if "bluebird" in t:                             # not saved: --dry-run
+            f.write(json.dumps({"op": "script.editProperties", "args": {"scene": "Test_NetLobby", "entity": "Canvas/OnlinePanel", "properties": {
+                "scene.bluebird": t["bluebird"], "scene.standing": "Test_NetStanding", "seed": "6"}}}) + "\n")
         f.write(json.dumps({"op": "scene.run", "args": args}) + "\n")
         f.write(json.dumps({"op": "logs.list", "args": {"limit": 20000}}) + "\n")
-    p = subprocess.run(["skate", "batch", ".", ".work/net-test.jsonl"], capture_output=True, text=True)
+    p = subprocess.run(["skate", "batch", ".", ".work/net-test.jsonl"] + (["--dry-run"] if "bluebird" in t else []), capture_output=True, text=True)
     logs, net = [], None
     for line in p.stdout.splitlines():
         try:

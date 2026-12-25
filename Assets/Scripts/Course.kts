@@ -1,12 +1,13 @@
 // The course line of a mountain with bends (CB-19), on the entity Course: where "down the run" is, for everyone who asks.
 // A mountain without this script is straight: down is -Z and the side is x, as every script assumes until it is told a line.
-// `line` holds the middle of the run every few metres, top first: "x:y:z;x:y:z;..." (Tools/course.py writes it from the same table
+// `line1`, `line2`, ... hold the middle of the run every few metres, top first: "x:y:z;x:y:z;..." (in pieces, because an export dies on
+// one long property; Tools/course.py writes it from the same table
 // as the snow). A place on the mountain is then two numbers: how far down the run it is and how far to the right of its middle.
 // Events in: course.ask (whoever starts later than this script).
 // Events out: course.line (Map: at = (Vector3f) -> FloatArray(metres down, metres right of the middle, the way down there x, z),
 //   spot = (metres down, metres right) -> Vector3f on the line's height, edge = metres from the middle to the walls).
 //   at() takes the nearest leg: two legs of a switchback must lie further apart than a run is wide.
-// @param line: String =
+// @param line1: String =
 // @param halfWidth: Float = 22.0
 
 import kotlin.math.sqrt
@@ -76,7 +77,7 @@ fun spot(down: Float, side: Float): Vector3f {
 }
 
 onCreate { ctx ->
-    read(ctx.properties["line"] ?: "")
+    read(generateSequence(1) { it + 1 }.map { ctx.properties["line$it"] }.takeWhile { !it.isNullOrEmpty() }.joinToString(";"))
     if (xs.size < 2) { ctx.log.error("Course: no line"); return@onCreate }
     val where: (Vector3f) -> FloatArray = { at(it) }
     val place: (Float, Float) -> Vector3f = { down, side -> spot(down, side) }

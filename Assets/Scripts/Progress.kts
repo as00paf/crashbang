@@ -5,6 +5,8 @@
 // Events out: progress.updated (Map mountain/medal/best/unlocked: the id of the mountain just unlocked, or "").
 // @param mountain: String = bluebird
 // @param next: String = greyrock
+// `course` (CB-19): goes up when a mountain's run is rebuilt. A best time from another course no longer counts; the medal stays.
+// @param course: Int = 1
 // @param slot: String = profile
 
 val medalRank = mapOf("none" to 0, "bronze" to 1, "silver" to 2, "gold" to 3)
@@ -17,6 +19,7 @@ fun progressOf(ctx: ScriptContext): HashMap<String, Any?> {
 
 onCreate { ctx ->
     val mountain = ctx.properties["mountain"] ?: "bluebird"
+    val course = ctx.properties["course"]?.toIntOrNull() ?: 1
     ctx.events.on("race.finished") { m ->
         val map = m as? Map<*, *> ?: return@on
         val progress = progressOf(ctx)
@@ -24,11 +27,11 @@ onCreate { ctx ->
         val old = progress[mountain] as? Map<String, Any?> ?: mapOf()
         val medal = map["medal"]?.toString() ?: "none"
         val time = (map["timeMs"] as? Number)?.toLong() ?: Long.MAX_VALUE
-        val oldBest = (old["bestMs"] as? Number)?.toLong() ?: Long.MAX_VALUE
+        val oldBest = (old["bestMs"] as? Number)?.toLong()?.takeIf { ((old["course"] as? Number)?.toInt() ?: 1) == course } ?: Long.MAX_VALUE
         val oldMedal = old["medal"]?.toString() ?: "none"
         val best = time < oldBest
         progress[mountain] = hashMapOf<String, Any?>(
-            "bestMs" to minOf(time, oldBest),
+            "bestMs" to minOf(time, oldBest), "course" to course,
             "medal" to if ((medalRank[medal] ?: 0) > (medalRank[oldMedal] ?: 0)) medal else oldMedal)
         ctx.saves.data["progress"] = progress
         @Suppress("UNCHECKED_CAST")

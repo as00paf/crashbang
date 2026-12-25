@@ -320,7 +320,7 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
 
 | # | Scene | Signature | Medals (gold/silver/bronze) | Headless AI totals |
 |---|---|---|---|---|
-| 3 | `Yellowpine` Yellowpine Pass | wide forest run, two tree islands split it in two lanes (no gate inside a split; the left lane of the second has a kicker), a log pile | 38 / 44 / 52 s | 36 to 55 s |
+| 3 | `Yellowpine` Yellowpine Pass | forest switchbacks: a bowl, three hairpins, a gully, a tree island with a kicker on its left (since CB-19; straight before) | 41 / 46 / 56 s | 40 to 70 s |
 | 4 | `Frostbite` Frostbite Falls | foggy; ice slabs (two frozen waterfalls at 28-30 degrees, an ice lake), a 14 m gap cleared off a full-width kicker | 32 / 38 / 46 s | 32 to 37 s |
 | 5 | `CrashBang` Mount CrashBang | night (dark sky, floodlight over each gate, clock frozen), steep, ice, a tree island, logs, and the avalanche | 40 / 46 / 54 s | 45 to 52 s |
 
@@ -573,7 +573,7 @@ How it was checked: every script read against the design, every mode played by t
 | 10 | 2.3 jumps are worth taking | ~~AI racers never jump~~, and tackle only to steal | jumps built in CB-13 |
 | 11 | 2.2 `cb.look_back` (Q, right stick click) | ~~missing~~ | built in CB-20 |
 | 12 | 2.2 players can rebind | ~~the Controls page only shows the bindings~~ | built in CB-18 |
-| 13 | 2.4 bowl, gully, *switchbacks* | every run is straight down -Z; only the gates, islands and obstacles make you turn | new task after CB-13: bends. Gates, positions, the avalanche and the AI all count along z, so they must follow the course line instead. Question 7 |
+| 13 | 2.4 bowl, gully, *switchbacks* | every run is straight down -Z; only the gates, islands and obstacles make you turn | new task after CB-13: bends. Gates, positions, the avalanche and the AI all count along z, so they must follow the course line instead. Question 7. **Built on Yellowpine Pass (CB-19)**; the other mountains follow in their own task |
 | 14 | 2.3 obstacles: snowmen, fences | no snowmen (crates and barrels stand in); fences and rock walls never knock you off | snowmen with the models (CB-15). Keep the walls safe: they are the edge of a run, not on it (design to be changed) |
 | 15 | 2.3 leaderboard per mountain *and mode* | one board per mountain for Cup, Time Trial, Doubles and online | question 8 |
 | 16 | 2.6 riders you can read | online, the others do not see a rider crouch before a jump | with the rider animations (CB-16) |
@@ -854,6 +854,30 @@ Manual steps: `docs/testing/CB-12.md`.
 - `Tools/course.py` and `Tools/replay_scene.py` (so `Tools/test_scenes.sh`) flag every scene they make whose name starts with `Test_`. For one
   made by hand: `bash Tools/test_scenes.sh flags`, or `--test true` with `scene.saveAs` / `project.addScene`.
 
+## CB-19: courses with bends, Yellowpine Pass first (2026-12-25)
+
+- **Only Yellowpine Pass** has bends. The lead reviews it before the other mountains follow, in their own task.
+- **Course line** (`Course.kts`, entity `Course`): the middle of the run every 3 m. A place on the run is "metres down it, metres right of its
+  middle, which way is down". `Course` hands the line out as the event `course.line`; a script that starts later asks with `course.ask`. Gates,
+  positions, finish, avalanche, attacks, riders on foot, the way back to a gate, the chase camera and the AI all use it. **A scene without a
+  `Course` is a straight run down -Z**, with the same arithmetic as before: the other four mountains gave the same races to the digit
+  (`balance_test.py`, one seed, three levels).
+- **The run** (`BENDS` and the Yellowpine table in `Tools/course.py`; the shapes in `Tools/bends.py`): 923 m, finish at 882 m, 11 gates. A bowl
+  to the right, three hairpins (left, right, left) with a snow bank outside and arrows, a tree island before the third, a bowl, a gully, straight
+  on to the finish. The snow and the nets are generated models (`Assets/Models/Courses/yellowpine/*.obj`) with mesh colliders. The net rises with
+  the bank: whoever never brakes flew over the lower one.
+- **Change it**: edit the table, then `bash Tools/rebuild.sh yellowpine Yellowpine`, `python3 Tools/ui.py readable r.jsonl Yellowpine` + `skate batch . r.jsonl`,
+  `bash Tools/test_scenes.sh bends`. `course.py` stops when two parts of the run come too close to each other.
+- **AI**: steers into a bend before it feels it, tucks only where the run is nearly straight, brakes for a tight bend or a gate it would miss.
+- **Records**: `Progress` and `Ghost` have a `course` version (Yellowpine: 2). A best time or ghost of the straight run is not used any more; the
+  medal stays. **Not solved online**: `yellowpine.time` still holds times of the straight run (question 10).
+- **Medals** 41 / 46 / 56 s, from 18 races: a careful beginner 54.1, an ordinary rider 47.8, a good one 40.3; best AI 44.9, last 55.0.
+- **The line is in pieces** (`line1`, `line2`, ... at most 40 points each): export and `project.play` die with a `StackOverflowError` on one long
+  property (2500 characters pass, 3000 fail). `skate validate` and `skate run` do not notice it. Reported to the lead.
+- **Tests**: `bends` (Cup and Doubles with the player's test rider and five AI, Time Trial alone, the avalanche, old records),
+  `python3 Tools/net_test.py bends` (three games online), `yellowpine-smoke`. In the exported game (`project.play`) the five AI finish.
+- **Not checked**: how it feels to a person, real gamepads, two computers online. Steps and questions: `docs/testing/CB-19.md`.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).
@@ -863,8 +887,9 @@ Manual steps: `docs/testing/CB-12.md`.
 4. ~~Online attacks~~: judged on the **attacker's screen** (human, 2026-12-22), as built.
 5. ~~Online unlocks~~: an online race **unlocks no mountain** (human, 2026-12-22), as built.
 6. ~~Host's mountains~~: the host picks **only mountains they unlocked** (human, 2026-12-22), as built.
-7. **Bends** (gap 13): build courses that turn, as a task after CB-13 (recommended: carving is the first pillar of the
-   design), or keep straight runs?
+7. ~~Bends~~ (gap 13): the courses **need bends** (human, 2026-12-25). Yellowpine Pass is built (CB-19); the others follow after the review.
 8. **Leaderboards** (gap 15): keep one board per mountain for all modes (recommended: more names on each), or one per mode?
 9. **Last One Standing, on foot** (CB-12): *Back to track* does nothing there (recommended: otherwise nobody would ever be out), or
    allow it once a round? The lead agreed with the recommendation (2026-12-24): it stays off; you may still change it.
+10. **Leaderboards after the bends** (CB-19): the online times of the straight Yellowpine Pass do not compare with the new run. Start new boards
+    once, when every mountain has its bends (recommended: one `skate online sync-boards` for you, not five), or now for Yellowpine alone?

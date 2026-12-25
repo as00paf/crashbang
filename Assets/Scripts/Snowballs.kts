@@ -12,6 +12,7 @@
 // @param maxAmmo: Int = 3
 // @param speed: Float = 28.0
 // @param aiRange: Float = 25.0
+// @param aiPlayerFirst: Float = 0.5
 // @param aimRange: Float = 45.0
 // @param lifetime: Float = 2.5
 // @param size: Float = 0.4
@@ -33,6 +34,11 @@ val powder = ArrayList<Vector3f>()
 val off = HashSet<String>()          // racers off their GTs
 val ammo = HashMap<String, Int>()
 var playerName = "Player"
+
+// This race's own dice (CB-13): ctx.random rolls the same numbers every time a scene opens, so the rivals would do the same in every
+// race. RaceManager.kts counts the races in the profile; a test starts without one, so it always sees the first race.
+var dice: ScriptRandomStream? = null
+fun dice(ctx: ScriptContext) = dice ?: ctx.random.stream("race ${(ctx.saves.data["races"] as? Number)?.toInt() ?: 0} ${ctx.entity.name}").also { dice = it }
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 
@@ -77,7 +83,8 @@ fun setAmmo(ctx: ScriptContext, name: String, count: Int) {
     ctx.events.emit("snowball.ammo", mapOf("racer" to name, "count" to count))
 }
 
-// The racer to aim at: the nearest one ahead of the thrower (lower z) within range, preferring the player for AIs.
+// The racer to aim at: the nearest one ahead of the thrower (lower z) within range; AIs prefer the player now and then
+// (`aiPlayerFirst`: five of them would hit nobody else).
 fun pickTarget(ctx: ScriptContext, thrower: ScriptEntity, range: Float, preferPlayer: Boolean): ScriptEntity? {
     val p = thrower.transform.position
     var best: ScriptEntity? = null
@@ -98,7 +105,8 @@ fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
     val thrower = racers.firstOrNull { it.name == throwerName } ?: return
     val left = ammo[throwerName] ?: 0
     if (left <= 0 || throwerName in off) return
-    val target = pickTarget(ctx, thrower, if (ai) prop(ctx, "aiRange", 25f) else prop(ctx, "aimRange", 45f), ai)
+    val target = pickTarget(ctx, thrower, if (ai) prop(ctx, "aiRange", 25f) else prop(ctx, "aimRange", 45f),
+        ai && dice(ctx).chance(prop(ctx, "aiPlayerFirst", 0.5f)))
     if (ai && target == null) return                   // AIs only throw at someone close ahead
     val tv = velocity(ctx, thrower)
     val p = thrower.transform.position

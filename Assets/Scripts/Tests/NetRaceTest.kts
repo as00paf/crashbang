@@ -67,15 +67,22 @@ val afoot = HashSet<String>()
 val lastFeet = HashMap<String, Vector3f>()
 var footAt = -1f                    // when this game's rider was knocked off for NetFoot
 var footStep = 0
+var movedUp = false
 var takes = 0
 var footTold = false
 fun footing(ctx: ScriptContext, gts: List<ScriptEntity>) {
     val pair = gts.take(2)
     for (g in pair) lastFeet[g.name]?.let { if (g.name in afoot) walked[g.name] = maxOf(walked[g.name] ?: 0f, it.distance(g.transform.position)) }
     val me = pair.firstOrNull { rides(ctx, it) }
-    // Far enough from each other that each rider's nearest GT will be the other's.
-    val apart = pair.size == 2 && pair[0].transform.position.distance(pair[1].transform.position) > 14f
-    if (racing && me != null && raceT > 13f && (apart || raceT > 17f) && footStep == 0 && me.name !in afoot) {
+    // Far enough from each other that each rider's nearest GT will be the other's: Net_2 goes 25 m back up first.
+    if (racing && me?.name == "Net_2" && raceT > 12.5f && !movedUp && me.name !in afoot) {
+        movedUp = true
+        val p = me.transform.position
+        val z = pair[0].transform.position.z + 25f
+        val hit = ctx.physics.raycastHit(Vector3f(p.x, p.y + 25f, z), Vector3f(p.x, p.y - 25f, z))
+        me.getComponent(ScriptRigidBody::class)?.teleport(Vector3f(p.x, (hit?.point?.y ?: p.y) + 0.5f, z), Vector3f(0f, 180f, 0f))
+    }
+    if (racing && me != null && raceT > 13f && footStep == 0 && me.name !in afoot) {
         footStep = 1
         footAt = t
         ctx.events.emit("gt.knock", mapOf("target" to me.name, "by" to me.name))
@@ -84,8 +91,12 @@ fun footing(ctx: ScriptContext, gts: List<ScriptEntity>) {
     if (footStep == 1 && t > footAt + 0.8f && me != null) {
         footStep = 2
         val at = lastFeet[pair.first { it.name != me.name }.name] ?: return
-        val hit = ctx.physics.raycastHit(Vector3f(at.x, at.y + 8f, at.z - 4f), Vector3f(at.x, at.y - 20f, at.z - 4f))
-        me.getComponent(ScriptRigidBody::class)?.teleport(Vector3f(at.x, (hit?.point?.y ?: at.y) + 0.5f, at.z - 4f), Vector3f(0f, 180f, 0f))
+        // To the side of them: before them lies their own GT, which would push this one along when it goes.
+        val x = at.x + (if (at.x > 0f) -3.5f else 3.5f)
+        val hit = ctx.physics.raycastHit(Vector3f(x, at.y + 8f, at.z), Vector3f(x, at.y - 20f, at.z))
+        val body = me.getComponent(ScriptRigidBody::class)
+        body?.teleport(Vector3f(x, (hit?.point?.y ?: at.y) + 0.5f, at.z), Vector3f(0f, 180f, 0f))
+        body?.linearVelocity = Vector3f()
     }
     if (footTold || raceT < 27f) return
     footTold = true

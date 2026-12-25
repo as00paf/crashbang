@@ -21,8 +21,8 @@
 // @param missPenalty: Float = 5.0
 // @param resetPenalty: Float = 3.0
 // @param jumpBonus: Float = 0.5
-// @param gold: Float = 33.0
-// @param silver: Float = 38.0
+// @param gold: Float = 31.0
+// @param silver: Float = 35.0
 // @param bronze: Float = 45.0
 // @param maxWait: Float = 10.0
 // @param pace: Float = 18.0
@@ -106,8 +106,8 @@ fun publishResult(ctx: ScriptContext) {
     val total = totalTime(ctx, r)
     val position = position(ctx, r)
     val medal = when {
-        total <= prop(ctx, "gold", 33f) -> "gold"
-        total <= prop(ctx, "silver", 38f) -> "silver"
+        total <= prop(ctx, "gold", 31f) -> "gold"
+        total <= prop(ctx, "silver", 35f) -> "silver"
         total <= prop(ctx, "bronze", 45f) -> "bronze"
         else -> "none"
     }
@@ -144,6 +144,8 @@ onCreate { ctx ->
         gates.add(ctx.scene.find("Gate_$i") ?: break); i++
     }
     finish = ctx.scene.find("Finish")
+    // Another race, other dice for the rivals (`dice` in GtController.kts).
+    ctx.saves.data["races"] = ((ctx.saves.data["races"] as? Number)?.toInt() ?: 0) + 1
     if (finish == null) ctx.log.error("RaceManager: no Finish entity")
     countdownLeft = prop(ctx, "countdown", 3f)
     ctx.log.info("RaceManager: ${racers.size} racers, ${gates.size} gates")

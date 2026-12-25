@@ -11,8 +11,8 @@ import subprocess
 import sys
 
 START = [{"frame": 150, "action": "ui.down", "tap": True}, {"frame": 165, "action": "ui.confirm", "tap": True}]
-# Three full held jumps by the host's rider, well after GO (FeelTest).
-JUMP = [e for f in (1100, 1300, 1500) for e in ({"frame": f, "action": "cb.jump", "press": True}, {"frame": f + 45, "action": "cb.jump", "press": False})]
+# Full held jumps by the host's rider, well after GO (FeelTest); some may fall while they are off their GT or wobble.
+JUMP = [e for f in (900, 1000, 1100, 1300, 1500, 1900, 2050, 2200) for e in ({"frame": f, "action": "cb.jump", "press": True}, {"frame": f + 45, "action": "cb.jump", "press": False})]
 # The host's rider looks back (CB-20); the clients do so by themselves.
 LOOK = [{"frame": 1700, "action": "cb.look_back", "press": True}, {"frame": 1760, "action": "cb.look_back", "press": False}]
 FEEL = ["TEST LookBack: PASS held", "TEST LookBack: PASS let go", "TEST FeelJump: PASS", "TEST FeelView: PASS"]

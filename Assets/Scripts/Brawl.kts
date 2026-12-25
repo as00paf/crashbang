@@ -38,10 +38,10 @@
 // @param tackleCooldown: Float = 3.0
 // @param landSide: Float = 1.6
 // @param landAlong: Float = 2.4
-// @param aiKickChance: Float = 0.35
+// @param aiKickChance: Float = 0.25
 // @param aiKickCooldown: Float = 4.0
-// @param aiStealChance: Float = 0.12
-// @param aiStealCooldown: Float = 12.0
+// @param aiStealChance: Float = 0.06
+// @param aiStealCooldown: Float = 15.0
 // @param aiStealFrom: Float = 8.0
 // @param stolenGrace: Float = 3.0
 // @param backGrace: Float = 1.5
@@ -61,6 +61,11 @@ val done = HashSet<String>()                // racers past the finish: out of th
 var now = 0f
 var raceFrom = 0f                          // when the racing began
 val stolenAt = HashMap<String, Float>()     // racer -> when it was thrown off by a steal
+
+// This race's own dice (CB-13): ctx.random rolls the same numbers every time a scene opens, so the rivals would do the same in every
+// race. RaceManager.kts counts the races in the profile; a test starts without one, so it always sees the first race.
+var dice: ScriptRandomStream? = null
+fun dice(ctx: ScriptContext) = dice ?: ctx.random.stream("race ${(ctx.saves.data["races"] as? Number)?.toInt() ?: 0} ${ctx.entity.name}").also { dice = it }
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 
@@ -269,7 +274,7 @@ fun kick(ctx: ScriptContext, attacker: ScriptEntity, ai: Boolean) {
     }.minByOrNull { dist(attacker, it) }
     if (ai) {
         // AIs only kick when someone is beside them, and not every time.
-        if (target == null || !ctx.random.chance(prop(ctx, "aiKickChance", 0.35f))) {
+        if (target == null || !dice(ctx).chance(prop(ctx, "aiKickChance", 0.35f))) {
             cooldown[attacker.name] = now + 0.5f
             return
         }
@@ -291,7 +296,7 @@ fun aiTackle(ctx: ScriptContext, attacker: ScriptEntity) {
     val target = targets(attacker).filter {
         it.name !in knocked && along(attacker, it) > -2.5f && dist(attacker, it) <= prop(ctx, "stealReach", 4.5f)
     }.minByOrNull { dist(attacker, it) } ?: return
-    if (!ctx.random.chance(prop(ctx, "aiStealChance", 0.12f))) return
+    if (!dice(ctx).chance(prop(ctx, "aiStealChance", 0.12f))) return
     cooldown["steal ${attacker.name}"] = now + prop(ctx, "aiStealCooldown", 12f)
     steal(ctx, attacker, target)
     result(ctx, attacker.name, "tackle", "steal", target.name)

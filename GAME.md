@@ -14,7 +14,7 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
   Doubles) submits its total time (penalties and bonuses included); the service keeps each install's best
   (assumption: one board for all modes, details `[missed gates, mode 0 cup / 1 trial / 2 doubles]`). Not the tutorial.
 - ~~Snowballs are a pool of pre-placed dynamic spheres~~ (CB-2); CB-3: each throw spawns a ball (SCR-43).
-- Medal times for Bluebird Bowl are set in `RaceManager.kts` properties (tuned after playtests).
+- Medal times: `MEDALS` in `Tools/course.py` (CB-13).
 
 ## Project setup (CB-2 step 1)
 
@@ -645,7 +645,7 @@ and 10; its tuning starts from the figures below. Not covered by a task: gap 13.
   host allows it, only while both riders are off.
 - Getting back on: facing down the run at 5 m/s, moved to the side when an obstacle is within 7 m ahead. Off the run (rider or
   GT): back at the last gate, no +3 s.
-- **Wedged** (new, needed since you ride on from beside the obstacle): a GT that gets nowhere for 2 s without braking is hauled
+- **Wedged** (new, needed since you ride on from beside the obstacle): a GT that gets nowhere for 2 s without braking (6 s with, CB-13) is hauled
   clear to the nearest side. AI racers steer round empty GTs.
 - **Assumptions**: a rider who runs over the finish has finished, their empty GT has not. No snowballs, kicks or tackles on foot, and nobody
   can hit a rider on foot, but the avalanche can. The GT of a racer who is out is free too, if they went out on foot. A hop beside an *empty* GT no
@@ -819,6 +819,30 @@ Manual steps: `docs/testing/CB-12.md`.
   of a kicker, the wedge rescue found the spot it stood on clear and did nothing. It now hauls to another spot, with no
   kicker ahead, and nobody gets back on a GT that lies on an obstacle.
 - **Tests**: `ai-jump` (new scene `Test_AiJump`: a lip, a kicker, and a racer with chance 0). Exports must exclude `Scenes/Test_AiJump.scene` too.
+
+### Pace, attacks, medals
+
+- **Pace** (`GtController.kts`): each rival has a skill (`aiSkill`): how well it holds the line, how often it tucks, from what speed it brakes. One behind
+  the player tucks more, one in front less and rides more carefully. Same GT, same drag, no hidden pull. They cut the inside of a
+  gate and brake for one they would miss (before: up to 2.7 missed a race on CrashBang). Not in Last One Standing, whose rounds still take 3:30.
+- **Per mountain** (`RIVALS` in `Tools/course.py`): skill, throws, kicks and steals rise from Bluebird to CrashBang. Medals and avalanche are there too;
+  `bash Tools/balance.sh` puts them on the scenes. The defaults in `Brawl.kts` (Last One Standing) are lower too: kick 25 %, steal 6 %.
+- AIs aim at the player first only every other throw: five of them would hit nobody else.
+- **Avalanche**: waits 6 s, 10 m/s, up to 17 (was 5 s, 12, 22). It caught everybody, clean rides too; now those who fall.
+- **Medals**: gold is about a clean ride in a tuck, silver an ordinary good one, bronze a slow one with a missed gate or a fall.
+  Snowball and kick strength are as they were: no measurement asked for a change.
+- **Another race every time**: `ctx.random` is one stream per script, the same at every start, so rivals did the same in every race. `RaceManager`
+  counts the races in the profile (`races`) and each AI script rolls its own dice from it. Tests start without a profile: repeatable.
+- **Trap removed**: a rider put back at Frostbite's gate 5 (15 m before the gap) could never get up the speed to clear it, and fell for ever. With a
+  gap within 40 m you now start at 18 m/s (`gapSpeed`).
+- **Braking and stuck**: a GT that gets nowhere for 6 s *with* the brake held is hauled clear too (2 s without, as before). A rider who
+  braked all the way stood at CrashBang's last kicker for good. Assumption: nobody stands on the brake for 6 s in a race on purpose.
+- **Online test**: in `TEST NetFoot` the riders are now moved well apart before they get off, and the host presses more jumps for `TEST FeelJump`,
+  since some of them fall while its rider is on foot.
+- **Measure again**: `python3 Tools/balance_test.py` (about 18 s a race, one mountain after the other); it fails when a race does not end. The
+  figures and the test steps: `docs/testing/CB-13.md`. All runs are on slabs, not on terrain.
+- **Not checked**: people. The stand-ins steer better than a beginner and never jump, steal or look back. With `Yellowpine` they still hit
+  a tree about once a ride.
 
 ## Questions for the human
 

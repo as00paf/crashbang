@@ -5,7 +5,7 @@ snow slabs going down -Z, with fences (or rock walls) on both sides. This file i
 course's layout: the slabs, the GT start grid, gates, kickers, obstacles and powder piles. COURSES holds one table
 per mountain; `bluebird` is the CB-2 layout as built.
 
-Usage: python3 Tools/course.py <section> <out.jsonl> [course] [scene, for more_racers]   (course: bluebird (default), greyrock)
+Usage: python3 Tools/course.py <section> <out.jsonl> [course] [scene, for more_racers and balance]   (course: bluebird (default), greyrock)
   sections: scene (a whole new race scene), mountain, player, looks, content, snowballs, ai, runners, managers
 Then:  skate batch . <out.jsonl>
 """
@@ -34,7 +34,7 @@ COURSES = {
         "CRATES": [(-16, 225), (13, 85), (-12, -110), (16, -170)],
         "BARRELS": [(18, 215), (-19, 70), (10, -135)],
         "LOGS": [],
-        "MEDALS": None,
+        "MEDALS": {"gold": 31.0, "silver": 35.0, "bronze": 45.0},
     },
     # Greyrock Gulch (mountain 2: obstacles and braking): a narrow rocky gully between rock walls, two steep
     # drops, boulders in the line and log piles to brake around.
@@ -56,7 +56,7 @@ COURSES = {
         "BARRELS": [],
         # Log piles: (x, z, half length): three logs stacked across the line; ride round them or brake.
         "LOGS": [(-8, 120, 2.6), (10, 25, 2.4), (-7, -20, 2.4), (7, -130, 2.4)],
-        "MEDALS": {"gold": 36.0, "silver": 42.0, "bronze": 50.0},
+        "MEDALS": {"gold": 28.0, "silver": 32.0, "bronze": 42.0},
         # 30 m wide: no room for the outer two beside the others.
         "GRID": {"Racer_4": (6.0, 4.5), "Racer_5": (-6.0, 4.5)},
     },
@@ -99,7 +99,7 @@ COURSES = {
         "ISLANDS": [(0, 200, 140), (1, 20, -70)],
         "ROCKS": [(-14, 180, 1.2), (14, 50, 1.3), (12, -20, 1.1), (-6, -165, 1.2)],
         "CRATES": [(15, 225)], "BARRELS": [(-15, 90)], "LOGS": [(10, -122, 2.4)],
-        "MEDALS": {"gold": 38.0, "silver": 44.0, "bronze": 52.0},
+        "MEDALS": {"gold": 33.0, "silver": 38.0, "bronze": 47.0},
     },
     # Frostbite Falls (mountain 4: ice, jumps over gaps): frozen waterfalls (steep ice), a gap to clear off a
     # full-width kicker, and an ice lake before the finish.
@@ -118,7 +118,7 @@ COURSES = {
         "TREES": [(-17, 280), (17, 260), (-17, 220), (17, 120), (-17, 0), (17, -60), (-17, -140)],
         "ROCKS": [(10, 215, 1.2), (-10, 130, 1.1), (8, -5, 1.2), (-12, -100, 1.3)],
         "CRATES": [], "BARRELS": [], "LOGS": [(9, 175, 2.2)],
-        "MEDALS": {"gold": 32.0, "silver": 38.0, "bronze": 46.0},
+        "MEDALS": {"gold": 31.0, "silver": 36.0, "bronze": 44.0},
     },
     # Mount CrashBang (mountain 5: everything): a steep night race under floodlights, ice, a tree island, log
     # piles, and an avalanche chasing the pack (Avalanche.kts).
@@ -139,9 +139,9 @@ COURSES = {
         "ROCKS": [(-14, 230, 1.3), (14, 185, 1.4), (-4, 150, 1.0), (16, 110, 1.2), (-15, 95, 1.3), (12, -20, 1.2),
                   (-13, -80, 1.4), (14, -110, 1.3), (-8, -170, 1.1)],
         "CRATES": [(-17, 170)], "BARRELS": [(17, -165)], "LOGS": [(-9, 60, 2.4), (9, -130, 2.4)],
-        "MEDALS": {"gold": 40.0, "silver": 46.0, "bronze": 54.0},
+        "MEDALS": {"gold": 31.0, "silver": 36.0, "bronze": 45.0},
         "NIGHT": True,
-        "AVALANCHE": {"delay": "5.0", "startSpeed": "12.0", "maxSpeed": "22.0", "accel": "1.0"},
+        "AVALANCHE": {"delay": "6.0", "startSpeed": "10.0", "maxSpeed": "17.0", "accel": "0.6"},
     },
 }
 
@@ -395,6 +395,24 @@ GT_COLORS = {"Player": [1.0, 0.78, 0.17, 1.0], "Racer_1": [0.18, 0.44, 0.85, 1.0
 GRID_X = {"Player": 3.0, "Racer_1": -3.0, "Racer_2": 9.0, "Racer_3": -9.0, "Racer_4": 15.0, "Racer_5": -15.0}
 
 
+# How well each racer rides (GtController's aiSkill, CB-13).
+AI_SKILL = {"Racer_1": 0.9, "Racer_2": 0.7, "Racer_3": 0.5, "Racer_4": 0.3, "Racer_5": 0.1}
+# Per mountain (CB-13): what is added to that skill, seconds between an AI's throws, its chance of a kick at each look, of a steal.
+RIVALS = {"bluebird": (-0.7, 10, 16, 0.1, 0.03), "greyrock": (-0.45, 9, 14, 0.12, 0.04), "yellowpine": (-0.3, 8, 13, 0.2, 0.06),
+          "frostbite": (-0.15, 7, 12, 0.18, 0.05), "crashbang": (0.0, 7, 11, 0.18, 0.06)}
+
+
+def rival_props(name):
+    if MOUNTAIN not in RIVALS or name not in AI_SKILL:
+        return {}
+    skill, first, last = RIVALS[MOUNTAIN][:3]
+    return {"aiSkill": f"{AI_SKILL[name] + skill:.2f}", "aiThrowMin": str(first), "aiThrowMax": str(last)}
+
+
+def brawl_props():
+    return {"aiKickChance": str(RIVALS[MOUNTAIN][3]), "aiStealChance": str(RIVALS[MOUNTAIN][4])} if MOUNTAIN in RIVALS else {}
+
+
 LAT = 12.0                 # runner grip: lateralFriction x the slab friction (0.03)
 
 
@@ -442,6 +460,7 @@ def gt(b, name, ai, mat=None):
     props = {"ai": "true" if ai else "false"}
     if ai:
         props.update(AI_PROPS)
+        props.update(rival_props(name))
     b.op("script.editProperties", entity=name, properties=props)
     gt_parts(b, name, mat)
 
@@ -936,7 +955,7 @@ def brawl(b, racers="Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5"):
     b.op("entity.create", name="Brawl")
     b.op("component.add", entity="Brawl", type="ScriptComponent")
     b.op("script.setPath", entity="Brawl", path="Assets/Scripts/Brawl.kts")
-    b.op("script.editProperties", entity="Brawl", properties={"racers": racers})
+    b.op("script.editProperties", entity="Brawl", properties={"racers": racers, **(brawl_props() if SCENE == COURSES.get(MOUNTAIN, {}).get("SCENE") else {})})
 
 
 FLOODLIGHT = {"color": {"x": 1.0, "y": 0.92, "z": 0.75}, "intensity": 4.0, "linear": 0.04, "quadratic": 0.004}
@@ -1025,6 +1044,26 @@ def ai_racers(b):
         gt(b, name, ai=True)
 
 
+def balance(b, scene):
+    """CB-13: this table's figures (AI skill, medal times, avalanche) put on a race scene that exists."""
+    global SCENE
+    SCENE = scene
+    more = {name: rival_props(name) for name in AI_SKILL}
+    more["Brawl"] = brawl_props()
+    more["RaceManager"] = {k: str(t) for k, t in (MEDALS or {}).items()}
+    more["Avalanche"] = AVALANCHE or {}
+
+    def walk(n):
+        for c in n["components"]:
+            if c["type"].endswith("ScriptComponent") and more.get(n["name"]):
+                b.op("script.editProperties", entity=n["name"], properties={**(c.get("properties") or {}), **more[n["name"]]})
+        for k in n["children"]:
+            walk(k)
+    with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
+        for root in json.load(f)["children"]:
+            walk(root)
+
+
 def more_racers(b, scene):
     """CB-13: Racer_4 and Racer_5 added to a race scene that exists (a mountain or a test copy of one), and every script told."""
     global SCENE
@@ -1053,7 +1092,7 @@ if __name__ == "__main__":
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
      "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
-     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "test_on_foot": test_on_foot,
+     "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "balance": lambda b: balance(b, sys.argv[4]), "test_on_foot": test_on_foot,
      "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

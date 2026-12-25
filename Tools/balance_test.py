@@ -2,12 +2,12 @@
 stand-ins for a person, and prints a table per mountain: times, falls, attacks, how near the rivals stay, which medals and places
 come out. Nothing is saved: the project files stay as they are.
 
-Usage: python3 Tools/balance_test.py [--scenes A,B] [--levels new,fair,good] [--seeds n] [--solo] [--set Entity.name=value ...] [--json file]
-  The stand-ins steer themselves down the gate line (GtController's autosteer):
+Usage: python3 Tools/balance_test.py [--scenes A,B] [--levels new,fair,good] [--seeds n] [--solo] [--set Entity.name=value ...] [--json file] [--read file]
+  The stand-ins steer themselves down the gate line and brake for a gate they would miss (GtController's autosteer and aiBrake):
     new   never tucks, rides 5 m left or right of the line, throws a snowball now and then
     fair  tucks two seconds in three, 2.5 m of the line, throws and kicks
     good  tucks all the way, 1 m of the line, throws and kicks more
-  --solo: the rivals out of the way (Time Trial). --set: a script property for these runs; Racer_*.name sets it on all five
+  --seeds: races per stand-in, each with other dice for the rivals. --solo: the rivals out of the way (Time Trial). --set: a script property for these runs; Racer_*.name sets it on all five
 Exits 1 when a race does not end or a run logs an ERROR.
 """
 import argparse
@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 RACES = ["Bluebird", "Greyrock", "Yellowpine", "Frostbite", "CrashBang"]
-LEVELS = {"new": {"aiNoise": "0.5"}, "fair": {"aiNoise": "0.25"}, "good": {"aiNoise": "0.1"}}
+LEVELS = {k: {"aiNoise": n, "aiBrake": "true"} for k, n in (("new", "0.5"), ("fair", "0.25"), ("good", "0.1"))}
 AI = [f"Racer_{i}" for i in range(1, 6)]
 
 
@@ -76,7 +76,7 @@ def play(o, scene):
         ops.append(("script.editProperties", dict(scene=scene, entity="Player", properties={**have["Player"], "autosteer": "true", **LEVELS[level], **changed.get("Player", {})})))
         for seed in range(1, o.seeds + 1):
             runs.append(level)
-            ops.append(("project.setRandomSeed", dict(seed=str(1000 + seed))))
+            ops.append(("script.editProperties", dict(scene=scene, entity="BalanceProbe", properties={"race": str(1000 + seed)})))
             ops.append(("scene.run", dict(scene=scene, frames=o.frames, input=json.dumps(timeline(level, o.frames, seed)))))
     ops.append(("logs.list", dict(limit=60000)))
     os.makedirs(".work", exist_ok=True)
@@ -110,7 +110,7 @@ def spread(xs):
 
 
 def table(o, scene, races):
-    medals = {k: float(v) for k, v in {"gold": 33, "silver": 38, "bronze": 45, **{k: v for k, v in scripts(f"Scenes/{scene}.scene")["RaceManager"].items() if k in ("gold", "silver", "bronze")}}.items()}
+    medals = {k: float(v) for k, v in {"gold": 31, "silver": 35, "bronze": 45, **{k: v for k, v in scripts(f"Scenes/{scene}.scene")["RaceManager"].items() if k in ("gold", "silver", "bronze")}}.items()}
     print(f"\n### {scene}   medals {medals['gold']:g} / {medals['silver']:g} / {medals['bronze']:g} s")
     names = [] if o.solo else AI
     for level in o.levels.split(","):
@@ -142,15 +142,16 @@ def main():
     a.add_argument("--scenes", default=",".join(RACES))
     a.add_argument("--levels", default="new,fair,good")
     a.add_argument("--seeds", type=int, default=4)
-    a.add_argument("--frames", type=int, default=7500)
+    a.add_argument("--frames", type=int, default=5800)
     a.add_argument("--solo", action="store_true")
     a.add_argument("--set", action="append", default=[])
     a.add_argument("--json", help="also write every race there")
+    a.add_argument("--read", help="play nothing: the tables of the races in this file (--json), with the medal times of today")
     a.add_argument("-v", action="store_true")
     o = a.parse_args()
     bad, out = False, {}
     for scene in o.scenes.split(","):               # one after the other: a computer short of memory cannot take more
-        races, errors = play(o, scene)
+        races, errors = play(o, scene) if not o.read else (json.load(open(o.read))[scene], [])
         out[scene] = races
         table(o, scene, races)
         late = sum(any(x["ride"] < 0 for x in r["racers"].values()) for _, r in races)

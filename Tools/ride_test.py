@@ -63,7 +63,7 @@ def play(o, path, styles):
     rides = [m[m.index("RIDE ") + 5:] for _, m in logs if "RIDE " in m]
     errors = [m for level, m in logs if level == "ERROR"]
     out = [f"{level[0]} {m[-300:]}" for level, m in logs] if o.v else []
-    out += [f"{style:6} {line}" for style, line in zip(styles, rides)] + ["ERROR " + m[:400] for m in errors]
+    out += [f"{style:6} {line}" for style, line in zip(styles if len(rides) == len(styles) else ["?"] * len(rides), rides)] + ["ERROR " + m[:400] for m in errors]
     ok = p.returncode == 0 and len(rides) == len(styles) and all("finished=true" in r for r in rides) and not errors
     if len(rides) != len(styles):
         out.append(f"{len(rides)} rides told of {len(styles)}: {p.stdout[-600:]} {p.stderr[-600:]}")

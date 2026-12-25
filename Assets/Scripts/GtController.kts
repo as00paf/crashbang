@@ -11,13 +11,17 @@
 //   slope earns nothing.
 // AI racers jump too (CB-13): when they ride straight at a kicker's edge or a lip they crouch for it with a chance of
 //   `aiJumpChance`, some sooner than others, and let go at the edge. By the player's rules: same button time, same jump, same bonus.
+// AI pace (CB-13), on the mountains only: racers differ in skill (`aiSkill` 0..1: how well they hold the line and how often they
+//   tuck), and one behind the player tucks more, one ahead less. That is all the help they get or give: the same GT, the same drag, the
+//   same speeds as the player's; one far in front only rides more carefully (it brakes a little earlier). They brake when they would miss a gate.
 // Tuck: less drag, wider turns (tuckTurn). Brake: more drag, tighter turns (brakeTurn).
 // Ice: on a slab named Ice (a raycast down every 0.1 s) the runners grip `iceGrip` times less and turn slower.
 // Falling: `fallAir` seconds with no run below (over a wall, into a gap), or down beside the run, puts the GT back at the
 //   last gate. A long jump above the run is no fall.
 // Online (NetRace.kts): each player's game rides its own GT; everything here is that GT's only. NetRace moves every other
 //   GT along the poses its own game sends.
-// autosteer (tests only): the player's GT rides the gate line by itself; tuck, brake, jump and attacks stay the player's.
+// autosteer (tests only): the player's GT rides the gate line by itself; tuck, brake, jump and attacks stay the player's
+//   (aiBrake: it also brakes for a gate it would miss, as the AI racers do).
 //   With ai = true as well: an AI racer whose jump is the player's.
 // Pacing (tutorial, AI only): on gt.pace the GT rides at an offset (dx, dz m) from a target racer, matching its speed.
 // Off the GT (CB-10): a fallen rider lies in the snow, stands up after `standUp` s and runs (cb.run down and up the run,
@@ -28,7 +32,8 @@
 //   GT, and reset when that takes `aiGiveUp` s.
 // Last One Standing (CB-12): slope.chunk (Slope.kts) tells the way down the endless slope, one point per chunk, in place of
 //   gates. There, cb.reset does nothing off the GT: getting on one within 5 s is the rule (Survival.kts), so AI riders do not give up either.
-// Wedged: a GT that gets no further than 1.5 m in `wedgeTime` s without braking (against a tree, on a log pile, behind an
+// Back at a gate with a gap in the run close below it: at `gapSpeed` m/s, enough to clear it.
+// Wedged: a GT that gets no further than 1.5 m in `wedgeTime` s, or three times that while braking (against a tree, on a log pile, behind an
 //   empty GT) is hauled clear to the nearest side.
 // Stolen (CB-8): the thief's body takes the target's place and speed; the target's takes the thief's: the GT the thief left,
 //   which slides on empty, while the thrown rider falls where they were. The parts of the two GTs and the riders' leap,
@@ -69,6 +74,10 @@
 // @param aiDodge: Float = 5.0
 // @param aiKickEvery: Float = 0.5
 // @param aiStealEvery: Float = 1.0
+// @param aiSkill: Float = 0.5
+// @param aiTuckChance: Float = 0.4
+// @param aiKeepUp: Float = 0.012
+// @param aiBrake: Bool = false
 // @param aiJumpChance: Float = 0.4
 // @param aiLand: Bool = false
 // @param iceGrip: Float = 0.25
@@ -78,6 +87,7 @@
 // @param runSpeed: Float = 4.2
 // @param mountReach: Float = 1.9
 // @param mountSpeed: Float = 5.0
+// @param gapSpeed: Float = 18.0
 // @param aiGiveUp: Float = 9.0
 // @param wedgeTime: Float = 2.0
 
@@ -114,6 +124,8 @@ val hitTimes = ArrayList<Float>()
 var checkpoint = Vector3f()
 var aiThrowIn = 8f
 var aiTuck = false
+var aiTop = 26f             // m/s: faster than this it brakes
+var rival: ScriptEntity? = null          // AI: the player, to keep up with
 var aiDecisionIn = 0f
 var aiOffset = 0f
 var gates = ArrayList<Vector3f>()        // where they are, the finish last; or the way down the endless slope
@@ -223,9 +235,14 @@ fun aiJump(ctx: ScriptContext, v: Vector3f, straight: Boolean, dt: Float) {
     if (edgeIn(ctx, v, aiLead, 0.6f) < 0f) { aiEdgeSeen = false; return }
     if (aiEdgeSeen || !straight) return
     aiEdgeSeen = true
-    if (ctx.random.chance(prop(ctx, "aiJumpChance", 0.4f))) { crouching = true; released = false; charge = 0f }
-    aiLead = ctx.random.range(0.35f, 0.8f)
+    if (dice(ctx).chance(prop(ctx, "aiJumpChance", 0.4f))) { crouching = true; released = false; charge = 0f }
+    aiLead = dice(ctx).range(0.35f, 0.8f)
 }
+
+// This race's own dice (CB-13): ctx.random rolls the same numbers every time a scene opens, so the rivals would do the same in every
+// race. RaceManager.kts counts the races in the profile; a test starts without one, so it always sees the first race.
+var dice: ScriptRandomStream? = null
+fun dice(ctx: ScriptContext) = dice ?: ctx.random.stream("race ${(ctx.saves.data["races"] as? Number)?.toInt() ?: 0} ${ctx.entity.name}").also { dice = it }
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun isAi(ctx: ScriptContext) = ctx.properties["ai"] == "true"
@@ -251,7 +268,7 @@ fun attack(ctx: ScriptContext, dt: Float) {
     }
     aiThrowIn -= dt
     if (aiThrowIn <= 0f) {
-        aiThrowIn = ctx.random.range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
+        aiThrowIn = dice(ctx).range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
         ctx.events.emit("snowball.throw", mapOf("thrower" to me, "ai" to true))
     }
     // Kick a racer beside now and then (Brawl.kts decides whether someone is there).
@@ -486,10 +503,23 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
 
 fun flat(p: Vector3f): Float = sqrt((p.x - feet.x) * (p.x - feet.x) + (p.z - feet.z) * (p.z - feet.z))
 
+// Whether the run breaks off within 40 m below `p`: from a gate that near nobody gets up the speed to clear a gap.
+fun gapAhead(ctx: ScriptContext, p: Vector3f): Boolean {
+    var y = p.y
+    for (i in 1..16) {
+        val z = p.z - i * 2.5f
+        if (pastEnd(z) || endless) return false
+        val hit = ctx.physics.raycastHit(Vector3f(p.x, y + 3f, z), Vector3f(p.x, y - 5f, z))
+        if (hit == null || offRun(hit.entity)) return true
+        if (!isGt(hit.entity) && !underObstacles(hit.entity)) y = hit.point.y
+    }
+    return false
+}
+
 fun resetToCheckpoint(ctx: ScriptContext, body: ScriptRigidBody) {
     noJump(ctx)
     body.teleport(Vector3f(checkpoint.x, checkpoint.y + 0.8f, checkpoint.z), Vector3f(0f, 180f, 0f))
-    body.linearVelocity = Vector3f(0f, 0f, -4f)
+    body.linearVelocity = Vector3f(0f, 0f, if (gapAhead(ctx, checkpoint)) -prop(ctx, "gapSpeed", 18f) else -4f)
     body.angularVelocity = Vector3f(0f, 0f, 0f)
 }
 
@@ -511,14 +541,16 @@ onCreate { ctx ->
         endless = true
         gates.add(Vector3f((map["x"] as Number).toFloat(), (map["y1"] as Number).toFloat(), (map["z1"] as Number).toFloat()))
     }
-    aiThrowIn = ctx.random.range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
     // Without a race manager (a test scene), race at once.
     if (ctx.scene.find("RaceManager") == null) racing = true
     ctx.events.on("race.state") { s ->
         val wasRacing = racing
         racing = s == "racing"
         if (s == "finished") finished = true
-        if (racing && !wasRacing) pushOff = true
+        if (racing && !wasRacing) {
+            pushOff = true
+            aiThrowIn = dice(ctx).range(prop(ctx, "aiThrowMin", 6f), prop(ctx, "aiThrowMax", 10f))
+        }
     }
     ctx.events.on("race.checkpoint") { m ->
         val map = m as? Map<*, *> ?: return@on
@@ -681,8 +713,11 @@ onFixedUpdate { ctx, dt ->
         var target = if (nextGate < gates.size) Vector3f(gates[nextGate]) else Vector3f(pos.x, pos.y, pos.z - 50f)
         // Look ahead: once lined up with the gate and close to it, start the turn toward the next one.
         if (nextGate + 1 < gates.size) {
-            val g = gates[nextGate]
             val n = gates[nextGate + 1]
+            // Through the side of the gate nearer the next one, as anybody would ride it.
+            val g = Vector3f(gates[nextGate])
+            if (!endless) g.x += clamp((n.x - g.x) * 0.25f, -3f, 3f)
+            target = Vector3f(g)
             val near = (pos.z - g.z) / max(speed * 0.7f, 4f)
             if (near < 1f && abs(pos.x - g.x) < 4f) {
                 val t = clamp(1f - near, 0f, 0.6f)
@@ -696,9 +731,13 @@ onFixedUpdate { ctx, dt ->
         }
         aiDecisionIn -= dt
         if (aiDecisionIn <= 0f) {
-            aiDecisionIn = ctx.random.range(1f, 3f)
-            aiTuck = ctx.random.chance(0.6f)
-            aiOffset = ctx.random.range(-1f, 1f) * prop(ctx, "aiNoise", 0.25f) * 10f
+            aiDecisionIn = dice(ctx).range(1f, 3f)
+            // Beyond 0..1 this only says yes or no more surely.
+            val skill = if (endless || auto) 0.5f else prop(ctx, "aiSkill", 0.5f)
+            val lead = if (endless || auto) 0f else (rival ?: ctx.scene.find("Player")?.also { rival = it })?.let { it.transform.position.z - pos.z } ?: 0f
+            aiTuck = dice(ctx).chance(clamp((if (endless) 0.6f else prop(ctx, "aiTuckChance", 0.4f)) + (skill - 0.5f) * 0.6f - lead * prop(ctx, "aiKeepUp", 0.012f), 0f, 1f))
+            aiTop = if (endless || auto) 26f else 22f + 4f * skill + clamp(-lead * 0.06f, -4f, 2f)
+            aiOffset = dice(ctx).range(-1f, 1f) * prop(ctx, "aiNoise", 0.25f) * 10f * (1.5f - skill)
         }
         val f = car.forward
         // Obstacle ahead (a box along the heading): ride round it on the side away from it.
@@ -733,7 +772,10 @@ onFixedUpdate { ctx, dt ->
         val ang = atan2(dx * -f.z + dz * f.x, dx * f.x + dz * f.z)
         steer = clamp(ang * 2.5f + dodge * 0.12f, -1f, 1f)
         tuck = aiTuck && abs(ang) < 0.2f
-        brake = speed > 26f || (abs(ang) > 0.5f && speed > 14f)
+        // Where this way passes the next gate, and whether steering alone can still mend it.
+        val toGate = (pos.z - target.z) / max(-v.z, 1f)
+        val wide = nextGate < gates.size - 1 && !endless && toGate in 0.1f..1.6f && abs(pos.x + v.x * toGate - gates[nextGate].x) > 5f
+        brake = speed > aiTop || (abs(ang) > 0.5f && speed > 14f) || (wide && speed > 13f)
         if (!finished && isAi(ctx) && ctx.properties["autosteer"] != "true" && pace == null)
             aiJump(ctx, v, abs(ang) < 0.25f && dodge == 0f && wobbleTime <= 0f, dt)
     }
@@ -741,7 +783,7 @@ onFixedUpdate { ctx, dt ->
         val pilot = if (duo(ctx)) ctx.input.player(0) else ctx.input
         if (!auto) steer = pilot.action("cb.steer")
         tuck = pilot.isActionDown("cb.tuck")
-        brake = pilot.isActionDown("cb.brake")
+        brake = pilot.isActionDown("cb.brake") || (auto && brake && ctx.properties["aiBrake"] == "true")
         reset = pilot.wasActionPressed("cb.reset")
     }
     if (!finished && attacks(ctx)) attack(ctx, dt)
@@ -777,12 +819,16 @@ onFixedUpdate { ctx, dt ->
         return@onFixedUpdate
     }
 
-    // On a slope only something in the way keeps a GT that does not brake in one place.
-    if (finished || brake || pos.distance(wedgedAt) > 1.5f) { wedged = 0f; wedgedAt = Vector3f(pos) } else wedged += dt
+    // On a slope only something in the way keeps a GT in one place: the brake slows it, it does not hold it. Whoever brakes waits longer.
+    if (finished || pos.distance(wedgedAt) > 1.5f) { wedged = 0f; wedgedAt = Vector3f(pos) } else wedged += if (brake) dt / 3f else dt
     if (wedged > prop(ctx, "wedgeTime", 2f)) {
         wedged = 0f
         val spot = clearSpot(ctx, pos, ctx.entity, true)
-        if (spot != null) {
+        if (spot == null) {
+            ctx.log.info("GT ${ctx.entity.name}: wedged, no room beside it, back at the gate")
+            resetToCheckpoint(ctx, body)
+            return@onFixedUpdate
+        } else {
             ctx.log.info("GT ${ctx.entity.name}: wedged, hauled clear")
             body.teleport(spot, Vector3f(0f, 180f, 0f))
             body.linearVelocity = Vector3f(0f, 0f, -prop(ctx, "mountSpeed", 5f))

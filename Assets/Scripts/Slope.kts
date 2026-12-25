@@ -1,7 +1,7 @@
 // The endless slope of Last One Standing (CB-12): 60 m chunks made ahead of the riders and removed behind them.
 // What chunk n looks like (its pitch, the way through, trees, rocks, logs, kickers, powder) comes from the seed and n only, so
 //   every game of an online match, which got the seed in shared "match", builds the same slope. The numbers come from
-//   the script's own generator: ctx.random is one stream for the whole game, which each game draws from differently.
+//   the script's own generator: ctx.random starts the same every time, and each game would draw from it differently.
 // Chunk 0 (the start, `first`) is in the scene. Every other one is a Slope_Slab prefab and the prefabs that stand on it
 //   (Assets/Prefabs/Slope, made by Tools/course.py).
 // A chunk is there while someone who counts is near: from `ahead` m before to `behind` m past whom the camera follows and this

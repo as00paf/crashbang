@@ -1,7 +1,8 @@
 // Measures a whole race for its balance (Tools/balance_test.py adds it to a race for one run; never in a scene, CB-13): one
 // "BALANCE {json}" line once every racer is past the finish, or at `timeout`. Per racer: ride time and total (penalties and bonuses
 // in), missed gates, resets, jumps, bonuses, falls and what caused them; the attacks each one got; how near the player the rivals were.
-// @param timeout: Float = 120.0
+// @param race: Int = 0
+// @param timeout: Float = 92.0
 
 class Tally {
     var ride = -1f; var missed = 0; var resets = 0; var hops = 0; var bonus = 0; var crashes = 0
@@ -54,6 +55,7 @@ onCreate { ctx ->
 }
 
 onFixedUpdate { ctx, dt ->
+    if (!racing) ctx.saves.data["races"] = ctx.properties["race"]?.toIntOrNull() ?: 0        // whose dice the rivals roll
     if (!racing || told) return@onFixedUpdate
     t += dt
     if (of("Player").ride < 0f) {
@@ -64,7 +66,7 @@ onFixedUpdate { ctx, dt ->
         gapSum += minOf(gap ?: 100f, 100f)
         if (t >= nextGap) { nextGap += 5f; gaps.add(names.drop(1).map { me - z(ctx, it) }.sortedDescending().joinToString(",") { "%.0f".format(it) }) }
     }
-    val out = t > (ctx.properties["timeout"]?.toFloatOrNull() ?: 120f)
+    val out = t > (ctx.properties["timeout"]?.toFloatOrNull() ?: 92f)
     if (!out && all.values.any { it.ride < 0f }) return@onFixedUpdate
     told = true
     ctx.log.info("BALANCE {\"near\":%.2f,\"gap\":%.1f,\"gaps\":\"${gaps.joinToString(";")}\",\"racers\":{".format(java.util.Locale.ROOT, near.toFloat() / steps, gapSum / steps) +

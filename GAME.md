@@ -985,18 +985,22 @@ not through the editor's asset store window. Licences are as each model's own pa
 | [1:10 GT snow racer](https://www.myminifactory.com/object/3d-print-1-10-gt-snow-racer-109459), MyMiniFactory | BY-NC-SA by a search result (page not readable) | the right object, not a licence we can use |
 | [Stiga Snow Racer](https://free3d.com/3d-model/stiga-snow-racer-sled-5825.html), Free3D | paid, royalty free (search result) | the right object, but its files may not go in a public repo |
 
-### Step 1: the frame and the classic shape (2026-12-30)
+### Step 1: the shared sled, a snowracer, as the classic shape (2026-12-30)
 
-- **Waits for the human's look** before the other three shapes are made. Shots: `docs/testing/CB-15/`.
-- `Tools/gt_models.py` writes `Assets/Models/GT/*.obj` (about 8,200 triangles a GT). One mesh per colour, since a look is one colour per entity: `Body`
-  (the shared tube frame) and `Nose` (the classic cowl) take the paint, `RunnerL/R` (the two front skis) the garage's Runners, `Rubber` (seat, rear track, foot
-  rests), `Wheel` and `Metal` keep theirs. The steering wheel and the skis are entities of their own, placed on their pivots, so they can turn later.
-- **In**: the Garage and Bluebird Bowl (all six racers and the online GTs). Not yet: the other mountains, Last One Standing, Bunny Hill, Title, the Time Trial
-  ghost; they keep the boxes. Until step 2 Rocket, Shark and Retro still hang their old boxes on the new frame.
-- `python3 Tools/course.py sleds s.jsonl <course> <Scene>` + `skate batch . s.jsonl` puts the models on a scene that has the boxes; a scene built anew gets them.
-- **To know**: a GT rides with its middle 0.527 m above the snow (measured): the boxes' runners floated 0.19 m up. The skis stand on the snow, 0.5 m either side,
-  where the grooves are. The engine's cylinder is 1.425 times its scale high.
-- `Brawl.kts` counts the new parts as the GT's (steals). `Snow.kts` starts the powder behind the track. The garage's turntable is pale now, so dark parts show.
+- **Waits for the human's look** before Rocket, Shark and Retro. The first model (dd4ab5f) was rejected: it looked like a snowmobile. Shots: `docs/testing/CB-15/`.
+- **Source**: `Tools/models/gt_classic.sculta` (language: `sculta spec`). `bash Tools/models/build.sh` writes `Assets/Models/GT/*.glb`, `build.sh preview` a picture;
+  then `skate op asset.reimport` for each file. About 17,700 triangles a GT (the first model had 8,200).
+- **One mesh per colour**, since a look is one colour per entity: `Body` (the seat) takes the paint; `RunnerL/R` and `Ski` the garage's Runners; `Frame` (tubes, head,
+  brakes) and `Steer` (wheel, column, pull rope) are dark, `Strut` is metal.
+- **The front ski, strut and wheel turn** with the steering (`drawSteering` in `Brawl.kts`): the player's and the rivals' with what they steer, another player's GT online
+  with how it turns. They are modelled about the steering axis, which leans 40 degrees back; their entities stand on it. Looks only.
+- **In**: the Garage and Bluebird Bowl (six racers and the online GTs), and their test copies, `Test_Snow` and `Test_Brawl`. The other scenes keep the boxes until all
+  shapes are in: `python3 Tools/course.py sleds s.jsonl <course> <Scene>` + `skate batch . s.jsonl` changes the entities in place (no rebuild: `component.set`
+  refuses the sleds' lateralFriction until PHY-107 is fixed). It may be run again after a change to a place in `sled_parts`.
+- **The rider** sits 12 cm lower and 24 cm farther back, on the seat, the wheel before their chest; hats, gear and the gunner moved along. No arms yet: CB-16.
+- **Grooves**: three now (`Tools/snow_art.py`), the front ski's in the middle; the GTs that are still boxes leave them too. Some powder flies at the front ski. A GT rides with its middle 0.527 m
+  above the snow (measured); the model stands 3 cm above it, on the grooves' floor, or the strips hide the runners. Real trails: CB-31.
+- **To know**: sculta's `deform("curve")` lays a loft's +y downward and centres it on the line; `.glb` is Y up with -Y forward becoming +Z.
 - **Unchanged**: colliders, weight, riding. **Not measured yet**: frame time (when all shapes are in).
 
 ## Questions for the human

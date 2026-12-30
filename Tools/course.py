@@ -16,7 +16,6 @@ import random
 import sys
 
 import bends
-import gt_models
 
 
 def down(*places):
@@ -616,21 +615,29 @@ DARK = "Assets/Materials/gt_dark.skmat"
 METAL = "Assets/Materials/gt_metal.skmat"
 
 
+# The models are built by Tools/models/build.sh (sculta): one mesh per colour, 0 is under the runners. SNOW_Y is where they go: 3 cm above
+# where the snow is when a GT rides (measured), the floor of the grooves Snow.kts lays; any lower and those cover the runners. What turns with the steering is modelled about the steering axis: TURN is a point of it (PY and PZ in gt_classic.sculta).
+SNOW_Y = -0.495
+TURN = (0, SNOW_Y + 0.35, 0.413)
+
+
 def sled_parts(b, name, have=()):
-    """A GT's own look (CB-15): the meshes of Tools/gt_models.py, one per colour. Parts in `have` exist and are changed, the others made."""
-    material(b, DARK, "GT dark", [0.085, 0.09, 0.105, 1.0], roughness=0.75)
-    material(b, METAL, "GT metal", [0.42, 0.45, 0.49, 1.0], roughness=0.35)
-    ski = (gt_models.SKI_X, gt_models.SNOW, gt_models.SKI_Z)
-    for part, mesh, pos, turn, mat in (
-            ("Body", "frame", (0, 0, 0), 0, None), ("Nose", "classic", (0, 0, 0), 0, None),
-            ("RunnerL", "ski", (-ski[0], *ski[1:]), 0, None), ("RunnerR", "ski", ski, 0, None),
-            ("Rubber", "rubber", (0, 0, 0), 0, DARK), ("Metal", "metal", (0, 0, 0), 0, METAL),
-            ("Wheel", "wheel", gt_models.WHEEL_AT, gt_models.WHEEL_TILT, DARK)):
+    """A GT's own look (CB-15), a snowracer. Parts in `have` exist (the old boxes, or the first model's) and are changed, the others made."""
+    material(b, DARK, "GT dark", [0.24, 0.245, 0.28, 1.0], roughness=0.4)
+    material(b, METAL, "GT metal", [0.62, 0.65, 0.69, 1.0], roughness=0.3)
+    for old, new in (("Nose", "Ski"), ("Rubber", "Frame"), ("Metal", "Strut"), ("Wheel", "Steer")):
+        if old in have and new not in have:
+            b.op("entity.rename", entity=f"{name}/{old}", name=new)
+            have = [*have, new]
+    for part, mesh, pos, mat in (
+            ("Body", "seat", (0, SNOW_Y, 0), None), ("Frame", "frame", (0, SNOW_Y, 0), DARK),
+            ("RunnerL", "runner", (-0.5, SNOW_Y, 0), None), ("RunnerR", "runner", (0.5, SNOW_Y, 0), None),
+            ("Ski", "ski", TURN, None), ("Strut", "strut", TURN, METAL), ("Steer", "steer", TURN, DARK)):
         path = f"{name}/{part}"
         if part not in have:
             prim(b, "CUBE", part, "1,1,1", parent=name, collider=False, body="NONE")
-        b.op("entity.transform", entity=path, position=v(*pos), rotation=v(turn, 0, 0), scale="1,1,1")
-        b.op("material.setModel", entity=path, model=f"{gt_models.FOLDER}/{mesh}.obj")
+        b.op("entity.transform", entity=path, position=v(*pos), rotation="0,0,0", scale="1,1,1")
+        b.op("material.setModel", entity=path, model=f"Assets/Models/GT/{mesh}.glb")
         if mat:
             b.op("material.assign", entity=path, kind="link", path=mat)
 
@@ -638,31 +645,36 @@ def sled_parts(b, name, have=()):
 def gt_parts(b, name, mat):
     """A GT's look: the sled and the rider (body and helmet). No colliders: the chassis box is the collider."""
     sled_parts(b, name)
-    for part, link in (("Body", mat), ("Nose", mat), ("RunnerL", FENCE), ("RunnerR", FENCE)):
+    for part, link in (("Body", mat), ("Ski", FENCE), ("RunnerL", FENCE), ("RunnerR", FENCE)):
         b.op("material.assign", entity=f"{name}/{part}", kind="link", path=link)
-    prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent=name, pos=v(0, 0.55, -0.2), mat=RIDER,
+    prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent=name, pos=v(0, RIDER_Y, RIDER_Z), mat=RIDER,
          collider=False, body="NONE")
-    prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent=name, pos=v(0, 1.05, -0.2), mat=mat, collider=False,
+    prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent=name, pos=v(0, HELMET_Y, RIDER_Z), mat=mat, collider=False,
          body="NONE")
 
 
 def sleds(b, scene):
-    """CB-15: the GT models put on every GT of a scene that still has the boxes."""
+    """CB-15: the GT models put on every GT of a scene that has the boxes, the first model or an older place of this one, in place. The riders move to the seat."""
     global SCENE
     SCENE = scene
     with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
         roots = json.load(f)["children"]
+    riders = {n: (x, y, z) for n, _, _, (x, y, z), *_ in SHAPE_PARTS + RIDER_PARTS} | {"Rider": (0, RIDER_Y, RIDER_Z), "Helmet": (0, HELMET_Y, RIDER_Z)}
     for gt_ in roots:
         parts = {c["name"]: c for c in gt_["children"]}
-        if "RunnerL" not in parts or "Wheel" in parts:
+        if "RunnerL" not in parts:
             continue
         sled_parts(b, gt_["name"], have=parts)
-    if scene == "Garage":           # its skis stand on the turntable, pale so that dark runners and the track show
+        trim = next(c["materialPath"] for c in parts["RunnerL"]["components"] if c["name"] == "RenderComponent")
+        b.op("material.assign", entity=f"{gt_['name']}/Ski", kind="link", path=next(m for m in (FENCE, RUNNER) if trim in open(f"{m}.meta", encoding="utf-8").read()))
+        for part in parts.keys() & riders.keys():
+            b.op("entity.transform", entity=f"{gt_['name']}/{part}", position=v(*riders[part]))
+    if scene == "Garage":           # its skis stand on the turntable, pale so that dark runners show
         b.op("material.assign", entity="Turntable", kind="link", path=SNOW_SIDE)
         b.op("entity.transform", entity="Player", position=v(1.4, GARAGE_Y, 0))
 
 
-GARAGE_Y = -0.55 + 0.1425 - gt_models.SNOW         # the engine's cylinder is 1.425 times its scale high
+GARAGE_Y = -0.55 + 0.1425 - SNOW_Y         # the engine's cylinder is 1.425 times its scale high
 
 
 def garage(b):
@@ -916,33 +928,33 @@ RIDER = "Assets/Materials/rider.skmat"
 CHROME = "Assets/Materials/chrome.skmat"
 RUNNER = "Assets/Materials/runner_player.skmat"
 # CB-3 looks: the player's GT body shapes (parts off by default; GtLooks.kts turns on the chosen shape's) and the
-# doubles gunner. (name, kind, half extents, position, rotation, material: "paint", "chrome" or "rider")
+# doubles gunner. Rocket, Shark and Retro are still boxes, stuck on the classic shape (CB-15, step 2). (name, kind, half extents, position, rotation, material: "paint", "chrome" or "rider")
 SHAPE_PARTS = [
-    ("Rocket_Cone", "CYLINDER", "0.3,0.3,0.3", (0, 0.08, 1.15), (90, 0, 0), "paint"),
-    ("Rocket_FinL", "CUBE", "0.04,0.25,0.25", (-0.55, 0.25, -0.75), (0, 0, 20), "paint"),
-    ("Rocket_FinR", "CUBE", "0.04,0.25,0.25", (0.55, 0.25, -0.75), (0, 0, -20), "paint"),
-    ("Shark_Fin", "CUBE", "0.04,0.35,0.3", (0, 0.5, -0.55), (-30, 0, 0), "paint"),
-    ("Shark_Jaw", "CUBE", "0.4,0.05,0.12", (0, -0.08, 1.05), (0, 0, 0), "chrome"),
-    ("Retro_TailL", "CUBE", "0.05,0.22,0.3", (-0.45, 0.32, -0.75), (-15, 0, 0), "paint"),
-    ("Retro_TailR", "CUBE", "0.05,0.22,0.3", (0.45, 0.32, -0.75), (-15, 0, 0), "paint"),
-    ("Retro_Bumper", "CUBE", "0.56,0.06,0.06", (0, 0.0, 1.05), (0, 0, 0), "chrome"),
-    ("Gunner", "CYLINDER", "0.25,0.3,0.25", (0, 0.5, -0.75), (0, 0, 0), "rider"),
-    ("GunnerHelmet", "SPHERE", "0.27,0.27,0.27", (0, 0.95, -0.75), (0, 0, 0), "paint"),
+    ("Rocket_Cone", "CYLINDER", "0.3,0.3,0.3", (0, -0.05, 0.85), (90, 0, 0), "paint"),
+    ("Rocket_FinL", "CUBE", "0.04,0.25,0.25", (-0.33, 0.1, -0.85), (0, 0, 20), "paint"),
+    ("Rocket_FinR", "CUBE", "0.04,0.25,0.25", (0.33, 0.1, -0.85), (0, 0, -20), "paint"),
+    ("Shark_Fin", "CUBE", "0.04,0.35,0.3", (0, 0.22, -0.95), (-30, 0, 0), "paint"),
+    ("Shark_Jaw", "CUBE", "0.4,0.05,0.12", (0, -0.24, 0.55), (0, 0, 0), "chrome"),
+    ("Retro_TailL", "CUBE", "0.05,0.22,0.3", (-0.33, 0.08, -0.85), (-15, 0, 0), "paint"),
+    ("Retro_TailR", "CUBE", "0.05,0.22,0.3", (0.33, 0.08, -0.85), (-15, 0, 0), "paint"),
+    ("Retro_Bumper", "CUBE", "0.56,0.06,0.06", (0, -0.24, 0.55), (0, 0, 0), "chrome"),
+    ("Gunner", "CYLINDER", "0.25,0.3,0.25", (0, 0.38, -0.95), (0, 0, 0), "rider"),
+    ("GunnerHelmet", "SPHERE", "0.27,0.27,0.27", (0, 0.83, -0.95), (0, 0, 0), "paint"),
 ]
-RIDER_Z = -0.2
+RIDER_Y, HELMET_Y, RIDER_Z = 0.43, 0.93, -0.44         # they sit on the seat, the wheel before their chest
 # CB-6: what the rider wears (GtLooks.kts: hat and gear), placed on the rider's helmet and back.
 RIDER_PARTS = [
-    ("Beanie_Brim", "CYLINDER", "0.32,0.06,0.32", (0, 1.04, RIDER_Z), (0, 0, 0), "rider"),
-    ("Beanie_Pom", "SPHERE", "0.11,0.11,0.11", (0, 1.3, RIDER_Z), (0, 0, 0), "chrome"),
-    ("Viking_HornL", "CYLINDER", "0.06,0.18,0.06", (-0.32, 1.14, RIDER_Z), (0, 0, 35), "chrome"),
-    ("Viking_HornR", "CYLINDER", "0.06,0.18,0.06", (0.32, 1.14, RIDER_Z), (0, 0, -35), "chrome"),
-    ("Crown_Band", "CYLINDER", "0.2,0.07,0.2", (0, 1.31, RIDER_Z), (0, 0, 0), "gold"),
-    ("Crown_Gem", "SPHERE", "0.07,0.07,0.07", (0, 1.4, RIDER_Z), (0, 0, 0), "gold"),
-    ("Scarf_Ring", "CYLINDER", "0.31,0.07,0.31", (0, 0.76, RIDER_Z), (0, 0, 0), "rider"),
-    ("Scarf_Tail", "CUBE", "0.07,0.03,0.32", (0.14, 0.72, RIDER_Z - 0.55), (10, 0, 0), "rider"),
-    ("Pack_Bag", "CUBE", "0.2,0.22,0.11", (0, 0.5, RIDER_Z - 0.33), (0, 0, 0), "rider"),
-    ("Pack_Roll", "CYLINDER", "0.08,0.24,0.08", (0, 0.78, RIDER_Z - 0.33), (0, 0, 90), "chrome"),
-    ("Cape_Cloth", "CUBE", "0.27,0.02,0.4", (0, 0.55, RIDER_Z - 0.5), (38, 0, 0), "rider"),
+    ("Beanie_Brim", "CYLINDER", "0.32,0.06,0.32", (0, 0.92, RIDER_Z), (0, 0, 0), "rider"),
+    ("Beanie_Pom", "SPHERE", "0.11,0.11,0.11", (0, 1.18, RIDER_Z), (0, 0, 0), "chrome"),
+    ("Viking_HornL", "CYLINDER", "0.06,0.18,0.06", (-0.32, 1.02, RIDER_Z), (0, 0, 35), "chrome"),
+    ("Viking_HornR", "CYLINDER", "0.06,0.18,0.06", (0.32, 1.02, RIDER_Z), (0, 0, -35), "chrome"),
+    ("Crown_Band", "CYLINDER", "0.2,0.07,0.2", (0, 1.19, RIDER_Z), (0, 0, 0), "gold"),
+    ("Crown_Gem", "SPHERE", "0.07,0.07,0.07", (0, 1.28, RIDER_Z), (0, 0, 0), "gold"),
+    ("Scarf_Ring", "CYLINDER", "0.31,0.07,0.31", (0, 0.64, RIDER_Z), (0, 0, 0), "rider"),
+    ("Scarf_Tail", "CUBE", "0.07,0.03,0.32", (0.14, 0.60, RIDER_Z - 0.55), (10, 0, 0), "rider"),
+    ("Pack_Bag", "CUBE", "0.2,0.22,0.11", (0, 0.38, RIDER_Z - 0.33), (0, 0, 0), "rider"),
+    ("Pack_Roll", "CYLINDER", "0.08,0.24,0.08", (0, 0.66, RIDER_Z - 0.33), (0, 0, 90), "chrome"),
+    ("Cape_Cloth", "CUBE", "0.27,0.02,0.4", (0, 0.43, RIDER_Z - 0.5), (38, 0, 0), "rider"),
 ]
 GOLD = "Assets/Materials/gold.skmat"
 
@@ -980,6 +992,10 @@ def snow_prefabs(b):
                 speedMin=1.5, speedMax=4.0, endSpeedScale=0.3, gravity=xyz(0, -3, 0), startSize=0.16, endSize=0.6, softness=0.4, **{**powder, "startColor": rgba(*dim, 0.7 * alpha)})
         emitter(b, "Grains", f"Snow_Spray{night}", maxParticles=100, shape="CONE", coneAngle=38.0, shapeRadius=0.5, lifetimeMin=0.3, lifetimeMax=0.7,
                 speedMin=3.0, speedMax=6.5, **grains)
+        # At the front ski (CB-15): 1.6 m before the runners' end.
+        front = emitter(b, "Front", f"Snow_Spray{night}", maxParticles=40, shape="CONE", coneAngle=40.0, shapeRadius=0.16, lifetimeMin=0.2, lifetimeMax=0.45,
+                        speedMin=1.0, speedMax=2.8, endSpeedScale=0.3, gravity=xyz(0, -3, 0), startSize=0.12, endSize=0.4, softness=0.4, **{**powder, "startColor": rgba(*dim, 0.7 * alpha)})
+        b.op("entity.transform", entity=front, position=v(0, 0, 1.6))
         save(f"Snow_Spray{night}")
         # A landing, a fall.
         emitter(b, f"Snow_Puff{night}", maxParticles=120, shape="CONE", coneAngle=78.0, shapeRadius=0.7, lifetimeMin=0.4, lifetimeMax=1.0,
@@ -1034,7 +1050,7 @@ def looks(b, name="Player", paint=None):
     """CB-3: the player GT's optional parts (body shapes, gunner) and its own runner material."""
     material(b, CHROME, "Chrome", [0.8, 0.82, 0.86, 1.0], roughness=0.2)
     material(b, RUNNER, "Runner player", [0.18, 0.44, 0.85, 1.0], roughness=0.6)
-    for side in ("RunnerL", "RunnerR"):
+    for side in ("RunnerL", "RunnerR", "Ski"):
         b.op("material.assign", entity=f"{name}/{side}", kind="link", path=RUNNER)
     paint = paint or f"Assets/Materials/gt_{name.lower()}.skmat"
     _parts(b, name, SHAPE_PARTS, {"paint": paint, "chrome": CHROME, "rider": RIDER})

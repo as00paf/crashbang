@@ -44,7 +44,7 @@ def star(path, size=128):
 # Across one groove: metres from its middle, height, colour. The outer edge is snow colour and lies a little under the snow.
 SNOW, RIM, DEEP = (237, 245, 255), (255, 255, 255), (168, 190, 222)
 ACROSS = [(-0.17, -0.04, SNOW), (-0.095, 0.045, RIM), (-0.05, 0.012, DEEP), (0.05, 0.012, DEEP), (0.095, 0.045, RIM), (0.17, -0.04, SNOW)]
-HALF_TRACK = 0.5
+GROOVES = [(-0.5, 1.0), (0.0, 1.25), (0.5, 1.0)]        # the two rear runners and the front ski (CB-15): where, how wide
 
 
 def track(png, obj):
@@ -60,18 +60,19 @@ def track(png, obj):
             img.putpixel((px, py), c)
     img.save(png)
     v, vt, vn, f = [], [], [], []
-    for side in (-HALF_TRACK, HALF_TRACK):
+    for side, wide in GROOVES:
         for (x0, y0, _), (x1, y1, _) in zip(ACROSS, ACROSS[1:]):
             n = len(v)
+            x0, x1 = x0 * wide, x1 * wide
             size = math.hypot(x1 - x0, y1 - y0)
             for x, y, z in ((x0, y0, -0.5), (x0, y0, 0.5), (x1, y1, 0.5), (x1, y1, -0.5)):
                 v.append(f"v {side + x:.4f} {y:.4f} {z:.4f}")
-                vt.append(f"vt {(x - lo) / (hi - lo):.4f} {z + 0.5:.1f}")
+                vt.append(f"vt {(x / wide - lo) / (hi - lo):.4f} {z + 0.5:.1f}")
                 vn.append(f"vn {-(y1 - y0) / size:.4f} {(x1 - x0) / size:.4f} 0.0")
             a, b, c, d = (f"{n + i}/{n + i}/{n + i}" for i in (1, 2, 3, 4))
             f += [f"f {a} {b} {c}", f"f {a} {c} {d}"]
     with open(obj, "w") as out:
-        out.write("# The trail of a GT's two runners, 1 m long (Tools/snow_art.py)\no Track\n" + "\n".join(v + vt + vn + f) + "\n")
+        out.write("# The trail of a GT's two runners and front ski, 1 m long (Tools/snow_art.py)\no Track\n" + "\n".join(v + vt + vn + f) + "\n")
 
 
 if __name__ == "__main__":

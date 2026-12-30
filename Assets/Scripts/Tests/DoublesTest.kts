@@ -36,7 +36,7 @@ onUpdate { ctx, dt ->
     else ctx.log.error("TEST Doubles: FAIL x %.1f (want > 1, pad 1 steers right), throws at $throws (want one near 1.5 s)".format(x))
     val body = part(ctx, "Body")?.getComponent(ScriptMaterial::class)?.color
     val red = body != null && near(body.x, 0.86f) && near(body.y, 0.2f) && near(body.z, 0.18f)
-    val rocket = part(ctx, "Rocket_Cone")?.active == true && part(ctx, "Nose")?.active == false
+    val rocket = part(ctx, "Rocket_Cone")?.active == true && part(ctx, "Nose")?.active != true
     val gunner = part(ctx, "Gunner")?.active == true
     fun shows(name: String) = part(ctx, name)?.active == true
     val worn = shows("Viking_HornL") && shows("Cape_Cloth") && !shows("Beanie_Pom") && !shows("Crown_Band") && !shows("Scarf_Ring") && !shows("Pack_Bag")

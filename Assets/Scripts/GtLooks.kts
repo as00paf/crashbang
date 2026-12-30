@@ -1,7 +1,7 @@
 // The player GT's looks and the rider's (cosmetic only), from ctx.saves.data["looks"], a map of option indexes: the GT's
 // paint, trim (runner colour) and shape (body), the rider's jacket, helmet (colour; 0 is the GT's paint), hat (on the
 // helmet) and gear (scarf, backpack, cape: in the GT's paint). Put it on a child of the GT (Looks):
-// it styles its parent's parts (Body, Nose, Helmet, RunnerL/R, Rider, and the parts named <option>_<part>: Rocket_Cone, Beanie_Pom, Scarf_Ring...) and
+// it styles its parent's parts (Body: the seat, RunnerL/R and Ski, Helmet, Rider, Nose on the GTs that are still boxes, and the parts named <option>_<part>: Rocket_Cone, Beanie_Pom, Scarf_Ring...) and
 // shows the gunner (Gunner, GunnerHelmet) in doubles. It also publishes the catalogue the Garage shows, in
 // ctx.saves.data["looks.catalog"]: per option key the names, and "<key>.stars" the stars each one needs.
 // Online (CB-6), on a GT of the pool (Net_1..n): the looks its pilot sent ("looks" in their player data), or, for a
@@ -75,6 +75,7 @@ fun apply(ctx: ScriptContext) {
     val trim = colors[option(looks, "trim", colors.size)]
     paint(ctx, gt, "RunnerL", trim)
     paint(ctx, gt, "RunnerR", trim)
+    paint(ctx, gt, "Ski", trim)
     val jacket = colors[option(looks, "jacket", colors.size)]
     paint(ctx, gt, "Rider", jacket)
     paint(ctx, gt, "Helmet", helmetColor(looks, paintColor))

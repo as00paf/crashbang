@@ -118,7 +118,7 @@ fun racer(name: Any?) = racers.firstOrNull { it.name == name && it.name !in done
 fun targets(attacker: ScriptEntity) = racers.filter { it.name != attacker.name && it.name !in done && now >= (stolenAt[it.name] ?: -99f) }
 
 // The parts that are the GT; every other part of a racer is its riders.
-val sledParts = setOf("Body", "Nose", "RunnerL", "RunnerR", "Rubber", "Metal", "Wheel")
+val sledParts = setOf("Body", "Nose", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer")
 val sledShapes = listOf("Rocket_", "Shark_", "Retro_")
 fun isSled(e: ScriptEntity) = e.name in sledParts || sledShapes.any { e.name.startsWith(it) }
 
@@ -127,6 +127,29 @@ fun changeGts(a: ScriptEntity, b: ScriptEntity) {
     val ofB = b.children.filter { isSled(it) }
     for (p in ofA) p.setParent(b, false)
     for (p in ofB) p.setParent(a, false)
+    turning.clear()
+}
+
+// The front ski, its strut and the steering wheel turn together (CB-15) about the steering axis, which leans 40 degrees back; the parts are modelled about it.
+// With what the racer steers; another player's GT online with how it turns. Looks only.
+val turning = HashMap<String, List<ScriptEntity>>()
+val turned = HashMap<String, Float>()
+val lastYaw = HashMap<String, Float>()
+fun drawSteering(ctx: ScriptContext, e: ScriptEntity, dt: Float) {
+    val parts = turning.getOrPut(e.name) { e.children.filter { it.name == "Ski" || it.name == "Strut" || it.name == "Steer" } }
+    if (parts.isEmpty() || dt <= 0f) return
+    val to = if (rides(ctx, e.name)) e.getComponent(ScriptVehicle::class)?.steering ?: 0f else {
+        val f = Quaternionf(e.transform.orientation).transform(Vector3f(0f, 0f, 1f))
+        val yaw = kotlin.math.atan2(f.x, f.z)
+        val by = yaw - (lastYaw.put(e.name, yaw) ?: yaw)
+        (-kotlin.math.atan2(sin(by), kotlin.math.cos(by)) / dt / 0.9f).coerceIn(-1f, 1f)
+    }
+    val now = turned[e.name] ?: 0f
+    val next = now + (to - now) * minOf(10f * dt, 1f)
+    if (abs(next - now) < 0.0005f && e.name in turned) return
+    turned[e.name] = next
+    val q = Quaternionf().rotateAxis(-0.55f * next, 0f, 0.766f, -0.643f)
+    for (p in parts) p.transform.setOrientation(q)
 }
 
 // Riders on their way between two GTs, drawn beside the GT they will sit on. `from` is where they were, from there (world).
@@ -134,7 +157,8 @@ class Seat(val part: ScriptEntity, val at: Vector3f, val turn: Quaternionf)
 class Move(val racer: ScriptEntity, val from: Vector3f) { var t = 0f }
 val seats = HashMap<String, List<Seat>>()
 val moves = HashMap<String, Move>()
-val pivot = Vector3f(0f, 0.6f, -0.2f)
+// The middle of a rider, which they tumble about: just above the middle of their body, wherever this GT's seat is.
+fun pivot(racer: String) = seats[racer]?.firstOrNull { it.part.name == "Rider" }?.let { Vector3f(it.at).add(0f, 0.05f, 0f) } ?: Vector3f(0f, 0.6f, -0.2f)
 
 fun smooth(v: Float): Float { val k = v.coerceIn(0f, 1f); return k * k * (3f - 2f * k) }
 
@@ -206,8 +230,9 @@ fun drawWalker(w: Walker, dt: Float) {
         .rotateZ(0.12f * run * sin(w.stride))
     val toLocal = Quaternionf(w.racer.transform.orientation).conjugate()
     val at = Vector3f(w.shown).sub(w.racer.transform.position).add(0f, lift, 0f)
-    // The seat is 0.6 above a GT's middle: the rider's boots are 0.2 above it.
-    val mid = Vector3f(pivot.x, pivot.y - 0.2f, 0f)
+    // On foot their middle is 0.4 above `at`.
+    val mid = Vector3f(0f, 0.4f, 0f)
+    val pivot = pivot(w.racer.name)
     for (s in seats[w.racer.name] ?: return) {
         val p = turn.transform(Vector3f(s.at).sub(pivot)).add(mid).add(at)
         s.part.transform.position.set(toLocal.transform(p))
@@ -435,7 +460,7 @@ onUpdate { ctx, dt ->
     now += dt
     if (moves.isNotEmpty()) moves.values.toList().forEach { it.t += dt; if (drawMove(ctx, it)) moves.remove(it.racer.name) }
     for (w in walkers.values) drawWalker(w, dt)
-    for (r in racers) drawCrouch(r.name, dt)
+    for (r in racers) { drawCrouch(r.name, dt); drawSteering(ctx, r, dt) }
     if (!ctx.net.isOnline) return@onUpdate
     for (r in racers) {
         val p = r.transform.position

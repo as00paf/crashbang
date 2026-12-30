@@ -1,13 +1,15 @@
 // The snow effects (CB-14), in Test_Snow (Bluebird Bowl, the player steers itself): spray and trail on the snow, none in the air, a puff on
 // the landing, a burst where a snowball hits, stars that follow a fallen rider and end, no strip across a reset.
 // The timeline presses cb.throw, cb.jump and cb.reset. Snow.kts says what it showed (snow.shown).
+// Also (CB-15): the front ski and the steering wheel turn the way the player steers, right and left.
+import org.joml.Quaternionf
 import kotlin.math.abs
 
 var racing = false
 var t = 0f
 var over = false
 val passed = LinkedHashSet<String>()
-val need = listOf("spray", "trail", "air", "puff", "burst", "stars", "ring", "ring over", "no strip in between", "trail after")
+val need = listOf("spray", "trail", "air", "puff", "burst", "stars", "ring", "ring over", "no strip in between", "trail after", "ski right", "ski left")
 var feet: Vector3f? = null
 var knockAt = -1f
 var resetAt = -1f
@@ -54,6 +56,11 @@ onUpdate { ctx, dt ->
     val wheels = player!!.getComponent(ScriptVehicle::class)!!.groundedWheels
     airborne = if (wheels == 0) airborne + dt else maxOf(airborne - dt * 3f, 0f)
     laid.firstOrNull { it.transform.scale.z > 7f }?.let { strange = "a strip of ${it.transform.scale.z} m" }
+    // Forward is +Z and right is -X on a GT.
+    val steer = player!!.getComponent(ScriptVehicle::class)!!.steering
+    val points = listOf("Ski", "Steer").map { n -> player!!.children.firstOrNull { it.name == n }?.let { Quaternionf(it.transform.orientation).transform(Vector3f(0f, 0f, 1f)).x } ?: 0f }
+    if (steer > 0.25f && points.all { it < -0.06f }) ok(ctx, "ski right")
+    if (steer < -0.25f && points.all { it > 0.06f }) ok(ctx, "ski left")
     val s = spray!!
     if (t > 2f && knockAt < 0f) {
         if (wheels == 4 && s.emissionRate > 20f && s.particleCount > 3) ok(ctx, "spray")

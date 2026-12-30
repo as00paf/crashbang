@@ -8,6 +8,8 @@ val results = ArrayList<String>()
 val knocked = ArrayList<String>()
 val fails = ArrayList<String>()
 val before = HashMap<String, ScriptEntity>()     // "<racer>/<part>" as the ride started
+val sled = listOf("Body", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer")
+val seat = Vector3f()
 var stolenAt = -1f
 var stolenZ = 0f
 var beside = false
@@ -19,7 +21,8 @@ var t = 0f
 var done = false
 
 onCreate { ctx ->
-    for (r in listOf("Player", "Racer_1")) for (p in listOf("Body", "Nose", "RunnerL", "Rider", "Helmet")) before["$r/$p"] = child(ctx, r, p).first()
+    for (r in listOf("Player", "Racer_1")) for (p in sled + listOf("Rider", "Helmet")) before["$r/$p"] = child(ctx, r, p).first()
+    seat.set(before["Player/Rider"]!!.transform.position)
     ctx.events.on("brawl.result") { m ->
         val map = m as Map<*, *>
         if (map["attacker"] == "Player") results.add("${map["kind"]} ${map["result"]}")
@@ -46,17 +49,17 @@ onUpdate { ctx, dt ->
     if (!sat && stolenAt >= 0f && t > stolenAt + 0.8f) {
         sat = true
         for ((r, other) in listOf("Player" to "Racer_1", "Racer_1" to "Player")) {
-            for (p in listOf("Body", "Nose", "RunnerL")) if (child(ctx, r, p).map { it.id } != listOf(before["$other/$p"]!!.id)) fails.add("$r should sit on the $p of $other")
+            for (p in sled) if (child(ctx, r, p).map { it.id } != listOf(before["$other/$p"]!!.id)) fails.add("$r should sit on the $p of $other")
             for (p in listOf("Rider", "Helmet")) if (child(ctx, r, p).map { it.id } != listOf(before["$r/$p"]!!.id)) fails.add("$r should keep its own $p")
         }
-        val seat = before["Player/Rider"]!!.transform.position
-        if (kotlin.math.abs(seat.y - 0.55f) > 0.01f || kotlin.math.abs(seat.x) > 0.01f) fails.add("the thief should sit after the leap: $seat")
-        if (before["Racer_1/Rider"]!!.transform.position.distance(Vector3f(0f, 0.55f, -0.2f)) < 0.3f) fails.add("the thrown rider should be in the snow")
+        val sits = before["Player/Rider"]!!.transform.position
+        if (kotlin.math.abs(sits.y - seat.y) > 0.01f || kotlin.math.abs(sits.x) > 0.01f) fails.add("the thief should sit after the leap: $sits")
+        if (before["Racer_1/Rider"]!!.transform.position.distance(seat) < 0.3f) fails.add("the thrown rider should be in the snow")
         if (z(ctx, "Player") > stolenZ) fails.add("the thief should ride on from the target's place")
     }
     if (!back && stolenAt >= 0f && t > stolenAt + 2.5f) {
         back = true
-        if (before["Racer_1/Rider"]!!.transform.position.distance(Vector3f(0f, 0.55f, -0.2f)) > 0.15f) fails.add("the thrown rider should sit again")      // or crouch in a tuck
+        if (before["Racer_1/Rider"]!!.transform.position.distance(seat) > 0.15f) fails.add("the thrown rider should sit again")      // or crouch in a tuck
         if (z(ctx, "Racer_1") > stolenZ + 5f) fails.add("the thrown rider should get on the GT left there, not go back up")
         val r = ctx.scene.find("Racer_1")!!            // out of reach, for the tackle that misses
         r.getComponent(ScriptRigidBody::class)!!.teleport(Vector3f(r.transform.position.x, 0.8f, 0f), null)

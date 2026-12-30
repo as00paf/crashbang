@@ -1,6 +1,6 @@
 // Snow you feel (CB-14), entity Snow of every race scene. Looks only: nothing here changes a race.
-// - Spray: powder and grains fly up behind the runners of every racer on the snow: more with speed, most in a hard turn or on the brake.
-// - Trails: two grooves behind every racer. The run is not terrain, so the engine's trail writer cannot press them: they are strips
+// - Spray: powder and grains fly up behind the rear runners of every racer on the snow, and a little powder at the front ski: more with speed, most in a hard turn or on the brake.
+// - Trails: three grooves behind every racer, the front ski's in the middle. The run is not terrain, so the engine's trail writer cannot press them: they are strips
 //   (Snow_Track.prefab) laid on the snow, the newest one stretched along as the racer rides. `pieces` strips are shared by all; the oldest is
 //   used again. A new one begins where the way or the slope bends, so a straight takes few.
 // - Puffs on a landing (`landAir` s in the air or more) and under a fall; a burst where a snowball hits; stars off a rider who is knocked off,
@@ -36,11 +36,12 @@ val BURST_NIGHT = "Assets/Prefabs/Snow/Snow_Burst_Night.prefab"
 val STARS = "Assets/Prefabs/Snow/Snow_Stars.prefab"
 val TRACK = "Assets/Prefabs/Snow/Snow_Track.prefab"
 
-// A prefab with two emitters: itself and its child.
+// A prefab with two emitters: itself and its child. The spray has a third, at the front ski.
 class Effect(val entity: ScriptEntity) {
     val main = entity.getComponent(ScriptParticleEmitter::class)
     val second = entity.children.firstOrNull()?.getComponent(ScriptParticleEmitter::class)
     val child = entity.children.firstOrNull()
+    val front = entity.children.getOrNull(1)?.getComponent(ScriptParticleEmitter::class)
 }
 
 class Rider(val entity: ScriptEntity, val spray: Effect?) {
@@ -174,10 +175,10 @@ fun ride(ctx: ScriptContext, r: Rider, dt: Float) {
     val amount = (if (snow) 1f else if (on == "Ice") 0.2f else 0f) * (0.4f * fast + 0.6f * carve + if (r.brake) 0.6f * fast else 0f)
     spray(r, minOf(amount, 1f))
     val e = r.spray?.entity ?: return
-    // Behind the rear track; up, a little along with the GT, and out of the bend.
+    // At the back of the rear runners; up, a little along with the GT, and out of the bend.
     val ahead = Vector3f(r.v).div(speed)
     val left = Vector3f(hit!!.normal).cross(ahead)
-    e.transform.position.set(Vector3f(hit.point).add(Vector3f(ahead).mul(-1.15f)).add(Vector3f(hit.normal).mul(0.08f)))
+    e.transform.position.set(Vector3f(hit.point).add(Vector3f(ahead).mul(-0.95f)).add(Vector3f(hit.normal).mul(0.08f)))
     val up = Vector3f(hit.normal).add(Vector3f(ahead).mul(0.5f)).add(left.mul((-r.turn).coerceIn(-1f, 1f) * 0.9f)).normalize()
     aim(e, up, ahead)
 }
@@ -185,6 +186,7 @@ fun ride(ctx: ScriptContext, r: Rider, dt: Float) {
 fun spray(r: Rider, amount: Float) {
     r.spray?.main?.let { it.emissionRate = 320f * amount }
     r.spray?.second?.let { it.emissionRate = 130f * amount }
+    r.spray?.front?.let { it.emissionRate = 70f * amount }
 }
 
 fun quiet(r: Rider) { spray(r, 0f); endTrail(r) }

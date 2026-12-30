@@ -1,0 +1,67 @@
+# The GT, classic shape (CB-15): a snowracer. Ours: no licence, no credit. Tools/models/build.sh exports it, one .glb per part.
+# Metres. X across, -Y forward, Z up from the snow; Y 0 is the middle of the racer. The rear runners stand at x = -0.5 and 0.5.
+# One part per colour of the garage: seat = Paint; runner (used twice) and ski = Runners; frame and steer dark; strut metal.
+# ski, strut and steer turn together about the steering axis: through (0, PY, PZ), leaning LEAN degrees back.
+PY = -0.413
+PZ = 0.35
+LEAN = 40
+
+# Cross-sections, the same number of points at every station of a loft. deform("curve") lays their +y downward, hence the -y,
+# and centres them on the line, hence the move up by half their height.
+# A channel: half width w, rim height h, floor f thick; its underside is 0.
+def channel(w, h, f) = [(x,-y) for (x,y) in [(-w+0.012,0), (w-0.012,0), (w,0.012), (w,h-0.003), (w-0.003,h), (w-0.011,h), (w-0.013,h-0.003), (w-0.017,f), (-w+0.017,f), (-w+0.013,h-0.003), (-w+0.011,h), (-w+0.003,h), (-w,h-0.003), (-w,0.012)]]
+# A pad: half width w, height h, round shoulders, a low crown.
+def pad(w, h, k=1) = [(x,-y) for (x,y) in [(-w*0.94,0), (w*0.94,0), (w,0.008), (w,0.018), (w-0.003*k,h*0.45), (w-0.010*k,h*0.62), (w-0.022*k,h*0.78), (w-0.040*k,h*0.89), (w-0.066*k,h*0.95), (w*0.4,h*0.985), (0,h), (-w*0.4,h*0.985), (-w+0.066*k,h*0.95), (-w+0.040*k,h*0.89), (-w+0.022*k,h*0.78), (-w+0.010*k,h*0.62), (-w+0.003*k,h*0.45), (-w,0.018), (-w,0.008)]]
+def plank(w, h) = [(x,-y) for (x,y) in [(-w+0.008,0), (w-0.008,0), (w,0.008), (w,h-0.005), (w-0.006,h), (0,h+0.002), (-w+0.006,h), (-w,h-0.005), (-w,0.008)]]
+def rod(pts, r, n=24, deg=2) = tube(nurbs(pts, degree=deg, segs=n), r=r, segs=10)
+
+# --- Seat: long and flat, narrow in front, wide behind; it rises to the back. Raised chevrons for grip.
+_seat_line = nurbs([(0,0.075,0.330), (0,0.35,0.345), (0,0.7,0.38), (0,1.10,0.42)], segs=24)
+_plan = [(0,0.075,0.05,0.6),(0.008,0.105,0.07,0.8),(0.03,0.13,0.088,1),(0.07,0.145,0.095,1),(0.2,0.16,0.095,1),(0.35,0.185,0.095,1),(0.5,0.235,0.095,1),(0.63,0.285,0.095,1),(0.73,0.31,0.095,1),(0.81,0.312,0.095,1),(0.88,0.292,0.095,1),(0.94,0.25,0.093,1),(0.98,0.197,0.087,1),(1.005,0.135,0.07,0.8),(1.015,0.08,0.05,0.6)]
+def cushion(up) = loft([(s, pad(w,h+up,k)) for (s,w,h,k) in _plan]) | deform("curve", path=_seat_line, axis=z) | move(0,0,(0.095+up)/2)
+_rib = [extrude2d([(m*0.022,y),(m*b,y+b*0.62),(m*b,y+b*0.62+0.085),(m*0.022,y+0.085)] if m > 0 else [(m*0.022,y+0.085),(m*b,y+b*0.62+0.085),(m*b,y+b*0.62),(m*0.022,y)], 0.38, 0.62) for (y,b) in [(0.13,0.095),(0.26,0.11),(0.40,0.135),(0.55,0.18),(0.71,0.215)] for m in [-1,1]]
+seat = cushion(0) | add(cushion(0.005) | intersect(union(_rib)))
+
+# --- A rear runner, about x = 0: a long wide channel, its tip turned up.
+_run_line = nurbs([(0,-0.46,0.275), (0,-0.40,0.235), (0,-0.24,0.13), (0,-0.10,0.0), (0,0.06,0.0), (0,0.4,0.0), (0,1.02,0.0)], segs=36)
+runner = loft([(s, channel(w,h,f)) for (s,w,h,f) in [(0,0.048,0.057,0.0535),(0.004,0.066,0.058,0.0545),(0.012,0.081,0.058,0.0545),(0.0135,0.083,0.058,0.014),(0.028,0.094,0.058,0.012),(0.06,0.1,0.058,0.011),(0.25,0.1,0.058,0.011),(0.5,0.1,0.056,0.011),(0.9,0.1,0.054,0.011),(1.2,0.1,0.052,0.011),(1.565,0.1,0.05,0.011),(1.57,0.098,0.048,0.03)]]) | deform("curve", path=_run_line, axis=z) | move(0,0,0.029)
+
+# --- Frame: on each side one tube from the head out to the runner's tip, along its floor, and up to the back of the seat; two tubes from
+# the head to the seat; the head; a foot brake on each side, its teeth down.
+_side = rod([(0.03,-0.40,0.325), (0.13,-0.40,0.32), (0.17,-0.445,0.305), (0.42,-0.445,0.29), (0.5,-0.415,0.272), (0.5,-0.36,0.243), (0.5,-0.24,0.165), (0.5,-0.10,0.036), (0.5,0.08,0.036), (0.5,0.4,0.036), (0.5,0.62,0.036), (0.5,0.87,0.045), (0.5,0.85,0.22), (0.33,0.79,0.33), (0.16,0.75,0.45)], 0.027, n=64)
+_top = rod([(0.07,-0.36,0.365), (0.07,0.0,0.365), (0.07,0.15,0.375), (0.07,0.3,0.385)], 0.03, n=6)
+_head = loft([(0,[(-0.10,-0.10),(0.10,-0.10),(0.13,0.10),(-0.13,0.10)]),(0.03,[(-0.095,-0.09),(0.095,-0.09),(0.12,0.10),(-0.12,0.10)]),(0.12,[(-0.058,-0.05),(0.058,-0.05),(0.07,0.06),(-0.07,0.06)])]) | bevel(sharp,0.008) | rot(-36,0,0) | move(0,-0.42,0.32)
+_pedal = extrude2d([(-0.085,0.02),(-0.05,-0.03),(-0.045,-0.115),(0.085,-0.115),(0.11,0.05),(0.085,0.12),(-0.06,0.12),(-0.085,0.09)], 0, 0.014)
+_teeth = extrude2d([(-0.055,0.012),(-0.055,-0.035),(-0.04,-0.058),(-0.022,-0.042),(-0.004,-0.066),(0.014,-0.05),(0.032,-0.074),(0.05,-0.058),(0.078,-0.09),(0.092,0.012)], -0.006, 0.006, plane="xz") | rot(8,0,0) | move(0,0.116,0)
+_studs = cyl(0.009, 0.007, segs=6, at=[(0.0,0.03,0.0165),(0.045,0.03,0.0165),(-0.022,-0.015,0.0165),(0.023,-0.015,0.0165),(0.0,-0.06,0.0165),(0.045,-0.06,0.0165)])
+_arm = sweep(rect2d(0.03,0.075,r=0.008,segs=2), nurbs([(0.09,-0.23,0.325),(0.15,-0.17,0.325),(0.18,-0.10,0.29),(0.225,-0.065,0.247)],segs=8), up=(0,0,1))
+_hinge = extrude2d([(-0.29,0.41),(-0.24,0.41),(-0.23,0.33),(-0.13,0.33),(-0.13,0.27),(-0.22,0.21),(-0.27,0.21)], 0.104, 0.118, plane="yz") | bevel(sharp,0.003)
+_brake = _pedal | add(_teeth) | add(_studs) | rot(18,0,0) | move(0.275,-0.095,0.225) | add(_arm) | add(_hinge)
+frame = _side | add(_side | mirror(x)) | add(_top) | add(_top | mirror(x)) | add(_head) | add(_brake) | add(_brake | mirror(x))
+
+# --- Strut: upright here, then leaned about the steering axis with the steering wheel.
+_spring = tube([(0.014*cos(2*pi*i/7), 0.052+0.014*sin(2*pi*i/7), -0.05-0.17*i/63) for i in range(64)], r=0.0036, segs=6)
+_clevis = box(0.084,0.074,0.085,at=(0,0,-0.045)) | bevel(vertical,0.012) | cut(box(0.062,0.12,0.08,at=(0,0.02,-0.09)))
+_bolts = cyl(0.011, 0.104, segs=6, axis=x, at=(0,0,-0.066))
+strut = cyl(0.026, 0.27, segs=14, z0=-0.29) | add(_clevis) | add(_bolts) | add(_spring) | rot(-LEAN,0,0) | move(0,PY,PZ)
+
+# --- Front ski: the strut's socket with a fin before it, two fins behind, two lugs for the rope.
+_ski_line = nurbs([(0,-1.135,0.055), (0,-1.06,0.022), (0,-0.96,0.0), (0,-0.8,0.0), (0,-0.34,0.0)], segs=24)
+_board = loft([(s, plank(w,h)) for (s,w,h) in [(0,0.115,0.014),(0.01,0.128,0.016),(0.04,0.138,0.018),(0.1,0.14,0.02),(0.4,0.14,0.022),(0.78,0.14,0.022),(0.81,0.13,0.02)]]) | deform("curve", path=_ski_line, axis=z) | move(0,0,0.012)
+_keel = extrude2d([(-0.83,0.012),(-0.76,0.035),(-0.70,0.075),(-0.665,0.125),(-0.655,0.15),(-0.60,0.15),(-0.60,0.012)], -0.013, 0.013, plane="yz")
+_socket = extrude2d(fillet2d([(-0.70,0.010,0),(-0.668,0.152,0.01),(-0.575,0.145,0.02),(-0.53,0.09,0.02),(-0.47,0.010,0)],segs=3), -0.038, 0.038, plane="yz") | bevel(sharp,0.006)
+_fin = extrude2d(fillet2d([(-0.56,0.012,0),(-0.42,0.078,0.01),(-0.365,0.085,0.015),(-0.36,0.012,0)],segs=3), 0.112, 0.124, plane="yz")
+_lug = extrude2d(fillet2d([(-0.90,0.012,0),(-0.865,0.066,0.008),(-0.84,0.066,0.008),(-0.83,0.012,0)],segs=3), 0.028, 0.038, plane="yz")
+ski = _board | add(_keel) | add(_socket) | add(_fin) | add(_fin | mirror(x)) | add(_lug) | add(_lug | mirror(x))
+
+# --- Steering wheel, column and pull rope. The wheel is wide; two arms, one forward, one to the rider, meet on the column.
+_rim = sweep(rect2d(0.036,0.066,r=0.010,segs=2), [(0.305*cos(2*pi*i/36), 0.220*sin(2*pi*i/36), 0.425) for i in range(36)], closed=true, up=(0,0,1))
+_arms = sweep(rect2d(0.07,0.062,r=0.010,segs=2), nurbs([(0,-0.214,0.42),(0,-0.17,0.385),(0,-0.10,0.28),(0,0,0.23),(0,0.10,0.28),(0,0.17,0.385),(0,0.214,0.42)],segs=20), up=(1,0,0))
+_hub = loft([(z, [(a*cos(2*pi*i/16), b*sin(2*pi*i/16)) for i in range(16)]) for (z,a,b) in [(0.06,0.036,0.036),(0.145,0.036,0.036),(0.146,0.043,0.045),(0.19,0.045,0.055),(0.25,0.044,0.10)]])
+_wheel = _rim | add(_arms) | add(_hub) | rot(-LEAN,0,0) | move(0,PY,PZ)
+_loop = torus(0.05,0.0085,segs=14,rings=5) | scale(0.8,1.75,1)
+_coil = [_loop | rot(3,4,-4) | move(0.074,-0.755,0.036), _loop | scale(0.93,0.95,1) | rot(-4,-3,6) | move(0.079,-0.762,0.050), _loop | scale(1.02,0.9,1) | rot(4,-6,-9) | move(0.071,-0.748,0.063)]
+_strand = tube(nurbs([(-0.045,-0.862,0.050),(0.0,-0.866,0.052),(0.05,-0.862,0.052),(0.06,-0.83,0.055),(0.05,-0.80,0.06)],segs=8), r=0.0075, segs=6)
+_drop = tube(nurbs([(0.07,-0.67,0.06),(0.12,-0.655,0.075),(0.165,-0.655,0.06),(0.175,-0.665,0.04)],segs=8), r=0.0075, segs=6)
+_grip = box(0.032,0.15,0.036,at=(0.176,-0.665,0.024)) | bevel(all,0.009)
+steer = _wheel | add(union(_coil)) | add(_strand) | add(_drop) | add(_grip)

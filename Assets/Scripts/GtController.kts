@@ -505,7 +505,7 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
     // Down to the snow.
     val below = ctx.physics.raycastHit(Vector3f(feet.x, feet.y + 1f, feet.z), Vector3f(feet.x, feet.y - 60f, feet.z))
     if (below == null && finished) fall = 0f              // out: the slope they lie on goes away behind the others
-    else if (below == null || (below.point.y < feet.y - 0.3f && !isGt(below.entity))) {
+    else if (below == null || below.point.y < feet.y - 0.3f) {          // a GT too: over their own empty one they hung in the air, too high to get on (CB-15)
         fall += 9.8f * dt
         feet.y = max(feet.y - fall * dt, if (below != null) below.point.y else -Float.MAX_VALUE)
     } else {

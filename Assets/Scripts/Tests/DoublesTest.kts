@@ -2,6 +2,7 @@
 // the keyboard and player 1's throw button do nothing. Input: Scenarios/doubles.jsonl (keyboard steers left and
 // throws at frame 40, pad 1 steers right from frame 10 and presses throw at frame 120, pad 2 throws at frame 90).
 // TEST Looks: the chosen looks (red paint, rocket body, black helmet, horns, cape) and the gunner show on the GT.
+// TEST Room: neither rider overlaps the other or the steering wheel.
 // @param checkAt: Float = 3.5
 
 var done = false
@@ -44,4 +45,13 @@ onUpdate { ctx, dt ->
     val black = helmet != null && helmet.x < 0.12f
     if (red && rocket && gunner && worn && black) ctx.log.info("TEST Looks: PASS red paint, rocket body, gunner on board, black helmet, horns and cape")
     else ctx.log.error("TEST Looks: FAIL body colour $body (want red), rocket $rocket, gunner $gunner, helmet $helmet (want black), horns and cape only $worn")
+    // Room on the seat (CB-15): the pilot clears the steering wheel (its rim reaches 0.473 m behind the steering axis) and the gunner, front to back.
+    val pilot = part(ctx, "Rider")?.transform
+    val copilot = part(ctx, "Gunner")?.transform
+    val wheel = part(ctx, "Steer")?.transform
+    if (pilot == null || copilot == null || wheel == null) { ctx.log.error("TEST Room: FAIL a part is missing"); return@onUpdate }
+    val behind = (pilot.position.z - pilot.scale.z) - (copilot.position.z + copilot.scale.z)
+    val before = (wheel.position.z - 0.473f) - (pilot.position.z + pilot.scale.z)
+    val what = "%.2f m between pilot and gunner, %.2f m between pilot and wheel".format(behind, before)
+    if (behind > 0.02f && before > 0.02f) ctx.log.info("TEST Room: PASS $what") else ctx.log.error("TEST Room: FAIL $what (want more than 0.02)")
 }

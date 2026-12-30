@@ -96,7 +96,7 @@ See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end
 
 ## The GT (CB-2 step 3)
 
-- `Player` (and later `Racer_1..3`): a Dynamic chassis (box 1.1 x 0.44 x 2 m, 120 kg) with a `VehicleComponent`
+- `Player` (and later `Racer_1..3`): a Dynamic chassis (box 1.1 x 0.44 x 2.22 m since CB-15, 120 kg) with a `VehicleComponent`
   whose 4 small wheels (radius 0.18 m, lower grip than a car) act as runners. The vehicle's forward is local +Z, so
   GTs start with yaw 180 to face down the course (-Z). Steering +1 turns toward +X (screen right).
 - Gravity drives it (throttle always 0). `GtController.kts` adds air drag (`drag`, lower when tucking, higher when
@@ -990,17 +990,43 @@ not through the editor's asset store window. Licences are as each model's own pa
 - **Source**: `Tools/models/gt_classic.sculta` (language: `sculta spec`). `bash Tools/models/build.sh` writes `Assets/Models/GT/*.glb`, `build.sh preview` a picture;
   then `skate op asset.reimport` for each file. About 17,700 triangles a GT (the first model had 8,200).
 - **One mesh per colour**, since a look is one colour per entity: `Body` (the seat) takes the paint; `RunnerL/R` and `Ski` the garage's Runners; `Frame` (tubes, head,
-  brakes) and `Steer` (wheel, column, pull rope) are dark, `Strut` is metal.
+  brakes) and `Steer` (wheel, column) are dark, `Strut` is metal.
 - **The front ski, strut and wheel turn** with the steering (`drawSteering` in `Brawl.kts`): the player's and the rivals' with what they steer, another player's GT online
   with how it turns. They are modelled about the steering axis, which leans 40 degrees back; their entities stand on it. Looks only.
-- **In**: the Garage and Bluebird Bowl (six racers and the online GTs), and their test copies, `Test_Snow` and `Test_Brawl`. The other scenes keep the boxes until all
-  shapes are in: `python3 Tools/course.py sleds s.jsonl <course> <Scene>` + `skate batch . s.jsonl` changes the entities in place (no rebuild: `component.set`
+- **In** at step 1: the Garage and Bluebird Bowl; every scene since step 2. `python3 Tools/course.py sleds s.jsonl <course> <Scene>` + `skate batch . s.jsonl` changes the entities in place (no rebuild: `component.set`
   refuses the sleds' lateralFriction until PHY-107 is fixed). It may be run again after a change to a place in `sled_parts`.
 - **The rider** sits 12 cm lower and 24 cm farther back, on the seat, the wheel before their chest; hats, gear and the gunner moved along. No arms yet: CB-16.
 - **Grooves**: three now (`Tools/snow_art.py`), the front ski's in the middle; the GTs that are still boxes leave them too. Some powder flies at the front ski. A GT rides with its middle 0.527 m
   above the snow (measured); the model stands 3 cm above it, on the grooves' floor, or the strips hide the runners. Real trails: CB-31.
 - **To know**: sculta's `deform("curve")` lays a loft's +y downward and centres it on the line; `.glb` is Y up with -Y forward becoming +Z.
 - **Unchanged**: colliders, weight, riding. **Not measured yet**: frame time (when all shapes are in).
+
+### Step 2: the human's changes to the shared sled (2026-12-30)
+
+- **Waits for the human's look.** The human liked step 1 and asked for grooves, no pull rope, room for two, and parts that differ as plastic and metal do.
+  Shots: `docs/testing/CB-15/`. Rocket, Shark and Retro are not started: their boxes only moved along with the longer sled.
+- **Skis**: floors pressed as real ones are, a rib on top is a groove below: three grooves under each runner, five under the front ski; a rolled lip on the runners, a
+  raised edge on the ski, solid moulded tips, a bolt on a washer where the tubes meet the runners. The rope, its handle and the two lugs are gone.
+- **Hollows are darker by themselves** (`Tools/models/uv.py`, vertex colours): the engine's fill light is the same in a groove as beside it, so from below, and from the
+  race camera, the grooves were invisible. The same script lays the texture coordinates for the grain (`Tools/gt_art.py`: vinyl on the seat, fine grain on the plastic).
+- **22 cm longer** (2.24 to 2.46 m): seat, frame and runners. The model sits 11 cm forward (`SLED_Z`), so the middle of the GT stays its middle. The pilot sits at
+  z -0.33 (was -0.44), the gunner at -0.92 (was -0.95): 6 cm between them, 10 cm to the wheel (`TEST Room` in the scenario `doubles`).
+  A Pack or a Cape on the pilot still cuts into the gunner: for CB-16, with the real riders.
+- **Physics**: only the box collider changed, 2.00 to 2.22 m long, still centred; a GT turns about 18 % heavier for it (its moment, computed). Wheels, mass, grip: untouched.
+- **In every scene now**, and the test scenes: the length counts for the riding, so all races must have it. The boxes and `runner_player.skmat` are gone.
+- **Materials**: `seat_*` (padded, matt, one a colour), `gt_ski` (moulded plastic), `gt_wheel` (black plastic), `gt_dark` (painted steel, glossy), `gt_metal` (bare metal:
+  strut, spring, brakes, every bolt). The brakes and the runners' bolts are a mesh of their own, `Brake`, which moves in a steal like the rest (`sledParts` in `Brawl.kts`).
+- **Why the metal does not look grey**: metal shows what it mirrors, and our skies are one flat colour. A sky picture would have changed the look and the light of all mountains,
+  so `Assets/Shaders/gt_shiny.glsl`, on `gt_metal` and `gt_dark` only, draws what is mirrored: the snow around, a dark line of trees, the sky. Their light is the scene's own
+  sky, sun and floodlights, so one material serves day, night and Garage. It includes the engine's `lighting.glsl`; after an engine update look at the metal once.
+  Its one warning, that it does not declare the texture uniforms, is meant: it uses none.
+- **Triangles**: 19,700 a GT (step 1: 18,000 counted the same way, not 17,700). **Frame time**: middle ride of five, 2.74 ms before, 2.76 ms after
+  (slowest 1 in 100: 5.52 and 5.50): no real difference. Table in `docs/testing/CB-15.md`.
+- **Snow**: the runners' spray leaves at z -1.06 (was -0.95), the ski's at 1.82, with the longer sled.
+- **An old bug found and fixed** (`GtController.onFoot`): a rider thrown right above their own empty GT never came down (the ground ray hit the GT and was ignored),
+  and hung too high to get back on. The scenario `standing-online-duo` found it.
+- **Not checked**: how the longer GT feels to steer, by a person; frame time on a slower computer.
+- **To know**: `skate batch` saves its edits: for photos that hide the rider use `--dry-run`, which still writes the pictures. After `build.sh`, `asset.reimport` each file.
 
 ## CB-30: powder lit by the scene (2026-12-30)
 

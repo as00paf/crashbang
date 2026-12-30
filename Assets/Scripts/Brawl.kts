@@ -118,7 +118,7 @@ fun racer(name: Any?) = racers.firstOrNull { it.name == name && it.name !in done
 fun targets(attacker: ScriptEntity) = racers.filter { it.name != attacker.name && it.name !in done && now >= (stolenAt[it.name] ?: -99f) }
 
 // The parts that are the GT; every other part of a racer is its riders.
-val sledParts = setOf("Body", "Nose", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer")
+val sledParts = setOf("Body", "Nose", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer", "Brake")
 val sledShapes = listOf("Rocket_", "Shark_", "Retro_")
 fun isSled(e: ScriptEntity) = e.name in sledParts || sledShapes.any { e.name.startsWith(it) }
 

@@ -175,7 +175,7 @@ fun ride(ctx: ScriptContext, r: Rider, dt: Float) {
     // At the back of the rear runners; up, a little along with the GT, and out of the bend.
     val ahead = Vector3f(r.v).div(speed)
     val left = Vector3f(hit!!.normal).cross(ahead)
-    e.transform.position.set(Vector3f(hit.point).add(Vector3f(ahead).mul(-0.95f)).add(Vector3f(hit.normal).mul(0.08f)))
+    e.transform.position.set(Vector3f(hit.point).add(Vector3f(ahead).mul(-1.06f)).add(Vector3f(hit.normal).mul(0.08f)))
     val up = Vector3f(hit.normal).add(Vector3f(ahead).mul(0.5f)).add(left.mul((-r.turn).coerceIn(-1f, 1f) * 0.9f)).normalize()
     aim(e, up, ahead)
 }

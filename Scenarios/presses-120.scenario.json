@@ -1,0 +1,64 @@
+{
+  "name": "Presses at 120 frames a second (a physics step every other frame): every throw, kick, tackle and reset counts exactly once",
+  "scene": "Test_Presses",
+  "frames": 983,
+  "dt": 0.0083333,
+  "input": [
+    {
+      "frame": 72,
+      "action": "cb.throw",
+      "tap": true
+    },
+    {
+      "frame": 108,
+      "action": "cb.kick",
+      "tap": true
+    },
+    {
+      "frame": 144,
+      "action": "cb.tackle",
+      "tap": true
+    },
+    {
+      "frame": 181,
+      "action": "cb.throw",
+      "tap": true
+    },
+    {
+      "frame": 217,
+      "action": "cb.kick",
+      "tap": true
+    },
+    {
+      "frame": 253,
+      "action": "cb.tackle",
+      "tap": true
+    },
+    {
+      "frame": 288,
+      "action": "cb.reset",
+      "tap": true
+    },
+    {
+      "frame": 325,
+      "action": "cb.reset",
+      "tap": true
+    },
+    {
+      "frame": 480,
+      "action": "cb.reset",
+      "tap": true
+    },
+    {
+      "frame": 721,
+      "action": "cb.reset",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Presses"
+    ]
+  }
+}

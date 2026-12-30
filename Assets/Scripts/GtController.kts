@@ -151,6 +151,8 @@ var overNothing = 0f        // seconds with no run below
 var crouching = false       // cb.jump is held
 var released = false        // let go: jump at the next physics step
 var charge = 0f             // seconds held
+val taps = LinkedHashSet<String>()      // attack and reset buttons pressed since the last physics step
+var pressed = setOf<String>()           // those this physics step answers: a press counts in one step, however many a frame has (CB-28)
 var aiEdgeIn = 0f           // AI: seconds until it looks for an edge to jump off again
 var aiEdgeSeen = false      // it made up its mind about the one ahead
 var aiLead = 0.6f           // how long before an edge it crouches: its next jump's strength
@@ -304,10 +306,9 @@ fun duo(ctx: ScriptContext) = !ctx.net.isOnline &&
 fun attack(ctx: ScriptContext, dt: Float) {
     val me = ctx.entity.name
     if (!isAi(ctx)) {
-        val gunner = if (duo(ctx)) ctx.input.player(1) else ctx.input
-        if (gunner.wasActionPressed("cb.throw")) ctx.events.emit("snowball.throw", mapOf("thrower" to me))
-        if (gunner.wasActionPressed("cb.kick")) ctx.events.emit("gt.kick", mapOf("attacker" to me))
-        if (gunner.wasActionPressed("cb.tackle")) ctx.events.emit("gt.tackle", mapOf("attacker" to me))
+        if ("cb.throw" in pressed) ctx.events.emit("snowball.throw", mapOf("thrower" to me))
+        if ("cb.kick" in pressed) ctx.events.emit("gt.kick", mapOf("attacker" to me))
+        if ("cb.tackle" in pressed) ctx.events.emit("gt.tackle", mapOf("attacker" to me))
         return
     }
     aiThrowIn -= dt
@@ -517,7 +518,7 @@ fun onFoot(ctx: ScriptContext, body: ScriptRigidBody, dt: Float) {
     if (finished) return
 
     val reset = if (endless) false else if (isAi(ctx)) up && (offTime > prop(ctx, "aiGiveUp", 9f) || goal == null || flat(free.getValue(goal).transform.position) > 45f)
-        else pilot.wasActionPressed("cb.reset") || (auto && offTime > prop(ctx, "aiGiveUp", 9f))
+        else "cb.reset" in pressed || (auto && offTime > prop(ctx, "aiGiveUp", 9f))
     if (reset || feetLost > 0.7f || (up && gtLost > 0.7f)) {
         if (!reset) ctx.log.info("GT ${me.name}: the ${if (feetLost > 0.7f) "rider" else "empty GT"} went off the run")
         else {
@@ -709,8 +710,13 @@ onCollisionEnter { ctx, hit ->
     }
 }
 
-// Read every frame: a quick tap can fall between two physics steps.
+// Read every frame: a frame has no physics step, one or several, so there a press could be missed or count twice.
 onUpdate { ctx, _ ->
+    if (!isAi(ctx)) {
+        val gunner = if (duo(ctx)) ctx.input.player(1) else ctx.input
+        for (a in listOf("cb.throw", "cb.kick", "cb.tackle")) if (gunner.wasActionPressed(a)) taps.add(a)
+        if ((if (duo(ctx)) ctx.input.player(0) else ctx.input).wasActionPressed("cb.reset")) taps.add("cb.reset")
+    }
     if ((isAi(ctx) && ctx.properties["autosteer"] != "true") || !mine(ctx)) return@onUpdate
     val pilot = if (duo(ctx)) ctx.input.player(0) else ctx.input
     if (pilot.wasActionPressed("cb.jump")) { crouching = true; released = false; charge = 0f }
@@ -718,6 +724,8 @@ onUpdate { ctx, _ ->
 }
 
 onFixedUpdate { ctx, dt ->
+    pressed = taps.toSet()
+    taps.clear()
     if (!mine(ctx)) {                         // another player's GT: its pilot's game rides it
         if (racing && !finished && attacks(ctx)) attack(ctx, dt)        // but this player is its gunner
         return@onFixedUpdate
@@ -847,7 +855,7 @@ onFixedUpdate { ctx, dt ->
         if (!auto) steer = pilot.action("cb.steer")
         tuck = pilot.isActionDown("cb.tuck")
         brake = pilot.isActionDown("cb.brake") || (auto && brake && ctx.properties["aiBrake"] == "true")
-        reset = pilot.wasActionPressed("cb.reset")
+        reset = "cb.reset" in pressed
     }
     if (!finished && attacks(ctx)) attack(ctx, dt)
     if (finished) { steer = 0f; tuck = false; brake = true; crouching = false; released = false }

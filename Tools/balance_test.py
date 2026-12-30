@@ -80,7 +80,7 @@ def play(o, scene):
             ops.append(("scene.run", dict(scene=scene, frames=o.frames, input=json.dumps(timeline(level, o.frames, seed)))))
     ops.append(("logs.list", dict(limit=60000)))
     os.makedirs(".work", exist_ok=True)
-    path = f".work/balance-{scene}.jsonl"
+    path = f".work/balance-{scene}-{o.levels.replace(',', '-')}.jsonl"          # so that levels can run side by side
     with open(path, "w") as f:
         for op, args in ops:
             f.write(json.dumps({"op": op, "args": args}) + "\n")

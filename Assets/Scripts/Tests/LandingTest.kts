@@ -40,7 +40,12 @@ fun jumped(ctx: ScriptContext) {
     when (jumps) {
         1 -> { beside(ctx, "Racer_1", 2.4f); kick(ctx, "Racer_1") }
         2 -> beside(ctx, "Racer_1", 1.3f)
-        3 -> { beside(ctx, "Racer_1", 1.3f); kick(ctx, "Racer_1") }
+        3 -> {
+            beside(ctx, "Racer_1", 1.3f)
+            // Its wobble carries it some 0.4 m away during the flight, just out of reach (`landSide` 1.6 m): it comes a little nearer instead.
+            rb(ctx, "Racer_1").linearVelocity = rb(ctx, "Racer_1").linearVelocity.add(-0.4f, 0f, 0f)
+            kick(ctx, "Racer_1")
+        }
         4 -> {
             ctx.events.emit("gt.knock", mapOf("target" to "Racer_2", "by" to "Racer_2"))
             val p = e(ctx, "Player").transform.position

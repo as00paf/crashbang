@@ -27,6 +27,10 @@ FLAGS = (("isEnabled", "entity.setEnabled", "enabled"), ("isVisible", "entity.se
 NEW_SCENE = ("Sun", "Camera")          # what scene.create puts in a new scene
 
 
+# Fields older scenes hold and the engine no longer has (the install of 2026-12-29, CB-28); 1 everywhere, its default.
+GONE = {"DayNightCycleComponent": {"shadowIntensity"}}
+
+
 def replay(old, scene, only=None):
     ops = []
 
@@ -38,7 +42,7 @@ def replay(old, scene, only=None):
         kind = c["type"].split(".")[-1]
         if kind not in have:
             op("component.add", type=kind, **at)
-        fields = {k: v for k, v in c.items() if k not in ("type", "enabled", "name")}
+        fields = {k: v for k, v in c.items() if k not in ("type", "enabled", "name") and k not in GONE.get(kind, ())}
         material = fields.pop("material", None) if kind == "RenderComponent" else None
         link = fields.pop("materialPath", None) if kind == "RenderComponent" else None
         link = ASSETS.get(link, link)

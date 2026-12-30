@@ -7,7 +7,7 @@
 // On the endless slope the piles come with its chunks (slope.chunk, Slope.kts).
 // Who is ahead goes by the course line (Course.kts, CB-19).
 // Events in: course.line, slope.chunk (Map powder: list of x, z), gt.knocked_off, gt.reset, snowball.throw (Map thrower[, ai]), physics.collision (engine).
-// Events out: snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
+// Events out: snowball.burst (Map x/y/z/racer: Boolean; every ball that hit something, Snow.kts), snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
 // @param maxAmmo: Int = 3
@@ -211,6 +211,8 @@ onCreate { ctx ->
             else ctx.events.emit("snowball.hit", data)
             ctx.log.info("Snowballs: ${b.thrower} hits ${other.name}")
         }
+        val at = b.entity.transform.position
+        ctx.events.emit("snowball.burst", mapOf("x" to at.x, "y" to at.y, "z" to at.z, "racer" to racers.any { it.id == other.id }))
         remove(ctx, b)
     }
 }

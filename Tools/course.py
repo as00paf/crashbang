@@ -6,7 +6,8 @@ course's layout: the slabs, the GT start grid, gates, kickers, obstacles and pow
 per mountain; `bluebird` is the CB-2 layout as built.
 
 Usage: python3 Tools/course.py <section> <out.jsonl> [course] [scene, for more_racers and balance]   (course: bluebird (default), greyrock)
-  sections: scene (a whole new race scene), mountain, player, looks, content, snowballs, ai, runners, managers
+  sections: scene (a whole new race scene), mountain, player, looks, content, snowballs, ai, runners, managers, snow_prefabs (CB-14: made in the scene, nothing stays there),
+  snow (the effects for a scene that exists)
 Then:  skate batch . <out.jsonl>
 """
 import json
@@ -907,6 +908,78 @@ RIDER_PARTS = [
 GOLD = "Assets/Materials/gold.skmat"
 
 
+def emitter(b, name, parent=None, **fields):
+    """A particle emitter that waits for its script (Snow.kts): no rate, no burst, playing."""
+    b.op("entity.create", name=name, **({"parent": parent} if parent else {}))
+    path = f"{parent}/{name}" if parent else name
+    b.op("component.add", entity=path, type="ParticleEmitter")
+    b.op("component.set", entity=path, component="ParticleEmitter", fields={"emissionRate": 0.0, "burstCount": 0, "looping": True, **fields})
+    return path
+
+
+TRACK_MAT = "Assets/Materials/snow_track.skmat"
+
+
+def snow_prefabs(b):
+    """The snow effects (CB-14, Snow.kts spawns them), pictures by Tools/snow_art.py. Particles are not lit, so the night has its own."""
+    def rgba(r, g, bl, a):
+        return {"x": r, "y": g, "z": bl, "w": a}
+
+    def xyz(x, y, z):
+        return {"x": x, "y": y, "z": z}
+
+    def save(name):
+        b.op("prefab.create", entity=name, path=f"Assets/Prefabs/Snow/{name}.prefab", overwrite=True)
+        b.op("entity.delete", entity=name)
+
+    puff = {"texturePath": "Assets/Textures/snow_puff.png"}
+    for night, dim, alpha in (("", (1.0, 1.0, 1.0), 1.0), ("_Night", (0.74, 0.79, 0.92), 0.6)):
+        powder = {**puff, "startColor": rgba(*dim, 0.85 * alpha), "endColor": rgba(*dim, 0.0)}
+        grains = {"startColor": rgba(*dim, 1.0), "endColor": rgba(*dim, 0.6), "softness": 0.0, "gravity": xyz(0, -9.8, 0), "startSize": 0.09, "endSize": 0.05}
+        # Behind the runners all the time: small, low and short, so it never hides the run from the camera behind it.
+        emitter(b, f"Snow_Spray{night}", maxParticles=200, shape="CONE", coneAngle=32.0, shapeRadius=0.55, lifetimeMin=0.25, lifetimeMax=0.6,
+                speedMin=1.5, speedMax=4.0, endSpeedScale=0.3, gravity=xyz(0, -3, 0), startSize=0.16, endSize=0.6, softness=0.4, **{**powder, "startColor": rgba(*dim, 0.7 * alpha)})
+        emitter(b, "Grains", f"Snow_Spray{night}", maxParticles=100, shape="CONE", coneAngle=38.0, shapeRadius=0.5, lifetimeMin=0.3, lifetimeMax=0.7,
+                speedMin=3.0, speedMax=6.5, **grains)
+        save(f"Snow_Spray{night}")
+        # A landing, a fall.
+        emitter(b, f"Snow_Puff{night}", maxParticles=120, shape="CONE", coneAngle=78.0, shapeRadius=0.7, lifetimeMin=0.4, lifetimeMax=1.0,
+                speedMin=2.0, speedMax=6.0, endSpeedScale=0.1, gravity=xyz(0, -1.5, 0), startSize=0.4, endSize=1.5, softness=0.4, **powder)
+        emitter(b, "Grains", f"Snow_Puff{night}", maxParticles=80, shape="CONE", coneAngle=55.0, shapeRadius=0.7, lifetimeMin=0.5, lifetimeMax=1.0,
+                speedMin=3.0, speedMax=8.0, **grains)
+        save(f"Snow_Puff{night}")
+        # A snowball that hits something.
+        emitter(b, f"Snow_Burst{night}", maxParticles=60, shape="SPHERE", shapeRadius=0.15, lifetimeMin=0.25, lifetimeMax=0.55,
+                speedMin=1.5, speedMax=4.0, endSpeedScale=0.1, startSize=0.3, endSize=0.95, softness=0.2, **powder)
+        emitter(b, "Grains", f"Snow_Burst{night}", maxParticles=60, shape="SPHERE", shapeRadius=0.15, lifetimeMin=0.4, lifetimeMax=0.8,
+                speedMin=3.0, speedMax=7.0, **{**grains, "startSize": 0.13})
+        save(f"Snow_Burst{night}")
+    # Stars fly off a rider knocked off, then go round their head: the script moves Ring on a circle.
+    star = {"texturePath": "Assets/Textures/snow_star.png", "startColor": rgba(1, 1, 1, 1), "endColor": rgba(1, 1, 1, 0.9), "softness": 0.0}
+    emitter(b, "Snow_Stars", maxParticles=24, shape="CONE", coneAngle=65.0, shapeRadius=0.3, lifetimeMin=0.6, lifetimeMax=1.0, speedMin=3.0, speedMax=5.5,
+            endSpeedScale=0.4, gravity=xyz(0, -4, 0), startSize=0.55, endSize=0.1, **star)
+    emitter(b, "Ring", "Snow_Stars", maxParticles=24, shape="POINT", lifetimeMin=0.45, lifetimeMax=0.45, speedMin=0.0, speedMax=0.0, startSize=0.38, endSize=0.12, **star)
+    save("Snow_Stars")
+    # One piece of trail, 1 m long; the script stretches it.
+    prim(b, "CUBE", "Snow_Track", "1,1,1", body="NONE", collider=False)
+    b.op("material.setModel", entity="Snow_Track", model="Assets/Models/snow_track.obj")
+    b.op("material.assign", entity="Snow_Track", kind="override")
+    b.op("material.edit", entity="Snow_Track", values={"baseColor": [1, 1, 1, 1], "roughness": 0.85, "metallic": 0, "baseColorTexture": "Assets/Textures/snow_track.png"})
+    b.op("material.save", entity="Snow_Track", path=TRACK_MAT)
+    b.op("component.set", entity="Snow_Track", component="RenderComponent", fields={"castShadow": False})
+    save("Snow_Track")
+
+
+def snow(b, scene=None):
+    """CB-14: spray, trails, puffs, bursts and stars (Snow.kts), in the scene being made or added to one that exists."""
+    global SCENE
+    SCENE = scene or SCENE
+    b.op("entity.create", name="Snow")
+    b.op("component.add", entity="Snow", type="ScriptComponent")
+    b.op("script.setPath", entity="Snow", path="Assets/Scripts/Snow.kts")
+    b.op("script.editProperties", entity="Snow", properties={"racers": ",".join(["Player"] + RACERS), "night": "true" if NIGHT else "false"})
+
+
 def rider_parts(b, name="Player"):
     material(b, GOLD, "Gold", [1.0, 0.78, 0.17, 1.0], roughness=0.3)
     _parts(b, name, RIDER_PARTS, {"chrome": CHROME, "rider": RIDER, "gold": GOLD})
@@ -1202,6 +1275,7 @@ def whole_scene(b):
         floodlights(b)
     if AVALANCHE:
         avalanche(b)
+    snow(b)
     if not TUTORIAL:
         net(b)
 
@@ -1260,6 +1334,7 @@ if __name__ == "__main__":
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
      "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
      "avalanche": late_avalanche, "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "balance": lambda b: balance(b, sys.argv[4]), "test_on_foot": test_on_foot,
-     "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress}[section](b)
+     "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress,
+     "snow_prefabs": snow_prefabs, "snow": lambda b: snow(b, sys.argv[4])}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

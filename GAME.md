@@ -86,7 +86,7 @@ See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end
 - The same script drives the AI racers (`ai = true`): steer toward the next gate with a random line offset, random
   tuck, a snowball every 6 to 10 s.
 - Look: placeholder boxes (yellow body, blue runners), a cylinder rider and a helmet; no colliders on the parts.
-- Not done: snow trails (`TrailWriterComponent` writes only on terrain, and the run is not terrain), powder spray.
+- Not done then: snow trails (`TrailWriterComponent` writes only on terrain, and the run is not terrain), powder spray. Both: CB-14.
 - Camera: the scene `Camera` has a `FollowCameraComponent` on `Player` (7 m, pitch 14, fov 60).
 
 ## Course content (CB-2 step 4)
@@ -924,6 +924,27 @@ Manual steps: `docs/testing/CB-12.md`.
   so close to the lip that it only taps the jump (4 of 17 dice), now and then again on even snow; the test hung on dice where it did not try. Only the
   first jump of each is judged now. The taps are left as they are.
 - `DayNightCycleComponent` has no `shadowIntensity` any more; the scenes hold its default (1), and `Tools/replay_scene.py` leaves it out of copies.
+
+## CB-14: snow you feel (2026-12-30)
+
+- **What there is** (`Snow.kts`, entity `Snow` in all seven race scenes): powder and grains behind the runners (more with speed, most in a hard turn or on
+  the brake), two grooves behind every racer, a puff on a landing (0.3 s of air or more) and under a fall, a burst where a snowball hits, stars that fly
+  off a rider who is knocked off and then go round their head. Looks only: 2400 frames of Bluebird Bowl end with all six racers on the same spot, to the
+  digit, with and without it.
+- **Trails are strips, not pressed snow**: `TrailWriterComponent` writes on terrain only and the runs are meshes. 220 strips (`Snow_Track.prefab`) are
+  shared by all racers and used in turn, the oldest first; a new one starts only where the way or the slope bends. None on ice and kickers.
+- **Everything is spawned at the start** (0.15 to 0.3 s of loading), nothing during a race. Beyond 90 m from the camera nothing is made.
+- **It goes by where the racers are**, not by their bodies, so other players' GTs online do it too. New event `snowball.burst` (`Snowballs.kts`).
+- **Particles are not lit**: at night a white puff glows and a dark one looks like dirt on the floodlit snow, so Mount CrashBang has prefabs of its own
+  (`*_Night`, property `night`).
+- **To know**: a ray that starts 0.2 m above a GT's middle now and then hits the GT itself in `onUpdate`. Start it from the middle.
+- **Change it**: pictures and strip in `Tools/snow_art.py`; emitters in `snow_prefabs` of `Tools/course.py`, then
+  `python3 Tools/course.py snow_prefabs s.jsonl` + `skate batch . s.jsonl`. A scene made by `Tools/rebuild.sh` gets the entity by itself.
+- **Frame time** (real game, 1920x1200, vsync off, 32 s of racing on Bluebird Bowl, player steering itself, 5 rides each, in turns): the median frame went from
+  2.6 to 2.9 ms; the slowest 1 in 100 did not get slower. Table: `docs/testing/CB-14.md`.
+- **Assumptions**: riders on foot leave no footprints, the Time Trial ghost no trail; the avalanche looks as before.
+- **Tests**: scenario `snow` (`SnowTest.kts`, scene `Test_Snow`: `bash Tools/test_scenes.sh snow`). It failed while landings gave no puff (the ray above).
+- **Not checked**: how it feels to a person; a slow computer; the effects on another player's GT by eye (the online race runs without an error, `net_test.py bends-Bluebird`).
 
 ## Questions for the human
 

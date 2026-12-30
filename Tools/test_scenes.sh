@@ -10,6 +10,7 @@
 #   bash Tools/test_scenes.sh bends      Test_Bends and Test_NetBends (copies of Yellowpine: the player, or the online GTs, steer themselves)
 #   bash Tools/test_scenes.sh race       Test_NetRace (the straight run Bluebird was before its bends, CB-27, whose online GTs ride by
 #                                        themselves; cb.jump still jumps)
+#   bash Tools/test_scenes.sh snow       Test_Snow (a copy of Bluebird: the player steers itself, nobody kicks or steals)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .work
@@ -122,6 +123,12 @@ standing)
   merge LastStanding Test_Slope Avalanche '{"delay":"100000"}'
   merge LastStanding Test_Slope RaceManager '{"offLimit":"100000"}'
   script Test_Slope SlopeProbe; props Test_Slope SlopeProbe '{"metres":"4500","quit":"true"}' ;;
-*) echo "flags, menu, looks, rebind, race, bends or standing"; exit 1 ;;
+snow)
+  copy Bluebird Test_Snow
+  merge Bluebird Test_Snow Player '{"autosteer":"true"}'
+  merge Bluebird Test_Snow Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
+  props Test_Snow Progress '{"mountain":"bluebird","next":"greyrock","slot":"snow_test","course":"2"}'
+  script Test_Snow SnowTest ;;
+*) echo "flags, menu, looks, rebind, race, bends, snow or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

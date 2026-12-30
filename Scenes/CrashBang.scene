@@ -65,7 +65,6 @@
             "name": "DayNightCycleComponent",
             "timeOfDay": 21.5,
             "dayDuration": 300.0,
-            "shadowIntensity": 1.0,
             "autoAmbient": true,
             "timeScale": 0.0,
             "noonColor": {
@@ -49114,6 +49113,48 @@
                     ]
                 }
             ]
+        },
+        {
+            "name": "Snow",
+            "guid": "133669303eb6419fa169b71a5c124070",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "eabb37aab44a4c4d9bde8c4076d969b8",
+                    "properties": {
+                        "racers": "Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5",
+                        "night": "true"
+                    }
+                }
+            ],
+            "children": []
         }
     ],
     "sceneName": "CrashBang"

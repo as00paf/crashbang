@@ -1,0 +1,169 @@
+{
+    "schema": 3,
+    "id": "Snow_Burst",
+    "template": {
+        "name": "Snow_Burst",
+        "guid": "0eec7b563bb84331a39e9c13873cefbd",
+        "isDead": false,
+        "isEnabled": true,
+        "isVisible": true,
+        "isLocked": false,
+        "tag": "",
+        "components": [
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                "enabled": true,
+                "name": "Transform",
+                "translation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "type": "com.pafoid.skate.engine.ecs.components.ParticleEmitter",
+                "enabled": true,
+                "name": "ParticleEmitter",
+                "playOnStart": true,
+                "looping": true,
+                "duration": 5.0,
+                "maxParticles": 60,
+                "emissionRate": 0.0,
+                "burstCount": 0,
+                "shape": "SPHERE",
+                "shapeRadius": 0.15,
+                "coneAngle": 20.0,
+                "boxSize": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "lifetimeMin": 0.25,
+                "lifetimeMax": 0.55,
+                "speedMin": 1.5,
+                "speedMax": 4.0,
+                "endSpeedScale": 0.1,
+                "gravity": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "startSize": 0.3,
+                "endSize": 0.95,
+                "startColor": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0,
+                    "w": 0.85
+                },
+                "endColor": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0,
+                    "w": 0.0
+                },
+                "texturePath": "feb28786501d4b34b1d0a2c76ce6ff24",
+                "atlasColumns": 1,
+                "atlasRows": 1,
+                "animateFrames": true,
+                "additive": false,
+                "softness": 0.2,
+                "seed": 0
+            }
+        ],
+        "children": [
+            {
+                "name": "Grains",
+                "guid": "d395c032c3864da183334757c44c7362",
+                "isDead": false,
+                "isEnabled": true,
+                "isVisible": true,
+                "isLocked": false,
+                "tag": "",
+                "components": [
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                        "enabled": true,
+                        "name": "Transform",
+                        "translation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.ParticleEmitter",
+                        "enabled": true,
+                        "name": "ParticleEmitter",
+                        "playOnStart": true,
+                        "looping": true,
+                        "duration": 5.0,
+                        "maxParticles": 60,
+                        "emissionRate": 0.0,
+                        "burstCount": 0,
+                        "shape": "SPHERE",
+                        "shapeRadius": 0.15,
+                        "coneAngle": 20.0,
+                        "boxSize": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "lifetimeMin": 0.4,
+                        "lifetimeMax": 0.8,
+                        "speedMin": 3.0,
+                        "speedMax": 7.0,
+                        "endSpeedScale": 1.0,
+                        "gravity": {
+                            "x": 0.0,
+                            "y": -9.8,
+                            "z": 0.0
+                        },
+                        "startSize": 0.13,
+                        "endSize": 0.05,
+                        "startColor": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0,
+                            "w": 1.0
+                        },
+                        "endColor": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0,
+                            "w": 0.6
+                        },
+                        "texturePath": "",
+                        "atlasColumns": 1,
+                        "atlasRows": 1,
+                        "animateFrames": true,
+                        "additive": false,
+                        "softness": 0.0,
+                        "seed": 0
+                    }
+                ],
+                "children": []
+            }
+        ]
+    }
+}

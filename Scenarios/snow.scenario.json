@@ -1,0 +1,13 @@
+{
+  "name": "Snow: spray and a trail behind the runners, none in the air, a puff on landing, a burst from a snowball, stars round a fallen rider, no strip across a reset",
+  "scene": "Test_Snow",
+  "frames": 1650,
+  "input": [
+    {"frame": 400, "action": "cb.throw", "tap": true},
+    {"frame": 480, "action": "cb.jump", "press": true},
+    {"frame": 530, "action": "cb.jump", "press": false},
+    {"frame": 700, "action": "cb.throw", "tap": true},
+    {"frame": 1000, "action": "cb.reset", "tap": true}
+  ],
+  "expect": {"noErrors": true, "pass": ["TEST Snow"]}
+}

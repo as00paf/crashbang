@@ -23,8 +23,34 @@ def down(*places):
 
 
 COURSES = {
+    # Bluebird Bowl (mountain 1: speed and first jumps): a slalom of four wide open bowls, two natural lips between them (CB-27).
+    # Nothing here needs the brake.
     "bluebird": {
         "SCENE": "Bluebird", "MOUNTAIN": "bluebird", "NEXT": "greyrock",
+        "HALF_WIDTH": 25.0, "START_Z": 300.0,
+        # (slope length m, pitch degrees down, turn degrees, + = right; cross-section, Tools/bends.py); a natural lip where the pitch grows
+        # by 8 degrees or more.
+        "BENDS": [(45, 5, 0, "flat"), (80, 12, 50, "bowl"), (45, 15, 0, "flat"), (35, 24, 0, "flat"), (110, 10, -95, "bowl"),
+                  (50, 14, 0, "flat"), (35, 23, 0, "flat"), (100, 11, 80, "bowl"), (60, 13, 0, "flat"), (60, 9, -40, "bowl"),
+                  (50, 8, 0, "flat"), (55, 3, 0, "flat")],
+        "WALL": "fence", "WALL_HALF_H": 0.75, "PRESET": "CLEAR_DAY", "TIME": 11.0,
+        "GATES": down((8, 90), (5, 150), (-8, 250), (-5, 322), (8, 430), (-5, 520), (-7, 575), (0, 612)),
+        "FINISH_Z": -360.0,
+        "KICKERS": down((-10, 142, 3.0, 3.5, 16), (10, 335, 3.0, 3.5, 16), (0, 636, 6.0, 5.0, 18)),
+        "POWDER": down((12, 220), (-12, 500)),
+        "TREES": down((-20, 30), (20, 40), (-21, 75), (-18, 110), (19, 128), (-20, 160), (18, 190), (20, 235), (3, 268), (17, 285),
+                      (-20, 312), (20, 350), (-19, 380), (-17, 415), (-4, 455), (20, 480), (17, 540), (18, 590)),
+        "ROCKS": down((-15, 98, 1.4), (15, 165, 1.2), (-18, 205, 1.6), (14, 262, 1.3), (-15, 345, 1.5), (-14, 440, 1.2), (15, 508, 1.0),
+                      (14, 565, 1.2)),
+        "CRATES": down((-16, 60), (15, 300), (-13, 470), (16, 605)),
+        "BARRELS": down((18, 70), (-19, 330), (12, 550)),
+        "LOGS": [], "BESIDE": (100, 0),
+        "MEDALS": {"gold": 32.0, "silver": 35.0, "bronze": 46.0},
+    },
+    # Bluebird Bowl as it was before its bends: the straight run down -Z that the tests of the race itself ride (Test_Race, Test_Trial,
+    # Test_NetRace, which test_scenes.sh race makes from it). Never shipped.
+    "straight": {
+        "SCENE": "Test_NetRace", "MOUNTAIN": "bluebird", "NEXT": "greyrock",
         "HALF_WIDTH": 25.0, "START_Z": 300.0,
         # (slope length m, pitch degrees down): a natural lip where the pitch grows by 8 degrees or more.
         "SEGMENTS": [(40, 4), (70, 12), (60, 15), (40, 24), (70, 10), (60, 14),
@@ -44,27 +70,29 @@ COURSES = {
         "LOGS": [],
         "MEDALS": {"gold": 31.0, "silver": 35.0, "bronze": 45.0},
     },
-    # Greyrock Gulch (mountain 2: obstacles and braking): a narrow rocky gully between rock walls, two steep
-    # drops, boulders in the line and log piles to brake around.
+    # Greyrock Gulch (mountain 2: obstacles and braking): a narrow crooked canyon between rock walls (CB-27): short corners one after the
+    # other, three sharp elbows, the last right after a steep drop, boulders in the line and log piles to brake around.
     "greyrock": {
         "SCENE": "Greyrock", "MOUNTAIN": "greyrock", "NEXT": "yellowpine",
         "HALF_WIDTH": 15.0, "START_Z": 300.0,
-        "SEGMENTS": [(40, 5), (60, 14), (50, 16), (35, 27), (60, 12), (50, 17),
-                     (40, 28), (60, 12), (70, 15), (50, 9), (60, 3)],
+        "BENDS": [(40, 5, 0, "flat"), (50, 14, 45, "gully"), (35, 16, 0, "flat"), (45, 15, -85, "berm"), (35, 27, 0, "flat"),
+                  (50, 12, 60, "gully"), (40, 17, 0, "flat"), (50, 13, 75, "berm"), (38, 28, 0, "flat"), (55, 12, -90, "berm"),
+                  (45, 15, 0, "gully"), (50, 14, -50, "gully"), (45, 9, 45, "gully"), (30, 9, 0, "flat"), (55, 3, 0, "flat")],
         "WALL": "rock", "WALL_HALF_H": 1.6, "PRESET": "CLOUDY", "TIME": 15.5,
-        "GATES": [(6, 240), (-6, 195), (5, 150), (-6, 100), (0, 55), (7, 5), (-6, -45), (6, -95), (-4, -150)],
-        "FINISH_Z": -205.0,
-        "KICKERS": [(0, 125, 3.0, 3.5, 16), (-4, -178, 4.5, 4.5, 18)],
-        "POWDER": [(-9, 75), (9, -70)],
-        "TREES": [(-13, 270), (13, 255), (-13, 215), (13, 170), (-13, 30), (13, -120)],
-        "ROCKS": [(3, 210, 1.3), (9, 175, 1.5), (-10, 160, 1.6), (3, 80, 1.1), (-11, 40, 1.4), (11, 60, 1.2),
-                  (-2, -20, 1.4), (10, -40, 1.6), (-11, -80, 1.3), (-5, -115, 1.2), (10, -165, 1.4),
-                  (-12, -135, 1.5)],
+        "GATES": down((5, 68), (-4, 108), (-7, 146), (5, 225), (-4, 272), (7, 312), (-7, 395), (4, 442), (-5, 492), (3, 540)),
+        "FINISH_Z": -305.0,
+        "KICKERS": down((6, 256, 3.0, 3.5, 16), (-4, 574, 4.5, 4.5, 16)),
+        "POWDER": down((-9, 190), (9, 420)),
+        "TREES": down((-13, 20), (13, 45), (13, 112), (-13, 215), (-13, 440), (13, 565)),
+        "ROCKS": down((-9, 60, 1.3), (10, 84, 1.4), (4, 130, 1.1), (11, 160, 1.3), (10, 212, 1.2), (-10, 238, 1.4), (-11, 262, 1.3),
+                      (-11, 300, 1.4), (-4, 324, 1.2), (3, 352, 1.2), (10, 385, 1.5), (4, 412, 1.1), (-11, 470, 1.4), (8, 520, 1.3),
+                      (-9, 548, 1.5), (11, 590, 1.3)),
         "CRATES": [],
         "BARRELS": [],
         # Log piles: (x, z, half length): three logs stacked across the line; ride round them or brake.
-        "LOGS": [(-8, 120, 2.6), (10, 25, 2.4), (-7, -20, 2.4), (7, -130, 2.4)],
-        "MEDALS": {"gold": 28.0, "silver": 32.0, "bronze": 42.0},
+        "LOGS": down((8, 98, 2.4), (-8, 206, 2.4), (9, 280, 2.2), (-8, 456, 2.2), (9, 500, 2.2)),
+        "BESIDE": (30, 80),
+        "MEDALS": {"gold": 29.5, "silver": 33.0, "bronze": 43.0},
         # 30 m wide: no room for the outer two beside the others.
         "GRID": {"Racer_4": (6.0, 4.5), "Racer_5": (-6.0, 4.5)},
     },
@@ -112,47 +140,49 @@ COURSES = {
         "CRATES": down((15, 60)), "BARRELS": down((-16, 45)), "LOGS": down((12, 142, 2.2), (-12, 655, 2.4)),
         "MEDALS": {"gold": 41.0, "silver": 46.0, "bronze": 56.0},
     },
-    # Frostbite Falls (mountain 4: ice, jumps over gaps): frozen waterfalls (steep ice), a gap to clear off a
-    # full-width kicker, and an ice lake before the finish.
+    # Frostbite Falls (mountain 4: ice, jumps over gaps): one long curl (CB-27). Down a frozen waterfall, round the foot of it and back
+    # beside it, over the gap off a full-width kicker, down a second fall and out on a frozen lake that bends.
     "frostbite": {
         "SCENE": "Frostbite", "MOUNTAIN": "frostbite", "NEXT": "crashbang",
         "HALF_WIDTH": 20.0, "START_Z": 300.0,
-        "SEGMENTS": [(40, 4), (60, 12), (50, 15), (35, 30), (50, 10), (30, 14), (14, 25), (50, 12), (40, 28),
-                     (60, 8), (70, 3)],
-        "ICE": [3, 4, 8, 9], "GAPS": [6],
+        "BENDS": [(40, 4, 0, "flat"), (60, 12, -45, "bowl"), (35, 15, 0, "flat"), (35, 30, 0, "flat"), (120, 10, 165, "berm"),
+                  (50, 14, 0, "flat"), (14, 25, 0, "flat"), (50, 12, 0, "flat"), (80, 12, -75, "bowl"), (38, 28, 0, "flat"),
+                  (75, 9, -45, "bowl"), (70, 3, 0, "flat")],
+        "ICE": [3, 9, 10], "GAPS": [6],
         "WALL": "rock", "WALL_HALF_H": 1.4, "PRESET": "FOGGY", "TIME": 13.0,
-        "GATES": [(6, 240), (-6, 200), (0, 160), (5, 95), (0, 60), (-6, 10), (6, -40), (-5, -80), (0, -120)],
-        "FINISH_Z": -150.0,
-        # The gap kicker spans the whole run, its lip at the end of segment 5 (z 44.5).
-        "KICKERS": [(0, 52, 20.0, 3.6, 16), (-8, 140, 3.0, 3.0, 15)],
-        "POWDER": [(-10, 180), (10, -15)],
-        "TREES": [(-17, 280), (17, 260), (-17, 220), (17, 120), (-17, 0), (17, -60), (-17, -140)],
-        "ROCKS": [(10, 215, 1.2), (-10, 130, 1.1), (8, -5, 1.2), (-12, -100, 1.3)],
-        "CRATES": [], "BARRELS": [], "LOGS": [(9, 175, 2.2)],
-        "MEDALS": {"gold": 31.0, "silver": 36.0, "bronze": 44.0},
+        # The gate before the gap stands less than 40 m above it: who falls in starts there again with speed (gapSpeed).
+        "GATES": down((-6, 72), (-4, 124), (7, 195), (7, 250), (0, 298), (0, 362), (-7, 430), (4, 488), (3, 548)),
+        "FINISH_Z": -305.0,
+        # The gap kicker spans the whole run, its lip at the end of segment 5 (329 m down).
+        "KICKERS": down((0, 321.5, 20.0, 3.6, 16), (8, 110, 3.0, 3.0, 15)),
+        "POWDER": down((-10, 215), (10, 382)),
+        "TREES": down((-17, 25), (17, 45), (17, 96), (-17, 172), (-17, 262), (-17, 400), (17, 440), (17, 520), (-17, 598)),
+        "ROCKS": down((10, 88, 1.2), (-11, 184, 1.1), (9, 410, 1.2), (12, 555, 1.3)),
+        "CRATES": [], "BARRELS": [], "LOGS": down((8, 60, 2.2), (-8, 274, 2.2)), "BESIDE": (50, 40),
+        "MEDALS": {"gold": 36.5, "silver": 40.0, "bronze": 50.0},
     },
-    # Mount CrashBang (mountain 5: everything): a steep night race under floodlights, ice, a tree island, log
-    # piles, and an avalanche chasing the pack (Avalanche.kts).
+    # Mount CrashBang (mountain 5: everything): a steep night race under floodlights (CB-27): a gully, a drop into two hairpins, a bowl of
+    # ice, a tree island, log piles, and an avalanche chasing the pack (Avalanche.kts).
     "crashbang": {
         "SCENE": "CrashBang", "MOUNTAIN": "crashbang", "NEXT": "",
         "HALF_WIDTH": 24.0, "START_Z": 300.0,
-        "SEGMENTS": [(40, 5), (60, 15), (50, 20), (35, 30), (60, 14), (50, 18), (40, 26), (60, 14), (50, 20),
-                     (60, 12), (40, 8), (60, 3)],
-        "ICE": [6],
+        "BENDS": [(40, 5, 0, "flat"), (60, 15, 40, "gully"), (35, 20, 0, "flat"), (35, 30, 0, "flat"), (100, 13, -130, "berm"),
+                  (60, 18, 0, "flat"), (100, 12, 140, "berm"), (30, 14, 0, "flat"), (40, 26, 0, "flat"), (90, 12, -45, "bowl"), (70, 20, 0, "flat"),
+                  (80, 14, 60, "gully"), (65, 11, -65, "bowl"), (45, 8, 0, "flat"), (60, 3, 0, "flat")],
+        "ICE": [9],
         "WALL": "rock", "WALL_HALF_H": 1.6, "PRESET": "NO_FOG", "TIME": 21.5,
-        "GATES": [(8, 245), (-8, 205), (6, 165), (-6, 130), (8, 90), (0, 45), (-8, -5), (8, -60), (-6, -100),
-                  (0, -150), (6, -185)],
-        "FINISH_Z": -235.0,
-        "KICKERS": [(9, 110, 3.0, 3.5, 16), (-9, -30, 3.0, 3.5, 17), (0, -205, 6.0, 5.0, 18)],
-        "POWDER": [(-12, 180), (12, 60), (-12, -120)],
-        "TREES": [(-21, 280), (21, 255), (-21, 215), (21, 150), (-21, 70), (21, 20), (-21, -40), (21, -130)],
-        "ISLANDS": [(0, 35, -25)],
-        "ROCKS": [(-14, 230, 1.3), (14, 185, 1.4), (-4, 150, 1.0), (16, 110, 1.2), (-15, 95, 1.3), (12, -20, 1.2),
-                  (-13, -80, 1.4), (14, -110, 1.3), (-8, -170, 1.1)],
-        "CRATES": [(-17, 170)], "BARRELS": [(17, -165)], "LOGS": [(-9, 60, 2.4), (9, -130, 2.4)],
-        "MEDALS": {"gold": 31.0, "silver": 36.0, "bronze": 45.0},
+        "GATES": down((7, 75), (-5, 120), (-7, 180), (-3, 240), (-2, 290), (9, 350), (-5, 432), (-2, 503), (4, 547), (8, 674), (-7, 744)),
+        "FINISH_Z": -531.0,
+        "KICKERS": down((12, 278, 3.0, 3.5, 16), (-11, 591, 3.0, 3.5, 17), (0, 801, 6.0, 5.0, 18)),
+        "POWDER": down((-12, 108), (-12, 330), (12, 654)),
+        "TREES": down((-21, 15), (21, 45), (-21, 92), (21, 165), (-21, 300), (21, 469), (-21, 559), (21, 641), (-21, 729), (21, 811)),
+        "ISLANDS": [(0, -283.0, -323.0)],         # 583 to 623 m down
+        "ROCKS": down((-14, 60, 1.3), (14, 105, 1.4), (5, 205, 1.0), (16, 225, 1.2), (-15, 268, 1.3), (-13, 375, 1.4), (13, 499, 1.2),
+                      (14, 591, 1.2), (-13, 679, 1.4), (13, 764, 1.3)),
+        "CRATES": down((17, 180)), "BARRELS": down((-17, 791)), "LOGS": down((-10, 641, 2.4), (12, 529, 2.4)), "BESIDE": (70, 40),
+        "MEDALS": {"gold": 40.0, "silver": 46.0, "bronze": 57.0},
         "NIGHT": True,
-        "AVALANCHE": {"delay": "6.0", "startSpeed": "10.0", "maxSpeed": "17.0", "accel": "0.6"},
+        "AVALANCHE": {"delay": "6.0", "startSpeed": "10.0", "maxSpeed": "21.0", "accel": "0.6"},
     },
 }
 
@@ -177,7 +207,7 @@ COURSES["standing"] = _standing()
 DEFAULTS = {"ICE": [], "GAPS": [], "ISLANDS": [], "NIGHT": False, "AVALANCHE": None,
             "RACERS": ["Racer_1", "Racer_2", "Racer_3", "Racer_4", "Racer_5"], "AI_PROPS": {}, "GRID": None, "TUTORIAL": False,
             "STANDING": False, "BENDS": None, "LINE": None,
-            "NET_POOL": 8}
+            "NET_POOL": 8, "BESIDE": (140, 0)}         # BESIDE: pines and boulders next to a run with bends
 
 
 def _profile():
@@ -197,7 +227,8 @@ def use(course):
     g.update(DEFAULTS)
     g.update(COURSES[course])
     if BENDS:
-        g["LINE"] = bends.Line(BENDS, HALF_WIDTH, START_Z)
+        # Rock walls are higher than the nets, so they rise less with a bank.
+        g["LINE"] = bends.Line(BENDS, HALF_WIDTH, START_Z, net=bends.NET if WALL == "fence" else 1.0, gaps=GAPS)
         LINE.check()
         g["SEGMENTS"] = [s[:2] for s in BENDS]
         g["PROFILE"] = [(START_Z - d, LINE.row(d)[1]) for d in LINE.joints]
@@ -284,14 +315,15 @@ def material(b, path, name, color, roughness=0.8, surface=None, emissive=None):
 
 
 def prim(b, kind, name, half, parent=None, pos=None, rot=None, body=None, mat=None, collider=True):
-    """A primitive; collider False removes its collider (decoration only)."""
+    """A primitive; collider False removes its collider (decoration only). Its place and turn are its parent's (keepLocal: since the
+    install of 2026-12-29 entity.reparent would keep it where it is in the scene)."""
     args = {"type": kind, "name": name, "halfExtents": half}
     if body:
         args["body"] = body
     b.op("entity.createPrimitive", **args)
     path = name
     if parent:
-        b.op("entity.reparent", entity=name, parent=parent)
+        b.op("entity.reparent", entity=name, parent=parent, keepLocal=True)
         path = f"{parent}/{name}"
     if not collider:
         coll = {"CUBE": "BoxCollider3D", "PLANE": "BoxCollider3D", "SPHERE": "CapsuleCollider3D",
@@ -396,6 +428,9 @@ def bent(b):
     for i, part, path in made:
         parent = "Course" if i < 0 else f"Course/Seg_{i:02d}"
         ice = part == "Floor" and i in ICE
+        if part == "Cliff":                 # a gap: its two faces, nothing solid (a racer who falls is reset)
+            model(b, part, parent, path, ICE_MAT)
+            continue
         mat = {"Floor": ICE_MAT if ice else SNOW, "Bank": SNOW_SIDE, "Body": SNOW_SIDE}.get(part, FENCE if WALL == "fence" else ROCK)
         model(b, "Ice" if ice else part, parent, path, mat, {"Floor": ICE_FRICTION if ice else SLAB_FRICTION, "Bank": None}.get(part, 0.5))
     b.op("component.add", entity="Course", type="ScriptComponent")
@@ -422,7 +457,7 @@ def bent(b):
             d += 14
     b.op("entity.create", name="Forest")
     dice, n = random.Random(19), 0
-    while n < 140:
+    while n < BESIDE[0]:
         r = dice.choice(LINE.rows[4:])
         side = dice.choice((-1, 1)) * dice.uniform(HALF_WIDTH + 6, HALF_WIDTH + 38)
         x, z = r[1] + math.cos(r[4]) * side, r[3] + math.sin(r[4]) * side
@@ -433,6 +468,16 @@ def bent(b):
         pine = prim(b, "CUBE", f"Pine_{n}", "0.5,0.5,0.5", parent="Forest", pos=v(x, LINE.ground(x, z) - 0.3, z), collider=False, body="NONE")
         b.op("material.setModel", entity=pine, model="Assets/Models/Foliage/tree_pine_lod0.glb")
         b.op("entity.transform", entity=pine, scale=v(size, size, size))
+    n = 0
+    while n < BESIDE[1]:
+        r, size = dice.choice(LINE.rows[4:]), dice.uniform(1.5, 5.0)
+        side = dice.choice((-1, 1)) * dice.uniform(HALF_WIDTH + 5 + size * 1.4, HALF_WIDTH + 34)
+        x, z = r[1] + math.cos(r[4]) * side, r[3] + math.sin(r[4]) * side
+        if LINE.nearest(x, z)[0] < HALF_WIDTH + 4 + size * 1.4:
+            continue
+        n += 1
+        prim(b, "SPHERE", f"Boulder_{n}", v(size * 1.3, size, size), parent="Forest", pos=v(x, LINE.ground(x, z) + size * 0.2, z),
+             rot=v(0, dice.uniform(0, 180), 0), mat=ROCK, collider=False, body="NONE")
 
 
 def endless(b):
@@ -499,7 +544,7 @@ GRID_X = {"Player": 3.0, "Racer_1": -3.0, "Racer_2": 9.0, "Racer_3": -9.0, "Race
 # How well each racer rides (GtController's aiSkill, CB-13).
 AI_SKILL = {"Racer_1": 0.9, "Racer_2": 0.7, "Racer_3": 0.5, "Racer_4": 0.3, "Racer_5": 0.1}
 # Per mountain (CB-13): what is added to that skill, seconds between an AI's throws, its chance of a kick at each look, of a steal.
-RIVALS = {"bluebird": (-0.7, 10, 16, 0.1, 0.03), "greyrock": (-0.45, 9, 14, 0.12, 0.04), "yellowpine": (-0.3, 8, 13, 0.2, 0.06),
+RIVALS = {"bluebird": (-0.45, 10, 16, 0.1, 0.03), "greyrock": (-0.3, 9, 14, 0.12, 0.04), "yellowpine": (-0.3, 8, 13, 0.2, 0.06),
           "frostbite": (-0.15, 7, 12, 0.18, 0.05), "crashbang": (0.0, 7, 11, 0.18, 0.06)}
 
 
@@ -1014,7 +1059,7 @@ def content(b):
             b.op("prefab.spawn", prefab=kind, position={"x": wx, "y": wy + 0.6, "z": wz})
             name = f"{kind.title()}_{i}"
             b.op("entity.rename", entity=kind.title(), name=name)
-            b.op("entity.reparent", entity=name, parent="Obstacles")
+            b.op("entity.reparent", entity=name, parent="Obstacles", keepLocal=True)
 
 
 POWDER_MAT = "Assets/Materials/powder.skmat"
@@ -1070,7 +1115,7 @@ def brawl(b, racers="Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5"):
     b.op("entity.create", name="Brawl")
     b.op("component.add", entity="Brawl", type="ScriptComponent")
     b.op("script.setPath", entity="Brawl", path="Assets/Scripts/Brawl.kts")
-    b.op("script.editProperties", entity="Brawl", properties={"racers": racers, **(brawl_props() if SCENE == COURSES.get(MOUNTAIN, {}).get("SCENE") else {})})
+    b.op("script.editProperties", entity="Brawl", properties={"racers": racers, **(brawl_props() if SCENE in (COURSES.get(MOUNTAIN, {}).get("SCENE"), COURSES["straight"]["SCENE"]) else {})})
 
 
 FLOODLIGHT = {"color": {"x": 1.0, "y": 0.92, "z": 0.75}, "intensity": 4.0, "linear": 0.04, "quadratic": 0.004}
@@ -1083,7 +1128,7 @@ def floodlights(b):
     for name in names:
         light = f"Light_{name}"
         b.op("entity.createLight", type="POINT", name=light)
-        b.op("entity.reparent", entity=light, parent=f"Gates/{name}")
+        b.op("entity.reparent", entity=light, parent=f"Gates/{name}", keepLocal=True)
         b.op("entity.transform", entity=f"Gates/{name}/{light}", position=v(0, 9, 0))
         b.op("component.set", entity=f"Gates/{name}/{light}", component="PointLightComponent",
              fields=FLOODLIGHT)

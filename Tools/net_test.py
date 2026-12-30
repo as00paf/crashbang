@@ -10,6 +10,8 @@ import os
 import subprocess
 import sys
 
+from bends_test import online
+
 START = [{"frame": 150, "action": "ui.down", "tap": True}, {"frame": 165, "action": "ui.confirm", "tap": True}]
 # Full held jumps by the host's rider, well after GO (FeelTest); some may fall while they are off their GT or wobble.
 JUMP = [e for f in (900, 1000, 1100, 1300, 1500, 1900, 2050, 2200) for e in ({"frame": f, "action": "cb.jump", "press": True}, {"frame": f + 45, "action": "cb.jump", "press": False})]
@@ -26,6 +28,11 @@ TESTS = {
     "bends": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=6600, bluebird="Test_NetBends",
                   input=START + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
                   every=["TEST NetLobby: PASS", "TEST NetBends: PASS", "TEST NetFinish: PASS", "TEST NetReturn: PASS"]),
+    # The other mountains with bends (CB-27), made ready for one run by bends_test.py: nothing is saved.
+    **{f"bends-{scene}": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=6600, bluebird=scene, real=True,
+                              input=START + [{"frame": 6300, "action": "ui.confirm", "tap": True}],
+                              every=["TEST NetLobby: PASS", "TEST NetBends: PASS", "TEST NetFinish: PASS", "TEST NetReturn: PASS"])
+       for scene in ("Bluebird", "Greyrock", "Frostbite", "CrashBang")},
     "standing": dict(scene="Test_NetLobby", clients=2, latencyMs=60, loss=0.03, frames=9600,
                      input=[{"frame": 140, "action": "ui.confirm", "tap": True}] + START + JUMP + LOOK,
                      every=["TEST NetLobby: PASS", "TEST NetSlope: PASS", "TEST NetLate: PASS", "TEST NetFinish: PASS"] + FEEL),
@@ -41,12 +48,14 @@ def run(name, verbose):
     args["input"] = json.dumps(t["input"])
     os.makedirs(".work", exist_ok=True)
     with open(".work/net-test.jsonl", "w") as f:
+        if t.get("real"):
+            f.writelines(json.dumps(o) + "\n" for o in online(t["bluebird"]))
         if "bluebird" in t:                             # not saved: --dry-run
             f.write(json.dumps({"op": "script.editProperties", "args": {"scene": "Test_NetLobby", "entity": "Canvas/OnlinePanel", "properties": {
                 "scene.bluebird": t["bluebird"], "scene.standing": "Test_NetStanding", "seed": "6"}}}) + "\n")
         f.write(json.dumps({"op": "scene.run", "args": args}) + "\n")
         f.write(json.dumps({"op": "logs.list", "args": {"limit": 20000}}) + "\n")
-    p = subprocess.run(["skate", "batch", ".", ".work/net-test.jsonl"] + (["--dry-run"] if "bluebird" in t else []), capture_output=True, text=True)
+    p = subprocess.run(["skate", "batch", ".", ".work/net-test.jsonl"] + (["--dry-run"] if "bluebird" in t else []), capture_output=True, text=True, encoding="utf-8", errors="replace")
     logs, net = [], None
     for line in p.stdout.splitlines():
         try:
@@ -55,8 +64,9 @@ def run(name, verbose):
             continue
         if isinstance(d, dict) and "net" in d:
             net = d["net"]
-        for e in d if isinstance(d, list) else d.get("entries", d.get("logs", [])):
-            logs.append((e["level"], e["message"]))
+        for e in d if isinstance(d, list) else d.get("entries", d.get("logs", [])) if isinstance(d, dict) else []:
+            if isinstance(e, dict) and "message" in e:
+                logs.append((e["level"], e["message"]))
     bad = []
     if p.returncode or not net or not net["passed"]:
         bad.append(f"run failed: {[c for c in (net or {}).get('checks', []) if 'FAIL' in c]} {p.stderr[-1500:] if not net else ''}")

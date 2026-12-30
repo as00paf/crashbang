@@ -1,4 +1,5 @@
-// TEST NetBends (CB-19; Test_NetBends, a copy of Yellowpine Pass whose online GTs ride by themselves; Tools/net_test.py bends): on every
+// TEST NetBends (CB-19; Test_NetBends, a copy of Yellowpine Pass whose online GTs ride by themselves; Tools/net_test.py bends; CB-27:
+// bends-<Scene> puts it on another mountain for one run): on every
 // game of the session
 // - NetBends: every GT, also the others' as shown here, went down the whole line: past half of the bends, over the finish, never put
 //   more than a moment beside the run;
@@ -7,6 +8,7 @@
 
 var t = 0f
 var at: ((Vector3f) -> FloatArray)? = null
+var edge = 22f
 var shown = false
 var told = false
 val far = HashMap<String, Float>()
@@ -14,7 +16,7 @@ val beside = HashMap<String, Float>()
 val half = HashSet<String>()
 
 onCreate { ctx ->
-    ctx.events.on("course.line") { m -> at = (m as Map<*, *>)["at"] as (Vector3f) -> FloatArray }
+    ctx.events.on("course.line") { m -> at = (m as Map<*, *>)["at"] as (Vector3f) -> FloatArray; edge = (m["edge"] as Number).toFloat() }
     ctx.events.emit("course.ask", null)
     ctx.events.on("results.shown") { shown = true }
 }
@@ -27,7 +29,7 @@ onUpdate { ctx, dt ->
     for (i in 1..n) {
         val w = at!!(ctx.scene.find("Net_$i")!!.transform.position)
         far["Net_$i"] = maxOf(far["Net_$i"] ?: 0f, w[0])
-        if (kotlin.math.abs(w[1]) > 23f && w[0] < end) beside["Net_$i"] = (beside["Net_$i"] ?: 0f) + dt
+        if (kotlin.math.abs(w[1]) > edge + 1f && w[0] < end) beside["Net_$i"] = (beside["Net_$i"] ?: 0f) + dt
         if (w[0] > end * 0.4f && w[0] < end * 0.6f) half.add("Net_$i")
     }
     val results = (ctx.net.shared["results"] as? List<*>) ?: listOf<Any?>()

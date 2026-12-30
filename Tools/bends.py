@@ -1,4 +1,4 @@
-"""The snow of a mountain with bends (CB-19), for Tools/course.py: the line, its cross-section, and the meshes.
+"""The snow of a mountain with bends (CB-19, CB-27), for Tools/course.py: the line, its cross-section, and the meshes.
 
 A bend cannot be made of tilted slabs (two of them meet with a step at the walls), so a run with bends is a mesh, written as .obj files:
 rows of vertices across the line, a few metres apart. course.py keeps its tables: a place is (x, z) as on a straight mountain, where x
@@ -12,12 +12,14 @@ BLEND = 14.0        # metres either side of a joint over which one cross-section
 # Cross-sections: how high the snow is at the left wall, at the right wall, and how far from the middle it stays flat.
 SHAPES = {"flat": (0.0, 0.0, 8.0), "bowl": (4.5, 4.5, 3.0), "gully": (5.5, 5.5, 9.0)}
 BERM = 4.5          # a "berm" is high on the outside of its bend only
+CHASM = 16.0        # how deep a gap is
 NET = 2.2           # how much higher the wall is where the snow rises to it: whoever does not brake would fly over the fence
 
 
 class Line:
-    def __init__(self, segments, half_width, start_z):
-        """segments: (slope length m, pitch degrees down, turn degrees (+ = right), shape)"""
+    def __init__(self, segments, half_width, start_z, net=NET, gaps=()):
+        """segments: (slope length m, pitch degrees down, turn degrees (+ = right), shape); gaps: which of them have no snow (CB-27)"""
+        self.net, self.gaps = net, gaps
         self.w, self.start_z = half_width, start_z
         self.rows, self.joints, self.shapes = [], [0.0], []
         x, y, z, head, down = 0.0, 0.0, start_z, 0.0, 0.0
@@ -71,7 +73,7 @@ class Line:
 
     def wall(self, right, down, height):
         """The wall's height above the snow at its foot; `height` where the run is flat."""
-        return height + NET * min(1.0, self.lift(self.w if right else -self.w, down) / BERM)
+        return height + self.net * min(1.0, self.lift(self.w if right else -self.w, down) / BERM)
 
     def world(self, side, down):
         """(x, y, z, heading in degrees, + = right of -Z) of the snow."""
@@ -94,12 +96,19 @@ class Line:
         for a, b in zip(self.rows, self.rows[1:]):
             if a[4] != b[4] and (b[0] - a[0]) / abs(b[4] - a[4]) < self.w + 8:
                 raise SystemExit(f"bend too tight at {a[0]:.0f} m")
+        if any(abs(r[1]) > 480 or abs(r[3]) > 480 for r in self.rows):
+            raise SystemExit("the run leaves the valley's terrain")
+
+    def in_gap(self, down):
+        return any(self.joints[i] < down < self.joints[i + 1] for i in self.gaps)
 
     def ground(self, x, z):
         """The mountain beside the run: just under the walls, and between two legs a slope from one to the other."""
         d, side, down = self.nearest(x, z)
         side = max(-self.w, min(self.w, side))
         near = self.row(down)[1] + self.lift(side, down) if 0 < down < self.length else self.row(down)[1]
+        if self.in_gap(down) and d < self.w + 12:
+            return near - CHASM
         if d < self.w + 5:
             return near - 2.5
         total = weight = 0.0
@@ -149,11 +158,21 @@ class Mesh:
 
 
 def meshes(line, folder, wall_height):
-    """Writes the meshes of the run; returns [(segment, part, path)]: per segment Floor, FenceL, FenceR and Bank, and once Body."""
+    """Writes the meshes of the run; returns [(segment, part, path)]: per segment Floor, FenceL, FenceR and Bank (for a gap only
+    Cliff, its two faces), and once Body."""
     out = []
     w, across = line.w, 22
     for i, (top, end) in enumerate(zip(line.joints, line.joints[1:])):
         downs = [r[0] for r in line.rows if top - 1e-6 <= r[0] <= end + 1e-6]
+        if i in line.gaps:
+            cliff = Mesh()
+            for d, flip in ((downs[0], False), (downs[-1], True)):
+                top_row = [line.world(-w - 4 + (2 * w + 8) * j / across, d)[:3] for j in range(across + 1)]
+                cliff.grid([top_row, [(x, y - CHASM - 3, z) for x, y, z in top_row]], flip=flip)
+            path = f"{folder}/seg_{i:02d}_cliff.obj"
+            cliff.write(path)
+            out.append((i, "Cliff", path))
+            continue
         floor = Mesh()
         floor.grid([[line.world(-w + 2 * w * j / across, d)[:3] for j in range(across + 1)] for d in downs])
         parts = {"Floor": floor, "Bank": Mesh()}

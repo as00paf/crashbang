@@ -8,7 +8,8 @@
 #   bash Tools/test_scenes.sh rebind     Test_Rebind (a copy of Title) and Test_RebindJump (of Test_Jump), for Tools/rebind_test.sh
 #   bash Tools/test_scenes.sh standing   Test_NetStanding, Test_Standing, Test_StandingDuo, Test_Slope (copies of LastStanding)
 #   bash Tools/test_scenes.sh bends      Test_Bends and Test_NetBends (copies of Yellowpine: the player, or the online GTs, steer themselves)
-#   bash Tools/test_scenes.sh race       Test_NetRace (a copy of Bluebird whose online GTs ride by themselves; cb.jump still jumps)
+#   bash Tools/test_scenes.sh race       Test_NetRace (the straight run Bluebird was before its bends, CB-27, whose online GTs ride by
+#                                        themselves; cb.jump still jumps)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .work
@@ -78,11 +79,12 @@ rebind)
   script Test_RebindJump RebindTest
   props Test_RebindJump RebindTest '{"part":"jump"}' ;;
 race)
-  copy Bluebird Test_NetRace
+  bash Tools/rebuild.sh straight Test_NetRace
+  python3 Tools/ui.py readable .work/r.jsonl Test_NetRace > /dev/null; skate batch . .work/r.jsonl > /dev/null
   for i in 1 2 3 4 5 6 7 8; do props Test_NetRace "Net_$i" '{"ai":"true","autosteer":"true"}'; done
   props Test_NetRace Canvas/BoardPanel '{"mountain":"bluebird","source":"fake"}'
   props Test_NetRace Progress '{"mountain":"bluebird","next":"greyrock","slot":"net_test"}'
-  lobby Bluebird Test_NetRace
+  lobby Test_NetRace Test_NetRace
   script Test_NetRace NetRaceTest; script Test_NetRace FeelTest; script Test_NetRace LookBackTest ;;
 bends)
   copy Yellowpine Test_Bends

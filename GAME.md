@@ -156,10 +156,10 @@ See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end
 
 ## Tests (CB-2 step 11)
 
-- Test scenes, never shipped (CB-26): `Test_Race` (a copy of `Bluebird`, made with
+- Test scenes, never shipped (CB-26): `Test_Race` (a copy of the straight `Bluebird` from before CB-27, made with
   `scene.saveAs`, plus `RaceFinishTest`; the HUD waits 30 s before Results there) and `Test_Snowball` (a floor, a
-  `Thrower` marker, a parked `Target` box, the snowball pool and `SnowballHitTest`). `Test_Race` is a copy: after a
-  change to `Bluebird`, make it again (delete it, `scene.saveAs`, `project.addScene`, add the test entity).
+  `Thrower` marker, a parked `Target` box, the snowball pool and `SnowballHitTest`). Since CB-27 it stays straight: it
+  tests the race's rules, and the straight run is what Bunny Hill and Last One Standing still use.
 - Scenarios: `bluebird-smoke`, `bluebird-finish`, `snowball-hit`, `title-start`, `results-smoke`. Both PASS tests
   were broken on purpose once (short timeouts) and failed as expected.
 - Manual play steps: `docs/testing/CB-2.md`.
@@ -321,8 +321,8 @@ All built by `Tools/rebuild.sh <course> <Scene>` from `Tools/course.py` (new cou
 | # | Scene | Signature | Medals (gold/silver/bronze) | Headless AI totals |
 |---|---|---|---|---|
 | 3 | `Yellowpine` Yellowpine Pass | forest switchbacks: a bowl, three hairpins, a gully, a tree island with a kicker on its left (since CB-19; straight before) | 41 / 46 / 56 s | 40 to 70 s |
-| 4 | `Frostbite` Frostbite Falls | foggy; ice slabs (two frozen waterfalls at 28-30 degrees, an ice lake), a 14 m gap cleared off a full-width kicker | 32 / 38 / 46 s | 32 to 37 s |
-| 5 | `CrashBang` Mount CrashBang | night (dark sky, floodlight over each gate, clock frozen), steep, ice, a tree island, logs, and the avalanche | 40 / 46 / 54 s | 45 to 52 s |
+| 4 | `Frostbite` Frostbite Falls | foggy; two frozen waterfalls (28-30 degrees), one long curl between them, a 14 m gap cleared off a full-width kicker, a frozen lake that bends (since CB-27) | 36.5 / 40 / 50 s | 32 to 53 s |
+| 5 | `CrashBang` Mount CrashBang | night (dark sky, floodlight over each gate, clock frozen), steep, two hairpins, a bowl of ice, a tree island, logs, and the avalanche (bends since CB-27) | 40 / 46 / 57 s | 38 to 64 s |
 
 - **Ice**: slabs named `Ice` (friction 0.015, `ice.skmat`); `GtController` raycasts down every 0.1 s and on ice uses
   `iceGrip` (x0.25 runner grip) and `iceTurn` (x0.6 turn rate): GTs slide wide.
@@ -573,7 +573,7 @@ How it was checked: every script read against the design, every mode played by t
 | 10 | 2.3 jumps are worth taking | ~~AI racers never jump~~, and tackle only to steal | jumps built in CB-13 |
 | 11 | 2.2 `cb.look_back` (Q, right stick click) | ~~missing~~ | built in CB-20 |
 | 12 | 2.2 players can rebind | ~~the Controls page only shows the bindings~~ | built in CB-18 |
-| 13 | 2.4 bowl, gully, *switchbacks* | every run is straight down -Z; only the gates, islands and obstacles make you turn | new task after CB-13: bends. Gates, positions, the avalanche and the AI all count along z, so they must follow the course line instead. Question 7. **Built on Yellowpine Pass (CB-19)**; the other mountains follow in their own task |
+| 13 | 2.4 bowl, gully, *switchbacks* | every run is straight down -Z; only the gates, islands and obstacles make you turn | new task after CB-13: bends. Gates, positions, the avalanche and the AI all count along z, so they must follow the course line instead. Question 7. **Fixed** in CB-19 (Yellowpine Pass) and CB-27 (the other four) |
 | 14 | 2.3 obstacles: snowmen, fences | no snowmen (crates and barrels stand in); fences and rock walls never knock you off | snowmen with the models (CB-15). Keep the walls safe: they are the edge of a run, not on it (design to be changed) |
 | 15 | 2.3 leaderboard per mountain *and mode* | one board per mountain for Cup, Time Trial, Doubles and online | question 8 |
 | 16 | 2.6 riders you can read | online, the others do not see a rider crouch before a jump | with the rider animations (CB-16) |
@@ -856,7 +856,7 @@ Manual steps: `docs/testing/CB-12.md`.
 
 ## CB-19: courses with bends, Yellowpine Pass first (2026-12-25)
 
-- **Only Yellowpine Pass** has bends. The lead reviews it before the other mountains follow, in their own task.
+- **Yellowpine Pass** first; the lead accepted it, and the other mountains followed in CB-27.
 - **Course line** (`Course.kts`, entity `Course`): the middle of the run every 3 m. A place on the run is "metres down it, metres right of its
   middle, which way is down". `Course` hands the line out as the event `course.line`; a script that starts later asks with `course.ask`. Gates,
   positions, finish, avalanche, attacks, riders on foot, the way back to a gate, the chase camera and the AI all use it. **A scene without a
@@ -878,6 +878,38 @@ Manual steps: `docs/testing/CB-12.md`.
   `python3 Tools/net_test.py bends` (three games online), `yellowpine-smoke`. In the exported game (`project.play`) the five AI finish.
 - **Not checked**: how it feels to a person, real gamepads, two computers online. Steps and questions: `docs/testing/CB-19.md`.
 
+## CB-27: bends on the other four mountains (2026-12-29)
+
+- Same way as Yellowpine Pass (its scene and models did not change). Each has its own character:
+
+| Mountain | Run | Finish | Gates | What the bends ask |
+|---|---|---|---|---|
+| Bluebird Bowl | 708 m | 660 m | 8 | a slalom of four wide open bowls with steep lips between: no brake needed |
+| Greyrock Gulch | 641 m | 605 m | 10 | a crooked canyon, 30 m wide: short gullies and three sharp elbows, the last right after a steep drop: brake |
+| Frostbite Falls | 647 m | 605 m | 9 | one long curl round the foot of the first frozen fall, the gap, a second fall, a lake of ice that bends |
+| Mount CrashBang | 878 m | 831 m | 11 | a drop into two hairpins, a bowl of ice, the tree island, a gully, and the avalanche behind you |
+
+- **New in the tools**: a gap in a bent run (`GAPS`: no snow, walls or bank there, a 16 m gorge with two ice faces; keep it straight), ice in a
+  bend (`ICE`), rock walls that rise less with a bank than the nets do, `BESIDE` (pines and boulders beside the run). `course.py` also stops when a
+  run leaves the valley's terrain.
+- **What the measurements taught** (CrashBang, where riders at worst missed more than one gate a ride; now about one in seven rides misses one): leave 30 m of snow to straighten
+  up between a hairpin and a lip, or everybody flies off it sideways; no ice right after a hairpin (they swing from wall to wall); no gate on the
+  inside of a bend on ice.
+- **Pace**: rivals on Bluebird and Greyrock ride a little better than before (`RIVALS`: -0.45 and -0.3); an ordinary rider won nearly every race there.
+  On Bluebird they still do: it is the first mountain, and the stand-ins steer better than a beginner.
+- **Medals** (gold = a clean ride in a tuck, silver = an ordinary one, bronze = a careful one with a mistake): Bluebird 32 / 35 / 46, Greyrock 29.5 / 33 / 43,
+  Frostbite 36.5 / 40 / 50, CrashBang 40 / 46 / 57 s. Tables: `docs/testing/CB-13.md`.
+- **Avalanche**: up to 21 m/s (was 17), as the run is half as long again. It catches 1.4 of the five AI racers a race, the player once in six.
+- **Records**: `course` is 2 on all five, so a best time or a ghost of a straight run is not used; medals stay. Online boards: question 10.
+- **Tests that need a straight run** (`Test_Race`, `Test_Trial`, `Test_NetRace`) stay straight: course key `straight`, the old Bluebird, never shipped.
+- **Tests**: `python3 Tools/bends_test.py` puts `BendsTest` on each real scene for one run (nothing saved): Cup, Doubles, Time Trial, avalanche, records.
+  `python3 Tools/net_test.py bends-<Scene>` rides them online. Scenarios `bluebird-smoke`, `greyrock-smoke`, `frostbite-gap`, `crashbang-avalanche`: the five
+  AI reach the valley. In the exported game (`project.play`) they do too, on all four.
+- **The install of 2026-12-29**: `entity.reparent` now keeps an object where it is in the scene. The tools pass `keepLocal`; without it every GT
+  rebuilt came out facing backwards.
+- **To know**: with `--dry-run` a capture survives only in `Captures/`; any other `out` folder inside the project is gone afterwards, though the result names it.
+- **Not checked**: how it feels to a person, real gamepads, two computers online. Steps and questions: `docs/testing/CB-27.md`.
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).
@@ -887,9 +919,11 @@ Manual steps: `docs/testing/CB-12.md`.
 4. ~~Online attacks~~: judged on the **attacker's screen** (human, 2026-12-22), as built.
 5. ~~Online unlocks~~: an online race **unlocks no mountain** (human, 2026-12-22), as built.
 6. ~~Host's mountains~~: the host picks **only mountains they unlocked** (human, 2026-12-22), as built.
-7. ~~Bends~~ (gap 13): the courses **need bends** (human, 2026-12-25). Yellowpine Pass is built (CB-19); the others follow after the review.
+7. ~~Bends~~ (gap 13): the courses **need bends** (human, 2026-12-25). Built: Yellowpine Pass in CB-19, the others in CB-27.
 8. **Leaderboards** (gap 15): keep one board per mountain for all modes (recommended: more names on each), or one per mode?
 9. **Last One Standing, on foot** (CB-12): *Back to track* does nothing there (recommended: otherwise nobody would ever be out), or
    allow it once a round? The lead agreed with the recommendation (2026-12-24): it stays off; you may still change it.
-10. **Leaderboards after the bends** (CB-19): the online times of the straight Yellowpine Pass do not compare with the new run. Start new boards
-    once, when every mountain has its bends (recommended: one `skate online sync-boards` for you, not five), or now for Yellowpine alone?
+10. **Leaderboards after the bends** (CB-19, CB-27): all five mountains have their bends now, so **new boards are needed**: times of the straight runs
+    do not compare with the new ones. Start five new boards, `<mountain>.time2`, before the next release (recommended: we change the ids in the
+    game, you run `skate online sync-boards` once), or clear the old five on the service and keep their names? Until then the game still
+    sends its times to the old boards.

@@ -1,4 +1,5 @@
-// TEST Bends (CB-19; Test_Bends, a copy of Yellowpine Pass whose player steers itself): the run with bends is ridden to the end in
+// TEST Bends (CB-19; Test_Bends, a copy of Yellowpine Pass whose player steers itself; CB-27: Tools/bends_test.py puts it on any mountain
+// for one run): the run with bends is ridden to the end in
 // every offline mode, one after the other: Mountain Cup and Doubles (the player and five AI racers), Time Trial (alone). Each time
 // everybody is past the finish within `limit` s, went through all gates in order, and the player got a result.
 // TEST BendsAvalanche: in the last one an avalanche comes late and fast: it stays on the middle of the run, bends included, faces
@@ -6,6 +7,7 @@
 // TEST BendsRecords: a best time and a ghost from before the bends (put there by this test) do not count, the medal does.
 // Events in: course.line, ghost.info, race.*, gt.knocked_off.
 // @param limit: Float = 85.0
+// @param mountain: String = yellowpine
 
 val modes = listOf("solo", "doubles", "timetrial")
 var run = 0
@@ -26,13 +28,15 @@ var turned = 0f
 var from = -1f
 var to = 0f
 
+fun mountain(ctx: ScriptContext) = ctx.properties["mountain"] ?: "yellowpine"
+
 onCreate { ctx ->
     run = (ctx.saves.data["bendstest"] as? Number)?.toInt() ?: 0
     if (run == 0) {
         ctx.saves.data["bendstest"] = 1
         ctx.saves.data["mode"] = modes[0]
-        ctx.saves.data["progress"] = mapOf("yellowpine" to mapOf("bestMs" to 20000L, "medal" to "gold"))
-        ctx.saves.data["ghost.yellowpine"] = mapOf("ms" to 20000L, "frames" to List(40) { it.toFloat() })
+        ctx.saves.data["progress"] = mapOf(mountain(ctx) to mapOf("bestMs" to 20000L, "medal" to "gold"))
+        ctx.saves.data["ghost.${mountain(ctx)}"] = mapOf("ms" to 20000L, "frames" to List(40) { it.toFloat() })
         ctx.scene.restart()
         return@onCreate
     }
@@ -92,8 +96,8 @@ onUpdate { ctx, dt ->
     }
     if (t < 100f) return@onUpdate
     run = 99
-    val kept = (ctx.saves.data["progress"] as? Map<*, *>)?.get("yellowpine") as? Map<*, *>
-    if (oldGhost == false && newGhost && ((kept?.get("bestMs") as? Number)?.toLong() ?: 0L) > 30000L && kept?.get("medal") == "gold") ctx.log.info("TEST BendsRecords: PASS best ${kept["bestMs"]} ms, medal kept, new ghost")
+    val kept = (ctx.saves.data["progress"] as? Map<*, *>)?.get(mountain(ctx)) as? Map<*, *>
+    if (oldGhost == false && newGhost && ((kept?.get("bestMs") as? Number)?.toLong() ?: 0L) > 20000L && kept?.get("medal") == "gold") ctx.log.info("TEST BendsRecords: PASS best ${kept["bestMs"]} ms, medal kept, new ghost")
     else ctx.log.error("TEST BendsRecords: FAIL old ghost shown $oldGhost, new one saved $newGhost, kept $kept")
     val end = at!!(ctx.scene.find("Finish")!!.transform.position)[0]
     if (from in -30f..60f && to > end - 20f && to < end + 10f && aside < 0.5f && turned < 0.01f && ctx.scene.find("Avalanche")?.visible == false)

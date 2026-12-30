@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 
 def puff(path, size=128):
-    """A lump of powder: white where the sun is, pale blue below, soft at the edge."""
+    """A lump of powder: white above, the blue of snow in the shade below, very soft at the edge. The scene lights it (CB-30), so in the sun it has the snow's
+    own colour and only this shade shows it: a wide one, since a thin one at the edge looks like a bubble."""
     dice, big = random.Random(14), size * 2
     alpha, shade = Image.new("L", (big, big), 0), Image.new("L", (big, big), 0)
     a, s = ImageDraw.Draw(alpha), ImageDraw.Draw(shade)
@@ -18,11 +19,11 @@ def puff(path, size=128):
         turn, r = i * 2 * math.pi / 7, big * dice.uniform(0.12, 0.21)
         x, y = big / 2 + math.cos(turn) * big * 0.23, big / 2 + math.sin(turn) * big * 0.23
         a.ellipse((x - r, y - r, x + r, y + r), fill=255)
-        s.ellipse((x - r * 0.8, y - r * 1.1, x + r * 0.8, y + r * 0.5), fill=255)
+        s.ellipse((x - r * 0.9, y - r * 1.3, x + r * 0.9, y - r * 0.1), fill=255)
     a.ellipse([big * 0.28] * 2 + [big * 0.72] * 2, fill=255)
-    s.ellipse((big * 0.28, big * 0.2, big * 0.72, big * 0.62), fill=255)
-    alpha, shade = alpha.filter(ImageFilter.GaussianBlur(big * 0.018)), shade.filter(ImageFilter.GaussianBlur(big * 0.035))
-    out = Image.composite(Image.new("RGB", (big, big), (255, 255, 255)), Image.new("RGB", (big, big), (186, 208, 238)), shade)
+    s.ellipse((big * 0.3, big * 0.14, big * 0.7, big * 0.44), fill=255)
+    alpha, shade = alpha.filter(ImageFilter.GaussianBlur(big * 0.04)), shade.filter(ImageFilter.GaussianBlur(big * 0.06))
+    out = Image.composite(Image.new("RGB", (big, big), (255, 255, 255)), Image.new("RGB", (big, big), (140, 166, 208)), shade)
     out.putalpha(alpha)
     out.resize((size, size), Image.LANCZOS).save(path)
 

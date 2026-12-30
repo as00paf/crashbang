@@ -7,6 +7,7 @@
 //   then round their head until they stand up.
 // Everything goes by where the racers are, not by their bodies, so other players' GTs (NetRace.kts) do it too.
 // No trail on ice and kickers, a little spray on ice. Beyond `far` m from the camera nothing is drawn.
+// The powder is lit by the scene (CB-30), so the same prefabs serve day and night; the stars shine by themselves.
 // Everything is spawned at the start: a spawn during the race would be a stutter.
 // Events in: gt.on_foot (Map racer/at), gt.seated, gt.knocked_off, gt.reset, gt.steal, gt.crouch (Map racer/amount: -0.5 braking), snowball.burst (Map x/y/z/racer).
 // Events out: snow.shown (Map kind: puff|burst|stars, x/y/z), for the tests.
@@ -16,7 +17,6 @@
 // @param far: Float = 90.0
 // @param landAir: Float = 0.3
 // @param starSeconds: Float = 1.3
-// @param night: Bool = false
 
 import org.joml.Matrix3f
 import org.joml.Quaternionf
@@ -28,11 +28,8 @@ import kotlin.math.sqrt
 
 // Named in full: an export packs the prefabs a script names.
 val SPRAY = "Assets/Prefabs/Snow/Snow_Spray.prefab"
-val SPRAY_NIGHT = "Assets/Prefabs/Snow/Snow_Spray_Night.prefab"
 val PUFF = "Assets/Prefabs/Snow/Snow_Puff.prefab"
-val PUFF_NIGHT = "Assets/Prefabs/Snow/Snow_Puff_Night.prefab"
 val BURST = "Assets/Prefabs/Snow/Snow_Burst.prefab"
-val BURST_NIGHT = "Assets/Prefabs/Snow/Snow_Burst_Night.prefab"
 val STARS = "Assets/Prefabs/Snow/Snow_Stars.prefab"
 val TRACK = "Assets/Prefabs/Snow/Snow_Track.prefab"
 
@@ -193,10 +190,9 @@ fun quiet(r: Rider) { spray(r, 0f); endTrail(r) }
 
 onCreate { ctx ->
     camera = ctx.scene.find("Camera")
-    val night = ctx.properties["night"] == "true"
-    for (n in racerNames(ctx)) ctx.scene.find(n)?.let { riders.add(Rider(it, effect(ctx, if (night) SPRAY_NIGHT else SPRAY))) }
-    pools["puff"] = (1..4).mapNotNull { effect(ctx, if (night) PUFF_NIGHT else PUFF) }
-    pools["burst"] = (1..4).mapNotNull { effect(ctx, if (night) BURST_NIGHT else BURST) }
+    for (n in racerNames(ctx)) ctx.scene.find(n)?.let { riders.add(Rider(it, effect(ctx, SPRAY))) }
+    pools["puff"] = (1..4).mapNotNull { effect(ctx, PUFF) }
+    pools["burst"] = (1..4).mapNotNull { effect(ctx, BURST) }
     pools["stars"] = (1..4).mapNotNull { effect(ctx, STARS) }
     for (i in 1..maxOf(prop(ctx, "pieces", 220f).toInt(), riders.size + 1)) ctx.scene.spawn(TRACK, Vector3f(ctx.entity.transform.position), ctx.entity)?.let { it.visible = false; strips.add(it) }
     ctx.log.info("Snow: ${riders.size} racers, ${strips.size} pieces of trail")

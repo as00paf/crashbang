@@ -972,7 +972,7 @@ TRACK_MAT = "Assets/Materials/snow_track.skmat"
 
 
 def snow_prefabs(b):
-    """The snow effects (CB-14, Snow.kts spawns them), pictures by Tools/snow_art.py. Particles are not lit, so the night has its own."""
+    """The snow effects (CB-14, Snow.kts spawns them), pictures by Tools/snow_art.py."""
     def rgba(r, g, bl, a):
         return {"x": r, "y": g, "z": bl, "w": a}
 
@@ -983,32 +983,32 @@ def snow_prefabs(b):
         b.op("prefab.create", entity=name, path=f"Assets/Prefabs/Snow/{name}.prefab", overwrite=True)
         b.op("entity.delete", entity=name)
 
-    puff = {"texturePath": "Assets/Textures/snow_puff.png"}
-    for night, dim, alpha in (("", (1.0, 1.0, 1.0), 1.0), ("_Night", (0.74, 0.79, 0.92), 0.6)):
-        powder = {**puff, "startColor": rgba(*dim, 0.85 * alpha), "endColor": rgba(*dim, 0.0)}
-        grains = {"startColor": rgba(*dim, 1.0), "endColor": rgba(*dim, 0.6), "softness": 0.0, "gravity": xyz(0, -9.8, 0), "startSize": 0.09, "endSize": 0.05}
-        # Behind the runners all the time: small, low and short, so it never hides the run from the camera behind it.
-        emitter(b, f"Snow_Spray{night}", maxParticles=200, shape="CONE", coneAngle=32.0, shapeRadius=0.55, lifetimeMin=0.25, lifetimeMax=0.6,
-                speedMin=1.5, speedMax=4.0, endSpeedScale=0.3, gravity=xyz(0, -3, 0), startSize=0.16, endSize=0.6, softness=0.4, **{**powder, "startColor": rgba(*dim, 0.7 * alpha)})
-        emitter(b, "Grains", f"Snow_Spray{night}", maxParticles=100, shape="CONE", coneAngle=38.0, shapeRadius=0.5, lifetimeMin=0.3, lifetimeMax=0.7,
-                speedMin=3.0, speedMax=6.5, **grains)
-        # At the front ski (CB-15): 1.6 m before the runners' end.
-        front = emitter(b, "Front", f"Snow_Spray{night}", maxParticles=40, shape="CONE", coneAngle=40.0, shapeRadius=0.16, lifetimeMin=0.2, lifetimeMax=0.45,
-                        speedMin=1.0, speedMax=2.8, endSpeedScale=0.3, gravity=xyz(0, -3, 0), startSize=0.12, endSize=0.4, softness=0.4, **{**powder, "startColor": rgba(*dim, 0.7 * alpha)})
-        b.op("entity.transform", entity=front, position=v(0, 0, 1.6))
-        save(f"Snow_Spray{night}")
-        # A landing, a fall.
-        emitter(b, f"Snow_Puff{night}", maxParticles=120, shape="CONE", coneAngle=78.0, shapeRadius=0.7, lifetimeMin=0.4, lifetimeMax=1.0,
-                speedMin=2.0, speedMax=6.0, endSpeedScale=0.1, gravity=xyz(0, -1.5, 0), startSize=0.4, endSize=1.5, softness=0.4, **powder)
-        emitter(b, "Grains", f"Snow_Puff{night}", maxParticles=80, shape="CONE", coneAngle=55.0, shapeRadius=0.7, lifetimeMin=0.5, lifetimeMax=1.0,
-                speedMin=3.0, speedMax=8.0, **grains)
-        save(f"Snow_Puff{night}")
-        # A snowball that hits something.
-        emitter(b, f"Snow_Burst{night}", maxParticles=60, shape="SPHERE", shapeRadius=0.15, lifetimeMin=0.25, lifetimeMax=0.55,
-                speedMin=1.5, speedMax=4.0, endSpeedScale=0.1, startSize=0.3, endSize=0.95, softness=0.2, **powder)
-        emitter(b, "Grains", f"Snow_Burst{night}", maxParticles=60, shape="SPHERE", shapeRadius=0.15, lifetimeMin=0.4, lifetimeMax=0.8,
-                speedMin=3.0, speedMax=7.0, **{**grains, "startSize": 0.13})
-        save(f"Snow_Burst{night}")
+    # Lit by the scene (CB-30): one set for day and night. White powder in the sun is just as bright as the snow behind it, so its shade shows it:
+    # below in the picture (Tools/snow_art.py), all over on the grains. The stars are not lit: they shine.
+    powder = {"texturePath": "Assets/Textures/snow_puff.png", "lit": True, "startColor": rgba(1, 1, 1, 0.95), "endColor": rgba(1, 1, 1, 0.0)}
+    grains = {"lit": True, "startColor": rgba(0.82, 0.88, 0.97, 1.0), "endColor": rgba(0.82, 0.88, 0.97, 0.6), "softness": 0.0, "gravity": xyz(0, -9.8, 0), "startSize": 0.09, "endSize": 0.05}
+    # Behind the runners all the time: small, low and short, so it never hides the run from the camera behind it.
+    emitter(b, "Snow_Spray", maxParticles=200, shape="CONE", coneAngle=32.0, shapeRadius=0.55, lifetimeMin=0.25, lifetimeMax=0.6,
+            speedMin=1.5, speedMax=4.0, endSpeedScale=0.3, gravity=xyz(0, -3, 0), startSize=0.16, endSize=0.6, softness=0.4, **powder)
+    emitter(b, "Grains", "Snow_Spray", maxParticles=100, shape="CONE", coneAngle=38.0, shapeRadius=0.5, lifetimeMin=0.3, lifetimeMax=0.7,
+            speedMin=3.0, speedMax=6.5, **grains)
+    # At the front ski (CB-15): 1.6 m before the runners' end.
+    front = emitter(b, "Front", "Snow_Spray", maxParticles=40, shape="CONE", coneAngle=40.0, shapeRadius=0.16, lifetimeMin=0.2, lifetimeMax=0.45,
+                    speedMin=1.0, speedMax=2.8, endSpeedScale=0.3, gravity=xyz(0, -3, 0), startSize=0.12, endSize=0.4, softness=0.4, **powder)
+    b.op("entity.transform", entity=front, position=v(0, 0, 1.6))
+    save("Snow_Spray")
+    # A landing, a fall.
+    emitter(b, "Snow_Puff", maxParticles=120, shape="CONE", coneAngle=78.0, shapeRadius=0.7, lifetimeMin=0.4, lifetimeMax=1.0,
+            speedMin=2.0, speedMax=6.0, endSpeedScale=0.1, gravity=xyz(0, -1.5, 0), startSize=0.4, endSize=1.5, softness=0.4, **powder)
+    emitter(b, "Grains", "Snow_Puff", maxParticles=80, shape="CONE", coneAngle=55.0, shapeRadius=0.7, lifetimeMin=0.5, lifetimeMax=1.0,
+            speedMin=3.0, speedMax=8.0, **grains)
+    save("Snow_Puff")
+    # A snowball that hits something.
+    emitter(b, "Snow_Burst", maxParticles=60, shape="SPHERE", shapeRadius=0.15, lifetimeMin=0.25, lifetimeMax=0.55,
+            speedMin=1.5, speedMax=4.0, endSpeedScale=0.1, startSize=0.3, endSize=0.95, softness=0.2, **powder)
+    emitter(b, "Grains", "Snow_Burst", maxParticles=60, shape="SPHERE", shapeRadius=0.15, lifetimeMin=0.4, lifetimeMax=0.8,
+            speedMin=3.0, speedMax=7.0, **{**grains, "startSize": 0.13})
+    save("Snow_Burst")
     # Stars fly off a rider knocked off, then go round their head: the script moves Ring on a circle.
     star = {"texturePath": "Assets/Textures/snow_star.png", "startColor": rgba(1, 1, 1, 1), "endColor": rgba(1, 1, 1, 0.9), "softness": 0.0}
     emitter(b, "Snow_Stars", maxParticles=24, shape="CONE", coneAngle=65.0, shapeRadius=0.3, lifetimeMin=0.6, lifetimeMax=1.0, speedMin=3.0, speedMax=5.5,
@@ -1032,7 +1032,7 @@ def snow(b, scene=None):
     b.op("entity.create", name="Snow")
     b.op("component.add", entity="Snow", type="ScriptComponent")
     b.op("script.setPath", entity="Snow", path="Assets/Scripts/Snow.kts")
-    b.op("script.editProperties", entity="Snow", properties={"racers": ",".join(["Player"] + RACERS), "night": "true" if NIGHT else "false"})
+    b.op("script.editProperties", entity="Snow", properties={"racers": ",".join(["Player"] + RACERS)})
 
 
 def rider_parts(b, name="Player"):

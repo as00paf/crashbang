@@ -957,8 +957,7 @@ Manual steps: `docs/testing/CB-12.md`.
   shared by all racers and used in turn, the oldest first; a new one starts only where the way or the slope bends. None on ice and kickers.
 - **Everything is spawned at the start** (0.15 to 0.3 s of loading), nothing during a race. Beyond 90 m from the camera nothing is made.
 - **It goes by where the racers are**, not by their bodies, so other players' GTs online do it too. New event `snowball.burst` (`Snowballs.kts`).
-- **Particles are not lit**: at night a white puff glows and a dark one looks like dirt on the floodlit snow, so Mount CrashBang has prefabs of its own
-  (`*_Night`, property `night`).
+- **Night**: Mount CrashBang had powder prefabs of its own until CB-30; now one set, lit by the scene.
 - **To know**: a ray that starts 0.2 m above a GT's middle now and then hits the GT itself in `onUpdate`. Start it from the middle.
 - **Change it**: pictures and strip in `Tools/snow_art.py`; emitters in `snow_prefabs` of `Tools/course.py`, then
   `python3 Tools/course.py snow_prefabs s.jsonl` + `skate batch . s.jsonl`. A scene made by `Tools/rebuild.sh` gets the entity by itself.
@@ -1002,6 +1001,18 @@ not through the editor's asset store window. Licences are as each model's own pa
   above the snow (measured); the model stands 3 cm above it, on the grooves' floor, or the strips hide the runners. Real trails: CB-31.
 - **To know**: sculta's `deform("curve")` lays a loft's +y downward and centres it on the line; `.glb` is Y up with -Y forward becoming +Z.
 - **Unchanged**: colliders, weight, riding. **Not measured yet**: frame time (when all shapes are in).
+
+## CB-30: powder lit by the scene (2026-12-30)
+
+- **One set for day and night**: the powder and grains of `Snow_Spray`, `Snow_Puff` and `Snow_Burst` have `lit` on. The `*_Night` prefabs and the `night` property of
+  `Snow.kts` are gone. The stars are not lit: they shine. Shots before and after: `docs/testing/CB-30/`.
+- **By day, lit white powder has the snow's own brightness**, so on sunlit snow only its shade shows it (with the old picture a thin blue rim: bubbles). The picture
+  (`Tools/snow_art.py`) now shades the lower half in the blue of shaded snow, the grains are slightly blue, and the powder is denser (0.95, was 0.7 and 0.85). Daytime spray is
+  quieter than the unlit white of CB-14, which was brighter than the snow around it: a particle's colour stops at 1, so lit powder cannot be made brighter.
+- **Three prefabs stay**: they differ in shape, spread, fall and how many may be alive, which `ctx` cannot set, not only in colours and sizes.
+- **Left for later**: hiding the pause menu's Camera page (needs an install with GUI-74).
+- **To know**: `standing-slope` measures real frame time, so it can fail on a busy computer (once in the full run here; alone 3 of 3 pass, with and without this change).
+- **Not checked**: whether a person finds the daytime spray strong enough in motion; frame time with lit particles.
 
 ## Questions for the human
 

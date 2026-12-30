@@ -946,6 +946,23 @@ Manual steps: `docs/testing/CB-12.md`.
 - **Tests**: scenario `snow` (`SnowTest.kts`, scene `Test_Snow`: `bash Tools/test_scenes.sh snow`). It failed while landings gave no puff (the ray above).
 - **Not checked**: how it feels to a person; a slow computer; the effects on another player's GT by eye (the online race runs without an error, `net_test.py bends-Bluebird`).
 
+## CB-15: GT models, what the stores have (2026-12-30)
+
+Nothing is built yet: no free model is a GT (steering wheel, front skis, low frame, rear runner or track). See question 11.
+The `skate` CLI can import a store asset but not search one, so Sketchfab, Poly Pizza, Poly Haven, OpenGameArt and two GLB sites were searched directly,
+not through the editor's asset store window. Licences are as each model's own page (or Sketchfab's record of it) states them, unless noted.
+
+| Candidate | Licence | Why not |
+|---|---|---|
+| [Lowpoly Snowmobile](https://sketchfab.com/3d-models/lowpoly-snowmobile-735538ac372d4f788508212437cbfd52), Autumn Flowers, 1.7k faces | CC-BY 4.0 | the nearest: two front skis, but a closed motor body with a windshield |
+| [Cartoon Snow Scooter](https://sketchfab.com/3d-models/cartoon-snow-scooter-760026831b2b405685aed33818321972), mamun181, 2.8k | CC-BY 4.0 | a tub with an armchair; paint baked in its texture |
+| [Snowmobile](https://sketchfab.com/3d-models/snowmobile-dec9388e95d240bba163f672d6d737a3), Kadda, 1.0k | CC-BY 4.0 | a blocky motor snowmobile |
+| Sleds on [Poly Pizza](https://poly.pizza/m/bydgit--BYd) (five), Sketchfab and [OpenGameArt](https://opengameart.org/content/toboggan) | CC-BY 3.0 / 4.0, CC0 | plain sleds and toboggans: no wheel, no front skis (OpenGameArt's judged by its title) |
+| [Steering wheel](https://poly.pizza/m/bIYbhKwE4L0), Poly Pizza | CC-BY 3.0 | usable, but only one part |
+| Avengers, HCR2, Antarctica 88 snowmobiles, "shred sled" (Sketchfab) | CC-BY 4.0 on the page | copies from other games: the uploader's licence cannot be trusted |
+| [1:10 GT snow racer](https://www.myminifactory.com/object/3d-print-1-10-gt-snow-racer-109459), MyMiniFactory | BY-NC-SA by a search result (page not readable) | the right object, not a licence we can use |
+| [Stiga Snow Racer](https://free3d.com/3d-model/stiga-snow-racer-sled-5825.html), Free3D | paid, royalty free (search result) | the right object, but its files may not go in a public repo |
+
 ## Questions for the human
 
 1. ~~Last One Standing offline, then online~~: both built (CB-3, CB-6).
@@ -962,3 +979,6 @@ Manual steps: `docs/testing/CB-12.md`.
 10. ~~Leaderboards after the bends~~ (CB-19, CB-27): the five boards **keep their names, and their old times are cleared on the service** (human,
     2026-12-29). No board id changes in the game. The human runs the command for it (NET-43, CLI-89, being built) when the version with the bends
     is released; until then the boards still hold times of the straight runs.
+11. **GT models** (CB-15): no free model is a GT. (a) **Models built by a script in `Tools/`** (recommended: four shapes on one frame, each split into
+    painted, runner and dark parts for the garage; ours, no licence), (b) adapt a CC-BY snowmobile (with credit): one shape, a motor snowmobile look, the
+    other three still to make, or (c) the human supplies or orders models whose licence allows a public repo.

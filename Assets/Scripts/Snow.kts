@@ -174,10 +174,10 @@ fun ride(ctx: ScriptContext, r: Rider, dt: Float) {
     val amount = (if (snow) 1f else if (on == "Ice") 0.2f else 0f) * (0.4f * fast + 0.6f * carve + if (r.brake) 0.6f * fast else 0f)
     spray(r, minOf(amount, 1f))
     val e = r.spray?.entity ?: return
-    // Up, a little along with the GT, and out of the bend.
+    // Behind the rear track; up, a little along with the GT, and out of the bend.
     val ahead = Vector3f(r.v).div(speed)
     val left = Vector3f(hit!!.normal).cross(ahead)
-    e.transform.position.set(Vector3f(hit.point).add(Vector3f(ahead).mul(-0.9f)).add(Vector3f(hit.normal).mul(0.08f)))
+    e.transform.position.set(Vector3f(hit.point).add(Vector3f(ahead).mul(-1.15f)).add(Vector3f(hit.normal).mul(0.08f)))
     val up = Vector3f(hit.normal).add(Vector3f(ahead).mul(0.5f)).add(left.mul((-r.turn).coerceIn(-1f, 1f) * 0.9f)).normalize()
     aim(e, up, ahead)
 }

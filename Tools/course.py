@@ -16,6 +16,7 @@ import random
 import sys
 
 import bends
+import gt_models
 
 
 def down(*places):
@@ -611,19 +612,57 @@ def gt(b, name, ai, mat=None):
     b.op("script.editProperties", entity=name, properties=props)
     gt_parts(b, name, mat)
 
+DARK = "Assets/Materials/gt_dark.skmat"
+METAL = "Assets/Materials/gt_metal.skmat"
+
+
+def sled_parts(b, name, have=()):
+    """A GT's own look (CB-15): the meshes of Tools/gt_models.py, one per colour. Parts in `have` exist and are changed, the others made."""
+    material(b, DARK, "GT dark", [0.085, 0.09, 0.105, 1.0], roughness=0.75)
+    material(b, METAL, "GT metal", [0.42, 0.45, 0.49, 1.0], roughness=0.35)
+    ski = (gt_models.SKI_X, gt_models.SNOW, gt_models.SKI_Z)
+    for part, mesh, pos, turn, mat in (
+            ("Body", "frame", (0, 0, 0), 0, None), ("Nose", "classic", (0, 0, 0), 0, None),
+            ("RunnerL", "ski", (-ski[0], *ski[1:]), 0, None), ("RunnerR", "ski", ski, 0, None),
+            ("Rubber", "rubber", (0, 0, 0), 0, DARK), ("Metal", "metal", (0, 0, 0), 0, METAL),
+            ("Wheel", "wheel", gt_models.WHEEL_AT, gt_models.WHEEL_TILT, DARK)):
+        path = f"{name}/{part}"
+        if part not in have:
+            prim(b, "CUBE", part, "1,1,1", parent=name, collider=False, body="NONE")
+        b.op("entity.transform", entity=path, position=v(*pos), rotation=v(turn, 0, 0), scale="1,1,1")
+        b.op("material.setModel", entity=path, model=f"{gt_models.FOLDER}/{mesh}.obj")
+        if mat:
+            b.op("material.assign", entity=path, kind="link", path=mat)
+
+
 def gt_parts(b, name, mat):
-    """A GT's look: body, nose, two runners, the rider (body and helmet). No colliders: the chassis box is the
-    collider."""
-    prim(b, "CUBE", "Body", "0.5,0.18,0.9", parent=name, pos=v(0, 0.02, 0), mat=mat, collider=False, body="NONE")
-    prim(b, "CUBE", "Nose", "0.45,0.12,0.25", parent=name, pos=v(0, 0.12, 0.85), rot=v(-20, 0, 0), mat=mat,
-         collider=False, body="NONE")
-    for side, sx in (("RunnerL", -0.5), ("RunnerR", 0.5)):
-        prim(b, "CUBE", side, "0.05,0.04,1.1", parent=name, pos=v(sx, -0.3, 0), mat=FENCE, collider=False,
-             body="NONE")
+    """A GT's look: the sled and the rider (body and helmet). No colliders: the chassis box is the collider."""
+    sled_parts(b, name)
+    for part, link in (("Body", mat), ("Nose", mat), ("RunnerL", FENCE), ("RunnerR", FENCE)):
+        b.op("material.assign", entity=f"{name}/{part}", kind="link", path=link)
     prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent=name, pos=v(0, 0.55, -0.2), mat=RIDER,
          collider=False, body="NONE")
     prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent=name, pos=v(0, 1.05, -0.2), mat=mat, collider=False,
          body="NONE")
+
+
+def sleds(b, scene):
+    """CB-15: the GT models put on every GT of a scene that still has the boxes."""
+    global SCENE
+    SCENE = scene
+    with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
+        roots = json.load(f)["children"]
+    for gt_ in roots:
+        parts = {c["name"]: c for c in gt_["children"]}
+        if "RunnerL" not in parts or "Wheel" in parts:
+            continue
+        sled_parts(b, gt_["name"], have=parts)
+    if scene == "Garage":           # its skis stand on the turntable, pale so that dark runners and the track show
+        b.op("material.assign", entity="Turntable", kind="link", path=SNOW_SIDE)
+        b.op("entity.transform", entity="Player", position=v(1.4, GARAGE_Y, 0))
+
+
+GARAGE_Y = -0.55 + 0.1425 - gt_models.SNOW         # the engine's cylinder is 1.425 times its scale high
 
 
 def garage(b):
@@ -632,9 +671,9 @@ def garage(b):
     SCENE = "Garage"
     b.op("scene.create", name="Garage")
     material(b, SNOW, "Snow", [0.93, 0.96, 1.0, 1.0], roughness=0.85, surface="snow")
-    prim(b, "CYLINDER", "Turntable", "3,0.1,3", pos=v(1.4, -0.55, 0), mat=ROCK)
+    prim(b, "CYLINDER", "Turntable", "3,0.1,3", pos=v(1.4, -0.55, 0), mat=SNOW_SIDE)
     prim(b, "CUBE", "Floor", "30,0.5,30", pos=v(0, -1.15, 0), mat=SNOW)
-    b.op("entity.create", name="Player", position=v(1.4, 0, 0))
+    b.op("entity.create", name="Player", position=v(1.4, GARAGE_Y, 0))
     b.op("entity.transform", entity="Player", rotation=v(0, 150, 0))
     gt_parts(b, "Player", "Assets/Materials/gt_player.skmat")
     looks(b)
@@ -1335,6 +1374,6 @@ if __name__ == "__main__":
      "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
      "avalanche": late_avalanche, "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "balance": lambda b: balance(b, sys.argv[4]), "test_on_foot": test_on_foot,
      "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress,
-     "snow_prefabs": snow_prefabs, "snow": lambda b: snow(b, sys.argv[4])}[section](b)
+     "snow_prefabs": snow_prefabs, "snow": lambda b: snow(b, sys.argv[4]), "sleds": lambda b: sleds(b, sys.argv[4])}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

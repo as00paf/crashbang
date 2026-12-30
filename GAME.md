@@ -948,7 +948,7 @@ Manual steps: `docs/testing/CB-12.md`.
 
 ## CB-15: GT models, what the stores have (2026-12-30)
 
-Nothing is built yet: no free model is a GT (steering wheel, front skis, low frame, rear runner or track). See question 11.
+No free model is a GT (steering wheel, front skis, low frame, rear runner or track), so we make our own: question 11.
 The `skate` CLI can import a store asset but not search one, so Sketchfab, Poly Pizza, Poly Haven, OpenGameArt and two GLB sites were searched directly,
 not through the editor's asset store window. Licences are as each model's own page (or Sketchfab's record of it) states them, unless noted.
 
@@ -962,6 +962,20 @@ not through the editor's asset store window. Licences are as each model's own pa
 | Avengers, HCR2, Antarctica 88 snowmobiles, "shred sled" (Sketchfab) | CC-BY 4.0 on the page | copies from other games: the uploader's licence cannot be trusted |
 | [1:10 GT snow racer](https://www.myminifactory.com/object/3d-print-1-10-gt-snow-racer-109459), MyMiniFactory | BY-NC-SA by a search result (page not readable) | the right object, not a licence we can use |
 | [Stiga Snow Racer](https://free3d.com/3d-model/stiga-snow-racer-sled-5825.html), Free3D | paid, royalty free (search result) | the right object, but its files may not go in a public repo |
+
+### Step 1: the frame and the classic shape (2026-12-30)
+
+- **Waits for the human's look** before the other three shapes are made. Shots: `docs/testing/CB-15/`.
+- `Tools/gt_models.py` writes `Assets/Models/GT/*.obj` (about 8,200 triangles a GT). One mesh per colour, since a look is one colour per entity: `Body`
+  (the shared tube frame) and `Nose` (the classic cowl) take the paint, `RunnerL/R` (the two front skis) the garage's Runners, `Rubber` (seat, rear track, foot
+  rests), `Wheel` and `Metal` keep theirs. The steering wheel and the skis are entities of their own, placed on their pivots, so they can turn later.
+- **In**: the Garage and Bluebird Bowl (all six racers and the online GTs). Not yet: the other mountains, Last One Standing, Bunny Hill, Title, the Time Trial
+  ghost; they keep the boxes. Until step 2 Rocket, Shark and Retro still hang their old boxes on the new frame.
+- `python3 Tools/course.py sleds s.jsonl <course> <Scene>` + `skate batch . s.jsonl` puts the models on a scene that has the boxes; a scene built anew gets them.
+- **To know**: a GT rides with its middle 0.527 m above the snow (measured): the boxes' runners floated 0.19 m up. The skis stand on the snow, 0.5 m either side,
+  where the grooves are. The engine's cylinder is 1.425 times its scale high.
+- `Brawl.kts` counts the new parts as the GT's (steals). `Snow.kts` starts the powder behind the track. The garage's turntable is pale now, so dark parts show.
+- **Unchanged**: colliders, weight, riding. **Not measured yet**: frame time (when all shapes are in).
 
 ## Questions for the human
 
@@ -979,6 +993,7 @@ not through the editor's asset store window. Licences are as each model's own pa
 10. ~~Leaderboards after the bends~~ (CB-19, CB-27): the five boards **keep their names, and their old times are cleared on the service** (human,
     2026-12-29). No board id changes in the game. The human runs the command for it (NET-43, CLI-89, being built) when the version with the bends
     is released; until then the boards still hold times of the straight runs.
-11. **GT models** (CB-15): no free model is a GT. (a) **Models built by a script in `Tools/`** (recommended: four shapes on one frame, each split into
+11. ~~GT models~~ (CB-15): **(a), four shapes built by a script** (the lead's decision, 2026-12-30, not the human's; the human judges the look of step 1).
+    Asked: no free model is a GT. (a) **Models built by a script in `Tools/`** (recommended: four shapes on one frame, each split into
     painted, runner and dark parts for the garage; ours, no licence), (b) adapt a CC-BY snowmobile (with credit): one shape, a motor snowmobile look, the
     other three still to make, or (c) the human supplies or orders models whose licence allows a public repo.

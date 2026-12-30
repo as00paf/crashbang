@@ -21,10 +21,13 @@
 | `animation.setMask` | edit | skate-animation | An Animator's bone mask (bones outside it keep the base pose) |
 | `animation.setRootMotion` | edit | skate-animation | An Animator's root motion settings |
 | `asset.copyEngineAsset` | edit | skate-project | Copies an engine default into the project, where it overrides its engine: reference |
+| `asset.downloadStoreAsset` | edit | skate-project | Downloads an asset of a store and imports it into Assets with its credit, as the Asset Store window does (one undo step) |
+| `asset.getStoreAsset` | query | skate-project | Shows an asset of a store: its license, authors, page, and the variants asset.downloadStoreAsset takes |
 | `asset.importStoreAsset` | async | skate-project | Imports a downloaded asset store variant from the project's staging folder into Assets (undoable) |
 | `asset.reimport` | file | skate-project | Imports a model, texture or font again from its source file: deletes its import cache entry, so the next use or export cooks it again, and reloads it where it is loaded |
 | `asset.replaceWithEngine` | edit | skate-project | Overwrites project copies of engine defaults with the engine's version |
 | `asset.saveConfigFile` | edit | skate-project | Writes a JSON data file (config, item, damage types, AI profile, fracture data), as its inspector's Apply does |
+| `asset.searchStores` | query | skate-project | Searches the stores of the editor's Asset Store window: polyhaven (Poly Haven: models, texture sets), ambientcg (ambientCG: texture sets), kenney (Kenney: model packs), quaternius (Quaternius: model packs), simready (NVIDIA SimReady: models), fontsource (Fontsource: fonts) |
 | `asset.setFontImport` | edit | skate-project | Writes a font's import settings into its .meta sidecar and reimports it |
 | `asset.setModelImport` | edit | skate-project | Writes a model's import settings into its .meta sidecar and reimports it |
 | `asset.setSoundImport` | edit | skate-project, skate-audio | Writes a sound's import settings into its .meta sidecar and reimports it |
@@ -163,6 +166,7 @@
 | `scene.alignAlongPath` | edit | skate-scenes | Spreads the objects, in the given order, at equal distances along the polyline through the points (first object on the first point, last on the last); one undo step |
 | `scene.array` | edit | skate-scenes | Array: count copies of each object (children and components included), each one step further than the last, under the original's parent; one undo step |
 | `scene.capture` | file, needs display | skate-scenes, skate-testing | Renders still frames of a scene copy as the game draws them (game camera, game UI, no editor overlays) and writes PNGs; the MCP tool returns the image (the contact sheet when there are several shots) |
+| `scene.clearMeshTrails` | edit | skate-scenes | Clears the trails (ruts, footprints) of every mesh with receiveTrails in a scene; terrain.clearTrails clears a terrain's |
 | `scene.create` | file | skate-scenes | Creates a scene file in the project's scenes folder, adds it to the project's scene list and opens it |
 | `scene.delete` | file | skate-scenes | Deletes an open scene, its file and its entry in the project's scene list (not the last open scene) |
 | `scene.dropToSurface` | edit | skate-scenes | Moves each object straight down (or up, when sunk in) until its bottom rests on the first renderable, box collider or terrain under it, keeping its rotation; one undo step |

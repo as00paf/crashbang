@@ -124,6 +124,7 @@ Add one with `component.add --type <Type>`, set a field with `component.set`. A 
 | `additive` | Boolean | `false` | Adds particle colors for glowing effects like fire or sparks. Off uses alpha blending for smoke. |
 | `softness` | Float | `1` | Fades a particle where it nears a floor or wall, within this many of its own sizes, so no straight cut shows. 0 = hard edges, right for sparks. |
 | `lit` | Boolean | `false` | Lights the particles with the sun, the sky and nearby lights, so dust, smoke and snow darken at night. Off keeps their own colors, right for fire, sparks and stars. |
+| `litBrightness` | Float | `1` | Multiplies the light on particles that are Lit by the Scene. 1 = white particles are as bright as white ground, 2 = powder stands out on sunlit snow and still darkens at night. No effect on unlit particles. |
 | `seed` | Int | `0` | Random seed for repeatable effects. 0 picks a new random seed each start. |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"ParticleEmitter"` |  |
@@ -139,6 +140,7 @@ Add one with `component.add --type <Type>`, set a field with `component.set`. A 
 | `castShadow` | Boolean | `true` | Makes this model cast shadows onto other surfaces. |
 | `receiveShadow` | Boolean | `true` | Lets shadows from other objects appear on this model. |
 | `materialPath` | String | `null` | The .skmat file this object's material is linked to. Pick one, drop one from the Asset Browser, or use Load. Its values are copied into the override; Save writes them back. |
+| `receiveTrails` | Boolean | `false` | Wheels, feet and falls press trails into this model, as into terrain. Its material needs a surface that can be pressed (snow, sand, mud, dirt, gravel), and the object must stay in place and be opaque. |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"RenderComponent"` |  |
 

@@ -185,6 +185,7 @@
 | `skills.grant` | edit | skate-scenes | Gives a profile XP, points, or one rank of a skill for free and without its requirements; at least one of them; one undo step |
 | `skills.list` | query | skate-scenes | The game's skill trees and skills, with a profile's level, XP, points and ranks; 'refusal' says why the next rank cannot be unlocked (unknown\|max_rank\|excluded\|locked_by_skill\|level\|quest\|points) and is left out when it can |
 | `skills.refund` | edit | skate-scenes | Takes back the last bought rank of a skill for the points it cost; refused for a granted rank and while another unlocked skill needs it; one undo step |
+| `skills.rename` | edit | skate-scenes | Changes the id of a skill, the skills that require or exclude it, and the starting skills and slots of the Skills components in scenes and prefabs |
 | `skills.reset` | edit | skate-scenes | Clears a profile: its level, XP, points, ranks, slots and cooldowns; one undo step |
 | `skills.unlock` | edit | skate-scenes | Buys the next rank of a skill with a profile's points, under the rules of the game; one undo step |
 | `stats.list` | query | skate-scenes | An entity's stats (base, final value, bounds) and the live modifiers with their remaining time |
@@ -197,6 +198,8 @@
 | `terrain.setStamps` | edit | skate-scenes | A terrain's stamps (the whole list, terrain-local metres) |
 | `terrain.stroke` | edit | skate-scenes | One sculpt or paint stroke along terrain-local points; creates the terrain asset first if needed |
 | `terrain.usePaintedBiomes` | edit | skate-scenes | Switches a terrain to painted biomes, starting from the biomes it shows now |
+| `text.list` | query | skate-game-ui | The text keys that the game's currencies, shops, quests, skills, achievements and weapons use, each with its text in the game's current language; the player sees !!key!! for a key marked missing |
+| `text.set` | edit | skate-game-ui | Writes the text of a key in Assets/strings.properties, or in strings_<language>.properties; one undo step |
 | `viewport.setAspectPreview` | file | skate-testing | Previews the game at a screen ratio: the editor viewport draws the largest rect of that ratio with bars, and this session's scene.capture and scene.record images are the largest rect of that ratio in their width x height |
 | `water.editWaves` | edit | skate-scenes | A water body's waves, flow and material |
 | `weapon.ammo.set` | edit | skate-scenes | Sets the rounds loaded in one of the entity's weapons (magazine) and/or its reserve ammo (the weapon's ammo item in the entity's Inventory); one undo step |

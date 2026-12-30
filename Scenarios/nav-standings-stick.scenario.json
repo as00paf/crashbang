@@ -1,0 +1,25 @@
+{
+  "name": "The left stick moves through the standings of an online race",
+  "scene": "Test_Menus",
+  "clients": 1,
+  "frames": 790,
+  "input": [
+    {
+      "frame": 700,
+      "code": "axis.left_x.pos",
+      "tap": true
+    },
+    {
+      "frame": 715,
+      "code": "axis.left_x.neg",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Nav: PASS OnlineLobbyButton > OnlineLeaveButton",
+      "TEST Nav: PASS OnlineLeaveButton > OnlineLobbyButton"
+    ]
+  }
+}

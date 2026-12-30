@@ -56,6 +56,28 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
   Time Trial and online Last One Standing (`ctx.net` hosts and joins, but one computer cannot check a session with
   two installs, and the live service is not up), rider customization beyond the GT garage.
 
+## CB-29: the left stick in every menu (2026-12-30)
+
+- **Rule of the engine** (GUI-73): the left stick moves the highlight only on a **modal** canvas, the D-pad on every one. So: every menu is on a modal canvas,
+  the race HUD never is (there the stick steers).
+- **Title and Garage**: their `Canvas` is modal. The pause menu (also as the Options page) already was.
+- **Results and online standings** stood on the HUD's canvas. `ResultsPanel` and `OnlineResults` now stand on `ResultsCanvas` (modal, above the HUD, hidden until
+  `Hud.kts` or `NetRace.kts` shows it), in every race scene. The board beside the results has no buttons and stays on the HUD's canvas.
+- `Tools/ui.py` builds menus this way; `ui.py modal <out> <Scene>` changes a scene made before. A new menu: call `modal(u)` on its canvas.
+- **Tests**: `NavTest.kts` logs every move of the highlight. `Tools/nav_scenarios.py` writes ten scenarios `nav-<title|garage|race|lobby|standings>-<stick|dpad>`:
+  the same walk with either device. With modal off all five stick ones fail and the D-pad ones pass. New scenes `Test_Garage` and `Test_Menus` (Bluebird; the race is
+  over after 5 s): `bash Tools/test_scenes.sh nav`. A scenario **can** open the pause menu now, with the raw code `pad.start`.
+- `bluebird-finish` failed on this install before any change: a rival now stole the idle player's GT. `Test_Race` has no steals any more (`steal` and `brawl` test them).
+- **Copies of scenes** are made with `scene.duplicateAsTest` and a rename now (`Tools/test_scenes.sh`), no longer replayed as operations: see the first gap.
+- Human steps: `docs/testing/CB-29.md`.
+
+### Engine gaps (reported to the lead)
+
+- `component.set` refuses the GTs' runner grip (`lateralFriction` 10.8 and 7.2: "must be from 0 to 5"). Scenes that hold it load and ride, but **no scene with GTs can be
+  built anew**: `Tools/course.py`, `Tools/rebuild.sh`, `Tools/replay_scene.py`.
+- Headless runs and captures show the pause menu's Save / Load row, which this game hides (`game.settings.json`); the exported game hides it.
+- The pause menu has a new **Camera** page (distance, height, field of view, invert) in every race. The docs know it only for first-person cameras. Left as it is.
+
 ## Questions for the human
 
 See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end of this file (CB-3 milestone 2).

@@ -1,0 +1,25 @@
+{
+  "name": "The D-pad moves through the standings of an online race",
+  "scene": "Test_Menus",
+  "clients": 1,
+  "frames": 790,
+  "input": [
+    {
+      "frame": 700,
+      "code": "pad.dpad_right",
+      "tap": true
+    },
+    {
+      "frame": 715,
+      "code": "pad.dpad_left",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Nav: PASS OnlineLobbyButton > OnlineLeaveButton",
+      "TEST Nav: PASS OnlineLeaveButton > OnlineLobbyButton"
+    ]
+  }
+}

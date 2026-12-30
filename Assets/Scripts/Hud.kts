@@ -1,6 +1,7 @@
 // The race HUD: time, gate, position, snowballs, the countdown and short messages; the results panel `resultsDelay`
 // seconds after the player's finish (time, position, gate penalties, medal, a mountain unlocked), with Race again
-// (focused) and Title screen. In doubles (ctx.saves.data["mode"] == "doubles") it shows the players' roles and warns
+// (focused) and Title screen. They are on a modal canvas of their own, `ResultsCanvas`, so the left stick moves the highlight too
+// (CB-29); this canvas, the HUD, is not modal: there the stick steers. In doubles (ctx.saves.data["mode"] == "doubles") it shows the players' roles and warns
 // when a player's gamepad is unplugged.
 // Last One Standing (mode "standing"): how far down the slope (and how far behind the avalanche is) instead of gates, racers still in play instead of the position, the
 // results show how long the player lasted.
@@ -66,6 +67,7 @@ fun showResults(ctx: ScriptContext) {
     }
     text(ctx, "CountdownText")?.visible = false
     text(ctx, "MessageText")?.visible = false
+    ui(ctx, "ResultsCanvas")?.visible = true
     ui(ctx, "ResultsPanel")?.visible = true
     ui(ctx, "RetryButton")?.focus()
     ctx.events.emit("results.shown", r)
@@ -107,6 +109,7 @@ onCreate { ctx ->
     doubles = !ctx.net.isOnline && (mode == "doubles" || (mode == "standing" && ctx.saves.data["duo"] == true))
     syncMode(ctx)
     ui(ctx, "RolesText")?.visible = doubles
+    ui(ctx, "ResultsCanvas")?.visible = false
     ui(ctx, "ResultsPanel")?.visible = false
     text(ctx, "ResultUnlock")?.visible = false
     text(ctx, "CountdownText")?.visible = false

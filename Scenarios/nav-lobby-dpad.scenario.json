@@ -1,0 +1,49 @@
+{
+  "name": "The D-pad moves through the online lobby",
+  "scene": "Test_Board",
+  "clients": 1,
+  "frames": 300,
+  "input": [
+    {
+      "frame": 150,
+      "code": "pad.dpad_right",
+      "tap": true
+    },
+    {
+      "frame": 165,
+      "code": "pad.dpad_left",
+      "tap": true
+    },
+    {
+      "frame": 180,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 195,
+      "code": "pad.dpad_right",
+      "tap": true
+    },
+    {
+      "frame": 210,
+      "code": "pad.dpad_left",
+      "tap": true
+    },
+    {
+      "frame": 225,
+      "code": "pad.dpad_up",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Nav: PASS LobbyModeButton > LobbyMountainButton",
+      "TEST Nav: PASS LobbyMountainButton > LobbyModeButton",
+      "TEST Nav: PASS LobbyModeButton > LobbyStartButton",
+      "TEST Nav: PASS LobbyStartButton > LobbyLeaveButton",
+      "TEST Nav: PASS LobbyLeaveButton > LobbyStartButton",
+      "TEST Nav: PASS LobbyStartButton > LobbyModeButton"
+    ]
+  }
+}

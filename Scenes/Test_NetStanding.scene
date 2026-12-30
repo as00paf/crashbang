@@ -65,7 +65,6 @@
             "name": "DayNightCycleComponent",
             "timeOfDay": 13.0,
             "dayDuration": 300.0,
-            "shadowIntensity": 1.0,
             "autoAmbient": true,
             "timeScale": 1.0,
             "noonColor": {
@@ -31922,6 +31921,7 @@
                     "visible": true,
                     "modal": false,
                     "pointerSelects": true,
+                    "hiddenByModal": false,
                     "screenMatch": "EXPAND",
                     "useSafeArea": true,
                     "minAspect": 0.0,
@@ -32640,7 +32640,1313 @@
                         }
                     ],
                     "children": []
+                }
+            ]
+        },
+        {
+            "name": "PauseMenu",
+            "guid": "ef43d9cba71f49d9bb2db773a488215b",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
                 },
+                {
+                    "type": "com.pafoid.skate.engine.ui.UICanvasComponent",
+                    "enabled": true,
+                    "name": "UICanvasComponent",
+                    "sortOrder": 100,
+                    "scaleMode": "SCALE_WITH_SCREEN",
+                    "referenceWidth": 1920.0,
+                    "referenceHeight": 1080.0,
+                    "match": 0.5,
+                    "visible": false,
+                    "modal": true,
+                    "pointerSelects": true,
+                    "hiddenByModal": false,
+                    "screenMatch": "BLEND",
+                    "useSafeArea": true,
+                    "minAspect": 0.0,
+                    "maxAspect": 0.0
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                    "enabled": true,
+                    "name": "UIElementComponent",
+                    "anchorMinX": 0.0,
+                    "anchorMinY": 0.0,
+                    "anchorMaxX": 1.0,
+                    "anchorMaxY": 1.0,
+                    "pivotX": 0.5,
+                    "pivotY": 0.5,
+                    "x": 0.0,
+                    "y": 0.0,
+                    "width": -0.0,
+                    "height": -0.0,
+                    "layout": {
+                        "kind": "NONE",
+                        "paddingLeft": 0.0,
+                        "paddingTop": 0.0,
+                        "paddingRight": 0.0,
+                        "paddingBottom": 0.0,
+                        "spacing": 0.0,
+                        "alignX": 0.0,
+                        "alignY": 0.0,
+                        "fillCross": false,
+                        "columns": 1,
+                        "cellWidth": 100.0,
+                        "cellHeight": 100.0
+                    },
+                    "visible": true,
+                    "interactable": true,
+                    "opacity": 1.0,
+                    "zOrder": 0,
+                    "initialFocus": false
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ui.PauseMenuComponent",
+                    "enabled": true,
+                    "name": "PauseMenuComponent",
+                    "opensOnPause": true
+                }
+            ],
+            "children": [
+                {
+                    "name": "Dim",
+                    "guid": "bd1b7ab292bc407590516228195fbf0f",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                            "enabled": true,
+                            "name": "UIElementComponent",
+                            "anchorMinX": 0.0,
+                            "anchorMinY": 0.0,
+                            "anchorMaxX": 1.0,
+                            "anchorMaxY": 1.0,
+                            "pivotX": 0.5,
+                            "pivotY": 0.5,
+                            "x": 0.0,
+                            "y": 0.0,
+                            "width": -0.0,
+                            "height": -0.0,
+                            "layout": {
+                                "kind": "NONE",
+                                "paddingLeft": 0.0,
+                                "paddingTop": 0.0,
+                                "paddingRight": 0.0,
+                                "paddingBottom": 0.0,
+                                "spacing": 0.0,
+                                "alignX": 0.0,
+                                "alignY": 0.0,
+                                "fillCross": false,
+                                "columns": 1,
+                                "cellWidth": 100.0,
+                                "cellHeight": 100.0
+                            },
+                            "visible": true,
+                            "interactable": true,
+                            "opacity": 1.0,
+                            "zOrder": 0,
+                            "initialFocus": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ui.UIImageComponent",
+                            "enabled": true,
+                            "name": "UIImageComponent",
+                            "texturePath": null,
+                            "tint": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0,
+                                "w": 0.6
+                            },
+                            "sliceLeft": 0,
+                            "sliceTop": 0,
+                            "sliceRight": 0,
+                            "sliceBottom": 0
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Panel",
+                    "guid": "8d43497424fc403b851afccced6fe3d2",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                            "enabled": true,
+                            "name": "UIElementComponent",
+                            "anchorMinX": 0.5,
+                            "anchorMinY": 0.5,
+                            "anchorMaxX": 0.5,
+                            "anchorMaxY": 0.5,
+                            "pivotX": 0.5,
+                            "pivotY": 0.5,
+                            "x": 0.0,
+                            "y": 0.0,
+                            "width": 640.0,
+                            "height": 860.0,
+                            "layout": {
+                                "kind": "VERTICAL",
+                                "paddingLeft": 32.0,
+                                "paddingTop": 32.0,
+                                "paddingRight": 32.0,
+                                "paddingBottom": 32.0,
+                                "spacing": 16.0,
+                                "alignX": 0.0,
+                                "alignY": 0.0,
+                                "fillCross": true,
+                                "columns": 1,
+                                "cellWidth": 100.0,
+                                "cellHeight": 100.0
+                            },
+                            "visible": true,
+                            "interactable": true,
+                            "opacity": 1.0,
+                            "zOrder": 0,
+                            "initialFocus": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ui.UIImageComponent",
+                            "enabled": true,
+                            "name": "UIImageComponent",
+                            "texturePath": null,
+                            "tint": {
+                                "x": 0.1,
+                                "y": 0.1,
+                                "z": 0.14,
+                                "w": 0.95
+                            },
+                            "sliceLeft": 0,
+                            "sliceTop": 0,
+                            "sliceRight": 0,
+                            "sliceBottom": 0
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Title",
+                            "guid": "9767b22023b54295960273260ee23252",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 90.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UITextComponent",
+                                    "enabled": true,
+                                    "name": "UITextComponent",
+                                    "key": "pause.title",
+                                    "args": [],
+                                    "color": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 64.0,
+                                    "alignX": 0.5,
+                                    "alignY": 0.5,
+                                    "quantity": null,
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Resume",
+                            "guid": "c9b69d79328b4caf916ca2908ce04c1d",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 80.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "pause.resume",
+                                    "normalColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.8,
+                                        "z": 0.2,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 44.0,
+                                    "labelArgs": []
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Restart",
+                            "guid": "1ff2f97e26f243afb8f8a6cb01345d7d",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 80.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "pause.restart",
+                                    "normalColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.8,
+                                        "z": 0.2,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 44.0,
+                                    "labelArgs": []
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "SaveLoad",
+                            "guid": "eb4edf6f289d47ecb35a24a952f49f52",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 80.0,
+                                    "layout": {
+                                        "kind": "HORIZONTAL",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 16.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": true,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                }
+                            ],
+                            "children": [
+                                {
+                                    "name": "Save",
+                                    "guid": "f19fcdeb9d61468e9d90398304022f72",
+                                    "isDead": false,
+                                    "isEnabled": true,
+                                    "isVisible": true,
+                                    "isLocked": false,
+                                    "tag": "",
+                                    "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                            "enabled": true,
+                                            "name": "UIElementComponent",
+                                            "anchorMinX": 0.0,
+                                            "anchorMinY": 0.0,
+                                            "anchorMaxX": 0.0,
+                                            "anchorMaxY": 0.0,
+                                            "pivotX": 0.0,
+                                            "pivotY": 0.0,
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "width": 280.0,
+                                            "height": 80.0,
+                                            "layout": {
+                                                "kind": "NONE",
+                                                "paddingLeft": 0.0,
+                                                "paddingTop": 0.0,
+                                                "paddingRight": 0.0,
+                                                "paddingBottom": 0.0,
+                                                "spacing": 0.0,
+                                                "alignX": 0.0,
+                                                "alignY": 0.0,
+                                                "fillCross": false,
+                                                "columns": 1,
+                                                "cellWidth": 100.0,
+                                                "cellHeight": 100.0
+                                            },
+                                            "visible": true,
+                                            "interactable": true,
+                                            "opacity": 1.0,
+                                            "zOrder": 0,
+                                            "initialFocus": false
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                            "enabled": true,
+                                            "name": "UIButtonComponent",
+                                            "labelKey": "pause.save",
+                                            "normalColor": {
+                                                "x": 0.2,
+                                                "y": 0.2,
+                                                "z": 0.25,
+                                                "w": 0.9
+                                            },
+                                            "hoverColor": {
+                                                "x": 0.2,
+                                                "y": 0.2,
+                                                "z": 0.25,
+                                                "w": 0.9
+                                            },
+                                            "pressedColor": {
+                                                "x": 0.12,
+                                                "y": 0.2,
+                                                "z": 0.45,
+                                                "w": 1.0
+                                            },
+                                            "disabledColor": {
+                                                "x": 0.15,
+                                                "y": 0.15,
+                                                "z": 0.15,
+                                                "w": 0.5
+                                            },
+                                            "focusColor": {
+                                                "x": 1.0,
+                                                "y": 0.8,
+                                                "z": 0.2,
+                                                "w": 1.0
+                                            },
+                                            "labelColor": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0,
+                                                "w": 1.0
+                                            },
+                                            "fontSize": 44.0,
+                                            "labelArgs": []
+                                        }
+                                    ],
+                                    "children": []
+                                },
+                                {
+                                    "name": "Load",
+                                    "guid": "5ace203869434a22a09c302f2f85c1ac",
+                                    "isDead": false,
+                                    "isEnabled": true,
+                                    "isVisible": true,
+                                    "isLocked": false,
+                                    "tag": "",
+                                    "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                            "enabled": true,
+                                            "name": "UIElementComponent",
+                                            "anchorMinX": 0.0,
+                                            "anchorMinY": 0.0,
+                                            "anchorMaxX": 0.0,
+                                            "anchorMaxY": 0.0,
+                                            "pivotX": 0.0,
+                                            "pivotY": 0.0,
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "width": 280.0,
+                                            "height": 80.0,
+                                            "layout": {
+                                                "kind": "NONE",
+                                                "paddingLeft": 0.0,
+                                                "paddingTop": 0.0,
+                                                "paddingRight": 0.0,
+                                                "paddingBottom": 0.0,
+                                                "spacing": 0.0,
+                                                "alignX": 0.0,
+                                                "alignY": 0.0,
+                                                "fillCross": false,
+                                                "columns": 1,
+                                                "cellWidth": 100.0,
+                                                "cellHeight": 100.0
+                                            },
+                                            "visible": true,
+                                            "interactable": true,
+                                            "opacity": 1.0,
+                                            "zOrder": 0,
+                                            "initialFocus": false
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                            "enabled": true,
+                                            "name": "UIButtonComponent",
+                                            "labelKey": "pause.load",
+                                            "normalColor": {
+                                                "x": 0.2,
+                                                "y": 0.2,
+                                                "z": 0.25,
+                                                "w": 0.9
+                                            },
+                                            "hoverColor": {
+                                                "x": 0.2,
+                                                "y": 0.2,
+                                                "z": 0.25,
+                                                "w": 0.9
+                                            },
+                                            "pressedColor": {
+                                                "x": 0.12,
+                                                "y": 0.2,
+                                                "z": 0.45,
+                                                "w": 1.0
+                                            },
+                                            "disabledColor": {
+                                                "x": 0.15,
+                                                "y": 0.15,
+                                                "z": 0.15,
+                                                "w": 0.5
+                                            },
+                                            "focusColor": {
+                                                "x": 1.0,
+                                                "y": 0.8,
+                                                "z": 0.2,
+                                                "w": 1.0
+                                            },
+                                            "labelColor": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0,
+                                                "w": 1.0
+                                            },
+                                            "fontSize": 44.0,
+                                            "labelArgs": []
+                                        }
+                                    ],
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Language",
+                            "guid": "618b8d6e88594d9789fdbfdf51c86989",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 80.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "pause.language",
+                                    "normalColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.8,
+                                        "z": 0.2,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 44.0,
+                                    "labelArgs": []
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "PauseTitleButton",
+                            "guid": "e2896a52b0d84a34918c25e18ff46d9e",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 80.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "menu.to_title",
+                                    "normalColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.8,
+                                        "z": 0.2,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 44.0,
+                                    "labelArgs": []
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Quit",
+                            "guid": "c3a5c4479ddb4d018bef375fc249c9ef",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 80.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "pause.quit",
+                                    "normalColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.2,
+                                        "y": 0.2,
+                                        "z": 0.25,
+                                        "w": 0.9
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.8,
+                                        "z": 0.2,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 44.0,
+                                    "labelArgs": []
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "VolumeLabel",
+                            "guid": "cdcc779b67164ac9a1dbfdf721be31b4",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 48.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UITextComponent",
+                                    "enabled": true,
+                                    "name": "UITextComponent",
+                                    "key": "pause.volume",
+                                    "args": [],
+                                    "color": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 36.0,
+                                    "alignX": 0.0,
+                                    "alignY": 0.5,
+                                    "quantity": null,
+                                    "fontPath": null,
+                                    "outlineColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 1.0
+                                    },
+                                    "outlineWidth": 0.0,
+                                    "shadowColor": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0,
+                                        "w": 0.6
+                                    },
+                                    "shadowX": 0.0,
+                                    "shadowY": 0.0
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Volume",
+                            "guid": "f7dd5ed9980f4f358f7541d81b17995b",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.0,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.0,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.0,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "width": 100.0,
+                                    "height": 40.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UISliderComponent",
+                                    "enabled": true,
+                                    "name": "UISliderComponent",
+                                    "min": 0.0,
+                                    "max": 1.0,
+                                    "value": 1.0,
+                                    "step": 0.05,
+                                    "trackColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.9
+                                    },
+                                    "fillColor": {
+                                        "x": 0.9,
+                                        "y": 0.6,
+                                        "z": 0.1,
+                                        "w": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "NetStandingTest",
+            "guid": "cb77280b3040462cac7b91e6f479fde1",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "0bd560d59789444cb15614c81ed97c74",
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "FeelTest",
+            "guid": "8a8d77cd2cf1441eb26c4edc1f6b0c9d",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "0ba76398d76442dd8695af3ef8ef6a34",
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "LookBackTest",
+            "guid": "2696ca040c4f4268a9c0df561cc281a3",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "ad89d518aa0345e2ac508c0eb3f9dce8",
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "ResultsCanvas",
+            "guid": "fe27c1f5a3884dce9300fe786c552513",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ui.UICanvasComponent",
+                    "enabled": true,
+                    "name": "UICanvasComponent",
+                    "sortOrder": 10,
+                    "scaleMode": "SCALE_WITH_SCREEN",
+                    "referenceWidth": 1920.0,
+                    "referenceHeight": 1080.0,
+                    "match": 0.5,
+                    "visible": false,
+                    "modal": true,
+                    "pointerSelects": true,
+                    "hiddenByModal": false,
+                    "screenMatch": "EXPAND",
+                    "useSafeArea": true,
+                    "minAspect": 0.0,
+                    "maxAspect": 0.0
+                }
+            ],
+            "children": [
                 {
                     "name": "ResultsPanel",
                     "guid": "584217fad36f42b6a2035309b8db98b9",
@@ -35698,1260 +37004,6 @@
                     ]
                 }
             ]
-        },
-        {
-            "name": "PauseMenu",
-            "guid": "ef43d9cba71f49d9bb2db773a488215b",
-            "isDead": false,
-            "isEnabled": true,
-            "isVisible": true,
-            "isLocked": false,
-            "tag": "",
-            "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                    "enabled": true,
-                    "name": "Transform",
-                    "translation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "rotation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                {
-                    "type": "com.pafoid.skate.engine.ui.UICanvasComponent",
-                    "enabled": true,
-                    "name": "UICanvasComponent",
-                    "sortOrder": 100,
-                    "scaleMode": "SCALE_WITH_SCREEN",
-                    "referenceWidth": 1920.0,
-                    "referenceHeight": 1080.0,
-                    "match": 0.5,
-                    "visible": false,
-                    "modal": true,
-                    "pointerSelects": true,
-                    "screenMatch": "BLEND",
-                    "useSafeArea": true,
-                    "minAspect": 0.0,
-                    "maxAspect": 0.0
-                },
-                {
-                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                    "enabled": true,
-                    "name": "UIElementComponent",
-                    "anchorMinX": 0.0,
-                    "anchorMinY": 0.0,
-                    "anchorMaxX": 1.0,
-                    "anchorMaxY": 1.0,
-                    "pivotX": 0.5,
-                    "pivotY": 0.5,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "width": -0.0,
-                    "height": -0.0,
-                    "layout": {
-                        "kind": "NONE",
-                        "paddingLeft": 0.0,
-                        "paddingTop": 0.0,
-                        "paddingRight": 0.0,
-                        "paddingBottom": 0.0,
-                        "spacing": 0.0,
-                        "alignX": 0.0,
-                        "alignY": 0.0,
-                        "fillCross": false,
-                        "columns": 1,
-                        "cellWidth": 100.0,
-                        "cellHeight": 100.0
-                    },
-                    "visible": true,
-                    "interactable": true,
-                    "opacity": 1.0,
-                    "zOrder": 0,
-                    "initialFocus": false
-                },
-                {
-                    "type": "com.pafoid.skate.engine.ui.PauseMenuComponent",
-                    "enabled": true,
-                    "name": "PauseMenuComponent",
-                    "opensOnPause": true
-                }
-            ],
-            "children": [
-                {
-                    "name": "Dim",
-                    "guid": "bd1b7ab292bc407590516228195fbf0f",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.0,
-                            "anchorMinY": 0.0,
-                            "anchorMaxX": 1.0,
-                            "anchorMaxY": 1.0,
-                            "pivotX": 0.5,
-                            "pivotY": 0.5,
-                            "x": 0.0,
-                            "y": 0.0,
-                            "width": -0.0,
-                            "height": -0.0,
-                            "layout": {
-                                "kind": "NONE",
-                                "paddingLeft": 0.0,
-                                "paddingTop": 0.0,
-                                "paddingRight": 0.0,
-                                "paddingBottom": 0.0,
-                                "spacing": 0.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": false,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": 0,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIImageComponent",
-                            "enabled": true,
-                            "name": "UIImageComponent",
-                            "texturePath": null,
-                            "tint": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0,
-                                "w": 0.6
-                            },
-                            "sliceLeft": 0,
-                            "sliceTop": 0,
-                            "sliceRight": 0,
-                            "sliceBottom": 0
-                        }
-                    ],
-                    "children": []
-                },
-                {
-                    "name": "Panel",
-                    "guid": "8d43497424fc403b851afccced6fe3d2",
-                    "isDead": false,
-                    "isEnabled": true,
-                    "isVisible": true,
-                    "isLocked": false,
-                    "tag": "",
-                    "components": [
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                            "enabled": true,
-                            "name": "UIElementComponent",
-                            "anchorMinX": 0.5,
-                            "anchorMinY": 0.5,
-                            "anchorMaxX": 0.5,
-                            "anchorMaxY": 0.5,
-                            "pivotX": 0.5,
-                            "pivotY": 0.5,
-                            "x": 0.0,
-                            "y": 0.0,
-                            "width": 640.0,
-                            "height": 860.0,
-                            "layout": {
-                                "kind": "VERTICAL",
-                                "paddingLeft": 32.0,
-                                "paddingTop": 32.0,
-                                "paddingRight": 32.0,
-                                "paddingBottom": 32.0,
-                                "spacing": 16.0,
-                                "alignX": 0.0,
-                                "alignY": 0.0,
-                                "fillCross": true,
-                                "columns": 1,
-                                "cellWidth": 100.0,
-                                "cellHeight": 100.0
-                            },
-                            "visible": true,
-                            "interactable": true,
-                            "opacity": 1.0,
-                            "zOrder": 0,
-                            "initialFocus": false
-                        },
-                        {
-                            "type": "com.pafoid.skate.engine.ui.UIImageComponent",
-                            "enabled": true,
-                            "name": "UIImageComponent",
-                            "texturePath": null,
-                            "tint": {
-                                "x": 0.1,
-                                "y": 0.1,
-                                "z": 0.14,
-                                "w": 0.95
-                            },
-                            "sliceLeft": 0,
-                            "sliceTop": 0,
-                            "sliceRight": 0,
-                            "sliceBottom": 0
-                        }
-                    ],
-                    "children": [
-                        {
-                            "name": "Title",
-                            "guid": "9767b22023b54295960273260ee23252",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 90.0,
-                                    "layout": {
-                                        "kind": "NONE",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 0.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": false,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                                    "enabled": true,
-                                    "name": "UITextComponent",
-                                    "key": "pause.title",
-                                    "args": [],
-                                    "color": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0,
-                                        "w": 1.0
-                                    },
-                                    "fontSize": 64.0,
-                                    "alignX": 0.5,
-                                    "alignY": 0.5,
-                                    "quantity": null,
-                                    "fontPath": null,
-                                    "outlineColor": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0,
-                                        "w": 1.0
-                                    },
-                                    "outlineWidth": 0.0,
-                                    "shadowColor": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0,
-                                        "w": 0.6
-                                    },
-                                    "shadowX": 0.0,
-                                    "shadowY": 0.0
-                                }
-                            ],
-                            "children": []
-                        },
-                        {
-                            "name": "Resume",
-                            "guid": "c9b69d79328b4caf916ca2908ce04c1d",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 80.0,
-                                    "layout": {
-                                        "kind": "NONE",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 0.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": false,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
-                                    "enabled": true,
-                                    "name": "UIButtonComponent",
-                                    "labelKey": "pause.resume",
-                                    "normalColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "hoverColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "pressedColor": {
-                                        "x": 0.12,
-                                        "y": 0.2,
-                                        "z": 0.45,
-                                        "w": 1.0
-                                    },
-                                    "disabledColor": {
-                                        "x": 0.15,
-                                        "y": 0.15,
-                                        "z": 0.15,
-                                        "w": 0.5
-                                    },
-                                    "focusColor": {
-                                        "x": 1.0,
-                                        "y": 0.8,
-                                        "z": 0.2,
-                                        "w": 1.0
-                                    },
-                                    "labelColor": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0,
-                                        "w": 1.0
-                                    },
-                                    "fontSize": 44.0,
-                                    "labelArgs": []
-                                }
-                            ],
-                            "children": []
-                        },
-                        {
-                            "name": "Restart",
-                            "guid": "1ff2f97e26f243afb8f8a6cb01345d7d",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 80.0,
-                                    "layout": {
-                                        "kind": "NONE",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 0.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": false,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
-                                    "enabled": true,
-                                    "name": "UIButtonComponent",
-                                    "labelKey": "pause.restart",
-                                    "normalColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "hoverColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "pressedColor": {
-                                        "x": 0.12,
-                                        "y": 0.2,
-                                        "z": 0.45,
-                                        "w": 1.0
-                                    },
-                                    "disabledColor": {
-                                        "x": 0.15,
-                                        "y": 0.15,
-                                        "z": 0.15,
-                                        "w": 0.5
-                                    },
-                                    "focusColor": {
-                                        "x": 1.0,
-                                        "y": 0.8,
-                                        "z": 0.2,
-                                        "w": 1.0
-                                    },
-                                    "labelColor": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0,
-                                        "w": 1.0
-                                    },
-                                    "fontSize": 44.0,
-                                    "labelArgs": []
-                                }
-                            ],
-                            "children": []
-                        },
-                        {
-                            "name": "SaveLoad",
-                            "guid": "eb4edf6f289d47ecb35a24a952f49f52",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 80.0,
-                                    "layout": {
-                                        "kind": "HORIZONTAL",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 16.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": true,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                }
-                            ],
-                            "children": [
-                                {
-                                    "name": "Save",
-                                    "guid": "f19fcdeb9d61468e9d90398304022f72",
-                                    "isDead": false,
-                                    "isEnabled": true,
-                                    "isVisible": true,
-                                    "isLocked": false,
-                                    "tag": "",
-                                    "components": [
-                                        {
-                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                            "enabled": true,
-                                            "name": "UIElementComponent",
-                                            "anchorMinX": 0.0,
-                                            "anchorMinY": 0.0,
-                                            "anchorMaxX": 0.0,
-                                            "anchorMaxY": 0.0,
-                                            "pivotX": 0.0,
-                                            "pivotY": 0.0,
-                                            "x": 0.0,
-                                            "y": 0.0,
-                                            "width": 280.0,
-                                            "height": 80.0,
-                                            "layout": {
-                                                "kind": "NONE",
-                                                "paddingLeft": 0.0,
-                                                "paddingTop": 0.0,
-                                                "paddingRight": 0.0,
-                                                "paddingBottom": 0.0,
-                                                "spacing": 0.0,
-                                                "alignX": 0.0,
-                                                "alignY": 0.0,
-                                                "fillCross": false,
-                                                "columns": 1,
-                                                "cellWidth": 100.0,
-                                                "cellHeight": 100.0
-                                            },
-                                            "visible": true,
-                                            "interactable": true,
-                                            "opacity": 1.0,
-                                            "zOrder": 0,
-                                            "initialFocus": false
-                                        },
-                                        {
-                                            "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
-                                            "enabled": true,
-                                            "name": "UIButtonComponent",
-                                            "labelKey": "pause.save",
-                                            "normalColor": {
-                                                "x": 0.2,
-                                                "y": 0.2,
-                                                "z": 0.25,
-                                                "w": 0.9
-                                            },
-                                            "hoverColor": {
-                                                "x": 0.2,
-                                                "y": 0.2,
-                                                "z": 0.25,
-                                                "w": 0.9
-                                            },
-                                            "pressedColor": {
-                                                "x": 0.12,
-                                                "y": 0.2,
-                                                "z": 0.45,
-                                                "w": 1.0
-                                            },
-                                            "disabledColor": {
-                                                "x": 0.15,
-                                                "y": 0.15,
-                                                "z": 0.15,
-                                                "w": 0.5
-                                            },
-                                            "focusColor": {
-                                                "x": 1.0,
-                                                "y": 0.8,
-                                                "z": 0.2,
-                                                "w": 1.0
-                                            },
-                                            "labelColor": {
-                                                "x": 1.0,
-                                                "y": 1.0,
-                                                "z": 1.0,
-                                                "w": 1.0
-                                            },
-                                            "fontSize": 44.0,
-                                            "labelArgs": []
-                                        }
-                                    ],
-                                    "children": []
-                                },
-                                {
-                                    "name": "Load",
-                                    "guid": "5ace203869434a22a09c302f2f85c1ac",
-                                    "isDead": false,
-                                    "isEnabled": true,
-                                    "isVisible": true,
-                                    "isLocked": false,
-                                    "tag": "",
-                                    "components": [
-                                        {
-                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                            "enabled": true,
-                                            "name": "UIElementComponent",
-                                            "anchorMinX": 0.0,
-                                            "anchorMinY": 0.0,
-                                            "anchorMaxX": 0.0,
-                                            "anchorMaxY": 0.0,
-                                            "pivotX": 0.0,
-                                            "pivotY": 0.0,
-                                            "x": 0.0,
-                                            "y": 0.0,
-                                            "width": 280.0,
-                                            "height": 80.0,
-                                            "layout": {
-                                                "kind": "NONE",
-                                                "paddingLeft": 0.0,
-                                                "paddingTop": 0.0,
-                                                "paddingRight": 0.0,
-                                                "paddingBottom": 0.0,
-                                                "spacing": 0.0,
-                                                "alignX": 0.0,
-                                                "alignY": 0.0,
-                                                "fillCross": false,
-                                                "columns": 1,
-                                                "cellWidth": 100.0,
-                                                "cellHeight": 100.0
-                                            },
-                                            "visible": true,
-                                            "interactable": true,
-                                            "opacity": 1.0,
-                                            "zOrder": 0,
-                                            "initialFocus": false
-                                        },
-                                        {
-                                            "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
-                                            "enabled": true,
-                                            "name": "UIButtonComponent",
-                                            "labelKey": "pause.load",
-                                            "normalColor": {
-                                                "x": 0.2,
-                                                "y": 0.2,
-                                                "z": 0.25,
-                                                "w": 0.9
-                                            },
-                                            "hoverColor": {
-                                                "x": 0.2,
-                                                "y": 0.2,
-                                                "z": 0.25,
-                                                "w": 0.9
-                                            },
-                                            "pressedColor": {
-                                                "x": 0.12,
-                                                "y": 0.2,
-                                                "z": 0.45,
-                                                "w": 1.0
-                                            },
-                                            "disabledColor": {
-                                                "x": 0.15,
-                                                "y": 0.15,
-                                                "z": 0.15,
-                                                "w": 0.5
-                                            },
-                                            "focusColor": {
-                                                "x": 1.0,
-                                                "y": 0.8,
-                                                "z": 0.2,
-                                                "w": 1.0
-                                            },
-                                            "labelColor": {
-                                                "x": 1.0,
-                                                "y": 1.0,
-                                                "z": 1.0,
-                                                "w": 1.0
-                                            },
-                                            "fontSize": 44.0,
-                                            "labelArgs": []
-                                        }
-                                    ],
-                                    "children": []
-                                }
-                            ]
-                        },
-                        {
-                            "name": "Language",
-                            "guid": "618b8d6e88594d9789fdbfdf51c86989",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 80.0,
-                                    "layout": {
-                                        "kind": "NONE",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 0.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": false,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
-                                    "enabled": true,
-                                    "name": "UIButtonComponent",
-                                    "labelKey": "pause.language",
-                                    "normalColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "hoverColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "pressedColor": {
-                                        "x": 0.12,
-                                        "y": 0.2,
-                                        "z": 0.45,
-                                        "w": 1.0
-                                    },
-                                    "disabledColor": {
-                                        "x": 0.15,
-                                        "y": 0.15,
-                                        "z": 0.15,
-                                        "w": 0.5
-                                    },
-                                    "focusColor": {
-                                        "x": 1.0,
-                                        "y": 0.8,
-                                        "z": 0.2,
-                                        "w": 1.0
-                                    },
-                                    "labelColor": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0,
-                                        "w": 1.0
-                                    },
-                                    "fontSize": 44.0,
-                                    "labelArgs": []
-                                }
-                            ],
-                            "children": []
-                        },
-                        {
-                            "name": "PauseTitleButton",
-                            "guid": "e2896a52b0d84a34918c25e18ff46d9e",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                                    "enabled": true,
-                                    "name": "Transform",
-                                    "translation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    },
-                                    "scale": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0
-                                    },
-                                    "rotation": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0
-                                    }
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 80.0,
-                                    "layout": {
-                                        "kind": "NONE",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 0.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": false,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
-                                    "enabled": true,
-                                    "name": "UIButtonComponent",
-                                    "labelKey": "menu.to_title",
-                                    "normalColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "hoverColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "pressedColor": {
-                                        "x": 0.12,
-                                        "y": 0.2,
-                                        "z": 0.45,
-                                        "w": 1.0
-                                    },
-                                    "disabledColor": {
-                                        "x": 0.15,
-                                        "y": 0.15,
-                                        "z": 0.15,
-                                        "w": 0.5
-                                    },
-                                    "focusColor": {
-                                        "x": 1.0,
-                                        "y": 0.8,
-                                        "z": 0.2,
-                                        "w": 1.0
-                                    },
-                                    "labelColor": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0,
-                                        "w": 1.0
-                                    },
-                                    "fontSize": 44.0,
-                                    "labelArgs": []
-                                }
-                            ],
-                            "children": []
-                        },
-                        {
-                            "name": "Quit",
-                            "guid": "c3a5c4479ddb4d018bef375fc249c9ef",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 80.0,
-                                    "layout": {
-                                        "kind": "NONE",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 0.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": false,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
-                                    "enabled": true,
-                                    "name": "UIButtonComponent",
-                                    "labelKey": "pause.quit",
-                                    "normalColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "hoverColor": {
-                                        "x": 0.2,
-                                        "y": 0.2,
-                                        "z": 0.25,
-                                        "w": 0.9
-                                    },
-                                    "pressedColor": {
-                                        "x": 0.12,
-                                        "y": 0.2,
-                                        "z": 0.45,
-                                        "w": 1.0
-                                    },
-                                    "disabledColor": {
-                                        "x": 0.15,
-                                        "y": 0.15,
-                                        "z": 0.15,
-                                        "w": 0.5
-                                    },
-                                    "focusColor": {
-                                        "x": 1.0,
-                                        "y": 0.8,
-                                        "z": 0.2,
-                                        "w": 1.0
-                                    },
-                                    "labelColor": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0,
-                                        "w": 1.0
-                                    },
-                                    "fontSize": 44.0,
-                                    "labelArgs": []
-                                }
-                            ],
-                            "children": []
-                        },
-                        {
-                            "name": "VolumeLabel",
-                            "guid": "cdcc779b67164ac9a1dbfdf721be31b4",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 48.0,
-                                    "layout": {
-                                        "kind": "NONE",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 0.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": false,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UITextComponent",
-                                    "enabled": true,
-                                    "name": "UITextComponent",
-                                    "key": "pause.volume",
-                                    "args": [],
-                                    "color": {
-                                        "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0,
-                                        "w": 1.0
-                                    },
-                                    "fontSize": 36.0,
-                                    "alignX": 0.0,
-                                    "alignY": 0.5,
-                                    "quantity": null,
-                                    "fontPath": null,
-                                    "outlineColor": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0,
-                                        "w": 1.0
-                                    },
-                                    "outlineWidth": 0.0,
-                                    "shadowColor": {
-                                        "x": 0.0,
-                                        "y": 0.0,
-                                        "z": 0.0,
-                                        "w": 0.6
-                                    },
-                                    "shadowX": 0.0,
-                                    "shadowY": 0.0
-                                }
-                            ],
-                            "children": []
-                        },
-                        {
-                            "name": "Volume",
-                            "guid": "f7dd5ed9980f4f358f7541d81b17995b",
-                            "isDead": false,
-                            "isEnabled": true,
-                            "isVisible": true,
-                            "isLocked": false,
-                            "tag": "",
-                            "components": [
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
-                                    "enabled": true,
-                                    "name": "UIElementComponent",
-                                    "anchorMinX": 0.0,
-                                    "anchorMinY": 0.0,
-                                    "anchorMaxX": 0.0,
-                                    "anchorMaxY": 0.0,
-                                    "pivotX": 0.0,
-                                    "pivotY": 0.0,
-                                    "x": 0.0,
-                                    "y": 0.0,
-                                    "width": 100.0,
-                                    "height": 40.0,
-                                    "layout": {
-                                        "kind": "NONE",
-                                        "paddingLeft": 0.0,
-                                        "paddingTop": 0.0,
-                                        "paddingRight": 0.0,
-                                        "paddingBottom": 0.0,
-                                        "spacing": 0.0,
-                                        "alignX": 0.0,
-                                        "alignY": 0.0,
-                                        "fillCross": false,
-                                        "columns": 1,
-                                        "cellWidth": 100.0,
-                                        "cellHeight": 100.0
-                                    },
-                                    "visible": true,
-                                    "interactable": true,
-                                    "opacity": 1.0,
-                                    "zOrder": 0,
-                                    "initialFocus": false
-                                },
-                                {
-                                    "type": "com.pafoid.skate.engine.ui.UISliderComponent",
-                                    "enabled": true,
-                                    "name": "UISliderComponent",
-                                    "min": 0.0,
-                                    "max": 1.0,
-                                    "value": 1.0,
-                                    "step": 0.05,
-                                    "trackColor": {
-                                        "x": 0.15,
-                                        "y": 0.15,
-                                        "z": 0.15,
-                                        "w": 0.9
-                                    },
-                                    "fillColor": {
-                                        "x": 0.9,
-                                        "y": 0.6,
-                                        "z": 0.1,
-                                        "w": 1.0
-                                    }
-                                }
-                            ],
-                            "children": []
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "NetStandingTest",
-            "guid": "cb77280b3040462cac7b91e6f479fde1",
-            "isDead": false,
-            "isEnabled": true,
-            "isVisible": true,
-            "isLocked": false,
-            "tag": "",
-            "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                    "enabled": true,
-                    "name": "Transform",
-                    "translation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "rotation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
-                    "enabled": true,
-                    "name": "ScriptComponent",
-                    "path": "0bd560d59789444cb15614c81ed97c74",
-                    "properties": {}
-                }
-            ],
-            "children": []
-        },
-        {
-            "name": "FeelTest",
-            "guid": "8a8d77cd2cf1441eb26c4edc1f6b0c9d",
-            "isDead": false,
-            "isEnabled": true,
-            "isVisible": true,
-            "isLocked": false,
-            "tag": "",
-            "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                    "enabled": true,
-                    "name": "Transform",
-                    "translation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "rotation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
-                    "enabled": true,
-                    "name": "ScriptComponent",
-                    "path": "0ba76398d76442dd8695af3ef8ef6a34",
-                    "properties": {}
-                }
-            ],
-            "children": []
-        },
-        {
-            "name": "LookBackTest",
-            "guid": "2696ca040c4f4268a9c0df561cc281a3",
-            "isDead": false,
-            "isEnabled": true,
-            "isVisible": true,
-            "isLocked": false,
-            "tag": "",
-            "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                    "enabled": true,
-                    "name": "Transform",
-                    "translation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "rotation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
-                    "enabled": true,
-                    "name": "ScriptComponent",
-                    "path": "ad89d518aa0345e2ac508c0eb3f9dce8",
-                    "properties": {}
-                }
-            ],
-            "children": []
         }
     ],
     "sceneName": "Test_NetStanding"

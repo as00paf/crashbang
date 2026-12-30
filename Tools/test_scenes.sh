@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Remakes the test copies of a game scene (CB-6): run it after a change to the scene. Never shipped: replay_scene.py and course.py
-# flag every Test_* scene they make as a test scene, and exports leave those out (CB-26).
+# Remakes the test copies of a game scene (CB-6): run it after a change to the scene. Never shipped: every copy is
+# flagged as a test scene (course.py flags the ones it makes), and exports leave those out (CB-26).
 #   bash Tools/test_scenes.sh flags      flags every Scenes/Test_*.scene (one made by hand)
 #   bash Tools/test_scenes.sh menu [type]   Test_Board, Test_NetLobby (copies of Title); type: what NetLobbyTest puts in
 #                                        the code box (127.0.0.1, or "code": the last host's code)
+#   bash Tools/test_scenes.sh nav        Test_Garage (a copy of Garage) and Test_Menus (of Bluebird: its pause menu, results and online standings)
 #   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
 #   bash Tools/test_scenes.sh rebind     Test_Rebind (a copy of Title) and Test_RebindJump (of Test_Jump), for Tools/rebind_test.sh
 #   bash Tools/test_scenes.sh standing   Test_NetStanding, Test_Standing, Test_StandingDuo, Test_Slope (copies of LastStanding)
@@ -16,10 +17,12 @@ cd "$(dirname "$0")/.."
 mkdir -p .work
 out=.work/test-scenes.jsonl; : > "$out"
 op() { echo "$1" >> "$out"; }
-copy() {   # copy <from> <to>: the copy as operations (scene.saveAs would rename the open scene)
-  [[ -f "Scenes/$2.scene" ]] && op "{\"op\":\"scene.delete\",\"args\":{\"scene\":\"$2\"}}"
-  python3 Tools/replay_scene.py "Scenes/$1.scene" .work/copy.jsonl --as "$2" > /dev/null
-  cat .work/copy.jsonl >> "$out"
+copy() {   # copy <from> <to>: at once, as a file (CB-29: replayed as operations, the GTs' runner grip is refused, "must be from 0 to 5")
+  { [[ ! -f "Scenes/$2.scene" ]] || echo "{\"op\":\"scene.delete\",\"args\":{\"scene\":\"$2\"}}"
+    echo "{\"op\":\"scene.duplicateAsTest\",\"args\":{\"scene\":\"$1\"}}"; } > .work/copy.jsonl
+  skate batch . .work/copy.jsonl > /dev/null
+  echo "{\"op\":\"scene.rename\",\"args\":{\"scene\":\"$1_Test\",\"newName\":\"$2\"}}" > .work/copy.jsonl
+  skate batch . .work/copy.jsonl > /dev/null
 }
 props() { op "{\"op\":\"script.editProperties\",\"args\":{\"scene\":\"$1\",\"entity\":\"$2\",\"properties\":$3}}"; }
 script() {
@@ -58,13 +61,24 @@ menu)
   props Test_Board Canvas '{"slot":"menu_test"}'
   props Test_Board Canvas/BoardPanel '{"source":"fake"}'
   props Test_Board Canvas/ControlsPanel '{"test":"true"}'
-  script Test_Board BoardTest; script Test_Board MenuTest; script Test_Board ControlsTest
+  script Test_Board BoardTest; script Test_Board MenuTest; script Test_Board ControlsTest; script Test_Board NavTest
   copy Title Test_NetLobby
   props Test_NetLobby Canvas '{"slot":"menu_test"}'
   props Test_NetLobby Canvas/BoardPanel '{"source":"fake"}'
   props Test_NetLobby Canvas/OnlinePanel '{"scene.bluebird":"Test_NetRace","scene.standing":"Test_NetStanding","seed":"6"}'
   script Test_NetLobby NetLobbyTest
   props Test_NetLobby NetLobbyTest "{\"type\":\"${2:-127.0.0.1}\"}" ;;
+nav)
+  copy Garage Test_Garage
+  props Test_Garage Canvas '{"slot":"menu_test"}'
+  script Test_Garage NavTest
+  copy Bluebird Test_Menus
+  props Test_Menus Canvas '{"titleScene":"Test_Board","resultsDelay":"0.5"}'
+  props Test_Menus Canvas/BoardPanel '{"mountain":"bluebird","source":"fake"}'
+  props Test_Menus Progress '{"mountain":"bluebird","next":"greyrock","slot":"menu_test","course":"2"}'
+  merge Bluebird Test_Menus Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
+  lobby Bluebird Test_Menus
+  script Test_Menus NavTest; props Test_Menus NavTest '{"finish":"5"}' ;;
 looks)
   copy Title Test_Looks
   props Test_Looks Canvas '{"slot":"looks_test"}'
@@ -129,6 +143,6 @@ snow)
   merge Bluebird Test_Snow Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
   props Test_Snow Progress '{"mountain":"bluebird","next":"greyrock","slot":"snow_test","course":"2"}'
   script Test_Snow SnowTest ;;
-*) echo "flags, menu, looks, rebind, race, bends, snow or standing"; exit 1 ;;
+*) echo "flags, menu, nav, looks, rebind, race, bends, snow or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

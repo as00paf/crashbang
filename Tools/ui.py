@@ -4,6 +4,7 @@ Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
   sections: hud (a race scene's whole HUD), pause (the pause menu), results_panel (CB-3 addition to an existing race HUD),
             board_fit (CB-23: the board's texts in their new places on a scene that exists),
             controls_fit (CB-20: the Look back row on a title that exists),
+            modal (CB-29: the menus of a scene that exists take the left stick),
             readable (CB-22, CB-25: outline, places and one highlight on a scene that exists),
             title (CB-7: rebuilds the home menu: the Title canvas and its Options menu), garage (the Garage canvas),
             net_results (CB-6: the online standings panel of a race scene),
@@ -126,6 +127,39 @@ def outline(u, name, size):
          fields={"outlineColor": vec4(INK), "outlineWidth": round(size * OUTLINE, 1)})
 
 
+def modal(u, canvas="Canvas"):
+    """CB-29: the left stick moves the highlight only in a modal canvas (GUI-73). Every menu's canvas is one; a race's HUD never."""
+    u.op("component.set", entity=canvas, component="UICanvasComponent", fields={"modal": True})
+
+
+RESULTS = "ResultsCanvas"
+
+
+def results_canvas(u):
+    """CB-29: what a race ends with (the results, the online standings) on a modal canvas of its own, above the HUD, hidden until
+    Hud.kts or NetRace.kts shows it."""
+    u.op("entity.create", name=RESULTS)
+    u.op("component.add", entity=RESULTS, type="UICanvasComponent")
+    u.op("component.set", entity=RESULTS, component="UICanvasComponent",
+         fields={"modal": True, "visible": False, "sortOrder": 10, "screenMatch": "EXPAND"})
+
+
+def modal_fit(u):
+    """CB-29, on a scene made before it."""
+    with open(f"Scenes/{u.scene}.scene") as f:
+        roots = {e["name"]: e for e in json.load(f)["children"]}
+    if RESULTS in roots or "Canvas" not in roots:
+        return
+    panels = [c["name"] for c in roots["Canvas"]["children"]]
+    if "ResultsPanel" not in panels:                    # Title, Garage and their copies: the whole canvas is a menu
+        modal(u)
+        return
+    results_canvas(u)
+    for name in ("ResultsPanel", "OnlineResults"):
+        if name in panels:
+            u.op("entity.reparent", entity=f"Canvas/{name}", parent=RESULTS, keepLocal=True)
+
+
 def hud(u):
     u.op("entity.createUi", kind="CANVAS")
     for row in HUD_TEXTS:
@@ -188,7 +222,8 @@ def tutorial(u):
 
 def results_panel(u):
     """The results panel of a race scene, hidden until Hud.kts shows it after the finish (CB-3, GUI-43)."""
-    p = u.panel("ResultsPanel", corner(0.5, 0.5, 0, 0, 1000, 820), [0.18, 0.44, 0.85, 0.92], visible=False)
+    results_canvas(u)
+    p = u.panel("ResultsPanel", corner(0.5, 0.5, 0, 0, 1000, 820), [0.18, 0.44, 0.85, 0.92], parent=RESULTS, visible=False)
     u.text("ResultsTitle", "results.title", corner(0.5, 0, 0, 40, 900, 120), size=96, color=YELLOW, align=0.5,
            parent=p)
     u.text("ResultTime", "results.time", corner(0.5, 0, 0, 190, 900, 70), size=56, align=0.5, args=["-"], parent=p)
@@ -225,6 +260,7 @@ def title(u):
     navy = [0.06, 0.16, 0.38, 0.92]
     clear = [0.06, 0.16, 0.38, 0.0]
     u.op("entity.createUi", kind="CANVAS")
+    modal(u)
     u.text("TitleText", "menu.title", corner(0, 0, 100, 60, 1100, 190), size=150, color=YELLOW)
     u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
     m = u.panel("MainPanel", corner(0, 0.5, 100, 110, 560, 510), clear)
@@ -424,7 +460,7 @@ def board_page(u):
 
 def board_results(u, mountain):
     """CB-4: the results panel moves left and a board panel (hidden until the results show) sits on its right."""
-    u.op("entity.setUiRect", entity="Canvas/ResultsPanel", **corner(0.5, 0.5, -280, 0, 1000, 820))
+    u.op("entity.setUiRect", entity=f"{RESULTS}/ResultsPanel", **corner(0.5, 0.5, -280, 0, 1000, 820))
     p = u.panel("BoardPanel", corner(0.5, 0.5, 500, 0, 540, 820), [0.06, 0.16, 0.38, 0.92], visible=False)
     u.text("BoardTitle", "board.title", corner(0.5, 0, 0, 20, 500, 50), size=40, color=YELLOW, align=0.5, parent=p)
     u.text("BoardMountain", "board.mountain", corner(0.5, 0, 0, 74, 500, 50), size=36, align=0.5, args=["-"],
@@ -437,7 +473,7 @@ def board_results(u, mountain):
 def net_results(u):
     """CB-6: the standings of an online race, in place of the results panel (NetRace.kts), hidden until the finish."""
     x = 0 if u.scene.endswith("Standing") else -280       # beside the leaderboard, where the scene has one
-    p = u.panel("OnlineResults", corner(0.5, 0.5, x, 0, 1000, 820), [0.18, 0.44, 0.85, 0.92], visible=False)
+    p = u.panel("OnlineResults", corner(0.5, 0.5, x, 0, 1000, 820), [0.18, 0.44, 0.85, 0.92], parent=RESULTS, visible=False)
     u.text("StandingTitle", "online.standings", corner(0.5, 0, 0, 24, 940, 80), size=60, color=YELLOW, align=0.5, parent=p)
     for i in range(1, 17):
         u.text(f"StandingRow{i}", "online.standing_row", corner(0, 0, 50, 116 + (i - 1) * 33, 900, 32), size=28,
@@ -451,6 +487,7 @@ def net_results(u):
 def garage(u):
     """The Garage canvas: one button per look (each press picks the next option), the stars and Back (CB-3)."""
     u.op("entity.createUi", kind="CANVAS")
+    modal(u)
     u.text("GarageTitle", "garage.title", corner(0, 0, 60, 40, 800, 100), size=84, color=YELLOW)
     u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
     p = u.panel("LooksPanel", corner(0, 0.5, 60, 0, 760, 780), [0.06, 0.16, 0.38, 0.8])
@@ -485,6 +522,6 @@ if __name__ == "__main__":
         sys.exit(0)
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "readable": readable, "board_fit": board_fit, "controls_fit": controls_fit, "title": title, "net_results": net_results, "garage": garage}[section](u)
+    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "modal": modal_fit, "readable": readable, "board_fit": board_fit, "controls_fit": controls_fit, "title": title, "net_results": net_results, "garage": garage}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

@@ -1,0 +1,49 @@
+{
+  "name": "The left stick moves through the online lobby",
+  "scene": "Test_Board",
+  "clients": 1,
+  "frames": 300,
+  "input": [
+    {
+      "frame": 150,
+      "code": "axis.left_x.pos",
+      "tap": true
+    },
+    {
+      "frame": 165,
+      "code": "axis.left_x.neg",
+      "tap": true
+    },
+    {
+      "frame": 180,
+      "code": "axis.left_y.pos",
+      "tap": true
+    },
+    {
+      "frame": 195,
+      "code": "axis.left_x.pos",
+      "tap": true
+    },
+    {
+      "frame": 210,
+      "code": "axis.left_x.neg",
+      "tap": true
+    },
+    {
+      "frame": 225,
+      "code": "axis.left_y.neg",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Nav: PASS LobbyModeButton > LobbyMountainButton",
+      "TEST Nav: PASS LobbyMountainButton > LobbyModeButton",
+      "TEST Nav: PASS LobbyModeButton > LobbyStartButton",
+      "TEST Nav: PASS LobbyStartButton > LobbyLeaveButton",
+      "TEST Nav: PASS LobbyLeaveButton > LobbyStartButton",
+      "TEST Nav: PASS LobbyStartButton > LobbyModeButton"
+    ]
+  }
+}

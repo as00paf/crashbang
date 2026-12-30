@@ -1,0 +1,60 @@
+{
+  "name": "The D-pad moves through the Garage",
+  "scene": "Test_Garage",
+  "frames": 220,
+  "input": [
+    {
+      "frame": 40,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 55,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 70,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 85,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 100,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 115,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 130,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 145,
+      "code": "pad.dpad_up",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Nav: PASS PaintButton > TrimButton",
+      "TEST Nav: PASS TrimButton > ShapeButton",
+      "TEST Nav: PASS ShapeButton > JacketButton",
+      "TEST Nav: PASS JacketButton > HelmetButton",
+      "TEST Nav: PASS HelmetButton > HatButton",
+      "TEST Nav: PASS HatButton > GearButton",
+      "TEST Nav: PASS GearButton > BackButton",
+      "TEST Nav: PASS BackButton > GearButton"
+    ]
+  }
+}

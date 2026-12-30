@@ -16,7 +16,7 @@
 // - A player who leaves: their GT goes away (racer.gone). The host leaves or the connection drops: back to the title
 //   screen with a message (net.notice).
 // - The pause menu does not pause an online race; its Restart row is hidden.
-// The panel OnlineResults (standings, back to the lobby (host), leave) replaces the results panel.
+// The panel OnlineResults (standings, back to the lobby (host), leave) replaces the results panel, on the same modal canvas (Hud.kts).
 // Events in: course.line, net.*, net.act, results.shown, ui.clicked, game.pause_requested, and the player's own GT states (below).
 // Events out: gt.on_foot, gt.seated (the other games' riders), racer.gone (GT name), the relayed events, race.message (Map key/args).
 // @param offline: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
@@ -413,6 +413,7 @@ onCreate { ctx ->
     }
     ctx.events.on("results.shown") { _ ->
         shown = true
+        ui(ctx, "ResultsCanvas")?.visible = true
         ui(ctx, "OnlineResults")?.visible = true
         ui(ctx, "OnlineLobbyButton")?.interactable = ctx.net.isHost
         ctx.scene.find("OnlineLobbyButton")?.getComponent(ScriptUiButton::class)?.labelKey =

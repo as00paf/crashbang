@@ -1,0 +1,54 @@
+{
+  "name": "The left stick moves through the pause menu and the results of a race",
+  "scene": "Test_Menus",
+  "frames": 585,
+  "input": [
+    {
+      "frame": 60,
+      "code": "pad.start",
+      "tap": true
+    },
+    {
+      "frame": 105,
+      "code": "axis.left_y.pos",
+      "tap": true
+    },
+    {
+      "frame": 120,
+      "code": "axis.left_y.neg",
+      "tap": true
+    },
+    {
+      "frame": 135,
+      "code": "pad.b",
+      "tap": true
+    },
+    {
+      "frame": 480,
+      "code": "axis.left_x.pos",
+      "tap": true
+    },
+    {
+      "frame": 495,
+      "code": "axis.left_x.neg",
+      "tap": true
+    },
+    {
+      "frame": 510,
+      "code": "axis.left_x.pos",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Nav: PASS - > Resume",
+      "TEST Nav: PASS Resume > Restart",
+      "TEST Nav: PASS Restart > Resume",
+      "TEST Nav: PASS Resume > -",
+      "TEST Nav: PASS - > RetryButton",
+      "TEST Nav: PASS RetryButton > MenuButton",
+      "TEST Nav: PASS MenuButton > RetryButton"
+    ]
+  }
+}

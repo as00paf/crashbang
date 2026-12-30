@@ -1,0 +1,54 @@
+{
+  "name": "The D-pad moves through the pause menu and the results of a race",
+  "scene": "Test_Menus",
+  "frames": 585,
+  "input": [
+    {
+      "frame": 60,
+      "code": "pad.start",
+      "tap": true
+    },
+    {
+      "frame": 105,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 120,
+      "code": "pad.dpad_up",
+      "tap": true
+    },
+    {
+      "frame": 135,
+      "code": "pad.b",
+      "tap": true
+    },
+    {
+      "frame": 480,
+      "code": "pad.dpad_right",
+      "tap": true
+    },
+    {
+      "frame": 495,
+      "code": "pad.dpad_left",
+      "tap": true
+    },
+    {
+      "frame": 510,
+      "code": "pad.dpad_right",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Nav: PASS - > Resume",
+      "TEST Nav: PASS Resume > Restart",
+      "TEST Nav: PASS Restart > Resume",
+      "TEST Nav: PASS Resume > -",
+      "TEST Nav: PASS - > RetryButton",
+      "TEST Nav: PASS RetryButton > MenuButton",
+      "TEST Nav: PASS MenuButton > RetryButton"
+    ]
+  }
+}

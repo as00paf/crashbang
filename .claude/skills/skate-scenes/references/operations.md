@@ -94,6 +94,15 @@ Replaces the game's currency definitions with a whole set ({"currencies": [...]}
 
 The game's currencies with the player's balance of each
 
+### `currency.rename` (edit)
+
+Changes the id of a currency, and the shop prices and the wallets in scenes and prefabs that use it. Scripts are not changed: the result lists those that still name the old id; one undo step
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--currency` | string | yes | Currency id, as currency.list shows it |
+| `--id` | string | yes | The new id, not used yet |
+
 ### `currency.reset` (edit)
 
 Puts every balance back to its initial value; one undo step
@@ -554,7 +563,17 @@ Fails an active quest; one undo step
 
 ### `quests.list` (query)
 
-The game's quests with their state (LOCKED|AVAILABLE|ACTIVE|COMPLETED|FAILED) and objective progress
+The game's quests with their state (LOCKED|AVAILABLE|ACTIVE|COMPLETED|FAILED), objective progress and rewards
+
+### `quests.rename` (edit)
+
+Changes the id of a quest, or of one of its objectives, and the quests and skills that require it. Scripts are not changed: the result lists those that still name the old id; one undo step
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--quest` | string | yes | Quest id, as quests.list shows it |
+| `--id` | string | yes | The new id, not used yet |
+| `--objective` | string | no | Objective id; omit to rename the quest |
 
 ### `quests.reset` (edit)
 
@@ -715,7 +734,7 @@ Records a video of a scene copy, rendered offline at a fixed step (the same on a
 
 ### `scene.reload` (file)
 
-Loads an open scene again from its file, as another program saved it; the session's unsaved changes to the scene are lost, and undo cannot bring them back
+Loads an open scene (or prefab) again from its file, as another program saved it; the session's unsaved changes to the scene are lost, and undo cannot bring them back
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
@@ -769,7 +788,7 @@ Writes an open scene to another .scene file and renames the scene after it; a fi
 
 ### `shop.define` (edit)
 
-Replaces the game's shops with a whole set ({"shops": [...]}, as the .shops file holds it) and writes the file; refused when invalid; one undo step
+Replaces the game's shops with a whole set ({"shops": [...]}, as the .shops file holds it) and writes the file; refused when invalid, or when it adds an unknown item or currency; one undo step
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
@@ -778,6 +797,15 @@ Replaces the game's shops with a whole set ({"shops": [...]}, as the .shops file
 ### `shop.list` (query)
 
 The game's shops with their entries: item, price, stock left and sell-back share
+
+### `shop.rename` (edit)
+
+Changes the id of a shop, and the shop widgets in scenes and prefabs that show it. Scripts are not changed: the result lists those that still name the old id; one undo step
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--shop` | string | yes | Shop id, as shop.list shows it |
+| `--id` | string | yes | The new id, not used yet |
 
 ## skills
 
@@ -982,7 +1010,7 @@ Sets the rounds loaded in one of the entity's weapons (magazine) and/or its rese
 
 ### `weapon.define` (edit)
 
-Replaces the game's weapon definitions with a whole set ({"weapons": [...]}, as the .weapons file holds it) and writes the file; refused when invalid; one undo step
+Replaces the game's weapon definitions with a whole set ({"weapons": [...]}, as the .weapons file holds it) and writes the file; refused when invalid, or when it adds an unknown ammo item or prefab; one undo step
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
@@ -1006,3 +1034,12 @@ The game's weapons; with scene and entity, also the weapons that entity carries 
 |--------|------|----------|-------------|
 | `--scene` | string | no | Scene name |
 | `--entity` | entity | no | Entity path; with scene, adds its loadout |
+
+### `weapon.rename` (edit)
+
+Changes the id of a weapon, and the holders, pickups and held models in scenes and prefabs that use it. Scripts are not changed: the result lists those that still name the old id; one undo step
+
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `--weapon` | string | yes | Weapon id, as weapon.list shows it |
+| `--id` | string | yes | The new id, not used yet |

@@ -4,9 +4,10 @@
 
 | Operation | Kind | Skill | Description |
 |-----------|------|-------|-------------|
-| `achievements.list` | query | skate-project | The project's achievements (id, note) with whether each is unlocked, and the platform that holds the state |
-| `achievements.reset` | edit | skate-project | Locks a defined achievement again, or every defined achievement when no id is given; one undo step |
-| `achievements.unlock` | edit | skate-project | Unlocks a defined achievement on the current platform services; one undo step |
+| `achievements.define` | edit | skate-project | Replaces the game's achievement definitions with a whole achievement set ({"achievements": [{id, titleKey, descriptionKey, icon, hidden, goal, stat, points, steamName}]}, as the .achievements file holds it) and writes the file; refused when invalid; one undo step |
+| `achievements.list` | query | skate-project | The game's achievements with their progress and whether each is unlocked; also the Steam achievements of the project settings, which an achievement links to by steamName, and the platform that holds their state |
+| `achievements.reset` | edit | skate-project | Clears the progress of an achievement and locks it again, with the Steam achievement it links to, or every achievement when no id is given; one undo step |
+| `achievements.unlock` | edit | skate-project | Unlocks an achievement of the game, as game code would, with the Steam achievement it links to; one undo step |
 | `animation.apply` | edit | skate-animation | Adds an animation to an entity's Animator (and the Animator if it has none); the entity needs a skeleton |
 | `animation.createClip` | file | skate-animation | Writes a new .skanim clip, from its JSON or converted from another animation file |
 | `animation.createController` | file | skate-animation | Writes a new animator controller asset (.controller.json) |
@@ -48,6 +49,7 @@
 | `currency.add` | edit | skate-scenes | Adds to the player's balance, up to the currency's max; one undo step |
 | `currency.define` | edit | skate-scenes | Replaces the game's currency definitions with a whole set ({"currencies": [...]}, as the .currencies file holds it) and writes the file; refused when invalid; one undo step |
 | `currency.list` | query | skate-scenes | The game's currencies with the player's balance of each |
+| `currency.rename` | edit | skate-scenes | Changes the id of a currency, and the shop prices and the wallets in scenes and prefabs that use it |
 | `currency.reset` | edit | skate-scenes | Puts every balance back to its initial value; one undo step |
 | `currency.set` | edit | skate-scenes | Sets the player's balance, clamped to the currency's bounds; one undo step |
 | `currency.spend` | edit | skate-scenes | Takes from the player's balance; refused when it would go under the currency's min; one undo step |
@@ -93,6 +95,7 @@
 | `material.saveFile` | edit | skate-scenes | Writes a .skmat file, its project textures as GUIDs, and reloads every open object linked to it |
 | `material.setModel` | edit | skate-scenes | Changes the model an entity's RenderComponent draws |
 | `navigation.bake` | async | skate-scenes | Bakes a scene's navigation on its colliders: writes Scenes/<scene>.nav (or the component's own .nav) and sets navData |
+| `online.clearBoard` | file | skate-online | For the human, never an agent: deletes every score of one leaderboard on the Skate online service, for good (it cannot be undone) |
 | `online.syncBoards` | file | skate-online | Sends the project's leaderboard declarations (Online settings) to the Skate online service: creates the game id if needed and upserts every board (a project with no boards, join codes only, just creates the game); needs SKATE_ONLINE_ADMIN_TOKEN in the environment |
 | `operations.search` | query | skate-operations | Finds operations whose id, description or options contain every word of the query |
 | `physics.applyVehiclePreset` | edit | skate-physics | Sets a vehicle to a preset (Car, Kart, Sled on runners): wheels fitted to the chassis collider, engine, gears, differentials, anti-roll bars and air drag, and the body's mass and centre of mass, as one undo step |
@@ -149,7 +152,8 @@
 | `quests.complete` | edit | skate-scenes | Completes an objective of an active quest; the quest completes with its last required objective; one undo step |
 | `quests.define` | edit | skate-scenes | Replaces the game's quest definitions with a whole quest set ({"quests": [...]}, as the .quests file holds it) and writes the file; refused when invalid; one undo step |
 | `quests.fail` | edit | skate-scenes | Fails an active quest; one undo step |
-| `quests.list` | query | skate-scenes | The game's quests with their state (LOCKED\|AVAILABLE\|ACTIVE\|COMPLETED\|FAILED) and objective progress |
+| `quests.list` | query | skate-scenes | The game's quests with their state (LOCKED\|AVAILABLE\|ACTIVE\|COMPLETED\|FAILED), objective progress and rewards |
+| `quests.rename` | edit | skate-scenes | Changes the id of a quest, or of one of its objectives, and the quests and skills that require it |
 | `quests.reset` | edit | skate-scenes | Clears the state and progress of a quest, or of every quest when no id is given; one undo step |
 | `quests.start` | edit | skate-scenes | Starts an available quest; one undo step |
 | `render.raiseFarPlane` | edit | skate-scenes | Raises the scene camera's far plane to 4000 m (ocean, streamed terrain) |
@@ -166,7 +170,7 @@
 | `scene.entities` | query | skate-scenes | A scene's entity tree with each entity's path and component types |
 | `scene.list` | query | skate-scenes | The project's scenes with their files and root entity counts |
 | `scene.record` | file, needs display | skate-scenes, skate-testing | Records a video of a scene copy, rendered offline at a fixed step (the same on any machine; no audio): a numbered PNG sequence, a contact sheet of frames spread over the clip (the MCP tool returns it as an image) and, with ffmpeg on the PATH, an H.264 mp4; without ffmpeg the frames and the sheet are kept and the result says why there is no mp4 |
-| `scene.reload` | file | skate-scenes | Loads an open scene again from its file, as another program saved it; the session's unsaved changes to the scene are lost, and undo cannot bring them back |
+| `scene.reload` | file | skate-scenes | Loads an open scene (or prefab) again from its file, as another program saved it; the session's unsaved changes to the scene are lost, and undo cannot bring them back |
 | `scene.rename` | edit | skate-scenes | Renames an open scene, its file and its entry in the project's scene list |
 | `scene.run` | query | skate-scenes, skate-online, skate-testing | Plays a copy of a scene headless for some frames as the game does (physics, gameplay systems and scripts) and reports engine stats and the end position of tracked entities; fails when the game's code (Code/) or a script does not compile or throws |
 | `scene.save` | file | skate-scenes | Writes one open scene (or prefab) to its file |
@@ -174,8 +178,9 @@
 | `script.editProperties` | edit | skate-scripting | A Script component's parameters (the whole set; values are strings) |
 | `script.save` | file | skate-scripting | Writes a script file (creates it and its folders when missing) |
 | `script.setPath` | edit | skate-scripting | The script file a Script component runs |
-| `shop.define` | edit | skate-scenes | Replaces the game's shops with a whole set ({"shops": [...]}, as the .shops file holds it) and writes the file; refused when invalid; one undo step |
+| `shop.define` | edit | skate-scenes | Replaces the game's shops with a whole set ({"shops": [...]}, as the .shops file holds it) and writes the file; refused when invalid, or when it adds an unknown item or currency; one undo step |
 | `shop.list` | query | skate-scenes | The game's shops with their entries: item, price, stock left and sell-back share |
+| `shop.rename` | edit | skate-scenes | Changes the id of a shop, and the shop widgets in scenes and prefabs that show it |
 | `skills.define` | edit | skate-scenes | Replaces the game's skill trees with a whole skill set ({"trees": [...], "skills": [...], "levels": {...}}, as the .skills file holds it) and writes the file; refused with the reasons when invalid; ranks of a removed skill are dropped and their points returned; one undo step |
 | `skills.grant` | edit | skate-scenes | Gives a profile XP, points, or one rank of a skill for free and without its requirements; at least one of them; one undo step |
 | `skills.list` | query | skate-scenes | The game's skill trees and skills, with a profile's level, XP, points and ranks; 'refusal' says why the next rank cannot be unlocked (unknown\|max_rank\|excluded\|locked_by_skill\|level\|quest\|points) and is left out when it can |
@@ -195,6 +200,7 @@
 | `viewport.setAspectPreview` | file | skate-testing | Previews the game at a screen ratio: the editor viewport draws the largest rect of that ratio with bars, and this session's scene.capture and scene.record images are the largest rect of that ratio in their width x height |
 | `water.editWaves` | edit | skate-scenes | A water body's waves, flow and material |
 | `weapon.ammo.set` | edit | skate-scenes | Sets the rounds loaded in one of the entity's weapons (magazine) and/or its reserve ammo (the weapon's ammo item in the entity's Inventory); one undo step |
-| `weapon.define` | edit | skate-scenes | Replaces the game's weapon definitions with a whole set ({"weapons": [...]}, as the .weapons file holds it) and writes the file; refused when invalid; one undo step |
+| `weapon.define` | edit | skate-scenes | Replaces the game's weapon definitions with a whole set ({"weapons": [...]}, as the .weapons file holds it) and writes the file; refused when invalid, or when it adds an unknown ammo item or prefab; one undo step |
 | `weapon.give` | edit | skate-scenes | Adds a defined weapon to the entity's WeaponHolder (its magazine starts full); no change when it already has it; one undo step |
 | `weapon.list` | query | skate-scenes | The game's weapons; with scene and entity, also the weapons that entity carries with the rounds loaded and the reserve ammo of each |
+| `weapon.rename` | edit | skate-scenes | Changes the id of a weapon, and the holders, pickups and held models in scenes and prefabs that use it |

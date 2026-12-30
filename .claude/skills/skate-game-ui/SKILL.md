@@ -53,6 +53,8 @@ It draws on top of the game camera's view, in the exported game and in editor Pl
   switches the game's current language in `game.settings.json`, to preview a translation.
 - `{action:<id>}` in a text is the action's current key or button, by the device in use and after a rebind:
   `hint.jump=Press {action:jump}` reads "Press Space" or "Press A". An unknown id stays as written.
+  When the whole sentence differs on a gamepad, add a second string with the suffix `.gamepad`
+  (`hint.look.gamepad=...`): it replaces `hint.look` while a gamepad is in use.
 - `fontPath` takes a font asset (`Assets/Fonts/...`, `engine:Fonts/...`); `asset.setFontImport` sets how it imports.
 - Text over a changing background takes an outline (`outlineWidth`, `outlineColor`) or a drop shadow (`shadowX`,
   `shadowY`, `shadowColor`), never dark copies of the element. The outline stops at about a tenth of `fontSize`.
@@ -168,7 +170,9 @@ Each pause request (Escape, Start, Android back, going to the background) also s
   moves, A presses a key, B closes it, Start or Done submits. `text` is the player's text, not a string key. Scripts
   read `getComponent(ScriptUiTextInput::class)?.text` (Lua, TypeScript: `"UiTextInput"`) and hear `ui.text_submitted`
   (`ScriptUiTextSubmit`: `entity`, `text`).
-- A `modal` canvas takes all navigation input and traps the focus (a dialog over the game).
+- A `modal` canvas takes all navigation input and traps the focus: a dialog, a title screen, any menu. The left stick
+  moves the focus only in a modal canvas; over a HUD's buttons it stays the game's, and the d-pad moves the focus.
+- `hiddenByModal` on a HUD or help canvas hides it while a modal canvas above it shows, so it never covers a menu.
 - The focus follows the mouse, so one button at most is lit; the canvas's `pointerSelects` off keeps it until a click.
   A menu that draws its own selection listens to `ui.focus_changed`. `ui.hover_changed` (same `from`, `to`) tells what
   the pointer is over, for a help line; `to` is null once a finger is lifted.

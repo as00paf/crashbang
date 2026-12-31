@@ -55,3 +55,8 @@ if __name__ == "__main__":
                    for k in s.TURNING if k in parts and k != "Ski" for p in parts[k][0] for a in (-LOCK, -LOCK / 2, 0, LOCK / 2, LOCK) for q in [turn(p, a)])
         print(f"{shape:8} seat top {h[0]:.3f} / {h[1]:.3f}   runner floor {min(p[1] for p in run):.3f}, z {min(floor):.2f} to {max(floor):.2f}   "
               f"length {max(ends) - min(ends):.3f} (z {min(ends):.2f} to {max(ends):.2f})   steering to pilot {room:.3f}   {sum(len(t) for _, t in parts.values())} triangles")
+    for name in sorted({m for own in s.SHAPES.values() for m, _ in own.values()}):          # a face that is there twice shows in no picture
+        ps, ts = mesh(name)
+        faces = [tuple(sorted(tuple(round(x, 5) for x in ps[i]) for i in t)) for t in ts]
+        if len(faces) > len(set(faces)):
+            print(f"{name}: {len(faces) - len(set(faces))} triangles are there twice")

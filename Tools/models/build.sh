@@ -28,18 +28,15 @@ if [[ ${1:-} == preview ]]; then
 fi
 
 # A mesh made of pieces, one a line: expression ; smooth ; colour. A piece keeps its own normals: joined with add(), a tube gets stray
-# corners and its shine breaks up. Tubes want smooth(.., weighted=false): weighted ones lean up to 14 degrees off a tube's side.
+# corners and its shine breaks up. mirror(x) keeps the original too: one piece is both sides. Tubes want smooth(.., weighted=false): weighted ones lean up to 14 degrees off a tube's side.
 round='60, weighted=false'
 dark=0.035,0.037,0.045 white=0.9,0.9,0.92 orange=1.0,0.42,0.03 coal=0.115,0.12,0.135 black=0.05,0.05,0.055 ink=0.042,0.045,0.053 steel=0.55,0.57,0.6
 pieces() {
   case $1 in
-    frame) echo "_side ; $round ;
-_side | mirror(x) ; $round ;
-_top ; $round ;
+    frame) echo "_side | mirror(x) ; $round ;
 _top | mirror(x) ; $round ;
 _head ; 52 ;" ;;
-    retro_bar) echo "_bar ; $round ;
-_bar | mirror(x) ; $round ;
+    retro_bar) echo "_bar | mirror(x) ; $round ;
 _cross ; 40 ;
 _clamp_bolts ; 30 ;" ;;
     shark_nose) echo "shark_nose ; 22 ; $ink" ;;

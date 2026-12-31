@@ -1,6 +1,6 @@
 # Rocket, Shark, Retro (CB-32) and Comet (CB-34): hand-over
 
-**State: step 2, detail done, waiting for the human's look.** Do not wire before the lead says it is accepted. Every part fits every sled (CB-35's slots).
+**State: the human approved Rocket, Shark and Retro; the Comet is accepted by the lead and waits for the human's look.** Do not wire the Comet before the lead says so. Every part fits every sled (CB-35's slots).
 Pictures: `docs/testing/CB-32/`, `docs/testing/CB-34/`. Test scene: `Test_Model_Shapes` (from the front, left to right: Classic, Rocket, Shark, Retro, Comet).
 
 ## Slots
@@ -9,11 +9,11 @@ Pictures: `docs/testing/CB-32/`, `docs/testing/CB-34/`. Test scene: `Test_Model_
 
 | Slot | Classic | Rocket | Shark | Retro |
 |---|---|---|---|---|
-| **Steering** | `Steer`: `steer` (`gt_wheel`, 1,624) | `Steer`: `rocket_steer` (`gt_ski`, 1,788) | `Steer`: `shark_steer` (`gt_detail`, 2,428) | `Steer`: `retro_steer` (`gt_detail`, 2,536) and `Retro_Bar`: `retro_bar` (`gt_metal`, 1,942) |
+| **Steering** | `Steer`: `steer` (`gt_wheel`, 1,624) | `Steer`: `rocket_steer` (`gt_ski`, 1,788) | `Steer`: `shark_steer` (`gt_detail`, 2,428) | `Steer`: `retro_steer` (`gt_detail`, 2,536) and `Retro_Bar`: `retro_bar` (`gt_metal`, 1,394) |
 | **Seat** | `Body`: `seat` (3,894) | `Body`: `rocket_seat` (3,278) | `Body`: `shark_seat` (2,450) | `Body`: `retro_seat` (1,496) and `Retro_Pads`: `retro_pads` (`gt_grip`, 1,788) |
 | **Nose** | none | `Rocket_Nose`: `rocket_nose` (`gt_shell`, 1,276) and `Rocket_Trim`: `rocket_trim` (`gt_detail`, 1,672) | `Shark_Nose`: `shark_nose` (`gt_detail`, 1,648) and `Shark_Fin`: `shark_fin` (`gt_shell`, 552) | none |
 | **Skis** (one set) | `RunnerL/R`: `runner` (`gt_ski`, 2,836 each), `Ski`: `ski` (`gt_ski`, 2,822) | as Classic | as Classic | `RunnerL/R`: `retro_runner` (`gt_ski_gloss`, 2,602 each), `Ski`: `retro_ski` (`gt_ski_gloss`, 2,500) |
-| **Frame** (colour only) | `Frame`: `frame` (`gt_dark`, 3,636) | `gt_tubes`, orange | as Classic | as Classic |
+| **Frame** (colour only) | `Frame`: `frame` (`gt_dark`, 2,444) | `gt_tubes`, orange | as Classic | as Classic |
 
 `Body` uses the rider's `seat_*` material. On every sled, whatever is chosen: `Strut`: `strut` (1,048) and `Brake`: `brake` (1,550), both `gt_metal`.
 
@@ -23,7 +23,7 @@ Pictures: `docs/testing/CB-32/`, `docs/testing/CB-34/`. Test scene: `Test_Model_
 - **Runners** colours `RunnerL/R`, `Ski`, and `Steer` only when its mesh is `rocket_steer`.
 - `gt_detail` is white and the mesh's vertices carry the colours: never tint it.
 
-Triangles of a sled: Classic 20,246, Rocket 22,742, Shark 21,806, Retro 21,700. Mixed: 18,012 to 26,048 (Retro steering, Classic seat, Rocket nose, Classic skis). That is over the
+Triangles of a sled: Classic 19,054, Rocket 21,550, Shark 20,614, Retro 19,960, Comet 21,632. Mixed, without the Comet's parts: 16,820 to 24,308 (Retro steering, Classic seat, Rocket nose, Classic skis). That is over the
 20,000 we aim for; the skis and the tubes are the places to save if it matters.
 
 ## Comet (CB-34)
@@ -41,11 +41,11 @@ No nose. It adds to the slots above:
 - **Paint** colours `Body` and `Comet_Pads`. **Runners** colours the skis, and `Steer` also when its mesh is `comet_steer`.
 - `drawSteering` in `Brawl.kts` must turn `Comet_Grips` too, and a steal must move the `Comet_` parts.
 - New materials: `gt_leaf` (light and dark grains in `gt_stipple.png`), `gt_soft`, `gt_tubes_white`.
-- Whole sled 22,824 triangles. Top of the seat 0.446 / 0.497, runner's floor z -1.09 to 0.13, length 2.474, steering to the pilot 0.177.
+- Whole sled 21,632 triangles. Top of the seat 0.446 / 0.497, runner's floor z -1.09 to 0.13, length 2.474, steering to the pilot 0.177.
 - The runners' tips reach 0.10 m further forward than the Classic's and lower, so they show under the Rocket's and the Shark's wings.
-- With all five, a mixed sled has 17,446 to 27,880 triangles (most: Retro steering, Comet seat, Rocket nose, Classic skis).
-- Every sled could lose 1,192 triangles unseen (measured): in `frame.glb` the left tubes' pieces hold both sides (Sculta's `mirror` keeps the original), so each tube is there twice. `retro_bar` has the
-  same (528). Not changed here, as those parts wait for the human's look.
+- With all five, a mixed sled has 16,254 to 26,140 triangles (most: Retro steering, Comet seat, Rocket nose, Classic skis).
+- Changed with CB-34: `frame.glb` (3,636 to 2,444 triangles) and `retro_bar.glb` (1,942 to 1,394) held their tubes twice; the hidden second copy is gone. Same shape, place and name;
+  ten pictures before and after are the same in every pixel. Reimport both. `shapes_check.py` now names any mesh with doubled triangles.
 
 ## Do they fit each other
 
@@ -79,7 +79,7 @@ The Rocket's 0.442 is measured in a pressed line of the seat. The steering axis 
 
 - `retro_strut` is gone: the strut is the shared one, and the handlebar's tube is `Retro_Bar`, in Steering.
 - New: `rocket_trim`, `retro_bar`; materials `gt_detail`, `gt_grip` (rough rubber, with `gt_grit.png`), `gt_ski_gloss`.
-- **`frame.glb`, which the game already uses, changed**: the tubes' shine broke up because their normals leaned. Same shape, place and name; 3,118 to 3,636 triangles. The other six
+- **`frame.glb`, which the game already uses, changed**: the tubes' shine broke up because their normals leaned. Same shape, place and name; 2,444 triangles. The other six
   shared parts are byte for byte the same.
 
 ## To wire (skate-gamedev, once accepted)

@@ -3,6 +3,7 @@
 #   bash Tools/models/build.sh [part...]              all parts, or those named; then `skate op asset.reimport . --path Assets/Models/GT/<part>.glb` for each changed file
 #   bash Tools/models/build.sh riders                 the riders (CB-33): Tools/models/riders/, with headless Blender; also part of a build of everything
 #   bash Tools/models/build.sh rider mel [tina...]    only those kids (CB-37)
+#   bash Tools/models/build.sh heads alex mel         the new heads (CB-37)
 #   bash Tools/models/build.sh clips                  only the riders' clips (half a minute)
 #   bash Tools/models/build.sh preview [shape]        .work/gt_<shape>.png: a whole sled (classic, rocket, shark, retro, comet)
 # Sources: gt_classic.sculta is the shared sled; gt_shapes.sculta, read after it, has the parts of the next three, gt_comet.sculta those of the fifth. Which part goes on which sled: docs/models/gt_shapes.md.
@@ -16,7 +17,7 @@ all="seat runner frame brake strut ski steer rocket_nose rocket_trim rocket_seat
   retro_runner retro_ski retro_seat retro_pads retro_bar retro_steer
   comet_runner comet_runner_r comet_ski comet_seat comet_pads comet_steer comet_grips"
 blend() {                                                           # a script of the riders, in Blender
-  "${BLENDER:-/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}" --background --factory-startup --python-exit-code 1 --python "Tools/models/riders/$1.py" \
+  "${BLENDER:-/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}" --background --factory-startup --python-exit-code 1 --python "Tools/models/riders/$1.py" "${@:2}" \
     > ".work/$1.log" 2>&1 || { cat ".work/$1.log"; exit 1; }
   grep -E 'triangles|too far|not closed|parted|mirrored|used|clip |turns right' ".work/$1.log"
 }
@@ -24,6 +25,7 @@ riders() { blend alex; blend clips; for kid in mel tina dave; do blend $kid; don
 if [[ ${1:-} == clips ]]; then blend clips; exit; fi
 if [[ ${1:-} == riders ]]; then riders; exit; fi
 if [[ ${1:-} == rider ]]; then for kid in "${@:2}"; do blend "$kid"; done; exit; fi
+if [[ ${1:-} == heads ]]; then shift; blend heads -- "$@"; exit; fi
 if [[ ${1:-} == preview ]]; then
   shape=${2:-classic}
   # The parts of each sled, as docs/models/gt_shapes.md lists them.

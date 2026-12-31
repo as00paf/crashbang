@@ -261,6 +261,19 @@ def copilot(turned=0, lean=0):
     return {"Hips": (0, 0, -4 * k)} | spine(20 + lean, 9 * k, 15 * k, (-4, 6 * k, -4 * k), (-8 - lean * .5, 10 * k, -9 * k))
 
 
+def expression(jaw=0, lip=0, mouth=(0, 0, 0), tilt=(0, 0), rise=(0, 0), up=(0, 0), low=(0, 0)):
+    """A face of the new heads. jaw: degrees open; lip: the upper lip up; mouth: the corners out, forward, up; of the left and the right side: the brow's tilt and rise, how shut the upper lid is and how far the lower one is raised."""
+    out = {"Jaw": ((-jaw, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, lip))}
+    for i, (side, m) in enumerate((("Left", 1), ("Right", -1))):
+        out |= {side + "Mouth": ((0, 0, 0), (-mouth[0] * m, mouth[1], mouth[2])), side + "Brow": ((0, tilt[i] * m, 0), (0, 0, rise[i])),
+                side + "LidUp": ((-56 * up[i], 0, 0), (0, .004 * up[i], 0)), side + "LidLow": ((14 * low[i], 0, 0), (0, 0, 0))}
+    return out
+
+
+FACES = {"calm": expression(mouth=(.002, -.002, .005), up=(.06, .06), low=(.2, .2)), "grin": expression(7, .004, (.019, -.007, .017), rise=(.008, .008), up=(.04, .04), low=(.6, .6)), "shout": expression(24, .003, (-.003, 0, -.002), (10, 10), (-.004, -.004)),
+         "wink": expression(0, 0, (.007, -.005, .011), rise=(.008, -.004), up=(0, 1), low=(0, .6)), "half": expression(up=(.5, .5))}
+
+
 def everything():
     """{name: how to play it}; free: the hands that let go of the steering, and from which frame to which (None: all the time)."""
     out = {("ride" if n == "classic" else f"ride_{n}"): dict(length=60, keys=[(0, RIDE | hold("Left", n) | hold("Right", n))], loop=True, more=alive(60, 1, 38)) for n in ps.GRIPS}
@@ -286,6 +299,8 @@ def everything():
         out[name] = dict(length=1, keys=[(0, STAND | look)], loop=True, free=on_foot)
     wink = HAPPY | {"RightLidUp": ((-37, 0, 0), (0, 0, 0)), "RightLidLow": ((14, 0, 0), (0, 0, 0)), "RightBrow": ((0, -4, 0), (0, 0, -.006)), "LeftBrow": ((0, -7, 0), (0, 0, .007))}
     out["wink"] = dict(length=1, keys=[(0, STAND | wink)], loop=True, free=on_foot)          # Mel's right eye; any kid can
+    for name, look in FACES.items():                                # the new heads (CB-37), until every kid has one
+        out["face_" + name] = dict(length=1, keys=[(0, STAND | look)], loop=True, free=on_foot)
     seat = {"back": BEHIND, "with": "ride"}
     out["copilot"] = seat | dict(length=60, keys=[(0, COPILOT)], loop=True, more=alive(60, 1, 21))
     for side, m in SIDES.items():

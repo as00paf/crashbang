@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Frame time of a race with six finished riders against today's box riders (CB-33; since CB-37 with Mel, Tina, Dave and Alex on the five sleds). It works on two copies of the project outside the repo, so nothing here changes.
   python3 Tools/models/riders/race_time.py <empty folder under /mnt/c> [rides]
-Bluebird Bowl in a real window of 1920 x 1200, vsync off, the player steering itself: the frames of the first 32 s of the race, the two games in turns, each ride only once the PC is quiet.
+Bluebird Bowl in a real window of 1920 x 1200, vsync off, the player steering itself: the frames of the first 32 s of the race, the two games in turns, each ride once the PC is quiet, or after WAIT minutes (20).
 Each of the six riders has materials and textures of their own, the hands' IK and the game's controller."""
 import json
 import os
@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 import scene as s
 
 SCENE, SECONDS = "Bluebird", 45
+GAMES = ("box", "kids", "alex")                                                       # today's box riders, the crew, six times Alex
 PROBE = """// Times the frames of the first 32 s of the race.
 var last = 0L
 var t = 0f
@@ -54,7 +55,7 @@ def busy(samples=3):
     return max(int(q) for q in p.stdout.split())
 
 
-def wait_quiet(limit=20, minutes=20):
+def wait_quiet(limit=20, minutes=float(os.environ.get("WAIT", 20))):
     """Waits until nothing else keeps the PC busy; other work doubles the times."""
     end = time.time() + minutes * 60
     while (now := busy()) > limit and time.time() < end:
@@ -62,10 +63,11 @@ def wait_quiet(limit=20, minutes=20):
     return now
 
 
-def six(b, folder):
-    """Six riders in place of the boxes, each with files of their own."""
+def six(b, folder, only=None):
+    """Six riders in place of the boxes, each with files of their own; `only`: all six the same kid."""
     art = os.path.join(folder, s.ART)
     for i, (gt, kid) in enumerate(s.CAST.items()):
+        kid = only or kid
         s.seat(b, gt, kid)
         parts = [""] + [f"_{q}" for q in (s.KIDS[kid]["hat"] if kid in s.KIDS else ("hat", "hair_hat")) if q != "lenses"]
         for part in parts:
@@ -85,11 +87,14 @@ def six(b, folder):
 
 def main():
     root, rides = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 5
-    if os.path.exists(root) and os.listdir(root):
-        sys.exit(f"{root} is not empty")
+    for name in os.listdir(root):
+        if not os.path.exists(os.path.join(root, name, "ops.jsonl")):
+            sys.exit(f"{root} is not empty")
     s.c.SCENE = SCENE
-    for name in ("box", "kids"):
+    for name in GAMES:
         folder = os.path.join(root, name)
+        if os.path.exists(folder):                                                   # from an earlier run
+            continue
         shutil.copytree(".", folder, ignore=shutil.ignore_patterns(".git", ".work", ".skate", "Captures", "Builds", "docs", "tmp_*"))
         project = os.path.join(folder, "CrashBang.skateproject")
         with open(project, encoding="utf-8") as f:
@@ -103,12 +108,12 @@ def main():
         b.op("entity.create", name="FrameProbe")
         b.op("component.add", entity="FrameProbe", type="ScriptComponent")
         b.op("script.setPath", entity="FrameProbe", path="Assets/Scripts/FrameProbe.kts")
-        if name == "kids":
-            six(b, folder)
+        if name != "box":
+            six(b, folder, "alex" if name == "alex" else None)
         run_ops(folder, b)
-    got = {"box": [], "kids": []}
+    got = {name: [] for name in GAMES}
     for ride in range(rides):
-        for name in (("box", "kids") if ride % 2 == 0 else ("kids", "box")):
+        for name in GAMES[ride % 3:] + GAMES[:ride % 3]:
             folder = os.path.join(root, name)
             before = wait_quiet()
             out = subprocess.run(["skate", "op", "project.play", ".", "--scene", SCENE, "--seconds", str(SECONDS), "--width", "1920", "--height", "1200", "--shotAt", "20", "--out", f"play-{ride}"],
@@ -125,6 +130,7 @@ def main():
                 got[name].append([float(q) for q in m.groups()])
     for name, q in got.items():
         if q:
+            print(name, "quietest ride: median %.2f ms, slowest 1 in 100 %.2f ms" % (min(r[1] for r in q), min(r[2] for r in q)))        # other work on the PC only ever adds time
             print(name, "middle ride: median %.2f ms, slowest 1 in 100 %.2f ms, frames over 16.7 ms %d" % (statistics.median(r[1] for r in q), statistics.median(r[2] for r in q), sum(r[3] for r in q)))
 
 

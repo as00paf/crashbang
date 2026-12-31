@@ -11,19 +11,27 @@ from mathutils.bvhtree import BVHTree
 import shape as s
 
 
-def lay_out(objects, share, margin=.002):
-    """Texture coordinates: every part flattened, sized by its share, packed into one square."""
+def lay_out(objects, share, margin=.002, sewn={}):
+    """Texture coordinates: every part flattened, sized by its share, packed into one square; those in sewn are cut only at their marked seams, {name: how large each face is to be}."""
     for ob in objects:
         s.alone(ob)
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.0)
+        if ob.name in sewn:
+            bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=.001)
+            bpy.ops.uv.select_all(action="SELECT")
+            bpy.ops.uv.average_islands_scale()
+        else:
+            bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=.0)
         bpy.ops.object.mode_set(mode="OBJECT")
         me, uv = ob.data, ob.data.uv_layers.active.data
         flat = sum(abs(sum(uv[a].uv.cross(uv[b].uv) for a, b in zip(f.loop_indices, [*f.loop_indices[1:], f.loop_indices[0]]))) / 2 for f in me.polygons)
         k = share[ob.name] * math.sqrt(sum(f.area for f in me.polygons) / max(flat, 1e-9))
         for d in uv:
             d.uv *= k
+        for face, size in zip(me.polygons, sewn.get(ob.name, ())):
+            for i in face.loop_indices:
+                uv[i].uv *= size
     bpy.ops.object.select_all(action="DESELECT")
     for ob in objects:
         ob.select_set(True)
@@ -51,8 +59,9 @@ def openness(ob, tree):
     return out
 
 
-def texels(ob, light, size, over=3.0):
-    """Every texel of the part: where in the picture, where on the light mesh, its normal and tangent, its light, and how the place changes a texel on."""
+def texels(ob, light, size, over=3.0, more=None):
+    """Every texel of the part: where in the picture, where on the light mesh, its normal and tangent, its light, and how the place changes a texel on;
+    more: other numbers of the mesh's points, added at the end."""
     me = ob.data
     me.calc_loop_triangles()
     me.calc_tangents()
@@ -82,7 +91,7 @@ def texels(ob, light, size, over=3.0):
         dy = (-(c[0] - a[0]) * (co[v[1]] - co[v[0]]) + (b[0] - a[0]) * (co[v[2]] - co[v[0]])) / area
         n = len(w)
         out.append(np.concatenate([np.stack([gy[ok], gx[ok], w.min(-1) >= -1e-6], -1), w @ co[v], w @ no[q], w @ ta[q], (w @ light[v])[:, None],
-                                   np.broadcast_to(dx, (n, 3)), np.broadcast_to(dy, (n, 3))], -1).astype(np.float32))
+                                   np.broadcast_to(dx, (n, 3)), np.broadcast_to(dy, (n, 3)), *(() if more is None else (w @ more[v],))], -1).astype(np.float32))
     out = np.concatenate(out)
     out = out[np.argsort(out[:, 2], kind="stable")]                 # what is inside a triangle goes over another's edge
     at = out[:, 0].astype(np.int64) * size + out[:, 1].astype(np.int64)

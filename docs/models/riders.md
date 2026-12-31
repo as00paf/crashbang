@@ -35,6 +35,21 @@ Same skeleton, bone names, clips, controllers, grips, gloves, boots and expressi
 **How they are built**: `wear.py` has what they share (suit cut by numbers, collars, long hair, knitted hat, goggles), `mel.py`, `tina.py`, `dave.py` what is their own (face numbers, resting face, colours, hair); `alex.py` builds all of them
 (`build`), and Alex's own files stay byte for byte the same (rebuilt and compared). One kid: `bash Tools/models/build.sh rider mel` (`QUICK=1` with `WSLENV=QUICK` while working).
 
+## New heads (CB-37, faces step 1): waiting for the human
+
+**Not wired, nothing to do for `skate-gamedev` yet.** They will replace the head in each kid's `.glb`; names of files, bones and materials of the kids stay.
+
+- **Source:** MakeHuman's base mesh and shapes, <https://github.com/makehumancommunity/makehuman>, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`, files `makehuman/data/3dobjs/base.obj` and `makehuman/data/targets/**`.
+  **Licence CC0 1.0 Universal**, read in `LICENSE.md` section C, `LICENSE.ASSETS.md` and the header of `base.obj` ("explicitly released as CC0 in september 2020"; Data Collection AB, Joel Palmius, Jonas Hauquier).
+  No code of theirs is used. `head_base.py` cuts out the head into `head_base.npz`, which is committed; the download is not needed to build.
+- **`face.py`: a kid is a row of numbers** (`KIDS`: mix of the base's children, eye size and distance, face and skull width, height, chin, nose, mouth back and up, smoothness, lashes, brows, and any of the base's shapes by name) and colours (`LOOKS`).
+- **`heads.py`** (`bash Tools/models/build.sh heads alex mel`): thins the head but keeps lids and lips whole, learns the weights of the ten face bones from the base's own expressions, paints, and fits Alex's glasses to his face.
+- **Skeleton:** the same 40 bones. `head_<kid>.glb` holds the head and neck only, so the engine drops the bones without skin: apply clips with `skipMissingBones`. The final kids have their whole body.
+- **Files:** `Assets/Models/Riders/head_alex.glb`, `head_alex_glasses.glb`, `head_alex_lenses.glb`, `head_mel.glb`; `Assets/Textures/Riders/head_*` (1024 px); materials `head_alex`, `head_mel`, `head_glasses`. Glasses hang on the socket `head` like the hats.
+- **Triangles:** head with neck, eyes, teeth and tongue: Alex 5,596, Mel 5,606 (the old head 2,630); glasses 1,060 + 44.
+- **Clips:** held faces `face_calm`, `face_grin`, `face_shout`, `face_wink`, `face_half` (lids half shut). An upper lid is shut at -56 degrees with 4 mm forward. The faces inside the other clips are still those for the old heads and are retuned with the kids.
+- `mel.py` does not give the same bytes twice (nor did it before this step); Alex does.
+
 ## One skeleton, one set of clips, ten kids
 
 - **Skeleton**: 40 bones: 30 for the body, 10 for the face, `Tools/models/riders/rig.py`. Names and axes are those of the engine's own clips (Hips, Spine to Spine2, Neck, Head, and per side Shoulder, Arm, ForeArm,

@@ -4,7 +4,6 @@ The top of the seat under both riders, the floor and the length of the runners, 
 (turned fully both ways) and the pilot, and the triangles. Metres, in the game's axes (+z forward) about the middle of the GT."""
 import json, math, os, struct, sys
 
-sys.argv = sys.argv[:1]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shapes_scene as s
 c = s.c
@@ -44,14 +43,15 @@ def turn(p, k):                         # about the steering axis
     return tuple(p[i] * math.cos(k) + cr[i] * math.sin(k) + ax[i] * d * (1 - math.cos(k)) for i in range(3))
 
 
-for shape, own in s.SHAPES.items():
-    parts = {k: mesh(m) for k, (m, _) in {**s.COMMON, **own}.items()}
-    seat, tris = parts["Body"]
-    h = [top(seat, tris, 0.03, z - c.SLED_Z) for z in (c.RIDER_Z, -0.92)]
-    run = parts["RunnerL"][0]
-    floor = [p[2] + c.SLED_Z for p in run if p[1] < 0.004]
-    ends = [p[2] + (c.TURN[2] if k in ("Ski", "Strut", "Steer") else c.SLED_Z) for k, (ps, _) in parts.items() for p in ps]
-    room = min(math.hypot(q[0], q[2] + c.TURN[2] - c.RIDER_Z) - RIDER_R
-               for k in ("Steer", "Strut") for p in parts[k][0] for a in (-LOCK, -LOCK / 2, 0, LOCK / 2, LOCK) for q in [turn(p, a)])
-    print(f"{shape:8} seat top {h[0]:.3f} / {h[1]:.3f}   runner floor {min(p[1] for p in run):.3f}, z {min(floor):.2f} to {max(floor):.2f}   "
-          f"length {max(ends) - min(ends):.3f} (z {min(ends):.2f} to {max(ends):.2f})   steering to pilot {room:.3f}   {sum(len(t) for _, t in parts.values())} triangles")
+if __name__ == "__main__":
+    for shape, own in s.SHAPES.items():
+        parts = {k: mesh(m) for k, (m, _) in own.items()}
+        seat, tris = parts["Body"]
+        h = [top(seat, tris, 0.03, z - c.SLED_Z) for z in (c.RIDER_Z, -0.92)]
+        run = parts["RunnerL"][0]
+        floor = [p[2] + c.SLED_Z for p in run if p[1] < 0.004]
+        ends = [p[2] + (c.TURN[2] if k in s.TURNING else c.SLED_Z) for k, (ps, _) in parts.items() for p in ps]
+        room = min(math.hypot(q[0], q[2] + c.TURN[2] - c.RIDER_Z) - RIDER_R
+                   for k in s.TURNING if k in parts and k != "Ski" for p in parts[k][0] for a in (-LOCK, -LOCK / 2, 0, LOCK / 2, LOCK) for q in [turn(p, a)])
+        print(f"{shape:8} seat top {h[0]:.3f} / {h[1]:.3f}   runner floor {min(p[1] for p in run):.3f}, z {min(floor):.2f} to {max(floor):.2f}   "
+              f"length {max(ends) - min(ends):.3f} (z {min(ends):.2f} to {max(ends):.2f})   steering to pilot {room:.3f}   {sum(len(t) for _, t in parts.values())} triangles")

@@ -1,56 +1,80 @@
 # Rocket, Shark and Retro (CB-32): hand-over
 
-**State: step 1, block-outs.** Silhouette, proportions, main parts and colours. **Not to be wired yet**: meshes and triangle counts change with the detail; the part
-list below is the plan. Pictures: `docs/testing/CB-32/`. Test scene: `Test_Model_Shapes` (from the front, left to right: Classic, Rocket, Shark, Retro).
+**State: step 2, detail done, waiting for the human's look.** Do not wire before the lead says it is accepted. Every part fits every sled (CB-35's slots).
+Pictures: `docs/testing/CB-32/`. Test scene: `Test_Model_Shapes` (from the front, left to right: Classic, Rocket, Shark, Retro).
 
-Sources: `Tools/models/gt_shapes.sculta`, read after `gt_classic.sculta`. `bash Tools/models/build.sh` builds every part into `Assets/Models/GT/`; the shared sled's seven
-files come out byte for byte as they were. `python3 Tools/models/shapes_check.py` measures what must stay the same. `Tools/models/shapes_scene.py` makes the test scene and
-the pictures, and its table `SHAPES` is the list below in a form a script can read.
+## Slots
 
-## Parts
+`SLOTS` in `Tools/models/shapes_scene.py` is this table in a form a script can read. Mesh (material, triangles); meshes are in `Assets/Models/GT/`, materials in `Assets/Materials/`.
 
-Places as `sled_parts` in `Tools/course.py`: `Ski`, `Strut`, `Steer` at `TURN` (they turn about the steering axis), `RunnerL/R` at x -0.5 / 0.5, all others at
-(0, `SNOW_Y`, `SLED_Z`). Metres, +Y up, +Z forward. One material a mesh, no rig, no clips. **new** = a mesh of the shape's own; the others are the shared sled's.
-
-| Entity | Classic | Rocket | Shark | Retro |
+| Slot | Classic | Rocket | Shark | Retro |
 |---|---|---|---|---|
-| `Body` | `seat` | **`rocket_seat`** (two parts) | **`shark_seat`** (tail raised, notched) | **`retro_seat`** (long oval) |
-| `RunnerL/R` | `runner` | `runner` | `runner` | **`retro_runner`** (both ends up) |
-| `Ski` | `ski` | `ski` | `ski` | **`retro_ski`** (both ends up, round) |
-| `Steer` | `steer` | **`rocket_steer`** (yoke, two closed grips) | **`shark_steer`** (black yoke, ribbed block) | **`retro_steer`** (grips, round pad, clamp) |
-| `Strut` | `strut` | `strut` | `strut` | **`retro_strut`** (the same strut and the handlebar's tube) |
-| `Frame` | `frame` | `frame`, in `gt_tubes` | `frame` | `frame` |
-| `Brake` | `brake` | `brake` | `brake` | `brake` |
-| added | | **`Rocket_Nose`**: `rocket_nose` | **`Shark_Nose`**: `shark_nose`, **`Shark_Fin`**: `shark_fin` | **`Retro_Pads`**: `retro_pads` |
-| Triangles | 19,728 | 19,286 | 19,268 | 18,672 |
+| **Steering** | `Steer`: `steer` (`gt_wheel`, 1,624) | `Steer`: `rocket_steer` (`gt_ski`, 1,788) | `Steer`: `shark_steer` (`gt_detail`, 2,428) | `Steer`: `retro_steer` (`gt_detail`, 2,536) and `Retro_Bar`: `retro_bar` (`gt_metal`, 1,942) |
+| **Seat** | `Body`: `seat` (3,894) | `Body`: `rocket_seat` (3,278) | `Body`: `shark_seat` (2,450) | `Body`: `retro_seat` (1,496) and `Retro_Pads`: `retro_pads` (`gt_grip`, 1,788) |
+| **Nose** | none | `Rocket_Nose`: `rocket_nose` (`gt_shell`, 1,276) and `Rocket_Trim`: `rocket_trim` (`gt_detail`, 1,672) | `Shark_Nose`: `shark_nose` (`gt_detail`, 1,648) and `Shark_Fin`: `shark_fin` (`gt_shell`, 552) | none |
+| **Skis** (one set) | `RunnerL/R`: `runner` (`gt_ski`, 2,836 each), `Ski`: `ski` (`gt_ski`, 2,822) | as Classic | as Classic | `RunnerL/R`: `retro_runner` (`gt_ski_gloss`, 2,602 each), `Ski`: `retro_ski` (`gt_ski_gloss`, 2,500) |
+| **Frame** (colour only) | `Frame`: `frame` (`gt_dark`, 3,636) | `gt_tubes`, orange | as Classic | as Classic |
 
-## Materials, Paint and Runners
+`Body` uses the rider's `seat_*` material. On every sled, whatever is chosen: `Strut`: `strut` (1,048) and `Brake`: `brake` (1,550), both `gt_metal`.
 
-| | Classic | Rocket | Shark | Retro |
-|---|---|---|---|---|
-| **Paint** | seat | seat, nose with its wings | seat, fin, the flash on each side of the nose | seat |
-| **Runners** | runners, ski | runners, ski, **yoke** | runners, ski | runners, ski |
-| Always the same | dark tubes, black wheel | orange tubes, bare metal | black nose and yoke, dark tubes | black pads and grips, bare metal handlebar, dark tubes |
+- **Places**, as `sled_parts` in `Tools/course.py`: `Ski`, `Strut`, `Steer` and `Retro_Bar` at `TURN`, turning together about the steering axis; `RunnerL/R` at x -0.5 / 0.5; all
+  others at (0, `SNOW_Y`, `SLED_Z`). Scale 1, no rotation at rest. Metres, +Y up, +Z forward. One material a mesh, no rig, no clips.
+- **Paint** colours `Body`, `Rocket_Nose` and `Shark_Fin` (the fin, the flashes on the nose and the inside of the gills).
+- **Runners** colours `RunnerL/R`, `Ski`, and `Steer` only when its mesh is `rocket_steer`.
+- `gt_detail` is white and the mesh's vertices carry the colours: never tint it.
 
-New materials: `gt_shell` (moulded shell, a little glossier than the skis: Rocket's nose, Shark's fin and flashes; takes the paint) and `gt_tubes` (painted steel, orange, with
-`gt_shiny.glsl`). The rest are the shared sled's: `seat_*`, `gt_ski`, `gt_wheel`, `gt_dark`, `gt_metal`.
+Triangles of a sled: Classic 20,246, Rocket 22,742, Shark 21,806, Retro 21,700. Mixed: 18,012 to 26,048 (Retro steering, Classic seat, Rocket nose, Classic skis). That is over the
+20,000 we aim for; the skis and the tubes are the places to save if it matters.
+
+## Do they fit each other
+
+`Tools/models/fit_check.py` takes every pair of choices from different slots, and each choice with the strut and brake, at nine angles from lock to lock (31.5 degrees each way), and looks for
+meshes that cut into each other. **76 pairs, none cuts or hits**, which covers all 192 sleds (4 steerings, 4 seats, 3 noses, 2 ski sets, 2 frame colours). Joints that are meant to
+touch are listed in the script. The closest ones:
+
+| Pair | Nearest |
+|---|---|
+| Classic wheel, Shark nose | 5 mm |
+| Rocket seat, frame and brake | 11 mm |
+| Classic wheel, Rocket nose | 12 mm |
+| Rocket nose, either ski set | 12 mm |
+| Rocket seat, either nose | 19 mm |
+
+**The rule for new parts** (CB-34 too): the border is a plane across the steering axis, 0.25 m up it from the pivot (`TURN`). Noses stay below it, steerings above it; only a round column of at
+most 45 mm radius goes through, in a well in the nose (the Classic wheel's hub has a radius of 0.10 m, and both wells have room for it). Add the part to `SLOTS` and run the check.
 
 ## The same on all four (measured, metres)
 
 | | Classic | Rocket | Shark | Retro |
 |---|---|---|---|---|
-| Top of the seat, pilot / gunner | 0.454 / 0.498 | 0.447 / 0.500 | 0.448 / 0.491 | 0.448 / 0.495 |
-| Runner's floor, from z to z | -1.13 to 0.13 | -1.13 to 0.13 | -1.13 to 0.13 | -1.11 to 0.12 |
-| Whole length | 2.471 | 2.455 | 2.472 | 2.471 |
-| Steering, fully turned, to the pilot | 0.100 | 0.145 | 0.159 | 0.172 |
+| Top of the seat, pilot / gunner | 0.454 / 0.498 | 0.442 / 0.499 | 0.448 / 0.491 | 0.448 / 0.495 |
+| Runner's floor, from z to z | -1.13 to 0.13 | -1.13 to 0.13 | -1.13 to 0.13 | -1.10 to 0.12 |
+| Whole length | 2.471 | 2.455 | 2.472 | 2.474 |
+| Steering, fully turned, to the pilot | 0.100 | 0.143 | 0.158 | 0.164 |
 
-The steering axis is the same point and lean. Fully turned (31.5 degrees), the yokes and the ski stay 8 cm or more clear of the noses. Retro's runners rise behind the
-snow contact, not instead of it, and end under the end of the seat, 9 cm behind the shared ones.
+The Rocket's 0.442 is measured in a pressed line of the seat. The steering axis is the same point and lean on all.
 
-## To wire later (skate-gamedev, once the detail is accepted)
+## Changed since step 1
 
-- `GtLooks.kts`: four entities change their mesh with the shape (`Body`, `Steer`, and for Retro also `RunnerL/R`, `Ski`, `Strut`), `Frame` its material, and the added parts are shown.
-  The old boxes (`Rocket_Cone`, `Rocket_Fin*`, `Shark_Jaw`, `Retro_Tail*`, `Retro_Bumper`) go; `Shark_Fin` keeps its name with a new mesh.
-- Paint also goes to `Rocket_Nose`; Runners also to `Steer`, on the Rocket only.
-- If the shapes become entities of their own instead, `drawSteering` in `Brawl.kts` must find their `Ski`, `Strut` and `Steer` too. The added parts already move in a steal
-  (`Rocket_`, `Shark_`, `Retro_`).
+- `retro_strut` is gone: the strut is the shared one, and the handlebar's tube is `Retro_Bar`, in Steering.
+- New: `rocket_trim`, `retro_bar`; materials `gt_detail`, `gt_grip` (rough rubber, with `gt_grit.png`), `gt_ski_gloss`.
+- **`frame.glb`, which the game already uses, changed**: the tubes' shine broke up because their normals leaned. Same shape, place and name; 3,118 to 3,636 triangles. The other six
+  shared parts are byte for byte the same.
+
+## To wire (skate-gamedev, once accepted)
+
+- Run `skate op asset.reimport . --path Assets/Models/GT/<part>.glb` for the changed files.
+- `GtLooks.kts`: choose by slot. `Body`, `Steer`, `RunnerL/R` and `Ski` change mesh and material, `Frame` its material; the added parts are shown or hidden. The old boxes
+  (`Rocket_Cone`, `Rocket_Fin*`, `Shark_Jaw`, `Retro_Tail*`, `Retro_Bumper`) go; `Shark_Fin` keeps its name with a new mesh.
+- `drawSteering` in `Brawl.kts` must turn `Retro_Bar` with `Steer`.
+- The added parts already move in a steal (`Rocket_`, `Shark_`, `Retro_`).
+- In operations, `unlink` a linked material before `material.edit`, or the edit changes nothing.
+
+## Build and check
+
+Sources: `Tools/models/gt_classic.sculta`, then `gt_shapes.sculta`; `art.py` makes `gt_grit.png`.
+
+    bash Tools/models/build.sh                      # every part
+    python3 Tools/models/shapes_check.py            # seat, runners, length, triangles
+    blender --background --factory-startup --python Tools/models/fit_check.py -- fit.md
+    python3 Tools/models/shapes_scene.py photos .work/p.jsonl && skate batch . .work/p.jsonl --dry-run

@@ -8,6 +8,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p .work Assets/Models/GT
 classic=Tools/models/gt_classic.sculta shapes=Tools/models/gt_shapes.sculta
+all="seat runner frame brake strut ski steer rocket_nose rocket_trim rocket_seat rocket_steer shark_nose shark_fin shark_seat shark_steer
+  retro_runner retro_ski retro_seat retro_pads retro_bar retro_steer"
 if [[ ${1:-} == preview ]]; then
   shape=${2:-classic}
   # The parts of each sled, as docs/models/gt_shapes.md lists them.
@@ -15,32 +17,76 @@ if [[ ${1:-} == preview ]]; then
     classic) run=runner; keep="seat frame brake strut ski steer" ;;
     rocket) run=runner; keep="rocket_seat rocket_nose rocket_steer frame brake strut ski" ;;
     shark) run=runner; keep="shark_seat shark_nose shark_fin shark_steer frame brake strut ski" ;;
-    retro) run=retro_runner; keep="retro_seat retro_pads retro_steer retro_strut retro_ski frame brake" ;;
+    retro) run=retro_runner; keep="retro_seat retro_pads retro_steer retro_bar retro_ski frame brake strut" ;;
     *) echo "no shape $shape" >&2; exit 1 ;;
   esac
   { cat $classic $shapes; echo "left = $run | move(-0.5,0,0)"; echo "right = $run | move(0.5,0,0)"
-    for part in seat runner frame brake strut ski steer rocket_{nose,seat,steer} shark_{nose,fin,seat,steer} retro_{runner,ski,seat,pads,strut,steer}; do
-      [[ " $keep " == *" $part "* ]] || echo "del(\"$part\")"
-    done; } > .work/gt.sculta
+    for part in $all; do [[ " $keep rocket_trim " == *" $part "* ]] || echo "del(\"$part\")"; done; } > .work/gt.sculta
   sculta eval --scene --render .work/gt_$shape.png --size 1400 --view quad .work/gt.sculta; exit
 fi
+
+# A mesh made of pieces, one a line: expression ; smooth ; colour. A piece keeps its own normals: joined with add(), a tube gets stray
+# corners and its shine breaks up. Tubes want smooth(.., weighted=false): weighted ones lean up to 14 degrees off a tube's side.
+round='60, weighted=false'
+dark=0.035,0.037,0.045 white=0.9,0.9,0.92 orange=1.0,0.42,0.03 coal=0.115,0.12,0.135 black=0.05,0.05,0.055 ink=0.042,0.045,0.053 steel=0.55,0.57,0.6
+pieces() {
+  case $1 in
+    frame) echo "_side ; $round ;
+_side | mirror(x) ; $round ;
+_top ; $round ;
+_top | mirror(x) ; $round ;
+_head ; 52 ;" ;;
+    retro_bar) echo "_bar ; $round ;
+_bar | mirror(x) ; $round ;
+_cross ; 40 ;
+_clamp_bolts ; 30 ;" ;;
+    shark_nose) echo "shark_nose ; 22 ; $ink" ;;
+    shark_steer) echo "shark_steer ; 35 ; $black" ;;
+    rocket_trim) echo "_mark_dark ; 20 ; $dark
+_mark_line ; 20 ; $orange
+_disc_edge ; 30 ; $dark
+_disc ; 30 ; $white
+_digit ; 30 ; $dark
+_dash ; 20 ; $dark
+_dash_rims ; 40 ; $steel
+_dash_faces ; 30 ; $white
+_dash_bars ; 20 ; $orange
+_screws ; 20 ; $steel" ;;
+    retro_steer) echo "_grips ; 40 ; $black
+_sleeve ; 50 ; $coal
+_straps ; 40 ; $steel
+_stitches ; 20 ; $white
+_clamp ; 30 ; $black" ;;
+  esac
+}
 parts=("$@")
-(( $# )) || parts=(seat runner frame brake strut ski steer rocket_{nose,seat,steer} shark_{nose,fin,seat,steer} retro_{runner,ski,seat,pads,strut,steer})
+(( $# )) || parts=($all)
 for part in "${parts[@]}"; do
   src=$classic kind=${part#*_}
   [[ $part == *_* ]] && src="$classic $shapes"
   at='0,0,0' smooth=52 shade=0
   case $kind in
-    strut) at='0,-PY,-PZ' ;;
+    strut|bar) at='0,-PY,-PZ' ;;
     steer) at='0,-PY,-PZ' shade=0.4 ;;
     ski) at='0,-PY,-PZ' smooth=40 shade=0.6 ;;
     runner) smooth=40 shade=0.6 ;;
     seat) smooth=80 shade=0.4 ;;
-    brake|nose|fin) smooth=30 ;;
+    brake) smooth=30 ;;
+    nose|fin) smooth=22 shade=0.35 ;;
+    pads) smooth=30 ;;
   esac
-  [[ $part == rocket_seat || $part == shark_seat ]] && smooth=40
+  [[ $part == *_seat ]] && smooth=40 shade=0.7
+  [[ $part == *_steer ]] && smooth=35
   # Without --scene sculta exports the part changed last.
-  { cat $src; echo "$part = $part | move($at) | smooth($smooth)"; } > .work/part.sculta
-  sculta eval --out Assets/Models/GT/$part.glb .work/part.sculta > .work/part.log 2>&1 || { cat .work/part.log; exit 1; }
-  python3 Tools/models/uv.py Assets/Models/GT/$part.glb $shade
+  list=$(pieces $part)
+  files=() n=0
+  while IFS=';' read -r what soft colour; do
+    what=${what:-$part} soft=${soft:-$smooth} colour=${colour// /} file=Assets/Models/GT/$part.glb
+    [[ $list ]] && file=.work/piece_$n.glb && files+=("$file${colour:+@$colour}")
+    name=$part; [[ $list ]] && name=piece
+    { cat $src; echo "$name = $what | move($at) | smooth($soft)"; } > .work/part.sculta
+    sculta eval --out $file .work/part.sculta > .work/part.log 2>&1 || { cat .work/part.log; exit 1; }
+    n=$((n + 1))
+  done <<< "$list"
+  python3 Tools/models/uv.py Assets/Models/GT/$part.glb $shade "${files[@]}"
 done

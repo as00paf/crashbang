@@ -1,6 +1,9 @@
-# The three other GT shapes (CB-32), BLOCK-OUTS: silhouette, proportions, main parts. Not a file of its own: build.sh puts it behind
-# gt_classic.sculta, whose axes, steering axis (PY, PZ, LEAN) and cross-sections (channel, plank, pad, rod) it uses. Ours: no licence, no credit.
+# The three other GT shapes (CB-32). Not a file of its own: build.sh puts it behind gt_classic.sculta, whose axes, steering axis (PY, PZ, LEAN)
+# and cross-sections (channel, plank, pad, rod) it uses. Ours: no licence, no credit.
 # What a rider touches stays the shared sled's: the top of the seat at both riders, the steering axis, the runners' floor, the length.
+# Any steering fits any nose, seat and skis (Tools/models/fit_check.py measures it). The border is a plane across the steering axis, 0.25 from its point:
+# a nose stays below it, a steering above it, but for a round column of 0.045 (the shared wheel's hub: 0.10 at the plane), for which a nose has a well.
+# Names that start with _ and that build.sh lists are pieces: a mesh made of several, each in its own colour.
 
 # A loft whose stations run forward (its z is -y, its section is x and z), and one whose stations run out to the side (section y and z).
 def ahead(st) = loft(st) | rot(90,0,0)
@@ -8,78 +11,130 @@ def aside(st) = loft(st) | rot(90,0,90)
 # A closed outline from its right half, bottom to top.
 def halves(r) = r + [(-r[len(r)-1-i][0], r[len(r)-1-i][1]) for i in range(len(r))]
 def turned(m) = m | rot(-LEAN,0,0) | move(0,PY,PZ)
+def both(m) = m | add(m | mirror(x))
+# A moulded seat: a lip and a seam round its foot, then the shoulders of a pad.
+def shell_of(w, h, k) = [(x,-y) for (x,y) in [(-w*0.94,0), (w*0.94,0), (w+0.005,0.002*min(1,h/0.06)), (w+0.005,0.011*min(1,h/0.06)), (w-0.004,0.013*min(1,h/0.06)), (w-0.004,0.019*min(1,h/0.06)), (w,0.022*min(1,h/0.06)), (w-0.003*k,h*0.5), (w-0.012*k,h*0.72), (w-0.030*k,h*0.89), (w-0.066*k,h*0.96), (0,h), (-w+0.066*k,h*0.96), (-w+0.030*k,h*0.89), (-w+0.012*k,h*0.72), (-w+0.003*k,h*0.5), (-w,0.022*min(1,h/0.06)), (-w+0.004,0.019*min(1,h/0.06)), (-w+0.004,0.013*min(1,h/0.06)), (-w-0.005,0.011*min(1,h/0.06)), (-w-0.005,0.002*min(1,h/0.06))]]
+# A pressed line, from (x0,y0) to (x1,y1), wide t along y, seen from above.
+def line(x0, y0, x1, y1, t) = extrude2d([(x0,y0),(x1,y1),(x1,y1+t),(x0,y0+t)] if x1 > x0 else [(x1,y1),(x0,y0),(x0,y0+t),(x1,y1+t)], 0.30, 0.7)
 
-# === ROCKET: a wide white nose with swept wings over the runners' tips, a flat yoke with two closed grips, a seat in two parts.
-def _bow(wb, zb, wt, zt) = halves([(wb*0.8,zb), (wb,zb+0.03), (wt,zt-0.012), (wt-0.02,zt)])
-_hull = ahead([(0.19,_bow(0.15,0.345,0.105,0.445)), (0.25,_bow(0.19,0.31,0.125,0.50)), (0.36,_bow(0.22,0.27,0.135,0.595)), (0.42,_bow(0.225,0.26,0.137,0.59)), (0.62,_bow(0.19,0.245,0.13,0.49)), (0.80,_bow(0.145,0.235,0.12,0.38)), (0.845,_bow(0.125,0.25,0.108,0.335))])
-# front edge y, rear edge y, floor, top at the front edge, on the crease and at the rear edge
-def _rib_of(yf, yr, zb, tf, tm, tr) = [(yf,zb), (yr,zb), (yr,tr), (yf+(yr-yf)*0.55,tm), (yf,tf)]
-_wing = aside([(0.08,_rib_of(-0.80,-0.27,0.262,0.315,0.485,0.47)), (0.34,_rib_of(-0.645,-0.225,0.265,0.315,0.435,0.42)), (0.575,_rib_of(-0.485,-0.17,0.27,0.325,0.378,0.36)), (0.615,_rib_of(-0.44,-0.205,0.28,0.325,0.352,0.342))])
-rocket_nose = _hull | add(_wing) | add(_wing | mirror(x)) | bevel(sharp,0.008)
+# === ROCKET: a wide nose with swept wings over the runners' tips, a flat yoke with two closed grips, a seat in two parts.
+def _bow(wb, zb, wt, zt) = halves([(wb*0.8,zb), (wb,zb+0.03), (wt,zt-0.012), (wt-0.012,zt)])
+_hull = ahead([(0.19,_bow(0.15,0.345,0.105,0.445)), (0.25,_bow(0.19,0.31,0.125,0.4865)), (0.36,_bow(0.22,0.27,0.135,0.581)), (0.42,_bow(0.225,0.26,0.137,0.59)), (0.62,_bow(0.19,0.245,0.13,0.49)), (0.80,_bow(0.145,0.235,0.12,0.38)), (0.845,_bow(0.125,0.25,0.108,0.335))])
+# The top of the hull, s metres before the seat's axis; the steps on it.
+def _ht(s) = 0.59-(s-0.42)*0.5 if s < 0.62 else 0.49-(s-0.62)*0.6111
+def _hw(s) = 0.137-(s-0.42)*0.0447
+def _step(a, b, side, up) = ahead([(s,halves([(_hw(s)-side+0.004,_ht(s)-0.03), (_hw(s)-side,_ht(s)+u-0.006), (_hw(s)-side-0.006,_ht(s)+u)])) for (s,u) in [(a,up-0.010),(a+0.008,up)] + ([(0.62,up)] if b > 0.62 else []) + [(b-0.008,up),(b,up-0.010)]])
+# A wing, its top lifted by up. Front edge y, rear edge y, floor, top at the front edge, on the crease and at the rear edge.
+def _rib_of(yf, yr, zb, tf, tm, tr, up) = [(yf,zb), (yr,zb), (yr,tr+up), (yf+(yr-yf)*0.55,tm+up), (yf,tf+up)]
+def _wing(up) = aside([(0.08,_rib_of(-0.80,-0.27,0.262,0.315,0.485,0.47,up)), (0.34,_rib_of(-0.645,-0.225,0.265,0.315,0.435,0.42,up)), (0.575,_rib_of(-0.485,-0.17,0.27,0.325,0.378,0.36,up)), (0.615,_rib_of(-0.44,-0.205,0.28,0.325,0.352,0.342,up))])
+_swept = union([extrude2d([(x,-0.405+0.4*(x-0.36)),(x+0.017,-0.405+0.4*(x-0.36)),(x+0.075,-0.222+0.25*(x-0.36)),(x+0.058,-0.222+0.25*(x-0.36))], 0.31, 0.7) for x in [0.335,0.372,0.409,0.446,0.483]])
+_seams = union([line(0.175,-0.592,0.55,-0.395,0.005), line(0.225,-0.45,0.231,-0.24,0.005)])
+_one_wing = _wing(0) | bevel(sharp,0.006) | cut(_seams | cut(_wing(0) | move(0,0,-0.005))) | add(_swept | intersect(_wing(0.006)))
+rocket_nose = _hull | bevel(sharp,0.004) | add(_step(0.40,0.795,0.016,0.011)) | add(_step(0.412,0.592,0.040,0.021)) | cut(turned(cone(0.05,0.082,0.09,z0=0.14))) | add(_one_wing) | add(_one_wing | mirror(x))
 
-# deform("curve") stretches a loft over its whole path, so each pad has a path of its own.
-def slab(st, line) = loft([(s, pad(w,h,k)) for (s,w,h,k) in st]) | deform("curve", path=line, axis=z) | move(0,0,0.0475)
-_front_pad = slab([(0,0.115,0.07,0.4), (0.02,0.13,0.092,0.5), (0.05,0.133,0.095,0.5), (0.36,0.143,0.095,0.5), (0.395,0.138,0.09,0.5), (0.41,0.12,0.065,0.4)], nurbs([(0,-0.17,0.326), (0,0.08,0.334), (0,0.24,0.340)], segs=10))
-_rear_pad = slab([(0,0.155,0.065,0.4), (0.015,0.175,0.09,0.5), (0.05,0.18,0.095,0.5), (0.43,0.22,0.095,0.5), (0.78,0.265,0.095,0.5), (0.93,0.285,0.09,0.5), (0.995,0.287,0.08,0.5), (1.03,0.278,0.06,0.4)], nurbs([(0,0.283,0.342), (0,0.45,0.351), (0,0.78,0.38), (0,1.16,0.418), (0,1.255,0.425), (0,1.305,0.37)], segs=36))
+# Its marks, in colours of their own: a dark stripe with a thin orange line in it (one of them shows on any paint) behind the front edge of each wing, a round race number, the panel before the rider.
+def _on_wing(y0, t, up) = both(line(0.165,y0,0.582,y0+0.27,t) | intersect(_wing(up)) | cut(_wing(0) | move(0,0,-0.003)))
+_mark_dark = _on_wing(-0.712,0.036,0.0022)
+_mark_line = _on_wing(-0.698,0.009,0.0036)
+def _on_top(m) = m | rot(31.43,0,0) | move(0,-0.703,_ht(0.703)+0.011)
+_disc_edge = _on_top(cyl(0.077,0.006,segs=40,z0=-0.003))
+_disc = _on_top(cyl(0.068,0.0075,segs=40,z0=-0.003))
+_digit = _on_top(extrude2d(rect2d(0.066,0.096,r=0.018,segs=4), 0, 0.0062, holes=[rect2d(0.028,0.021,at=(0,0.0215),r=0.007,segs=3), rect2d(0.028,0.021,at=(0,-0.0215),r=0.007,segs=3)]))   # an 8: the same from the front and from the seat
+def _on_dash(m) = m | rot(-40.8,0,0) | move(0,-0.3025,0.5325)
+_dash = _on_dash(extrude2d(fillet2d([(-0.117,-0.064,0.012),(0.117,-0.064,0.012),(0.106,0.050,0.012),(-0.106,0.050,0.012)],segs=3), -0.01, 0.004) | cut(cyl(0.079,0.1,segs=32,axis=z,at=(0,0.033,0))))
+_dash_rims = _on_dash(pipe(0.024,0.0195,0.012,at=[(-0.085,-0.033,0.006),(0.085,-0.033,0.006)]))
+_dash_faces = _on_dash(cyl(0.020,0.003,segs=20,z0=0.003,at=[(-0.085,-0.033,0.003),(0.085,-0.033,0.003)]))
+_dash_bars = _on_dash(union([box(0.0075,0.004+0.0025*i,0.004,at=(-0.022+0.011*i,-0.0465-0.00125*i,0.005)) for i in range(5)] + [box(0.0035,0.016,0.002,at=(-0.085,-0.038,0.0070)) , box(0.0035,0.016,0.002,at=(0.085,-0.038,0.0070))]))
+_screws = both(cyl(0.010,0.012,segs=6,at=[(0.275,-0.285,0.441),(0.20,-0.285,0.4555)]))
+
+# deform("curve") stretches a loft over its whole path, so each pad has a path of its own. low: the pad again, that much lower.
+def slab(st, line_, low) = loft([(s, shell_of(w,h,k)) for (s,w,h,k) in st]) | deform("curve", path=line_, axis=z) | move(0,0,0.0475-low)
+_fst = [(0,0.070,0.07,0.4), (0.015,0.088,0.090,0.5), (0.046,0.093,0.095,0.5), (0.075,0.133,0.095,0.5), (0.36,0.143,0.095,0.5), (0.395,0.138,0.09,0.5), (0.41,0.12,0.065,0.4)]
+_rst = [(0,0.155,0.065,0.4), (0.015,0.175,0.09,0.5), (0.05,0.18,0.095,0.5), (0.43,0.22,0.095,0.5), (0.78,0.265,0.095,0.5), (0.93,0.285,0.09,0.5), (0.995,0.287,0.08,0.5), (1.03,0.278,0.06,0.4)]
+_fline = nurbs([(0,-0.17,0.326), (0,0.08,0.334), (0,0.24,0.340)], segs=5)
+_rline = nurbs([(0,0.283,0.342), (0,0.45,0.351), (0,0.78,0.38), (0,1.16,0.418), (0,1.255,0.425), (0,1.305,0.37)], segs=14)
+def _edge(y) = 0.118+0.074*(y-0.28)
+_rlines = union([line(-_edge(y),y,_edge(y+0.13),y+0.13,0.011) for y in [0.36,0.52,0.68,0.84,1.0]] + [line(m*_edge(0.34),0.34,m*(_edge(1.17)+0.004),1.17,0.075) for m in [-1,1]])
+_flines = union([line(-0.095,y,0.095,y+0.09,0.010) for y in [-0.075,0.035]])
 _link = box(0.19,0.10,0.05,at=(0,0.27,0.383)) | bevel(sharp,0.008)
-rocket_seat = _front_pad | add(_rear_pad) | add(_link)
+rocket_seat = slab(_fst,_fline,0) | cut(_flines | cut(slab(_fst,_fline,0.0045))) | add(slab(_rst,_rline,0) | cut(_rlines | cut(slab(_rst,_rline,0.0045)))) | add(_link)
 
-# The yoke lies across the column. The middle panel, and a closed grip on each side.
-_panel = extrude2d(fillet2d([(-0.105,-0.14,0.02),(0.105,-0.14,0.02),(0.135,0.115,0.02),(-0.135,0.115,0.02)],segs=3), 0.372, 0.44) | bevel(sharp,0.010)
-_grip = extrude2d(fillet2d([(0.08,-0.135,0),(0.235,-0.115,0.03),(0.32,0.11,0.035),(0.295,0.14,0.03),(0.10,0.112,0)],segs=3), 0.382, 0.43, holes=[[(0.132,-0.088),(0.212,-0.078),(0.277,0.092),(0.157,0.075)]])
+# The yoke lies across the column. The middle panel, and a closed grip on each side, hollowed within a rim.
+_po = fillet2d([(-0.105,-0.14,0.02),(0.105,-0.14,0.02),(0.135,0.115,0.02),(-0.135,0.115,0.02)],segs=3)
+_panel = extrude2d(_po, 0.372, 0.44) | bevel(sharp,0.006) | cut(extrude2d(offset2d(_po,-0.016), 0.433, 0.46)) | add(extrude2d(offset2d(_po,-0.034), 0.42, 0.4375) | bevel(top,0.003)) | cut(union([line(-0.14,y,0.14,y+0.05,0.007) | move(0,0,0.2325) for y in [-0.06,-0.03,0.0]] ))
+_go = fillet2d([(0.08,-0.135,0),(0.235,-0.115,0.03),(0.32,0.11,0.035),(0.295,0.14,0.03),(0.10,0.112,0)],segs=4)
+_gh = fillet2d([(0.134,-0.086,0.008),(0.210,-0.077,0.008),(0.274,0.090,0.008),(0.158,0.074,0.008)],segs=2)
+_hollow = extrude2d(offset2d(_go,-0.009), 0, 1, holes=[offset2d(_gh,0.009)])
+_grip = extrude2d(_go, 0.382, 0.434, holes=[_gh]) | cut(_hollow | move(0,0,0.426)) | cut(_hollow | move(0,0,-0.61))
 _post = loft([(0.06,circle2d(0.036,segs=16)), (0.22,circle2d(0.04,segs=16)), (0.385,ellipse2d(0.085,0.075,segs=16))])
 rocket_steer = turned(_panel | add(_grip) | add(_grip | mirror(x)) | add(_post))
 
-# === SHARK: a low, dark, pointed nose, swept back to the runners as a shark's fins are; a fin on its back; an angular seat that kicks up behind.
+# === SHARK: a dark, pointed nose, swept back to the runners as a shark's fins are; gills, a fin on its back; an angular seat with a tail fin behind.
 # Half widths and heights of the arm's edge (e), the crease between arm and side (c), the shoulder of the flat top (s); the top's middle t; the floor b.
-# up lifts the skin a little: the paint's flashes are cut out of a lifted one.
-def _snout(b, we, ze, wc, zc, ws, zs, t, up) = halves([(we*0.55,b), (we,ze-0.02), (we,ze+up), (wc,zc+up), (ws+up,zs), (ws-0.01,zs+0.012), (0.01,t)])
-def _skin(up) = ahead([(0.19,_snout(0.33,0.13,0.365,0.12,0.38,0.105,0.45,0.465,up)), (0.26,_snout(0.31,0.26,0.36,0.20,0.40,0.145,0.545,0.562,up)), (0.33,_snout(0.285,0.60,0.345,0.235,0.40,0.155,0.60,0.615,up)), (0.44,_snout(0.268,0.615,0.33,0.225,0.375,0.145,0.545,0.562,up)), (0.52,_snout(0.258,0.52,0.315,0.21,0.35,0.13,0.49,0.507,up)), (0.70,_snout(0.232,0.27,0.27,0.15,0.292,0.09,0.36,0.377,up)), (0.86,_snout(0.205,0.11,0.235,0.08,0.243,0.05,0.265,0.278,up)), (0.955,_snout(0.183,0.03,0.205,0.025,0.208,0.02,0.213,0.226,up))])
-shark_nose = _skin(0)
-_skirt = extrude2d([(-0.40,0.285),(-0.30,0.205),(-0.20,0.105),(-0.08,0.02),(0.13,0.02),(0.02,0.085),(-0.08,0.17),(-0.19,0.27),(-0.30,0.345),(-0.40,0.335)], 0.606, 0.622, plane="yz")
-shark_nose = shark_nose | add(_skirt) | add(_skirt | mirror(x)) | bevel(sharp,0.006)
+# up lifts the skin a little (or lowers it): what is pressed into the skin, or laid on it, is cut with a second skin.
+def _snout(b, we, ze, wc, zc, ws, zs, t, up) = halves([(we*0.55,b+min(up,0)), (we,ze-0.02+min(up,0)), (we,ze+up), (wc+up,zc+up), (ws+up,zs), (ws-0.01+up,zs+0.012+up), (0.01,t+up)])
+def _skin(up) = ahead([(0.19,_snout(0.33,0.13,0.365,0.12,0.38,0.11,0.45,0.463,up)), (0.23,_snout(0.32,0.18,0.363,0.17,0.40,0.135,0.503,0.516,up)), (0.33,_snout(0.285,0.605,0.345,0.255,0.42,0.165,0.587,0.600,up)), (0.385,_snout(0.276,0.622,0.338,0.255,0.412,0.166,0.632,0.645,up)), (0.44,_snout(0.268,0.622,0.33,0.25,0.40,0.16,0.608,0.624,up)), (0.52,_snout(0.258,0.53,0.315,0.24,0.38,0.15,0.555,0.572,up)), (0.70,_snout(0.232,0.30,0.27,0.19,0.32,0.115,0.43,0.447,up)), (0.86,_snout(0.205,0.15,0.235,0.115,0.255,0.07,0.32,0.334,up)), (0.945,_snout(0.183,0.055,0.205,0.045,0.225,0.035,0.255,0.265,up))])
+_slits = union([extrude2d([(-0.605+0.046*i,0.405+0.008*i),(-0.587+0.046*i,0.405+0.008*i),(-0.553+0.046*i,0.468+0.030*i),(-0.571+0.046*i,0.468+0.030*i)], 0.05, 0.40, plane="yz") for i in range(4)])
+_side_line = extrude2d([(-0.655,0.375),(-0.385,0.445),(-0.395,0.605),(-0.60,0.485)], 0.05, 0.40, holes=[[(-0.642,0.383),(-0.391,0.4495),(-0.401,0.594),(-0.596,0.479)]], plane="yz")
+_top_lines = both(extrude2d([(0.028,-0.86),(0.033,-0.86),(0.118,-0.395),(0.111,-0.395)], 0.29, 0.7)) | add(line(-0.09,-0.70,0.0,-0.72,0.006)) | add(line(0.0,-0.72,0.09,-0.70,0.006))
+_arm_line = extrude2d([(0.29,-0.352),(0.60,-0.352),(0.60,-0.345),(0.29,-0.345)], 0.30, 0.7)
+# The end of each arm runs on as a blade along the outside of the runner, down to the snow, and ends in a point.
+_blade_of = ahead([(s,[(0.602,zl),(x1-0.004,zl),(x1,zl+0.006),(x1,zh-0.008),(x1-0.007,zh),(0.602,zh)]) for (s,x1,zl,zh) in [(-0.24,0.609,0.012,0.026),(-0.11,0.613,0.010,0.047),(0.0,0.617,0.010,0.092),(0.04,0.618,0.0115,0.118),(0.08,0.619,0.026,0.147),(0.12,0.620,0.055,0.180),(0.16,0.621,0.088,0.215),(0.24,0.622,0.150,0.285),(0.33,0.622,0.222,0.345),(0.38,0.622,0.262,0.338),(0.425,0.622,0.297,0.331)]])
+_blade_line = extrude2d([(-0.33,0.266),(-0.24,0.200),(-0.16,0.136),(-0.07,0.062),(0.05,0.030),(0.05,0.037),(-0.066,0.071),(-0.155,0.145),(-0.235,0.209),(-0.33,0.275)], 0.6185, 0.63, plane="yz")
+shark_nose = _skin(0) | cut(both(_slits) | cut(_skin(-0.013))) | cut(both(_side_line) | add(_top_lines) | add(both(_arm_line)) | cut(_skin(-0.0045))) | cut(turned(cone(0.05,0.108,0.12,z0=0.14))) | add(both(_blade_of | cut(_blade_line)))
 
-# In the paint: the fin on the back of the nose, and a flash on each side, swept with it.
-_blade = extrude2d(fillet2d([(-0.72,0.33,0),(-0.58,0.52,0.10),(-0.42,0.70,0.03),(-0.375,0.69,0.02),(-0.40,0.62,0.04),(-0.37,0.55,0)],segs=4), -0.016, 0.016, plane="yz") | bevel(sharp,0.006)
-_flash = extrude2d([(0.13,-0.79),(0.575,-0.47),(0.575,-0.38),(0.255,-0.52),(0.19,-0.62)], 0.20, 0.45) | intersect(_skin(0.006)) | cut(_skin(-0.004))
-shark_fin = _blade | add(_flash) | add(_flash | mirror(x))
+# In the paint: the fin on the back of the nose, a flash on each arm, and the inside of the gills.
+_blade = extrude2d(fillet2d([(-0.72,0.40,0),(-0.58,0.58,0.10),(-0.445,0.755,0.03),(-0.40,0.745,0.02),(-0.425,0.68,0.04),(-0.395,0.60,0)],segs=4), -0.016, 0.016, plane="yz") | bevel(sharp,0.004) | cut(both(extrude2d([(-0.60,0.575),(-0.455,0.725),(-0.449,0.719),(-0.594,0.569)], 0.0125, 0.03, plane="yz")))
+_flash = extrude2d([(0.16,-0.80),(0.578,-0.475),(0.578,-0.385),(0.285,-0.515),(0.215,-0.63)], 0.29, 0.5) | intersect(_skin(0.004)) | cut(_skin(-0.004))
+_gills = _slits | intersect(_skin(-0.007)) | cut(_skin(-0.018))
+shark_fin = _blade | add(both(_flash)) | add(both(_gills))
 
-_ss_line = nurbs([(0,0.0,0.325), (0,0.35,0.345), (0,0.78,0.38), (0,1.13,0.405), (0,1.22,0.412), (0,1.255,0.50), (0,1.285,0.60)], segs=40)
-shark_seat = loft([(s, pad(w,h,k)) for (s,w,h,k) in [(0,0.075,0.05,0.4),(0.02,0.10,0.08,0.4),(0.06,0.115,0.095,0.4),(0.42,0.15,0.095,0.4),(0.75,0.215,0.095,0.4),(1.0,0.275,0.095,0.4),(1.17,0.31,0.09,0.4),(1.27,0.322,0.07,0.4),(1.37,0.325,0.05,0.4),(1.41,0.312,0.036,0.3)]]) | deform("curve", path=_ss_line, axis=z) | move(0,0,0.0475) | cut(extrude2d([(-0.17,0.72),(-0.012,0.555),(0.012,0.555),(0.17,0.72)], 1.0, 1.5, plane="xz"))
+_ss_line = nurbs([(0,0.0,0.325), (0,0.35,0.345), (0,0.78,0.38), (0,1.13,0.405), (0,1.22,0.412), (0,1.255,0.50), (0,1.285,0.60)], segs=17)
+def _hull_seat(low) = loft([(s, shell_of(w,h,k)) for (s,w,h,k) in [(0,0.075,0.05,0.4),(0.02,0.10,0.08,0.4),(0.06,0.115,0.095,0.4),(0.42,0.15,0.095,0.4),(0.75,0.215,0.095,0.4),(1.0,0.275,0.095,0.4),(1.17,0.31,0.09,0.4),(1.27,0.322,0.07,0.4),(1.37,0.325,0.05,0.4),(1.41,0.312,0.036,0.3)]]) | deform("curve", path=_ss_line, axis=z) | move(0,0,0.0475-low)
+_relief = union([line(m*0.018,y,m*b,y+b*0.75,0.012+0.03*b) for (y,b) in [(0.12,0.075),(0.27,0.09),(0.43,0.115),(0.60,0.145),(0.78,0.18),(0.95,0.215)] for m in [-1,1]])
+shark_seat = _hull_seat(0) | cut(_relief | cut(_hull_seat(0.005))) | cut(extrude2d([(-0.181,0.73),(-0.013,0.553),(0.013,0.553),(0.181,0.73)], 1.0, 1.5, plane="xz"))
 # (the notch makes the raised back a tail fin with two lobes: from behind, in a race, that is what one sees of it)
 
-# A yoke of two squared, closed grips that rise outwards, on a broad ribbed block.
-_loop = extrude2d(fillet2d([(0,-0.12,0),(0.17,-0.135,0.03),(0.215,-0.10,0.03),(0.215,0.045,0.03),(0.17,0.08,0.03),(0,0.08,0)],segs=3), -0.025, 0.025, holes=[[(0.055,-0.085),(0.155,-0.095),(0.165,0.03),(0.055,0.04)]]) | rot(0,-24,0) | move(0.075,0,0.40)
-_block = loft([(0.10+0.0155*i, rect2d(0.13+0.007*i-(0.016 if i % 2 else 0), 0.075+0.0045*i-(0.016 if i % 2 else 0))) for i in range(20)])
-_boss = extrude2d([(-0.10,-0.125),(0.10,-0.125),(0.10,0.085),(-0.10,0.085)], 0.375, 0.435) | bevel(sharp,0.012)
-shark_steer = turned(_loop | add(_loop | mirror(x)) | add(_block) | add(_boss) | add(cyl(0.036,0.06,segs=16,z0=0.055)))
+# A yoke of two squared, closed grips that rise outwards, on a broad block of bellows.
+_lo = fillet2d([(0,-0.12,0),(0.17,-0.135,0.03),(0.215,-0.10,0.03),(0.215,0.045,0.03),(0.17,0.08,0.03),(0,0.08,0)],segs=4)
+_lh = fillet2d([(0.055,-0.085,0.01),(0.155,-0.095,0.01),(0.165,0.03,0.01),(0.055,0.04,0.01)],segs=2)
+_loop = extrude2d(_lo, -0.025, 0.027, holes=[_lh]) | cut(extrude2d(offset2d(_lo,-0.009), 0.020, 0.05, holes=[offset2d(_lh,0.009)])) | rot(0,-24,0) | move(0.075,0,0.40)
+_block = loft([(0.258+0.0245*i+dz, rect2d(0.165+0.022*i-c, 0.100+0.013*i-c, r=0.014, segs=1)) for i in range(5) for (dz,c) in [(0,0.026),(0.005,0.006),(0.009,0),(0.014,0),(0.018,0.006)]] + [(0.379,rect2d(0.244,0.142,r=0.014,segs=1))]) | add(cyl(0.043,0.012,segs=16,z0=0.14)) | add(cyl(0.043,0.012,segs=16,z0=0.17)) | add(cyl(0.043,0.012,segs=16,z0=0.20)) | add(cyl(0.043,0.012,segs=16,z0=0.23))
+_bo = [(-0.10,-0.125),(0.10,-0.125),(0.10,0.085),(-0.10,0.085)]
+_boss = extrude2d(_bo, 0.375, 0.437) | bevel(sharp,0.010) | cut(extrude2d(offset2d(_bo,-0.020), 0.431, 0.46)) | add(extrude2d([(-0.06,-0.085),(0.06,-0.085),(0.0,0.05)], 0.42, 0.4355))
+shark_steer = turned(both(_loop) | add(_block) | add(_boss) | add(cyl(0.036,0.21,segs=16,z0=0.055)))
 
 # === RETRO: bicycle handlebars with a round pad on the cross bar, runners and ski turned up and round at both ends, a long oval board of a seat.
-def _round(L, r, lo) = [(d, max(lo, sqrt(r*r-(r-d)*(r-d)))) for d in [0.004,0.012,0.025,0.045,0.07]]
-_rr_line = nurbs([(0,-0.465,0.35), (0,-0.435,0.25), (0,-0.24,0.13), (0,-0.10,0.0), (0,0.06,0.0), (0,0.5,0.0), (0,1.0,0.0), (0,1.16,0.0), (0,1.265,0.0), (0,1.295,0.075), (0,1.302,0.15)], segs=60)
+_rr_line = nurbs([(0,-0.466,0.302), (0,-0.425,0.242), (0,-0.24,0.13), (0,-0.10,0.0), (0,0.06,0.0), (0,0.5,0.0), (0,1.0,0.0), (0,1.16,0.0), (0,1.245,0.0), (0,1.298,0.055), (0,1.302,0.15)], segs=60)
 RL = sum([sqrt((_rr_line[i+1][1]-_rr_line[i][1])**2 + (_rr_line[i+1][2]-_rr_line[i][2])**2) for i in range(60)])
-retro_runner = loft([(s, channel(w,h,f,g)) for (s,w,h,f,g) in [(0,0.05,0.05,0.047,0),(0.006,0.064,0.055,0.0515,0),(0.018,0.081,0.058,0.0545,0),(0.03,0.09,0.058,0.0545,0),(0.036,0.093,0.058,0.014,0),(0.055,0.1,0.058,0.011,0),(0.10,0.105,0.058,0.011,1),(0.5,0.1,0.058,0.011,1),(1.0,0.1,0.056,0.011,1),(1.5,0.1,0.054,0.011,1),(RL-0.20,0.105,0.054,0.011,1),(RL-0.10,0.105,0.054,0.011,1),(RL-0.055,0.1,0.054,0.011,0),(RL-0.036,0.093,0.054,0.014,0),(RL-0.03,0.09,0.054,0.0505,0),(RL-0.018,0.081,0.054,0.0505,0),(RL-0.006,0.064,0.05,0.0465,0),(RL,0.05,0.046,0.043,0)]]) | deform("curve", path=_rr_line, axis=z) | move(0,0,0.029) | decimate(ratio=0.25)
+# The tips are as thin as the floor, with a low rim right round them.
+retro_runner = loft([(s, channel(w,h,f,g)) for (s,w,h,f,g) in [(0,0.058,0.030,0.026,0),(0.006,0.071,0.032,0.028,0),(0.0075,0.073,0.032,0.010,0),(0.018,0.086,0.034,0.010,0),(0.036,0.097,0.039,0.011,0),(0.060,0.100,0.046,0.011,0.4),(0.10,0.1,0.055,0.011,1.15),(0.5,0.1,0.058,0.011,1.15),(1.0,0.1,0.056,0.011,1.15),(1.5,0.1,0.054,0.011,1.15),(RL-0.24,0.105,0.052,0.011,1.15),(RL-0.15,0.105,0.040,0.011,1.1),(RL-0.10,0.105,0.034,0.011,0.9),(RL-0.060,0.103,0.032,0.011,0.4),(RL-0.036,0.097,0.032,0.011,0),(RL-0.018,0.086,0.032,0.010,0),(RL-0.0075,0.073,0.032,0.010,0),(RL-0.006,0.071,0.032,0.028,0),(RL,0.058,0.030,0.026,0)]]) | deform("curve", path=_rr_line, axis=z) | move(0,0,0.029) | decimate(ratio=0.25)
 
-_rk_line = nurbs([(0,-1.125,0.15), (0,-1.082,0.06), (0,-1.0,0.0), (0,-0.85,0.0), (0,-0.5,0.0), (0,-0.38,0.0), (0,-0.33,0.05)], segs=40)
+_rk_line = nurbs([(0,-1.128,0.15), (0,-1.085,0.06), (0,-1.0,0.0), (0,-0.85,0.0), (0,-0.5,0.0), (0,-0.38,0.0), (0,-0.33,0.05)], segs=40)
 KL = sum([sqrt((_rk_line[i+1][1]-_rk_line[i][1])**2 + (_rk_line[i+1][2]-_rk_line[i][2])**2) for i in range(40)])
-retro_ski = loft([(s, plank(w,h,g)) for (s,w,h,g) in [(0,0.05,0.014,0),(0.008,0.078,0.016,0),(0.025,0.108,0.018,0),(0.055,0.134,0.02,0),(0.10,0.15,0.021,0.6),(0.20,0.152,0.022,1),(0.45,0.14,0.022,1),(KL-0.09,0.145,0.022,1),(KL-0.05,0.13,0.02,0),(KL-0.022,0.104,0.018,0),(KL-0.007,0.075,0.016,0),(KL,0.05,0.014,0)]]) | deform("curve", path=_rk_line, axis=z) | move(0,0,0.0155) | decimate(ratio=0.27) | add(_keel) | add(_socket)
+retro_ski = loft([(s, plank(w,h,g)) for (s,w,h,g) in [(0,0.055,0.009,0),(0.008,0.083,0.010,0),(0.025,0.112,0.012,0),(0.055,0.137,0.014,0.1),(0.10,0.150,0.017,1),(0.20,0.152,0.02,1.15),(0.45,0.14,0.022,1.15),(KL-0.09,0.145,0.02,1.15),(KL-0.05,0.13,0.015,0.1),(KL-0.022,0.106,0.012,0),(KL-0.007,0.08,0.010,0),(KL,0.055,0.009,0)]]) | deform("curve", path=_rk_line, axis=z) | move(0,0,0.0155) | decimate(ratio=0.27) | add(_keel) | add(_socket)
 
-_re_line = nurbs([(0,0.02,0.352), (0,0.35,0.370), (0,0.78,0.405), (0,1.12,0.435), (0,1.325,0.44)], segs=30)
+_re_line = nurbs([(0,0.02,0.352), (0,0.35,0.370), (0,0.78,0.405), (0,1.12,0.435), (0,1.325,0.44)], segs=20)
 _oval = [(0,0.05,0.04,0.4),(0.01,0.085,0.055,0.6),(0.035,0.125,0.068,0.8),(0.09,0.158,0.07,0.9),(0.25,0.20,0.07,1),(0.5,0.24,0.07,1),(0.75,0.268,0.07,1),(0.95,0.272,0.07,1),(1.10,0.25,0.07,1),(1.20,0.212,0.07,1),(1.265,0.158,0.064,0.9),(1.295,0.105,0.052,0.6),(1.31,0.06,0.038,0.4)]
-def board(up) = loft([(s, pad(w,h+up,k)) for (s,w,h,k) in _oval]) | deform("curve", path=_re_line, axis=z) | move(0,0,(0.07+up)/2)
+def board(up) = loft([(s, shell_of(w,h+up,k)) for (s,w,h,k) in _oval]) | deform("curve", path=_re_line, axis=z) | move(0,0,(0.07+up)/2)
 retro_seat = board(0) | decimate(ratio=0.7)
-_bars = [extrude2d([(m*0.045,y),(m*0.30,y-0.09),(m*0.30,y-0.025),(m*0.045,y+0.065)] if m > 0 else [(m*0.045,y+0.065),(m*0.30,y-0.025),(m*0.30,y-0.09),(m*0.045,y)], 0.36, 0.62) for y in [0.17,0.28,0.39,0.50,0.61,0.72,0.83,0.94,1.05,1.16] for m in [-1,1]]
-_inner = loft([(0.06+s*0.91, pad(w*0.84,h+0.006,k)) for (s,w,h,k) in _oval]) | deform("curve", path=_re_line, axis=z) | move(0,0,0.038)
-retro_pads = _inner | intersect(union(_bars)) | cut(board(-0.006)) | decimate(ratio=0.4)
+_bars = [extrude2d(fillet2d([(m*0.045,y),(m*0.30,y-0.09),(m*0.30,y-0.028),(m*0.045,y+0.062)] if m > 0 else [(m*0.045,y+0.062),(m*0.30,y-0.028),(m*0.30,y-0.09),(m*0.045,y)], 0.012, segs=2), 0.36, 0.62) for y in [0.17,0.28,0.39,0.50,0.61,0.72,0.83,0.94,1.05,1.16] for m in [-1,1]]
+_inner = loft([(0.06+s*0.91, pad(w*0.82,h+0.007,k)) for (s,w,h,k) in _oval]) | deform("curve", path=_re_line, axis=z) | move(0,0,0.0385)
+retro_pads = _inner | intersect(union(_bars)) | cut(board(-0.006)) | decimate(ratio=0.45)
 
-# Bare metal, with the strut: the bar. Black: the grips, the round pad, the clamp and the column. The bar stands 8 degrees steeper than the column,
-# so that a grip clears the rider when it turns.
-_bend = nurbs([(0,0,0.235),(0.07,0,0.235),(0.135,0,0.25),(0.16,0,0.34),(0.20,0,0.49),(0.22,0,0.59),(0.31,0.0,0.60),(0.44,0.03,0.60)], degree=2, segs=22)
-_bar = tube(_bend, r=0.0165, segs=12)
-_tilt = 8
-retro_strut = strut | add(turned((_bar | add(_bar | mirror(x)) | add(cyl(0.012,0.37,segs=10,axis=x,at=(0,0,0.46)))) | move(0,0,-0.235) | rot(_tilt,0,0) | move(0,0,0.235)))
-_hold = tube([(0.315,0.0,0.60),(0.455,0.033,0.60)], r=0.026, segs=14) | add(tube([(0.305,-0.003,0.60),(0.322,0.002,0.60)], r=0.042, segs=14))
-_soft = cyl(0.046, 0.25, segs=16, axis=x, at=(0,0,0.46))
-_top_parts = _hold | add(_hold | mirror(x)) | add(_soft) | move(0,0,-0.235) | rot(_tilt,0,0) | move(0,0,0.235)
-_clamp = box(0.15,0.085,0.06,at=(0,0,0.235)) | bevel(sharp,0.012) | add(cyl(0.034,0.17,segs=16,z0=0.06))
-retro_steer = turned(_top_parts | add(_clamp))
+# Bare metal: the bar and the bolts of its clamp. Black: the grips, the round pad, the clamp and the column. The bar stands 8 degrees
+# steeper than the column, so that a grip clears the rider when it turns.
+_bend = nurbs([(0,0,0.297),(0.07,0,0.297),(0.135,0,0.31),(0.16,0,0.385),(0.20,0,0.505),(0.22,0,0.59),(0.31,0.0,0.60),(0.44,0.03,0.60)], degree=2, segs=22)
+def _tilted(m) = turned(m | move(0,0,-0.297) | rot(8,0,0) | move(0,0,0.297))
+_bar = _tilted(tube(_bend, r=0.0165, segs=12))
+_cross = _tilted(cyl(0.012,0.37,segs=10,axis=x,at=(0,0,0.475)))
+_clamp_bolts = turned(cyl(0.011,0.004,segs=12,z0=0.325,at=[(-0.052,0.026,0),(0.052,0.026,0),(-0.052,-0.026,0),(0.052,-0.026,0)]) | add(cyl(0.0075,0.010,segs=6,z0=0.326,at=[(-0.052,0.026,0),(0.052,0.026,0),(-0.052,-0.026,0),(0.052,-0.026,0)])))
+retro_bar = _bar | add(_bar | mirror(x)) | add(_cross) | add(_clamp_bolts)
+# A rubber grip: a flange, six ribs, a round end.
+_rubber = revolve([(0,0),(0.036,0),(0.042,0.004),(0.042,0.009),(0.036,0.013),(0.0215,0.015)] + [((0.0265 if i % 2 else 0.0215), 0.021+0.0088*i) for i in range(13)] + [(0.0265,0.137),(0.0275,0.142),(0.0255,0.151),(0.018,0.155),(0,0.156)], segs=12) | rot(0,90,0) | rot(0,0,12.8) | move(0.305,-0.002,0.60)
+_grips = _tilted(both(_rubber))
+_sleeve = _tilted(revolve([(0,-0.135),(0.026,-0.135),(0.030,-0.130),(0.034,-0.135),(0.042,-0.133),(0.047,-0.125),(0.048,-0.06),(0.0485,0),(0.048,0.06),(0.047,0.125),(0.042,0.133),(0.034,0.135),(0.030,0.130),(0.026,0.135),(0,0.135)], segs=16) | rot(0,90,0) | move(0,0,0.475))
+_straps = _tilted(both(cyl(0.0505,0.020,segs=20,axis=x,at=(0.078,0,0.475)) | add(box(0.026,0.010,0.022,at=(0.078,0.050,0.475)) | bevel(sharp,0.002))))
+_stitches = _tilted(union([box(0.0085,0.003,0.0022,at=(0.0145*i-0.0508,0.0465,0.475+z0)) for i in range(8) for z0 in [-0.008,0.008]] + [box(0.0085,0.003,0.0022,at=(0.0145*i-0.0508,-0.0465,0.475+z0)) for i in range(8) for z0 in [-0.008,0.008]]))
+_clamp = turned(box(0.15,0.085,0.058,at=(0,0,0.297)) | bevel(sharp,0.010) | cut(box(0.20,0.004,0.02,at=(0,0,0.297))) | add(cyl(0.034,0.22,segs=16,z0=0.06)) | add(cyl(0.039,0.012,segs=16,z0=0.15)) | add(cyl(0.039,0.012,segs=16,z0=0.245)))
+retro_steer = _grips | add(_sleeve) | add(_straps) | add(_stitches) | add(_clamp)

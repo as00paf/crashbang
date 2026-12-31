@@ -1,10 +1,10 @@
 // The Garage: the player's GT on a turntable and one button per look (the GT: Paint, Runners, Sled; the rider:
-// Jacket, Helmet colour, Hat, Gear); each press picks the next option. Sled is a whole sled: it sets its five parts.
+// Kid, Hat colour, Hat, Gear); each press picks the next option. Sled is a whole sled: it sets its five parts.
 // "Mix the parts" opens the Parts page (CB-35) in the same place: Steering, Seat, Nose, Skis and Frame, each from any sled. There the turntable stops, the rider
 // steps off, and the sled and the camera turn to the part of the highlighted row (`views`).
 // Some sleds, hats and gear need stars (medals: bronze 1, silver 2, gold 3 per mountain), a part those of its sled: a locked one is shown but not kept.
 // Back (Esc, gamepad B) leaves the Parts page, or saves the looks in the slot `slot` and goes to the scene `backScene`.
-// Looks: ctx.saves.data["looks"] (option indexes; of a slot: which sled's part), catalogue from GtLooks.kts (ctx.saves.data["looks.catalog"]).
+// Looks: ctx.saves.data["looks"] (option indexes; of a slot: which sled's part), catalogue from GtLooks.kts and Riders.kts (ctx.saves.data["looks.catalog"]).
 // Events in: ui.clicked, ui.focus_changed. Events out: looks.changed.
 // @param slot: String = profile
 // @param backScene: String = Title
@@ -14,9 +14,9 @@ import kotlin.math.exp
 
 val stars = mapOf("bronze" to 1, "silver" to 2, "gold" to 3)
 val slots = listOf("steering", "seat", "nose", "skis", "frame")                  // GtLooks.kts
-val defaults = mapOf("paint" to 0, "trim" to 1, "jacket" to 1, "shape" to 0, "helmet" to 0, "hat" to 0, "gear" to 0)
+val defaults = mapOf("paint" to 0, "trim" to 1, "shape" to 0, "kid" to 0, "helmet" to 0, "hat" to 1, "gear" to 0)               // GtLooks.kts, Riders.kts
 val rows = defaults.keys + slots                                             // row paint: PaintButton, PaintLabel
-val groups = slots.associateWith { "shape" } + listOf("shape", "hat", "gear").associateWith { it }       // their names' string keys; else color
+val groups = slots.associateWith { "shape" } + listOf("shape", "kid", "hat", "gear").associateWith { it }       // their names' string keys; else color
 val kept = HashMap<String, Any?>()                                            // the looks to save: the last options that were not locked
 var starCount = 0
 var shown = false
@@ -89,12 +89,11 @@ fun saveAndLeave(ctx: ScriptContext) {
     ctx.scene.load(ctx.properties["backScene"] ?: "Title")
 }
 
-val rider = Regex("(Rider|Helmet|Gunner|GunnerHelmet|(Beanie|Viking|Crown|Scarf|Pack|Cape)_.*)")
 fun page(ctx: ScriptContext, open: Boolean) {
     parts = open
     ui(ctx, "LooksPanel")?.visible = !open
     ui(ctx, "PartsPanel")?.visible = open
-    ctx.scene.find("Player")?.children?.forEach { if (rider.matches(it.name)) it.visible = !open }
+    ctx.scene.find("Player")?.children?.firstOrNull { it.name == "Rider" }?.visible = !open
     if (open) slot = "steering"
     ui(ctx, if (open) "SteeringButton" else "PartsButton")?.focus()
 }
@@ -146,8 +145,8 @@ fun look(ctx: ScriptContext, gt: ScriptEntity, dt: Float) {
 
 onUpdate { ctx, dt ->
     if (ctx.input.wasActionPressed("ui.cancel")) { val leave = !parts; back(ctx); if (leave) return@onUpdate }
-    // The catalogue comes from GtLooks.kts (on the GT), whose onCreate may run after this one.
-    if (!shown && ctx.saves.data["looks.catalog"] != null) {
+    // The catalogue comes from GtLooks.kts and Riders.kts, whose onCreate may run after this one.
+    if (!shown && listOf("shape", "kid").all { catalog(ctx, it).isNotEmpty() }) {
         shown = true
         kept.putAll(looks(ctx))
         refresh(ctx)

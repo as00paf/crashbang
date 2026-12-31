@@ -12,6 +12,7 @@
 #   bash Tools/test_scenes.sh race       Test_NetRace (the straight run Bluebird was before its bends, CB-27, whose online GTs ride by
 #                                        themselves; cb.jump still jumps)
 #   bash Tools/test_scenes.sh snow       Test_Snow (a copy of Bluebird: the player steers itself, nobody kicks or steals)
+#   bash Tools/test_scenes.sh riders     Test_Riders (a copy of Bluebird: the player steers itself, RidersTest.kts makes everybody move)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .work
@@ -149,6 +150,15 @@ snow)
   merge Bluebird Test_Snow Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
   props Test_Snow Progress '{"mountain":"bluebird","next":"greyrock","slot":"snow_test","course":"2"}'
   script Test_Snow SnowTest ;;
-*) echo "flags, menu, nav, looks, rebind, race, bends, snow or standing"; exit 1 ;;
+riders)
+  copy Bluebird Test_Riders
+  merge Bluebird Test_Riders Player '{"autosteer":"true","aiBrake":"true"}'
+  merge Bluebird Test_Riders Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
+  for i in 1 2 3 4 5; do merge Bluebird Test_Riders Racer_$i '{"aiThrowMin":"900","aiThrowMax":"901"}'; done
+  props Test_Riders Progress '{"mountain":"bluebird","next":"greyrock","slot":"riders_test","course":"2"}'
+  script Test_Riders RidersTest
+  op '{"op":"entity.create","args":{"scene":"Test_Riders","name":"ShotCamera"}}'
+  op '{"op":"component.add","args":{"scene":"Test_Riders","entity":"ShotCamera","type":"CameraComponent"}}' ;;
+*) echo "riders, flags, menu, nav, looks, rebind, race, bends, snow or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

@@ -745,22 +745,30 @@ def trails(b, scene):
 
 
 def gt_parts(b, name, mat):
-    """A GT's look: the sled and the rider (body and helmet). No colliders: the chassis box is the collider."""
+    """A GT's look: the sled, its trails and its grips; Riders.kts puts the riders on it (CB-16). No colliders: the chassis box is the collider."""
     sled_parts(b, name)
     grooves(b, name)
-    prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent=name, pos=v(0, RIDER_Y, RIDER_Z), mat=RIDER,
-         collider=False, body="NONE")
-    prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent=name, pos=v(0, HELMET_Y, RIDER_Z), mat=mat, collider=False,
-         body="NONE")
+    grips(b, name)
+
+
+def grips(b, name):
+    """What the riders hold (CB-16)."""
+    import riders
+    riders.grips(b, name, RIVAL_SLED.get(name, "Classic"))
+
+
+def riders(b):
+    """The entity whose script puts the riders on the GTs and draws them (CB-16)."""
+    import riders as kids
+    kids.drawer(b)
 
 
 def sleds(b, scene):
-    """CB-15: the GT models put on every GT of a scene that exists, in place (may be run again). The riders move to the seat."""
+    """CB-15: the GT models put on every GT of a scene that exists, in place (may be run again)."""
     global SCENE
     SCENE = scene
     with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
         roots = json.load(f)["children"]
-    riders = {n: (x, y, z) for n, _, _, (x, y, z), *_ in GUNNER_PARTS + RIDER_PARTS} | {"Rider": (0, RIDER_Y, RIDER_Z), "Helmet": (0, HELMET_Y, RIDER_Z)}
     for gt_ in roots:
         name, parts = gt_["name"], {c["name"]: c for c in gt_["children"]}
         if "Strut" not in parts and name != "Ghost":
@@ -768,8 +776,6 @@ def sleds(b, scene):
         sled_parts(b, name, have=parts, dressed="Looks" in parts)
         if any(c["name"] == "BoxCollider3D" for c in gt_["components"]):
             b.op("component.set", entity=name, component="BoxCollider3D", fields={"halfExtents": {"x": 0.55, "y": 0.22, "z": HALF_LENGTH}})
-        for part in sorted(parts.keys() & riders.keys()):
-            b.op("entity.transform", entity=f"{name}/{part}", position=v(*riders[part]))
 
 
 GARAGE_Y = -0.55 + 0.1425 - SNOW_Y         # the engine's cylinder is 1.425 times its scale high
@@ -787,6 +793,7 @@ def garage(b):
     b.op("entity.transform", entity="Player", rotation=v(0, 150, 0))
     gt_parts(b, "Player", "Assets/Materials/gt_player.skmat")
     looks(b)
+    riders(b)
     b.op("entity.transform", entity="Camera", position=v(-0.2, 2.0, 6.0), rotation=v(15, 0, 0))  # +x looks down
     b.op("environment.applyPreset", preset="CLEAR_DAY")
     b.op("environment.set", property="timeOfDay", value=11.0)
@@ -814,6 +821,7 @@ def test_doubles(b):
     b.op("entity.create", name="DoublesTest")
     b.op("component.add", entity="DoublesTest", type="ScriptComponent")
     b.op("script.setPath", entity="DoublesTest", path="Assets/Scripts/Tests/DoublesTest.kts")
+    riders(b)
 
 
 def test_script(b, name):
@@ -848,6 +856,7 @@ def test_jump(b):
     gt(b, "Player", ai=False)
     b.op("entity.transform", entity="Player", position=v(0, 0.3, -4))
     test_script(b, "JumpTest")
+    riders(b)
 
 
 def test_ai_jump(b):
@@ -873,6 +882,7 @@ def test_ai_jump(b):
         b.op("entity.transform", entity=name, position=v(x, 0.3, -4))
         b.op("script.editProperties", entity=name, properties={"ai": "true", "aiNoise": "0", "aiJumpChance": chance})
     test_script(b, "AiJumpTest")
+    riders(b)
 
 
 def test_on_foot(b, part="own"):
@@ -911,6 +921,7 @@ def test_on_foot(b, part="own"):
     b.op("script.editProperties", entity="OnFootTest", properties={"part": part})
     if part == "own":
         test_script(b, "LookBackTest")
+    riders(b)
 
 
 def net_gt(b, name, x, z):
@@ -962,6 +973,7 @@ def test_brawl(b):
     b.op("entity.create", name="BrawlTest")
     b.op("component.add", entity="BrawlTest", type="ScriptComponent")
     b.op("script.setPath", entity="BrawlTest", path="Assets/Scripts/Tests/BrawlTest.kts")
+    riders(b)
 
 
 def test_steal(b):
@@ -986,6 +998,7 @@ def test_steal(b):
     b.op("entity.create", name="StealTest")
     b.op("component.add", entity="StealTest", type="ScriptComponent")
     b.op("script.setPath", entity="StealTest", path="Assets/Scripts/Tests/StealTest.kts")
+    riders(b)
 
 
 def test_landing(b):
@@ -1010,6 +1023,7 @@ def test_landing(b):
     b.op("entity.create", name="LandingTest")
     b.op("component.add", entity="LandingTest", type="ScriptComponent")
     b.op("script.setPath", entity="LandingTest", path="Assets/Scripts/Tests/LandingTest.kts")
+    riders(b)
 
 
 def test_progress(b):
@@ -1024,28 +1038,10 @@ def test_progress(b):
     b.op("script.editProperties", entity="Progress", properties={"mountain": "bluebird", "next": "greyrock"})
 
 
-RIDER = "Assets/Materials/rider.skmat"
 CHROME = "Assets/Materials/chrome.skmat"
-# CB-3 looks: the doubles gunner, off by default. (name, kind, half extents, position, rotation, material: "paint" or "rider")
-GUNNER_PARTS = [
-    ("Gunner", "CYLINDER", "0.25,0.3,0.25", (0, 0.39, -0.92), (0, 0, 0), "rider"),
-    ("GunnerHelmet", "SPHERE", "0.27,0.27,0.27", (0, 0.84, -0.92), (0, 0, 0), "paint"),
-]
-RIDER_Y, HELMET_Y, RIDER_Z = 0.43, 0.93, -0.33         # they sit on the seat, the wheel before their chest
-# CB-6: what the rider wears (GtLooks.kts: hat and gear), placed on the rider's helmet and back.
-RIDER_PARTS = [
-    ("Beanie_Brim", "CYLINDER", "0.32,0.06,0.32", (0, 0.92, RIDER_Z), (0, 0, 0), "rider"),
-    ("Beanie_Pom", "SPHERE", "0.11,0.11,0.11", (0, 1.18, RIDER_Z), (0, 0, 0), "chrome"),
-    ("Viking_HornL", "CYLINDER", "0.06,0.18,0.06", (-0.32, 1.02, RIDER_Z), (0, 0, 35), "chrome"),
-    ("Viking_HornR", "CYLINDER", "0.06,0.18,0.06", (0.32, 1.02, RIDER_Z), (0, 0, -35), "chrome"),
-    ("Crown_Band", "CYLINDER", "0.2,0.07,0.2", (0, 1.19, RIDER_Z), (0, 0, 0), "gold"),
-    ("Crown_Gem", "SPHERE", "0.07,0.07,0.07", (0, 1.28, RIDER_Z), (0, 0, 0), "gold"),
-    ("Scarf_Ring", "CYLINDER", "0.31,0.07,0.31", (0, 0.64, RIDER_Z), (0, 0, 0), "rider"),
-    ("Scarf_Tail", "CUBE", "0.07,0.03,0.32", (0.14, 0.60, RIDER_Z - 0.55), (10, 0, 0), "rider"),
-    ("Pack_Bag", "CUBE", "0.2,0.22,0.11", (0, 0.38, RIDER_Z - 0.33), (0, 0, 0), "rider"),
-    ("Pack_Roll", "CYLINDER", "0.08,0.24,0.08", (0, 0.66, RIDER_Z - 0.33), (0, 0, 90), "chrome"),
-    ("Cape_Cloth", "CUBE", "0.27,0.02,0.4", (0, 0.43, RIDER_Z - 0.5), (38, 0, 0), "rider"),
-]
+# The box rider that stood in for the kids until CB-16: only the modeler's sled pictures (Tools/models/shapes_*.py) still use it.
+RIDER = "Assets/Materials/rider.skmat"
+RIDER_Y, HELMET_Y, RIDER_Z = 0.43, 0.93, -0.33
 GOLD = "Assets/Materials/gold.skmat"
 
 
@@ -1114,25 +1110,10 @@ def snow(b, scene=None):
     b.op("script.editProperties", entity="Snow", properties={"racers": ",".join(["Player"] + RACERS)})
 
 
-def rider_parts(b, name="Player"):
-    material(b, GOLD, "Gold", [1.0, 0.78, 0.17, 1.0], roughness=0.3)
-    _parts(b, name, RIDER_PARTS, {"chrome": CHROME, "rider": RIDER, "gold": GOLD})
-
-
-def _parts(b, name, parts, mats):
-    for part, kind, half, pos, rot, mat in parts:
-        prim(b, kind, part, half, parent=name, pos=v(*pos), rot=v(*rot), mat=mats[mat], collider=False, body="NONE")
-        b.op("entity.setEnabled", entity=f"{name}/{part}", enabled=False)
-
-
 def looks(b, name="Player", paint=None):
-    """The parts of a GT that GtLooks.kts dresses (every sled, CB-15; the gunner, hats and gear) and that script."""
-    material(b, CHROME, "Chrome", [0.8, 0.82, 0.86, 1.0], roughness=0.2)
-    paint = paint or f"Assets/Materials/gt_{name.lower()}.skmat"
+    """The parts of a GT that GtLooks.kts dresses (every sled, CB-15) and that script."""
     from models import shapes_scene as shapes
     sled_parts(b, name, have=shapes.SHAPES["Classic"], dressed=True)
-    _parts(b, name, GUNNER_PARTS, {"paint": paint, "rider": RIDER})
-    rider_parts(b, name)
     # The script that applies the chosen looks sits on a child (the chassis already runs GtController).
     b.op("entity.create", name="Looks", parent=name)
     b.op("component.add", entity=f"{name}/Looks", type="ScriptComponent")
@@ -1140,7 +1121,6 @@ def looks(b, name="Player", paint=None):
 
 
 def player(b):
-    material(b, RIDER, "Rider jacket", [0.18, 0.44, 0.85, 1.0], roughness=0.7)
     gt(b, "Player", ai=False)
     b.op("component.add", entity="Camera", type="FollowCameraComponent")
     b.op("component.set", entity="Camera", component="FollowCameraComponent",
@@ -1375,10 +1355,6 @@ def ghost(b):
     b.op("entity.create", name="Ghost", position=v(x, surface_y(z) + 0.7, z))
     b.op("entity.transform", entity="Ghost", rotation=v(0, 180, 0))
     sled_parts(b, "Ghost")
-    prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent="Ghost", pos=v(0, RIDER_Y, RIDER_Z), mat=GHOST_MAT,
-         collider=False, body="NONE")
-    prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent="Ghost", pos=v(0, HELMET_Y, RIDER_Z), mat=GHOST_MAT, collider=False,
-         body="NONE")
     b.op("component.add", entity="Ghost", type="ScriptComponent")
     b.op("script.setPath", entity="Ghost", path="Assets/Scripts/Ghost.kts")
     b.op("script.editProperties", entity="Ghost", properties={"mountain": MOUNTAIN, **version()})
@@ -1408,6 +1384,7 @@ def whole_scene(b):
     if AVALANCHE:
         avalanche(b)
     snow(b)
+    riders(b)
     if not TUTORIAL:
         net(b)
 
@@ -1464,9 +1441,9 @@ if __name__ == "__main__":
     use(sys.argv[3] if len(sys.argv) > 3 else "bluebird")
     b = Batch()
     {"mountain": mountain, "player": player, "content": content, "snowballs": snowballs, "ai": ai_racers,
-     "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
+     "runners": runners, "camera": chase_camera, "looks": looks, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
      "avalanche": late_avalanche, "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "balance": lambda b: balance(b, sys.argv[4]), "test_on_foot": test_on_foot,
      "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress,
-     "snow_prefabs": snow_prefabs, "snow": lambda b: snow(b, sys.argv[4]), "sleds": lambda b: sleds(b, sys.argv[4]), "trails": lambda b: trails(b, sys.argv[4]), "slope_prefabs": slope_prefabs}[section](b)
+     "snow_prefabs": snow_prefabs, "snow": lambda b: snow(b, sys.argv[4]), "riders": riders, "sleds": lambda b: sleds(b, sys.argv[4]), "trails": lambda b: trails(b, sys.argv[4]), "slope_prefabs": slope_prefabs}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

@@ -497,7 +497,7 @@ def garage(u):
     place, tint = corner(0, 0.5, 60, -8, 760, 760), [0.06, 0.16, 0.38, 0.8]
     p = u.panel("LooksPanel", place, tint)
     y = 12
-    for group, names in (("GtText", ("Paint", "Trim", "Shape", "Parts")), ("RiderText", ("Jacket", "Helmet", "Hat", "Gear"))):
+    for group, names in (("GtText", ("Paint", "Trim", "Shape", "Parts")), ("RiderText", ("Kid", "Helmet", "Hat", "Gear"))):
         u.text(group, f"garage.{group[:-4].lower()}", corner(0.5, 0, 0, y, 680, 44), size=32, color=YELLOW, parent=p)
         y += 46
         for name in names:

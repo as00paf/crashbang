@@ -1,0 +1,95 @@
+// The riders (CB-16) in Test_Riders, a race on Bluebird Bowl with six riders: every move plays when the game does what it is for, and in a steal the grips change riders with
+// the steering. Where the hands really are a script cannot see: Tools/riders_test.py measures them on this same ride. The player steers itself; the script has the rest done.
+// The entity ShotCamera rides along beside whoever moves (`shows`), for the pictures (docs/testing/CB-16.md).
+// TEST Riders: PASS, or FAIL lines.
+// @param seconds: Float = 30.0
+
+import org.joml.Quaternionf
+
+var t = -1f
+var done = false
+var marked = false              // the marks in the hands are switched on, for Tools/riders_test.py
+val fails = ArrayList<String>()
+val seen = HashMap<String, LinkedHashSet<String>>()          // racer -> the states its pilot was in
+val feet = HashMap<String, Vector3f>()
+var step = 0
+
+// What happens when (seconds after GO).
+class Act(val at: Float, val go: (ScriptContext) -> Unit)
+fun beside(ctx: ScriptContext) {          // Racer_1 to the right of the player, as fast
+    val p = ctx.scene.find("Player")!!
+    val r = ctx.scene.find("Racer_1")!!.getComponent(ScriptRigidBody::class)!!
+    r.teleport(Vector3f(-1.9f, 0.1f, 0f).rotate(Quaternionf(p.transform.orientation)).add(p.transform.position), Vector3f(p.transform.rotation))
+    r.linearVelocity = Vector3f(p.getComponent(ScriptRigidBody::class)!!.linearVelocity)
+}
+// The other rivals fall back: a kick and a tackle take the closest one.
+fun alone(ctx: ScriptContext) { for (i in 2..5) ctx.scene.find("Racer_$i")?.getComponent(ScriptRigidBody::class)?.let { it.linearVelocity = Vector3f(it.linearVelocity).mul(0.2f) } }
+val acts = listOf(
+    Act(3f) { holds(it, mapOf("Player" to "Classic", "Racer_1" to "Shark", "Racer_2" to "Retro", "Racer_3" to "Comet", "Racer_4" to "Rocket", "Racer_5" to "Classic")) },
+    Act(4f) { it.events.emit("snowball.throw", mapOf("thrower" to "Player")) },
+    Act(5.5f) { it.events.emit("snowball.windup", mapOf("racer" to "Player", "side" to "left")) },
+    Act(6f) { alone(it) },
+    Act(6.9f) { beside(it) },
+    Act(7f) { it.events.emit("gt.kick", mapOf("attacker" to "Player")) },
+    Act(9.2f) { beside(it) },
+    Act(9.5f) { it.events.emit("gt.kicked", mapOf("attacker" to "Racer_1", "target" to "Player")) },
+    Act(11f) { alone(it) },
+    Act(11.9f) { beside(it) },
+    Act(12f) { it.events.emit("gt.tackle", mapOf("attacker" to "Player")) },
+    Act(13f) { holds(it, mapOf("Player" to "Shark", "Racer_1" to "Classic")) },
+    Act(18f) { it.events.emit("gt.knock", mapOf("target" to "Player", "by" to "Player")) })
+
+fun child(e: ScriptEntity?, name: String) = e?.children?.firstOrNull { it.name == name }
+
+val bars = listOf("Classic", "Rocket", "Shark", "Retro", "Comet")
+fun holds(ctx: ScriptContext, want: Map<String, String>) {
+    for ((n, bar) in want) child(ctx.scene.find(n), "Grips")?.children?.map { it.name }.let { if (it == null || it.filter { g -> g in bars } != listOf(bar) || "GripL" !in it || "GripR" !in it) fails.add("$n should hold the $bar's bar: $it") }
+}
+
+onCreate { ctx ->
+    ctx.log.info("TEST Riders: started")
+    ctx.events.on("race.state") { s -> if (s == "racing") t = 0f }
+    ctx.events.on("gt.on_foot") { m ->
+        val p = ((m as Map<*, *>)["at"] as List<*>).map { (it as Number).toFloat() }
+        feet.getOrPut(m["racer"].toString()) { Vector3f() }.set(p[0], p[1], p[2])
+    }
+    ctx.events.on("gt.seated") { m -> feet.remove((m as Map<*, *>)["racer"].toString()) }
+}
+
+// The camera: from the GT's middle, in its own turn, and what it looks at. (until, racer, x, y, z)
+class Show(val until: Float, val who: String, val x: Float, val y: Float, val z: Float)
+val shows = listOf(Show(6.5f, "Player", 1.2f, 1.3f, 3.4f), Show(12.7f, "Player", 0.3f, 2.2f, 5f), Show(17f, "Player", 3.2f, 1.6f, 2.2f), Show(99f, "Player", 3.6f, 1.6f, 1.8f))
+val eye = Vector3f()
+fun show(ctx: ScriptContext) {
+    val s = shows.first { t < it.until }
+    val gt = ctx.scene.find(s.who) ?: return
+    val at = Vector3f(feet[s.who]?.let { Vector3f(it).add(0f, 0.4f, 0f) } ?: gt.transform.position)
+    val f = Quaternionf(gt.transform.orientation).transform(Vector3f(0f, 0f, 1f))
+    val yaw = if (s.who in feet) Math.PI.toFloat() else kotlin.math.atan2(f.x, f.z)
+    eye.set(s.x, s.y, s.z).rotateY(yaw).add(at)
+    val d = Vector3f(at).add(0f, 0.35f, 0f).sub(eye)
+    ctx.scene.find("ShotCamera")!!.transform.let {
+        it.position.set(eye)
+        it.rotation.set(Math.toDegrees(-kotlin.math.atan2(d.y, kotlin.math.sqrt(d.x * d.x + d.z * d.z)).toDouble()).toFloat(), Math.toDegrees(kotlin.math.atan2(d.x, -d.z).toDouble()).toFloat(), 0f)
+    }
+}
+
+onUpdate { ctx, dt ->
+    if (!marked) child(ctx.scene.find("Racer_5"), "Rider")?.let {
+        marked = true
+        for (n in listOf("Player") + (1..5).map { i -> "Racer_$i" }) for (h in listOf("HandL", "HandR")) child(child(ctx.scene.find(n), "Rider"), h)?.active = true
+    }
+    if (t < 0f || done) return@onUpdate
+    t += dt
+    while (step < acts.size && acts[step].at <= t) acts[step++].go(ctx)
+    for (n in listOf("Player", "Racer_1")) child(ctx.scene.find(n), "Rider")?.getComponent(ScriptAnimator::class)?.state?.let { if (seen.getOrPut(n) { LinkedHashSet() }.add(it)) ctx.log.info("RidersTest: $n $it at %.2f".format(t)) }
+    show(ctx)
+    if (t < (ctx.properties["seconds"]?.toFloatOrNull() ?: 30f)) return@onUpdate
+    done = true
+    val mine = seen["Player"] ?: setOf<String>()
+    for (s in listOf("riding", "throw_left", "throw_right", "tackle", "land", "fall", "on_foot")) if (s !in mine) fails.add("the player never did $s: $mine")
+    if (mine.none { it.startsWith("kick_") } || mine.none { it.startsWith("hit_") }) fails.add("no kick or no hit: $mine")
+    val theirs = seen["Racer_1"] ?: setOf<String>()
+    if (theirs.none { it.startsWith("kick_") } || theirs.none { it.startsWith("hit_") } || "fall" !in theirs) fails.add("Racer_1 was not kicked or thrown off: $theirs")
+    if (fails.isEmpty()) ctx.log.info("TEST Riders: PASS every move, the grips change riders") else fails.forEach { ctx.log.error("TEST Riders: FAIL $it") }
+}

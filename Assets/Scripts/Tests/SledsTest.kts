@@ -14,7 +14,7 @@ val sleds = listOf(
 // Retro's steering, Comet's seat, Rocket's nose, Classic skis, Comet's frame, though the shape says Shark.
 val mixed = mapOf("shape" to 2, "steering" to 3, "seat" to 4, "nose" to 1, "skis" to 0, "frame" to 4)
 val mixedParts = setOf("Retro_Steer", "Retro_Bar", "Comet_Seat", "Comet_Pads", "Rocket_Nose", "Rocket_Trim", "Comet_Frame") + skis
-val riders = listOf("Rider", "Helmet", "Gunner", "Looks", "Beanie_", "Viking_", "Crown_", "Scarf_", "Pack_", "Cape_", "Groove", "SkiGroove")
+val riders = listOf("Rider", "Gunner", "Looks", "Grips", "Groove", "SkiGroove")
 val fails = ArrayList<String>()
 var frame = 0
 

@@ -7,7 +7,7 @@
 // On the endless slope the piles come with its chunks (slope.chunk, Slope.kts).
 // Who is ahead goes by the course line (Course.kts, CB-19).
 // Events in: course.line, slope.chunk (Map powder: list of x, z), gt.knocked_off, gt.reset, snowball.throw (Map thrower[, ai]), physics.collision (engine).
-// Events out: snowball.burst (Map x/y/z/racer: Boolean; every ball that hit something, Snow.kts), snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill).
+// Events out: snowball.burst (Map x/y/z/racer: Boolean; every ball that hit something, Snow.kts), snowball.hit (Map target/thrower), snowball.ammo (Map racer/count), race.message (player refill), snowball.windup (Map racer/side: the arm swings back, Riders.kts).
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
 // @param maxAmmo: Int = 3
@@ -20,7 +20,9 @@
 // @param mass: Float = 0.3
 // @param gravityScale: Float = 0.6
 // @param powderRadius: Float = 4.5
+// @param windUp: Float = 0.14
 
+import org.joml.Quaternionf
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -118,13 +120,26 @@ fun pickTarget(ctx: ScriptContext, thrower: ScriptEntity, range: Float, preferPl
     return best
 }
 
-fun throwBall(ctx: ScriptContext, throwerName: String, ai: Boolean) {
+// The arm swings back first (Riders.kts), `windUp` s; then the ball leaves the hand, on the side its target is.
+class Windup(val thrower: ScriptEntity, val target: ScriptEntity?) { var t = 0f }
+val windups = ArrayList<Windup>()
+
+fun windUp(ctx: ScriptContext, throwerName: String, ai: Boolean) {
     val thrower = racers.firstOrNull { it.name == throwerName } ?: return
-    val left = ammo[throwerName] ?: 0
-    if (left <= 0 || throwerName in off) return
+    if ((ammo[throwerName] ?: 0) <= windups.count { it.thrower.name == throwerName } || throwerName in off) return
     val target = pickTarget(ctx, thrower, if (ai) prop(ctx, "aiRange", 25f) else prop(ctx, "aimRange", 45f),
         ai && dice(ctx).chance(prop(ctx, "aiPlayerFirst", 0.5f)))
     if (ai && target == null) return                   // AIs only throw at someone close ahead
+    val at = target?.let { Vector3f(it.transform.position).sub(thrower.transform.position) } ?: Vector3f()
+    val left = Quaternionf(thrower.transform.orientation).transform(Vector3f(1f, 0f, 0f))
+    windups.add(Windup(thrower, target))
+    ctx.events.emit("snowball.windup", mapOf("racer" to throwerName, "side" to if (at.dot(left) > 0.3f) "left" else "right"))
+}
+
+fun throwBall(ctx: ScriptContext, thrower: ScriptEntity, target: ScriptEntity?) {
+    val throwerName = thrower.name
+    val left = ammo[throwerName] ?: 0
+    if (left <= 0 || throwerName in off) return         // knocked off meanwhile
     val tv = velocity(ctx, thrower)
     val p = thrower.transform.position
     val w = way(p)
@@ -186,7 +201,7 @@ onCreate { ctx ->
     ctx.log.info("Snowballs: ${racers.size} racers, ${powder.size} powder piles")
     ctx.events.on("snowball.throw") { m ->
         val map = m as? Map<*, *> ?: return@on
-        throwBall(ctx, map["thrower"] as? String ?: return@on, map["ai"] == true)
+        windUp(ctx, map["thrower"] as? String ?: return@on, map["ai"] == true)
     }
     ctx.events.on("gt.knocked_off") { n -> off.add(n.toString()) }
     ctx.events.on("gt.reset") { n -> off.remove(n.toString()) }
@@ -240,6 +255,10 @@ onFixedUpdate { ctx, dt ->
         }
     }
     balls.removeAll { it.done }
+    for (w in windups.toList()) {
+        w.t += dt
+        if (w.t >= prop(ctx, "windUp", 0.14f)) { windups.remove(w); throwBall(ctx, w.thrower, w.target) }
+    }
     // Powder piles refill the racers riding through them.
     val pr = prop(ctx, "powderRadius", 4.5f)
     for (racer in racers) {

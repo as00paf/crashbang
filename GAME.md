@@ -258,7 +258,7 @@ Not replaced: vehicle presets (PHY-75 / CLI-38: no `physics.applyVehiclePreset` 
 
 ### GT looks (cosmetic only, owner)
 
-- `Garage` scene: the player's GT on a turntable; buttons cycle Paint, Runners, Jacket (7 colours) and Body (Classic,
+- `Garage` scene: the player's GT on a turntable; buttons cycle Paint, Runners, Jacket (the kid since CB-16) and Body (Classic,
   Rocket 2 stars, Shark 4, Retro 6, Comet 8). A locked body is shown with its price but not kept. Back saves `profile`.
 - `GtLooks.kts` (on `Player/Looks` in Bluebird, Greyrock and Garage) applies `ctx.saves.data["looks"]` with
   `ScriptMaterial.color` (per entity) and turns the sleds' parts (CB-15, step 3; `Rocket_*`, `Shark_*`, `Retro_*`, `Comet_*`, off in the scene)
@@ -1082,13 +1082,38 @@ not through the editor's asset store window. Licences are as each model's own pa
 - **A line across the snow** when a GT is put somewhere else (reset, steal, back on the GT): `Snow.kts` switches the writers off for three frames (`newLine`), which ends the line. The engine
   ends one by itself at a single `teleport`, but not for the online GTs: they are teleported every frame and keep their lines, so a steal must end theirs. Checked in CB-36 with a GT
   teleported every frame, with and without the switch: `docs/testing/CB-36/online-line.png`.
-- **`Brawl.kts`** takes every child of a GT that is not a sled part for the rider: a new child that is neither goes into `notRiders`.
+- **`Brawl.kts`** swaps the children named in `sledParts` (and `Rocket_*` ...) at a steal: a new sled part is added there; the rest stays with the body.
 - **Changing it**: `python3 Tools/course.py trails s.jsonl bluebird <Scene>` + `skate batch . s.jsonl` (may be run again); a scene made anew gets it by itself.
 - **Powder**: `litBrightness` 2 on powder and grains, whiter than sunlit snow, dark at night.
 - **Pause menu**: the Camera row is hidden, as Save / Load; `Tools/nav_scenarios.py` goes down to Language.
 - **Tests**: scenario `trails` and `trails-steal` (pictures of a race, after a reset, after a steal from above; with *Receive Trails* off `trails` fails), `snow` (the writers work and are switched off at a reset). A script cannot read trails.
 - **Left as it is**: the sled stands 3 cm above the snow, which the strips needed; not to be seen from the race camera. Riders on foot leave no footprints, the ghost no trail.
 - **Not checked**: online trails by eye (the online races run without an error); a slower computer or a phone.
+
+## CB-16: the kids ride (2026-12-31)
+
+Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/riders.md`); the block riders are gone from every scene.
+
+- **`Riders.kts`** (one entity `Riders` a scene) draws every rider: it spawns the kid's prefab under each GT, dresses it, plays its moves from the game's events, and carries it through leaps, falls and runs.
+  `Brawl.kts` has the rules only, `GtLooks.kts` the sled only.
+- **A new kid**: the modeler's files (names in the head of `Tools/riders.py`), the name in `KIDS` there and at the end of `kidNames` (and its prefabs in `kidPrefabs`, paths in full: an export leaves out a file whose path is built by a script) in `Riders.kts`, `kid.<name>` in both strings files, then
+  `python3 Tools/riders.py kids .work/k.jsonl && skate batch . .work/k.jsonl`. No scene names a kid. The rivals take the kids in turn, those the player left first.
+- **Controllers**: `kid_pilot` and `kid_copilot` are the modeler's with `grip` (whose bar is held: the riding clip with those fingers) and throws and kicks played 1.6 times as fast. `Tools/riders.py kids` makes them.
+- **The grips** hang under each GT in `Grips` (`GripL`, `GripR`, and an empty child with the steering's name). They are a sled part: at a steal they change GT with the steering, and the hands follow.
+- **The grips are held one frame ahead** (`lead`): the engine's IK reaches for where the target was a frame ago, which left the hands 0.13 to 0.37 m behind the bar at race speed. Now under 2 cm: `python3 Tools/riders_test.py`.
+- **The snowball leaves 0.14 s after the press** (`windUp` in `Snowballs.kts`), when the arm is there. The hand is the one on the side of the throw.
+- **Tuck and brake** show almost the whole clip (`lean`): half of it did not read from the race camera.
+- **Garage**: *Kid* takes the place of *Jacket*. *Hat colour* colours the hat, helmet or horned helmet; *Hat* is Helmet, Their own (default), Viking, Crown, None. Saved as `kid` in `looks`, sent online with the rest.
+  Saves keep the old number of a hat: 0 was the beanie and is now a helmet. An unknown `kid` falls back to Alex, `jacket` in an old save is ignored.
+- **Six Alexes** are told apart by hat colour; no rival has the player's or, in a duo, the copilot's.
+- **Helmet, horns, crown, scarf, pack and cape** are simple shapes on the head and chest, until there are models.
+- **The ghost** has a rider in one pale light. On the Garage's Parts page the rider steps off, as before.
+- **Remaking**: `python3 Tools/riders.py put p.jsonl <Scene>...` for a scene that exists; `Tools/course.py` does it for a new one; `bash Tools/test_scenes.sh riders` makes `Test_Riders`.
+- **Assumptions**: the copilot on this computer has no looks of their own (the next kid, the hat in the runners' colour); in a duo it is the pilot who kicks and is seen kicked (there are no such copilot clips).
+- **A scene entered again keeps what a script spawned under its entities the last time** (reported to the engine): `Riders.kts` removes the riders of the last visit first.
+- **Look at the exported game too**: the first build had no riders at all, though every headless run was right (the prefab's path was built by the script). Scenario `riders-window` (`--windowed`) checks it.
+- **Tests**: scenario `riders`, `Tools/riders_test.py` (the hands), `Tools/frame_time.py` (a race against an older commit: figures in `docs/testing/CB-16.md`).
+- **Not checked**: by a person, in motion; a weaker PC; fingers on the other four bars in steering, tuck and brake (those clips are made for the Classic's wheel).
 
 ## Questions for the human
 
@@ -1110,3 +1135,4 @@ not through the editor's asset store window. Licences are as each model's own pa
     Asked: no free model is a GT. (a) **Models built by a script in `Tools/`** (recommended: four shapes on one frame, each split into
     painted, runner and dark parts for the garage; ours, no licence), (b) adapt a CC-BY snowmobile (with credit): one shape, a motor snowmobile look, the
     other three still to make, or (c) the human supplies or orders models whose licence allows a public repo.
+12. **The snowball's delay** (CB-16): the ball leaves 0.14 s after the press, so that the arm throws it (recommended), or at once, before the arm has moved?

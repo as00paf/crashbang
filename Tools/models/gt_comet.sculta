@@ -1,0 +1,84 @@
+# The fifth GT shape, Comet (CB-34). build.sh puts it behind gt_classic.sculta and the def lines of gt_shapes.sculta, whose axes and helpers it uses.
+# Ours: no licence, no credit. A soft moulded wheel, a seat with a ridge and leaf pads, broad skis with round, rimmed tips. The rule for the
+# border between steering and nose stands at the top of gt_shapes.sculta; docs/models/gt_shapes.md lists which part goes where.
+
+# --- Seat: narrow in front, round at both ends; a ridge comes to a point in front and fades behind. Half width w, height h, ridge rw wide and rh high.
+def _saddle(w, h, rw, rh) = [(x,-y) for (x,y) in halves([(w*0.94,0), (w+0.004,0.001), (w+0.004,h*0.13), (w-0.002,h*0.17), (w-0.003,h*0.42), (w-0.009,h*0.62), (w-0.020,h*0.79), (w-0.036,h*0.90), (w-0.060,h*0.96), (w*0.60,h*0.985), (rw+0.012,h-0.001), (rw,h+rh*0.12), (rw*0.62,h+rh*0.62), (rw*0.25,h+rh)])]
+_cs_line = nurbs([(0,0.055,0.334), (0,0.35,0.351), (0,0.78,0.382), (0,1.12,0.415), (0,1.325,0.425)], segs=24)
+_cs = [(0,0.105,0.045,0.004,0),(0.006,0.127,0.060,0.004,0),(0.020,0.148,0.076,0.004,0),(0.045,0.163,0.087,0.004,0),(0.09,0.177,0.092,0.004,0),(0.17,0.194,0.092,0.004,0),(0.215,0.203,0.092,0.004,0.0005),(0.25,0.210,0.092,0.010,0.005),(0.31,0.220,0.092,0.019,0.012),(0.42,0.236,0.092,0.029,0.016),(0.58,0.255,0.092,0.036,0.018),(0.76,0.270,0.092,0.038,0.018),(0.92,0.276,0.092,0.036,0.017),(1.05,0.270,0.092,0.031,0.013),(1.13,0.254,0.090,0.026,0.007),(1.19,0.226,0.086,0.021,0.004),(1.232,0.186,0.078,0.016,0.002),(1.258,0.143,0.066,0.010,0),(1.272,0.100,0.052,0.006,0),(1.277,0.066,0.040,0.004,0)]
+def saddle(up) = loft([(s, _saddle(w+min(up,0),h+up,rw,rh)) for (s,w,h,rw,rh) in _cs]) | deform("curve", path=_cs_line, axis=z) | move(0,0,0.05+up/2)
+# The pads, seen from above: bands that arch forward. y at the middle, half width there, how far from the middle a leaf begins.
+def _arch(y, x) = y + 1.15*x*x
+_band = [fillet2d([(-b,_arch(y,b)+0.004,0.012)] + [(b*(i-3)/3,_arch(y,b*(i-3)/3),0) for i in range(1,6)] + [(b,_arch(y,b)+0.004,0.012), (b*0.96,_arch(y,b)+t,0.014)] + [(b*(3-i)/3,_arch(y,b*(3-i)/3)+t+0.010,0) for i in range(1,6)] + [(-b*0.96,_arch(y,b)+t,0.014)], segs=2) for (y,b,t) in [(0.105,0.118,0.058),(0.205,0.140,0.062)]]
+def _leaf_of(y, a, b, t) = [(a,_arch(y,a),0.012), (a+(b-a)*0.35,_arch(y,a+(b-a)*0.35)+0.004,0), (a+(b-a)*0.70,_arch(y,a+(b-a)*0.70)+0.020,0), (b,_arch(y,b)+0.050,0.014), (b+0.002,_arch(y,b)+0.050+t*0.78,0.012), (a+(b-a)*0.68,_arch(y,a+(b-a)*0.68)+t+0.012,0), (a+(b-a)*0.34,_arch(y,a+(b-a)*0.34)+t+0.001,0), (a,_arch(y,a)+t,0.012)]
+_leaf = [fillet2d(_leaf_of(y,a,b,t), segs=2) for (y,a,b,t) in [(0.318,0.046,0.155,0.058),(0.412,0.054,0.168,0.060),(0.508,0.060,0.180,0.062),(0.606,0.064,0.190,0.063),(0.705,0.066,0.197,0.063),(0.804,0.066,0.201,0.063),(0.902,0.064,0.201,0.062)]]
+_last = fillet2d([(0.058,0.995,0.016),(0.110,1.018,0),(0.160,1.052,0),(0.192,1.085,0.018),(0.188,1.13,0),(0.166,1.185,0),(0.130,1.225,0),(0.085,1.25,0.02),(0.040,1.258,0.016)], segs=2)
+def _col(p, d) = extrude2d(offset2d(p,d), 0.375+0.078*p[0][1], 0.62)       # from inside the seat up
+def _cols(d) = union([_col(p,d) for p in _band]) | add(both(union([_col(p,d) for p in _leaf + [_last]])))
+comet_seat = saddle(0) | cut(_cols(0.0032) | cut(saddle(-0.003))) | decimate(ratio=0.38)
+# Their top is the seat's without the ridge, in fewer faces.
+def _crown(up) = loft([(s, [(x,-y) for (x,y) in halves([(w*0.9,0), (w-0.003,(h+up)*0.42), (w-0.020,(h+up)*0.79), (w-0.060,(h+up)*0.96), (w*0.60,(h+up)*0.985), (0.04,h+up)])]) for (s,w,h,rw,rh) in _cs]) | deform("curve", path=_cs_line, axis=z) | move(0,0,0.05+up/2)
+comet_pads = _crown(0.0036) | intersect(_cols(0)) | cut(_crown(-0.0045)) | decimate(ratio=0.62)
+
+# --- A rear runner, about x = 0; this one stands at x = +0.5: its outside, +x, is rounded further than its inside. comet_runner_r is its mirror.
+# wi and wo: how far it reaches in and out; its ribs run along lines that squeeze together with it. Under the ribs, two grooves.
+def along(m, k) = [((k[1]-k[0])/2+x*(k[0]+k[1])/0.2, y) for (x,y) in m]
+def _bed(k, h, f, g, q) = along(mir([(0.0315,0),(0.0365,0.013*g),(0.0415,0.013*g),(0.0465,0),(0.092,0),(0.1,0.010)], [(0.0325,f),(0.0335,f+0.017*g),(0.0435,f+0.017*g),(0.0445,f),(0.066,f),(0.0675,f+0.009*q),(0.0735,f+0.009*q),(0.075,f),(0.087,f),(0.0885,h-0.003),(0.0915,h),(0.101,h),(0.104,h-0.003),(0.104,h-0.012),(0.1,h-0.016)]), k)
+def _arc(s, l) = sqrt(1-(1-s/l)*(1-s/l)) if s < l else 1
+_cr_line = nurbs([(0,-0.565,0.258), (0,-0.50,0.240), (0,-0.40,0.205), (0,-0.25,0.130), (0,-0.10,0.0), (0,0.06,0.0), (0,0.5,0.0), (0,1.0,0.0), (0,1.14,0.0), (0,1.22,0.0), (0,1.285,0.030)], segs=30)
+CL = sum([sqrt((_cr_line[i+1][1]-_cr_line[i][1])**2 + (_cr_line[i+1][2]-_cr_line[i][2])**2) for i in range(30)])
+def _reach(s) = (0.112*_arc(s+0.002,0.085)*_arc(CL-s+0.002,0.09), 0.102*_arc(s+0.002,0.125)*_arc(CL-s+0.002,0.22))
+_cr = [(0,0.026,0.022,0),(0.006,0.030,0.026,0),(0.0075,0.030,0.011,0),(0.016,0.032,0.011,0),(0.03,0.034,0.011,0),(0.05,0.036,0.011,0),(0.08,0.038,0.011,0),(0.13,0.041,0.011,0),(0.235,0.046,0.011,0),(0.26,0.047,0.011,1),(0.32,0.050,0.011,1),(0.5,0.054,0.011,1),(0.69,0.054,0.011,1),(0.81,0.054,0.011,1),(1.1,0.052,0.011,1),(1.5,0.050,0.011,1),(CL-0.24,0.048,0.011,1),(CL-0.17,0.044,0.011,1),(CL-0.11,0.040,0.011,1),(CL-0.07,0.036,0.011,0.9),(CL-0.045,0.034,0.011,0.7),(CL-0.025,0.032,0.011,0.4),(CL-0.0125,0.031,0.011,0),(CL-0.0075,0.030,0.011,0),(CL-0.006,0.030,0.026,0),(CL,0.026,0.022,0)]
+_shoe = loft([(s, _bed(_reach(s),h,f,g,g if s > 0.8 else 0)) for (s,h,f,g) in _cr]) | deform("curve", path=_cr_line, axis=z) | move(0,0,0.0275)
+# The double line that closes the tip, and behind it cross ribs with a row of pegs; all lean the same way: further back on the outside.
+def _lean(y, x) = y+0.45*x-1.1*x*x
+def _bar_of(y, a, b, t) = [(a,_lean(y,a)), ((a+b)/2,_lean(y,(a+b)/2)), (b,_lean(y,b)), (b,_lean(y,b)+t), ((a+b)/2,_lean(y,(a+b)/2)+t), (a,_lean(y,a)+t)]
+def _level(h) = loft([(s, along(mir([(0.05,0.004),(0.09,0.004)], [(0.04,h),(0.0895,h)]), _reach(s))) for s in [0,0.03,0.06,0.1,0.15,0.3,0.6,1.0,CL-0.3,CL-0.1,CL]]) | deform("curve", path=_cr_line, axis=z) | move(0,0,(0.004+h)/2)
+_lines = [_bar_of(-0.345,-0.12,0.12,0.005), _bar_of(-0.330,-0.12,0.12,0.005)]
+_ribs = [_bar_of(y,a,b,0.007) for y in [-0.235,-0.125,-0.015] for (a,b) in [(-0.12,-0.040),(0.040,0.12)]] + [[(0.044,0.035),(0.092,0.165),(0.092,0.177),(0.044,0.047)], [(-0.103,0.02),(-0.044,0.075),(-0.044,0.087),(-0.103,0.032)]]
+# The round tips keep more of their faces than the long straight part: pieces, which build.sh lists. They meet under the double line.
+_fore = box(1,0.40,1,at=(0,-0.535,0))
+_shoe_tip = _shoe | intersect(_fore) | decimate(ratio=0.5)
+_shoe_rest = _shoe | cut(_fore | move(0,-0.003,0)) | decimate(ratio=0.17)
+_shoe_ribs = _level(0.0195) | intersect(union([extrude2d(p,-0.1,0.5) for p in _lines])) | add(_level(0.0225) | intersect(union([extrude2d(p,-0.1,0.5) for p in _ribs]))) | decimate(ratio=0.6)
+comet_runner = _shoe        # for the preview; the game's is made of the pieces
+
+# --- Front ski: a broad round tip, a narrower waist, a rim right round; a keel runs forward from the strut's round sleeve, two short ribs beside it.
+def _slat(w, h, g, r) = [(x*w/0.14, y) for (x,y) in mir([(0.017,0.008*g), (0.022,0), (0.048,0), (0.053,0.011*g), (0.064,0.011*g), (0.069,0), (0.131,0), (0.14,0.007)], [(0.084,h), (0.088,h+0.008*g), (0.098,h+0.008*g), (0.102,h), (0.121,h), (0.1225,h+r-0.002), (0.126,h+r), (0.135,h+r), (0.1385,h+r-0.003), (0.14,h-0.002)])]
+_ck_line = nurbs([(0,-1.135,0.118), (0,-1.085,0.045), (0,-0.985,0.0), (0,-0.85,0.0), (0,-0.5,0.0), (0,-0.335,0.0)], segs=26)
+KL2 = sum([sqrt((_ck_line[i+1][1]-_ck_line[i][1])**2 + (_ck_line[i+1][2]-_ck_line[i][2])**2) for i in range(26)])
+def _flare(s) = 0.155 if s < 0.17 else (0.108+0.047*(0.5+0.5*cos(pi*(s-0.17)/0.28)) if s < 0.45 else 0.108+0.014*(s-0.45)/(KL2-0.45))
+def _half(s) = _flare(s)*_arc(s+0.002,0.135)*_arc(KL2-s+0.006,0.035)
+_ck = [(0,0.014,0,0.004),(0.006,0.017,0,0.004),(0.0075,0.010,0,0.010),(0.016,0.011,0,0.010),(0.03,0.012,0,0.010),(0.05,0.013,0,0.010),(0.08,0.014,0,0.010),(0.13,0.016,0,0.010),(0.17,0.017,0,0.010),(0.21,0.018,0,0.010),(0.25,0.018,0.5,0.010),(0.29,0.018,1,0.010),(0.33,0.018,1,0.010),(0.37,0.018,1,0.010),(0.41,0.018,1,0.010),(0.45,0.018,1,0.010),(KL2-0.05,0.018,1,0.010),(KL2-0.035,0.017,0.6,0.010),(KL2-0.018,0.016,0,0.009),(KL2-0.007,0.016,0,0.008),(KL2,0.014,0,0.004)]
+_deck = loft([(s, _slat(_half(s),h,g,r)) for (s,h,g,r) in _ck]) | deform("curve", path=_ck_line, axis=z) | move(0,0,0.014)
+_spine = extrude2d(fillet2d([(-0.90,0.010,0),(-0.80,0.036,0.03),(-0.70,0.062,0.03),(-0.655,0.13,0.01),(-0.60,0.13,0),(-0.60,0.010,0)],segs=3), -0.008, 0.008, plane="yz")
+_short = extrude2d(fillet2d([(-0.955,0.010,0),(-0.93,0.0275,0.006),(-0.70,0.035,0.01),(-0.65,0.010,0)],segs=2), 0.026, 0.034, plane="yz")
+_sleeve_of = cyl(0.041,0.20,segs=20,z0=-0.435) | bevel(top_rim,0.004) | rot(-LEAN,0,0) | move(0,PY,PZ) | intersect(box(0.2,0.5,0.3,at=(0,-0.65,0.160)))
+_cheek = extrude2d(fillet2d([(-0.62,0.010,0),(-0.592,0.120,0),(-0.572,0.150,0.012),(-0.545,0.140,0.015),(-0.47,0.010,0)],segs=3), -0.036, 0.036, plane="yz") | bevel(sharp,0.004)
+_strake = extrude2d(fillet2d([(-0.50,0.010,0),(-0.41,0.055,0.012),(-0.362,0.060,0.012),(-0.358,0.010,0)],segs=3), 0.078, 0.087, plane="yz")
+_nib = box(1,0.40,1,at=(0,-1.17,0))
+_deck_tip = _deck | intersect(_nib) | decimate(ratio=0.5)
+_deck_rest = _deck | cut(_nib | move(0,-0.003,0)) | decimate(ratio=0.22)
+_fittings = both(_short) | add(_spine) | add(_cheek) | add(_sleeve_of) | add(both(_strake))
+comet_ski = _deck | add(_fittings)        # for the preview
+
+# --- Steering wheel: one soft moulding, a closed rim whose lower corners turn in as two arms to a broad hub; a third arm runs forward.
+# Plan about the column, forward is -y. Black: the two soft grips, a plain cap and the column.
+_cw = nurbs([(0,-0.2111,0.424),(0.05,-0.2125,0.424),(0.12,-0.206,0.428),(0.196,-0.166,0.431),(0.247,-0.104,0.431),(0.270,-0.035,0.428),(0.272,0.035,0.421),(0.238,0.080,0.413)], segs=16)
+_rim_line = [(-_cw[16-i][0],_cw[16-i][1],_cw[16-i][2]) for i in range(16)] + _cw
+def _hoop(a, b, n) = sweep(ellipse2d(a,b,segs=n), _rim_line, up=(0,0,1), cap="round")
+_arm_of = sweep(ellipse2d(0.032,0.021,segs=16), nurbs([(0.236,0.080,0.413),(0.205,0.076,0.409),(0.165,0.042,0.403),(0.112,0.004,0.396),(0.05,-0.010,0.392),(0,-0.010,0.390)], segs=10), up=(0,0,1), cap="round")
+_mid = [(0.030,-0.110),(0.047,-0.090),(0.080,-0.062),(0.125,-0.030),(0.165,0.008),(0.186,0.050),(0.145,0.050),(0.098,0.038),(0.042,0.055),(0.018,0.072)]
+_plate = extrude2d(_mid + [(-_mid[9-i][0],_mid[9-i][1]) for i in range(10)], 0.376, 0.405) | bevel(sharp,0.005)
+_neck = sweep(ellipse2d(0.034,0.021,segs=16), nurbs([(0,-0.205,0.420),(0,-0.13,0.412),(0,-0.03,0.395)],segs=6), up=(0,0,1))
+_dish = loft([(0.315,circle2d(0.043,segs=20)), (0.335,ellipse2d(0.060,0.052,segs=20)), (0.385,ellipse2d(0.10,0.066,segs=20))])
+_column = revolve([(0,0.058),(0.034,0.058),(0.036,0.062),(0.036,0.110),(0.042,0.114),(0.042,0.128),(0.036,0.132),(0.036,0.262),(0.042,0.266),(0.042,0.280),(0.036,0.284),(0.036,0.330),(0,0.330)], segs=16)
+_wheel_of = _hoop(0.032,0.021,16) | add(both(_arm_of)) | smooth_add(_plate, 0.020, voxel_size=0.004) | smooth_add(_neck, 0.022, voxel_size=0.004) | smooth_add(ellipsoid(0.085,0.075,0.030) | move(0,0.015,0.390), 0.02, voxel_size=0.004)
+_moulding = turned(_wheel_of | decimate(ratio=0.11) | add(_dish))
+# A grip covers the rim's outside from the front down to where the rim turns in; it stands a little proud of it.
+_soft = extrude2d([(0.0911,-0.262),(0.0911,-0.2357),(0.1116,-0.1915),(0.1265,-0.1608),(0.1628,-0.1357),(0.1953,-0.1032),(0.2186,-0.0799),(0.2441,-0.052),(0.266,-0.0102),(0.2776,0.0363),(0.2799,0.0828),(0.2837,0.1014),(0.3395,0.1014),(0.3395,-0.262)], 0.36, 0.47)
+_grip_of = _hoop(0.0342,0.0232,16) | intersect(_soft) | cut(_hoop(0.026,0.014,8))
+_pads_of = turned(both(_grip_of | decimate(ratio=0.55)))
+_cap = turned(cyl(0.0235,0.022,segs=24,z0=0.402) | cut(cyl(0.0190,0.01,segs=24,z0=0.4225)) | rot(-6,0,0) | move(0,-0.010,0.009))
+comet_steer = _moulding
+comet_grips = _pads_of | add(_cap) | add(turned(_column))

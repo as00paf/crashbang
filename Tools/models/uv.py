@@ -1,28 +1,35 @@
 #!/usr/bin/env python3
 """Texture coordinates for a sculta .glb (CB-15): each triangle is laid flat along the axis it faces most, so a grain has the same size everywhere.
-  python3 Tools/models/uv.py file.glb [how much darker a hollow is, 0 to 1]
+  python3 Tools/models/uv.py file.glb [how much darker a hollow is, 0 to 1] [piece.glb[@r,g,b] ...]
+With pieces, file.glb is made of them, side by side in one mesh, each in its own colour (vertex colours: the material's is multiplied by them).
 Also the shade in hollows, as vertex colours: the engine's light does not get darker in a groove, and one flat colour hides it, below most of all.
 sculta's own unwrap() packs every part into one square: a grain would have another size on each part."""
-import json, math, struct, sys
+import json, math, os, struct, sys
 
-path, shade, scale = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.0, 4.0      # scale: repeats a metre
-data = open(path, "rb").read()
-n = struct.unpack_from("<I", data, 12)[0]
-doc, blob = json.loads(data[20:20 + n]), data[20 + n + 8:]
+path, shade, scale = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.0, float(os.environ.get("GRAIN") or 4)      # scale: repeats of the grain a metre
+pos, nor, idx, tint = [], [], [], []
+for piece in sys.argv[3:] or [path]:
+    name, _, colour = piece.partition("@")
+    data = open(name, "rb").read()
+    n = struct.unpack_from("<I", data, 12)[0]
+    doc, blob = json.loads(data[20:20 + n]), data[20 + n + 8:]
 
+    def read(i):
+        a = doc["accessors"][i]
+        v = doc["bufferViews"][a["bufferView"]]
+        k = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+        f = {5126: "f", 5125: "I", 5123: "H"}[a["componentType"]]
+        at = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        flat = struct.unpack_from(f"<{a['count'] * k}{f}", blob, at)
+        return flat if k == 1 else [flat[j:j + k] for j in range(0, len(flat), k)]
 
-def read(i):
-    a = doc["accessors"][i]
-    v = doc["bufferViews"][a["bufferView"]]
-    k = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
-    f = {5126: "f", 5125: "I", 5123: "H"}[a["componentType"]]
-    at = v.get("byteOffset", 0) + a.get("byteOffset", 0)
-    flat = struct.unpack_from(f"<{a['count'] * k}{f}", blob, at)
-    return flat if k == 1 else [flat[j:j + k] for j in range(0, len(flat), k)]
-
-
-prim = doc["meshes"][0]["primitives"][0]
-pos, nor, idx = read(prim["attributes"]["POSITION"]), read(prim["attributes"]["NORMAL"]), read(prim["indices"])
+    prim = doc["meshes"][0]["primitives"][0]
+    idx += [i + len(pos) for i in read(prim["indices"])]
+    new = read(prim["attributes"]["POSITION"])
+    pos += new
+    nor += read(prim["attributes"]["NORMAL"])
+    tint += [tuple(map(float, colour.split(","))) if colour else (1.0, 1.0, 1.0)] * len(new)
+coloured = any("@" in a for a in sys.argv[3:])
 # How hollow each vertex is: its neighbours within 3 cm, seen from its own face, stand in front of it (1) or lie behind it (below 0).
 near, where = {}, lambda i: tuple(round(x, 5) for x in pos[i])
 for t in range(0, len(idx), 3):
@@ -38,7 +45,7 @@ def light(i):
         if 1e-6 < size < 0.03:
             sums.append(max(0.0, sum(d[j] * m[j] for j in range(3)) / size))
     k = 1 - shade * min(1.0, 1.6 * sum(sums) / len(sums)) if sums else 1.0
-    return (k, k, k, 1.0)
+    return (*(k * x for x in tint[i]), 1.0)
 
 
 U = {0: (2, 1), 1: (0, 2), 2: (0, 1)}      # the axis a triangle faces: the axes its u and v run along
@@ -80,7 +87,7 @@ def put(rows, kind, code, target, **more):
 prim["attributes"] = {
     "POSITION": put(P, "VEC3", 5126, 34962, min=[min(p[i] for p in P) for i in range(3)], max=[max(p[i] for p in P) for i in range(3)]),
     "NORMAL": put(N, "VEC3", 5126, 34962), "TANGENT": put(T, "VEC4", 5126, 34962), "TEXCOORD_0": put(UV, "VEC2", 5126, 34962)}
-if shade:
+if shade or coloured:
     prim["attributes"]["COLOR_0"] = put(C, "VEC4", 5126, 34962)
 prim["indices"] = put(out, "SCALAR", 5125, 34963)
 doc.update(accessors=accessors, bufferViews=views, buffers=[{"byteLength": len(body)}])

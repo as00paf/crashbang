@@ -7,6 +7,25 @@ Test scenes: `Test_Model_Rider` (the model), `Test_Model_Clips` (press Play: the
 red; the garage colours the hat too; boots after classic pac boots. **By the lead**: every clip is made by us in Blender; the engine's running and fall are only to look at. The engine's IK and import gaps are ANI-88.
 **Garage**: the *Jacket* row goes; the choice of the kid takes its place (`skate-gamedev` wires it).
 
+**CB-37, step 1: Mel, Tina and Dave are block-outs** (true shape and colours, half-size textures), waiting for the lead's look; do not wire them yet. Scene `Test_Model_Crew`; pictures `docs/testing/CB-37.md`.
+
+## Mel, Tina, Dave (CB-37)
+
+Same skeleton, bone names, clips, controllers, gloves, boots and expressions as Alex. `wear.py` has what they share (suit cut by numbers, collars, long hair, knitted hat, goggles), `mel.py`, `tina.py`, `dave.py` what is their own; `alex.py` builds
+all of them (`build`), and Alex's own files stay byte for byte the same. One kid: `bash Tools/models/build.sh rider mel` (`QUICK=1` with `WSLENV=QUICK` while working).
+
+| | Body `<kid>.glb` | On the head in a race | Race total | Bare head |
+|---|---|---|---|---|
+| Mel | 10,568 | `mel_hat` 900, `mel_hair_hat` 1,000, `mel_goggles` 700 | 13,168 | `mel_hair` 1,500 |
+| Tina | 11,002 | `tina_hair` 1,500, `tina_band` 330, `tina_lenses` 36 | 12,868 | without the band |
+| Dave | 10,732 | `dave_hat` 1,300, `dave_hair_hat` 400, `dave_goggles` 700 | 13,132 | `dave_hair` 1,300 |
+
+**Alex has 12,738: each must still lose 130 to 430 triangles** (step 2). Each head part hangs as Alex's do (socket `head`, offset (0, -0.17, -0.02)), material `rider_<kid>_<part>`. The pale textures for the garage's colours exist
+(`mel_hat_pale`, `dave_hat_pale`, `tina_band_pale`), their materials not yet.
+
+**Assumed, to be confirmed**: Tina has no hat on the sheet, so she wears a knitted headband over her whole hair in a race (it takes the garage's colour; `tina_hair_hat` is there for helmets and other hats). Goggles are a part of their own
+and keep their colours. All three wear Alex's pac boots in their own colours, not the sneakers of the sheet.
+
 ## One skeleton, one set of clips, ten kids
 
 - **Skeleton**: 40 bones: 30 for the body, 10 for the face, `Tools/models/riders/rig.py`. Names and axes are those of the engine's own clips (Hips, Spine to Spine2, Neck, Head, and per side Shoulder, Arm, ForeArm,
@@ -114,6 +133,7 @@ Materials `rider_alex`, `rider_alex_hat`, `_hat_pale`, `_hair`, `_hair_hat`, `ri
     python3 Tools/models/riders/scene.py photos .work/p.jsonl && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/scene.py strips .work/p.jsonl kick_left && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/scene.py steerings .work/p.jsonl && skate batch . .work/p.jsonl --dry-run
+    python3 Tools/models/riders/scene.py crew .work/s.jsonl && skate batch . .work/s.jsonl            # Test_Model_Crew; crew_photos [kid...] its pictures
 
     python3 Tools/models/riders/scene.py race .work/p.jsonl CrashBang && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/race_time.py <empty folder under /mnt/c>        # frame time, on copies of the project

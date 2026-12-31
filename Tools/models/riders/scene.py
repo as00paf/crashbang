@@ -22,19 +22,24 @@ AT = {"Solo": -2.2, "Duo": 0.0, "Stand": 4.4, "Faces": 8.0}
 FACES = ("stand", "grin", "shout")
 
 
+# The kids after Alex (CB-37): what hangs on the head with a hat, and with bare hair: (part, material).
+KIDS = {"mel": {"hat": ("hat", "hair_hat", "goggles"), "hair": ("hair",)}, "tina": {"hat": ("hair", "band", "lenses"), "hair": ("hair", "lenses")}, "dave": {"hat": ("hat", "hair_hat", "goggles"), "hair": ("hair",)}}
+
+
 def rider(b, name, parent, at, look, clip, top="hat"):
     """A rider: the skinned body with its clip, and what is on its head, hung on the head bone."""
     path = c.prim(b, "CUBE", name, "1,1,1", parent=parent, collider=False, body="NONE")
     b.op("entity.transform", entity=path, position=c.v(at[0], at[1], at[2] - (0 if clip in ON_FOOT else SEATS["copilot" if clip.startswith("copilot") else "ride"])), rotation="0,0,0", scale="1,1,1")
-    b.op("material.setModel", entity=path, model=MODELS + "alex.glb")
+    model = look if look in KIDS else "alex"
+    b.op("material.setModel", entity=path, model=f"{MODELS}{model}.glb")
     b.op("material.assign", entity=path, kind="link", path=f"{MATS}rider_{look}.skmat")
     b.op("animation.apply", entity=path, animation=f"{CLIPS}{clip}.skanim")
     b.op("component.set", entity=path, component="Animator", fields={"isPlaying": True})
-    for part in {"hat": ("hat", "hair_hat"), "hair": ("hair",)}[top] + ("lenses",):
+    for part in KIDS[look][top] if look in KIDS else {"hat": ("hat", "hair_hat"), "hair": ("hair",)}[top] + ("lenses",):
         p = c.prim(b, "CUBE", f"{name}_{part}", "1,1,1", parent=path, collider=False, body="NONE")
         b.op("entity.transform", entity=p, position="0,0,0", rotation="0,0,0", scale="1,1,1")
-        b.op("material.setModel", entity=p, model=f"{MODELS}alex_{part}.glb")
-        b.op("material.assign", entity=p, kind="link", path=f"{MATS}rider_{part}.skmat" if part == "lenses" else f"{MATS}rider_{look}_{part}.skmat")
+        b.op("material.setModel", entity=p, model=f"{MODELS}{model}_{part}.glb")
+        b.op("material.assign", entity=p, kind="link", path=f"{MATS}rider_{part}.skmat" if part == "lenses" and model == "alex" else f"{MATS}rider_{look}_{part}.skmat")
         b.op("component.add", entity=p, type="BoneAttachment")
         b.op("component.set", entity=p, component="BoneAttachment", fields={"socket": "head", "offset": dict(zip("xyz", SOCKET))})
         if part == "lenses":
@@ -134,6 +139,65 @@ def materials(b):
     c.material(b, f"{MATS}rider_lenses.skmat", "Rider lenses", [.018, .021, .025, .10], roughness=.08, metallic=1.0)      # so dark a mirror that the sky is only a hint in it
     b.ops[-1]["args"]["material"]["alphaMode"] = "BLEND"
     b.ops[-1]["args"]["material"]["params"]["transmission"] = [.9]
+
+
+def kid_materials(b):
+    for kid, tops in KIDS.items():
+        for part in ("", *(f"_{q}" for q in dict.fromkeys(tops["hat"] + tops["hair"]) if q != "lenses")):
+            c.material(b, f"{MATS}rider_{kid}{part}.skmat", f"Rider {kid}{part}", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
+            b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{kid}{part}.png", "normal": f"{ART}{kid}{part}_relief.png", "metallicRoughness": f"{ART}{kid}{part}_shine.png"}
+            for kind in ("relief", "shine"):
+                b.op("asset.setTextureImport", path=f"{ART}{kid}{part}_{kind}.png", settings={"texture.srgb": "false"})
+                b.ops[-1]["args"].pop("scene", None)
+    c.material(b, f"{MATS}rider_tina_lenses.skmat", "Rider tina_lenses", [.050, .030, .075, .86], roughness=.10, metallic=.6)      # sunglasses: the eyes are only just seen
+    b.ops[-1]["args"]["material"]["alphaMode"] = "BLEND"
+
+
+CREW = "Test_Model_Crew"
+
+
+def crew(b):
+    """The scene Test_Model_Crew (CB-37): Mel, Tina and Dave standing with hat and with bare hair, and riding the Classic, Alex beside them."""
+    c.SCENE = CREW
+    if os.path.exists(f"Scenes/{CREW}.scene"):
+        with open(f"Scenes/{CREW}.scene", encoding="utf-8") as f:
+            for e in json.load(f)["children"]:
+                if e["name"] in ("Floor", "Standing", "Bare", *(k.capitalize() for k in ("alex", *KIDS))):
+                    b.op("entity.delete", entity=e["name"])
+    else:
+        b.op("scene.create", name=CREW)
+    kid_materials(b)
+    c.prim(b, "CUBE", "Floor", "40,0.5,40", pos=c.v(0, -0.5, 0), mat=c.SNOW)
+    for n, top, z in (("Standing", "hat", 0), ("Bare", "hair", -8)):
+        b.op("entity.create", name=n, position=c.v(0, 0, z))
+        for i, kid in enumerate(("alex", *KIDS)):
+            rider(b, f"{n}_{kid}", n, (1.1 * (i - 1.5), 0, 0), kid, "stand", top)
+    for i, kid in enumerate(("alex", *KIDS)):
+        sleds.place(b, kid.capitalize(), sleds.SHAPES["Classic"], 5 + 6.0 * i)
+        rider(b, f"{kid}_ride", kid.capitalize(), (0, c.SNOW_Y, c.SLED_Z), kid, "ride")
+    b.op("entity.transform", entity="Camera", position=c.v(0, 1.4, 6), rotation=c.v(3, 0, 0))
+    b.op("environment.applyPreset", preset="CLEAR_DAY")
+    b.op("environment.set", property="timeOfDay", value=11.0)
+
+
+def crew_photos(b, *kids):
+    """Not saved: the pictures of the crew, Captures/riders/<kid>-<what>/."""
+    c.SCENE = CREW
+    shot(b, "crew-front", (0, 1.0, 6.4), 0, 1, 24, (1900, 900))
+    shot(b, "crew-back", (0, 1.0, -5.5), 180, 1, 28, (1900, 900))
+    shot(b, "crew-bare", (0, 1.0, -8 + 6.4), 0, 1, 24, (1900, 900))
+    for i, kid in enumerate(("alex", *KIDS)):
+        if kid not in (kids or KIDS):
+            continue
+        x, r = 1.1 * (i - 1.5), 5 + 6.0 * i
+        shot(b, f"{kid}-face", (x + .62, 1.58, 1.75), -20, 1, 23, (900, 900))
+        shot(b, f"{kid}-face-front", (x, 1.58, 1.88), 0, 1, 23, (900, 900))
+        shot(b, f"{kid}-face-bare", (x + .62, 1.58, -8 + 1.75), -20, 1, 23, (900, 900))
+        shot(b, f"{kid}-face-bare-front", (x, 1.58, -8 + 1.88), 0, 1, 23, (900, 900))
+        shot(b, f"{kid}-stand", (x + 1.0, 1.05, 4.6), -12, 2, 26, (900, 1200))
+        shot(b, f"{kid}-ride-side", (r + 4.6, 1.0, -.1), -90, 3, 27, (1100, 900))
+        shot(b, f"{kid}-ride", (r + 2.3, 1.5, 3.1), -37, 12, 31, (1100, 900))
+        shot(b, f"{kid}-ride-behind", (r, 1.45, -4.6), 180, 9, 27, (1100, 900))
 
 
 def scene(b):
@@ -411,5 +475,5 @@ def race(b, name):
 
 if __name__ == "__main__":
     b = c.Batch()
-    {"materials": lambda b: (setattr(c, "SCENE", NAME), materials(b)), "show": show, "tries": tries, "hats": hats, "controllers": lambda b: [game_controller(b, k) for k in (False, True)], "ages": lambda b: ages(b, sys.argv[3]), "strips": lambda b: strips(b, *sys.argv[3:]), "scene": scene, "photos": photos, "steerings": steerings, "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
+    {"materials": lambda b: (setattr(c, "SCENE", NAME), materials(b)), "show": show, "tries": tries, "hats": hats, "controllers": lambda b: [game_controller(b, k) for k in (False, True)], "ages": lambda b: ages(b, sys.argv[3]), "strips": lambda b: strips(b, *sys.argv[3:]), "crew": crew, "crew_photos": lambda b: crew_photos(b, *sys.argv[3:]), "scene": scene, "photos": photos, "steerings": steerings, "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
     b.write(sys.argv[2])

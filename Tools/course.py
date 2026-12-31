@@ -7,7 +7,7 @@ per mountain; `bluebird` is the CB-2 layout as built.
 
 Usage: python3 Tools/course.py <section> <out.jsonl> [course] [scene, for more_racers and balance]   (course: bluebird (default), greyrock)
   sections: scene (a whole new race scene), mountain, player, looks, content, snowballs, ai, runners, managers, snow_prefabs (CB-14: made in the scene, nothing stays there),
-  snow (the effects for a scene that exists)
+  snow (the effects for a scene that exists), trails (CB-31: grooves in the snow, in a scene that exists; may be run again)
 Then:  skate batch . <out.jsonl>
 """
 import json
@@ -380,6 +380,8 @@ def mountain(b):
                  mat=ICE_MAT if ice else SNOW)
         b.op("component.set", entity=p, component="RigidBody3D",
              fields={"friction": ICE_FRICTION if ice else SLAB_FRICTION})
+        if not ice:
+            takes_trails(b, p)
         wall = FENCE if WALL == "fence" else ROCK
         thick = 0.25 if WALL == "fence" else 1.2
         for side, x in (("FenceL", -HALF_WIDTH - thick), ("FenceR", HALF_WIDTH + thick)):
@@ -438,6 +440,8 @@ def bent(b):
             continue
         mat = {"Floor": ICE_MAT if ice else SNOW, "Bank": SNOW_SIDE, "Body": SNOW_SIDE}.get(part, FENCE if WALL == "fence" else ROCK)
         model(b, "Ice" if ice else part, parent, path, mat, {"Floor": ICE_FRICTION if ice else SLAB_FRICTION, "Bank": None}.get(part, 0.5))
+        if part == "Floor" and not ice:
+            takes_trails(b, f"{parent}/Floor")
     b.op("component.add", entity="Course", type="ScriptComponent")
     b.op("script.setPath", entity="Course", path="Assets/Scripts/Course.kts")
     # In pieces: an export dies on one long property (a StackOverflowError at 7000 characters; reported, CB-19).
@@ -515,6 +519,7 @@ def slope_prefabs(b):
     b.op("entity.create", name="Slope_Slab")
     p = prim(b, "CUBE", "Floor", v(HALF_WIDTH, 1, 30.5), parent="Slope_Slab", pos=v(0, -1, -0.5), mat=SNOW)
     b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    takes_trails(b, p)
     for side, x in (("FenceL", -HALF_WIDTH - 0.25), ("FenceR", HALF_WIDTH + 0.25)):
         prim(b, "CUBE", side, v(0.25, WALL_HALF_H, 30.5), parent="Slope_Slab", pos=v(x, WALL_HALF_H, -0.5), mat=FENCE)
     prim(b, "CUBE", "Body", v(HALF_WIDTH + 60, 20, 30.5), parent="Slope_Slab", pos=v(0, -22, -0.5), mat=SNOW_SIDE,
@@ -623,7 +628,7 @@ SHINY = "Assets/Shaders/gt_shiny.glsl"          # draws what metal mirrors: our 
 
 
 # The models are built by Tools/models/build.sh (sculta): one mesh per material, 0 is under the runners. SNOW_Y is where they go: 3 cm above
-# where the snow is when a GT rides (measured), the floor of the grooves Snow.kts lays; any lower and those cover the runners. SLED_Z: the model's
+# where the snow is when a GT rides (measured). SLED_Z: the model's
 # 0 is that far before the middle of the GT, so that its box collider (HALF_LENGTH) reaches from the front ski to the runners' ends. What turns with
 # the steering is modelled about the steering axis: TURN is a point of it (PY and PZ in gt_classic.sculta).
 SNOW_Y = -0.495
@@ -659,9 +664,50 @@ def sled_parts(b, name, have=()):
         b.op("material.assign", entity=path, kind="link", path=mat)
 
 
+# What presses the trails (CB-31): (name, metres before the middle of the GT, half the distance between its two lines, half a line's width). The runners'
+# lines begin under the back half of the runners, the ski's under the front ski. Two entities: one writer has one pair of lines, and 0 makes it one.
+GROOVES = (("Groove", -0.6, 0.5, 0.12), ("SkiGroove", 0.8, 0.0, 0.14))
+GROOVE_Y = -0.4              # 13 cm above the snow: a writer that dips under it (a landing, a lean) writes nothing
+
+
+def grooves(b, name, have=()):
+    for part, z, half, wide in GROOVES:
+        path = f"{name}/{part}"
+        if part not in have:
+            b.op("entity.create", name=part, parent=name)
+            b.op("component.add", entity=path, type="TrailWriterComponent")
+        b.op("entity.transform", entity=path, position=v(0, GROOVE_Y, z), rotation="0,0,0")
+        b.op("component.set", entity=path, component="TrailWriterComponent",
+             fields={"wheels": True, "wheelHalfTrack": half, "wheelHalfBase": 0.0, "wheelRadius": wide, "wheelStrength": 0.7,
+                     "contactDistance": 0.38})         # to 25 cm under the runners: less, and the lines have gaps on uneven snow at speed
+
+
+def takes_trails(b, path):
+    b.op("component.set", entity=path, component="RenderComponent", fields={"receiveTrails": True})
+
+
+def trails(b, scene):
+    """CB-31: the snow of the run takes trails (not ice, kickers or the mountain under it) and every GT presses them."""
+    global SCENE
+    SCENE = scene
+
+    def look(n, path):
+        if n["name"] == "Floor":
+            takes_trails(b, path)
+        parts = [c["name"] for c in n["children"]]
+        if "RunnerL" in parts and any(c["type"].endswith(".RigidBody3D") for c in n["components"]):
+            grooves(b, path, have=parts)
+        for c in n["children"]:
+            look(c, f"{path}/{c['name']}")
+    with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
+        for root in json.load(f)["children"]:
+            look(root, root["name"])
+
+
 def gt_parts(b, name, mat):
     """A GT's look: the sled and the rider (body and helmet). No colliders: the chassis box is the collider."""
     sled_parts(b, name)
+    grooves(b, name)
     prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent=name, pos=v(0, RIDER_Y, RIDER_Z), mat=RIDER,
          collider=False, body="NONE")
     prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent=name, pos=v(0, HELMET_Y, RIDER_Z), mat=mat, collider=False,
@@ -890,6 +936,7 @@ def test_steal(b):
     b.op("entity.transform", entity="Slope", rotation=v(-8, 0, 0))
     p = prim(b, "CUBE", "Floor", v(40, 1, 200), parent="Slope", pos=v(0, -1, -150), mat=SNOW)
     b.op("component.set", entity=p, component="RigidBody3D", fields={"friction": SLAB_FRICTION})
+    takes_trails(b, p)
     gt(b, "Player", ai=False)
     b.op("entity.transform", entity="Player", position=v(0, 0.8, 0))
     looks(b)
@@ -898,6 +945,7 @@ def test_steal(b):
     brawl(b)
     b.op("script.editProperties", entity="Brawl",
          properties={"racers": "Player,Racer_1", "aiKickChance": "0", "aiStealChance": "1", "aiStealFrom": "3", "aiStealCooldown": "60"})
+    snow(b)             # for the pictures of the scenario trails-steal (CB-31)
     b.op("entity.create", name="StealTest")
     b.op("component.add", entity="StealTest", type="ScriptComponent")
     b.op("script.setPath", entity="StealTest", path="Assets/Scripts/Tests/StealTest.kts")
@@ -982,9 +1030,6 @@ def emitter(b, name, parent=None, **fields):
     return path
 
 
-TRACK_MAT = "Assets/Materials/snow_track.skmat"
-
-
 def snow_prefabs(b):
     """The snow effects (CB-14, Snow.kts spawns them), pictures by Tools/snow_art.py."""
     def rgba(r, g, bl, a):
@@ -997,10 +1042,10 @@ def snow_prefabs(b):
         b.op("prefab.create", entity=name, path=f"Assets/Prefabs/Snow/{name}.prefab", overwrite=True)
         b.op("entity.delete", entity=name)
 
-    # Lit by the scene (CB-30): one set for day and night. White powder in the sun is just as bright as the snow behind it, so its shade shows it:
+    # Lit by the scene (CB-30): one set for day and night. Twice the light (litBrightness, CB-31), or white powder in the sun is just as bright as the snow behind it; its shade shows it too:
     # below in the picture (Tools/snow_art.py), all over on the grains. The stars are not lit: they shine.
-    powder = {"texturePath": "Assets/Textures/snow_puff.png", "lit": True, "startColor": rgba(1, 1, 1, 0.95), "endColor": rgba(1, 1, 1, 0.0)}
-    grains = {"lit": True, "startColor": rgba(0.82, 0.88, 0.97, 1.0), "endColor": rgba(0.82, 0.88, 0.97, 0.6), "softness": 0.0, "gravity": xyz(0, -9.8, 0), "startSize": 0.09, "endSize": 0.05}
+    powder = {"texturePath": "Assets/Textures/snow_puff.png", "lit": True, "litBrightness": 2.0, "startColor": rgba(1, 1, 1, 0.95), "endColor": rgba(1, 1, 1, 0.0)}
+    grains = {"lit": True, "litBrightness": 2.0, "startColor": rgba(0.82, 0.88, 0.97, 1.0), "endColor": rgba(0.82, 0.88, 0.97, 0.6), "softness": 0.0, "gravity": xyz(0, -9.8, 0), "startSize": 0.09, "endSize": 0.05}
     # Behind the runners all the time: small, low and short, so it never hides the run from the camera behind it.
     emitter(b, "Snow_Spray", maxParticles=200, shape="CONE", coneAngle=32.0, shapeRadius=0.55, lifetimeMin=0.25, lifetimeMax=0.6,
             speedMin=1.5, speedMax=4.0, endSpeedScale=0.3, gravity=xyz(0, -3, 0), startSize=0.16, endSize=0.6, softness=0.4, **powder)
@@ -1029,18 +1074,10 @@ def snow_prefabs(b):
             endSpeedScale=0.4, gravity=xyz(0, -4, 0), startSize=0.55, endSize=0.1, **star)
     emitter(b, "Ring", "Snow_Stars", maxParticles=24, shape="POINT", lifetimeMin=0.45, lifetimeMax=0.45, speedMin=0.0, speedMax=0.0, startSize=0.38, endSize=0.12, **star)
     save("Snow_Stars")
-    # One piece of trail, 1 m long; the script stretches it.
-    prim(b, "CUBE", "Snow_Track", "1,1,1", body="NONE", collider=False)
-    b.op("material.setModel", entity="Snow_Track", model="Assets/Models/snow_track.obj")
-    b.op("material.assign", entity="Snow_Track", kind="override")
-    b.op("material.edit", entity="Snow_Track", values={"baseColor": [1, 1, 1, 1], "roughness": 0.85, "metallic": 0, "baseColorTexture": "Assets/Textures/snow_track.png"})
-    b.op("material.save", entity="Snow_Track", path=TRACK_MAT)
-    b.op("component.set", entity="Snow_Track", component="RenderComponent", fields={"castShadow": False})
-    save("Snow_Track")
 
 
 def snow(b, scene=None):
-    """CB-14: spray, trails, puffs, bursts and stars (Snow.kts), in the scene being made or added to one that exists."""
+    """CB-14: spray, puffs, bursts and stars (Snow.kts), in the scene being made or added to one that exists."""
     global SCENE
     SCENE = scene or SCENE
     b.op("entity.create", name="Snow")
@@ -1401,6 +1438,6 @@ if __name__ == "__main__":
      "runners": runners, "camera": chase_camera, "looks": looks, "rider": rider_parts, "managers": managers, "brawl": brawl, "ghost": ghost, "scene": whole_scene,
      "avalanche": late_avalanche, "garage": garage, "test_doubles": test_doubles, "test_brawl": test_brawl, "test_steal": test_steal, "test_landing": test_landing, "test_jump": test_jump, "test_ai_jump": test_ai_jump, "more_racers": lambda b: more_racers(b, sys.argv[4]), "balance": lambda b: balance(b, sys.argv[4]), "test_on_foot": test_on_foot,
      "test_on_foot_other": lambda b: test_on_foot(b, "other"), "net": net, "test_progress": test_progress,
-     "snow_prefabs": snow_prefabs, "snow": lambda b: snow(b, sys.argv[4]), "sleds": lambda b: sleds(b, sys.argv[4])}[section](b)
+     "snow_prefabs": snow_prefabs, "snow": lambda b: snow(b, sys.argv[4]), "sleds": lambda b: sleds(b, sys.argv[4]), "trails": lambda b: trails(b, sys.argv[4]), "slope_prefabs": slope_prefabs}[section](b)
     b.write(out)
     print(f"{len(b.ops)} operations; run {SEGMENTS.__len__()} segments, start y {PROFILE[0][1]:.1f}, end z {END_Z:.1f}")

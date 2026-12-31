@@ -1,0 +1,32 @@
+{
+  "name": "Real trails in the snow (CB-31): three grooves behind every racer from the race camera, and none across a reset",
+  "scene": "Test_Snow",
+  "frames": 1120,
+  "input": [
+    {
+      "frame": 1000,
+      "action": "cb.reset",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "images": {
+      "at": [
+        {
+          "frame": 420,
+          "name": "race",
+          "camera": "Camera"
+        },
+        {
+          "frame": 1100,
+          "name": "reset",
+          "camera": "Camera"
+        }
+      ],
+      "ui": false,
+      "tolerance": 12,
+      "maxDiff": 0.01
+    }
+  }
+}

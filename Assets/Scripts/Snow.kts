@@ -1,19 +1,18 @@
 // Snow you feel (CB-14), entity Snow of every race scene. Looks only: nothing here changes a race.
 // - Spray: powder and grains fly up behind the rear runners of every racer on the snow, and a little powder at the front ski: more with speed, most in a hard turn or on the brake.
-// - Trails: three grooves behind every racer, the front ski's in the middle. The run is not terrain, so the engine's trail writer cannot press them: they are strips
-//   (Snow_Track.prefab) laid on the snow, the newest one stretched along as the racer rides. `pieces` strips are shared by all; the oldest is
-//   used again. A new one begins where the way or the slope bends, so a straight takes few.
+// - Trails (CB-31): the engine presses them. Two writers on every GT (Groove under the runners, SkiGroove under the front ski) and "Receive Trails" on the
+//   snow of the run (Tools/course.py trails); none on ice and kickers. Here they are only lifted for a moment when a GT is put somewhere else (a reset, a steal,
+//   back on it), or a line would lead across the snow to its new place.
 // - Puffs on a landing (`landAir` s in the air or more) and under a fall; a burst where a snowball hits; stars off a rider who is knocked off,
 //   then round their head until they stand up.
 // Everything goes by where the racers are, not by their bodies, so other players' GTs (NetRace.kts) do it too.
-// No trail on ice and kickers, a little spray on ice. Beyond `far` m from the camera nothing is drawn.
+// A little spray on ice. Beyond `far` m from the camera there is no powder.
 // The powder is lit by the scene (CB-30), so the same prefabs serve day and night; the stars shine by themselves.
 // Everything is spawned at the start: a spawn during the race would be a stutter.
 // Events in: gt.on_foot (Map racer/at), gt.seated, gt.knocked_off, gt.reset, gt.steal, gt.crouch (Map racer/amount: -0.5 braking), snowball.burst (Map x/y/z/racer).
 // Events out: snow.shown (Map kind: puff|burst|stars, x/y/z), for the tests.
 // @param racers: String = Player,Racer_1,Racer_2,Racer_3,Racer_4,Racer_5
 // @param player: String = Player
-// @param pieces: Int = 220
 // @param far: Float = 90.0
 // @param landAir: Float = 0.3
 // @param starSeconds: Float = 1.3
@@ -31,7 +30,6 @@ val SPRAY = "Assets/Prefabs/Snow/Snow_Spray.prefab"
 val PUFF = "Assets/Prefabs/Snow/Snow_Puff.prefab"
 val BURST = "Assets/Prefabs/Snow/Snow_Burst.prefab"
 val STARS = "Assets/Prefabs/Snow/Snow_Stars.prefab"
-val TRACK = "Assets/Prefabs/Snow/Snow_Track.prefab"
 
 // A prefab with two emitters: itself and its child. The spray has a third, at the front ski.
 class Effect(val entity: ScriptEntity) {
@@ -47,18 +45,14 @@ class Rider(val entity: ScriptEntity, val spray: Effect?) {
     var turn = 0f                      // how fast the way turns, rad/s, + = left
     var air = 0f
     var brake = false
-    var from: Vector3f? = null         // the strip being laid starts here
-    val fromUp = Vector3f()
-    val dir = Vector3f()               // its way at the start
-    var strip: ScriptEntity? = null
+    val grooves = entity.children.filter { it.name == "Groove" || it.name == "SkiGroove" }       // what presses its trails
+    var lifted = 0f                    // seconds until they do again
     var feet: Vector3f? = null         // off the GT: the rider
 }
 
 class Dizzy(val rider: Rider, val effect: Effect) { var t = 0f }
 
 val riders = ArrayList<Rider>()
-val strips = ArrayList<ScriptEntity>()
-var nextStrip = 0
 val pools = HashMap<String, List<Effect>>()
 val nextOf = HashMap<String, Int>()
 val dizzy = ArrayList<Dizzy>()
@@ -92,55 +86,26 @@ fun show(ctx: ScriptContext, kind: String, at: Vector3f, main: Int, second: Int)
 
 fun near(ctx: ScriptContext, p: Vector3f) = camera?.let { it.transform.position.distance(p) < prop(ctx, "far", 90f) } ?: true
 
-// Turns `e` so that its Y is `y` and its Z as near `z` as that leaves; `along`: its Z is `z` and its Y as near `y`.
-fun aim(e: ScriptEntity, y: Vector3f, z: Vector3f, along: Boolean = false) {
+// Turns `e` so that its Y is `y` and its Z as near `z` as that leaves.
+fun aim(e: ScriptEntity, y: Vector3f, z: Vector3f) {
     val x = Vector3f(y).cross(z)
     if (x.lengthSquared() < 1e-6f) return
     x.normalize()
-    val up = if (along) Vector3f(z).cross(x).normalize() else y
-    e.transform.setOrientation(Quaternionf().setFromNormalized(Matrix3f(x, up, if (along) z else Vector3f(x).cross(y).normalize())))
+    e.transform.setOrientation(Quaternionf().setFromNormalized(Matrix3f(x, y, Vector3f(x).cross(y).normalize())))
 }
 
-fun endTrail(r: Rider) { r.from = null; r.strip = null }
-
-fun lay(ctx: ScriptContext, r: Rider, at: Vector3f, up: Vector3f) {
-    val from = r.from
-    if (from == null) {
-        r.from = Vector3f(at)
-        r.fromUp.set(up)
-        r.strip = null
-        return
-    }
-    val way = Vector3f(at).sub(from)
-    val length = way.length()
-    if (length < 0.3f) return
-    way.div(length)
-    val e = r.strip ?: strips[nextStrip].also {
-        nextStrip = (nextStrip + 1) % strips.size
-        for (other in riders) if (other.strip === it) endTrail(other)
-        r.strip = it
-        r.dir.set(0f, 0f, 0f)
-        it.visible = true
-    }
-    if (length > 1f && r.dir.lengthSquared() == 0f) r.dir.set(way)
-    val mid = Vector3f(up).add(r.fromUp).normalize()
-    e.transform.position.set((from.x + at.x) / 2f + mid.x * 0.02f, (from.y + at.y) / 2f + mid.y * 0.02f, (from.z + at.z) / 2f + mid.z * 0.02f)
-    e.transform.scale.set(1f, 1f, length + 0.08f)
-    aim(e, mid, way, along = true)
-    // The next one from here: it is long, or the way or the snow bends.
-    if (length > 5f || (length > 1.2f && (way.dot(r.dir) < 0.9985f || up.dot(r.fromUp) < 0.9985f))) {
-        r.from = Vector3f(at)
-        r.fromUp.set(up)
-        r.strip = null
-    }
-}
+// No line from where the GT was to where it is now: its writers are high above the snow for a few frames, as in a jump. (Switched off, a writer goes on
+// from its last point when it is on again.)
+val LIFT = 20f
+fun lift(r: Rider) { if (r.lifted <= 0f) for (g in r.grooves) g.transform.position.y += LIFT; r.lifted = 0.05f }
 
 fun ride(ctx: ScriptContext, r: Rider, dt: Float) {
     val p = r.entity.transform.position
     val moved = Vector3f(p).sub(r.last)
+    if (r.lifted > 0f) { r.lifted -= dt; if (r.lifted <= 0f) for (g in r.grooves) g.transform.position.y -= LIFT }
     r.last.set(p)
     if (!r.entity.active || !near(ctx, p)) { quiet(r); r.air = 0f; return }
-    if (moved.length() > 3f + 60f * dt) { quiet(r); r.v.set(0f, 0f, 0f); r.air = 0f; return }         // put somewhere else
+    if (moved.length() > 3f + 60f * dt) { quiet(r); lift(r); r.v.set(0f, 0f, 0f); r.air = 0f; return }         // put somewhere else
     val before = Vector3f(r.v)
     r.v.lerp(moved.div(dt), 1f - exp(-12f * dt))
     val speed = r.v.length()
@@ -152,7 +117,6 @@ fun ride(ctx: ScriptContext, r: Rider, dt: Float) {
     val snow = down && (hit!!.entity == null || on == "Floor")
     if (!down) {
         r.air += dt
-        endTrail(r)
         spray(r, 0f)
         return
     }
@@ -161,12 +125,11 @@ fun ride(ctx: ScriptContext, r: Rider, dt: Float) {
         show(ctx, "puff", Vector3f(hit!!.point), (14 + 26 * hard).toInt(), (10 + 22 * hard).toInt())
     }
     if (riders.none { it.entity.id == hit?.entity?.id }) r.air = 0f            // on another GT's back: the snow is still to come
-    if (r.feet != null || speed < 1f) { spray(r, 0f); if (r.feet != null || !snow) endTrail(r); return }
+    if (r.feet != null || speed < 1f) { spray(r, 0f); return }
     val flat0 = sqrt(before.x * before.x + before.z * before.z)
     val flat1 = sqrt(r.v.x * r.v.x + r.v.z * r.v.z)
     val turning = if (flat0 > 2f && flat1 > 2f) (before.z * r.v.x - before.x * r.v.z) / (flat0 * flat1) / dt else 0f
     r.turn += (turning - r.turn) * (1f - exp(-8f * dt))
-    if (snow) lay(ctx, r, Vector3f(hit!!.point), Vector3f(hit.normal)) else endTrail(r)
     val fast = ((speed - 3f) / 22f).coerceIn(0f, 1f)
     val carve = ((abs(r.turn) - 0.15f) * 1.6f).coerceIn(0f, 1f) * fast
     val amount = (if (snow) 1f else if (on == "Ice") 0.2f else 0f) * (0.4f * fast + 0.6f * carve + if (r.brake) 0.6f * fast else 0f)
@@ -186,7 +149,7 @@ fun spray(r: Rider, amount: Float) {
     r.spray?.front?.let { it.emissionRate = 70f * amount }
 }
 
-fun quiet(r: Rider) { spray(r, 0f); endTrail(r) }
+fun quiet(r: Rider) = spray(r, 0f)
 
 onCreate { ctx ->
     camera = ctx.scene.find("Camera")
@@ -194,8 +157,7 @@ onCreate { ctx ->
     pools["puff"] = (1..4).mapNotNull { effect(ctx, PUFF) }
     pools["burst"] = (1..4).mapNotNull { effect(ctx, BURST) }
     pools["stars"] = (1..4).mapNotNull { effect(ctx, STARS) }
-    for (i in 1..maxOf(prop(ctx, "pieces", 220f).toInt(), riders.size + 1)) ctx.scene.spawn(TRACK, Vector3f(ctx.entity.transform.position), ctx.entity)?.let { it.visible = false; strips.add(it) }
-    ctx.log.info("Snow: ${riders.size} racers, ${strips.size} pieces of trail")
+    ctx.log.info("Snow: ${riders.size} racers")
     fun rider(n: Any?) = riders.firstOrNull { it.entity.name == n }
     fun of(m: Any?, key: String) = (m as? Map<*, *>)?.get(key)
     ctx.events.on("gt.crouch") { m -> rider(of(m, "racer"))?.brake = ((of(m, "amount") as? Number)?.toFloat() ?: 0f) < 0f }
@@ -203,11 +165,11 @@ onCreate { ctx ->
         val p = (of(m, "at") as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f }?.takeIf { it.size >= 3 } ?: return@on
         rider(of(m, "racer"))?.let { r -> (r.feet ?: Vector3f().also { r.feet = it }).set(p[0], p[1], p[2]) }
     }
-    ctx.events.on("gt.seated") { m -> rider(of(m, "racer"))?.let { it.feet = null; endTrail(it) } }
+    ctx.events.on("gt.seated") { m -> rider(of(m, "racer"))?.let { it.feet = null; lift(it) } }
     ctx.events.on("gt.knocked_off") { n -> fell.add(n.toString()) }
     // Off the run and put back at a gate at once: nobody fell in the snow.
-    ctx.events.on("gt.reset") { n -> fell.remove(n.toString()); rider(n)?.let { it.feet = null; endTrail(it) } }
-    ctx.events.on("gt.steal") { m -> for (k in listOf("thief", "target")) rider(of(m, k))?.let { endTrail(it) } }
+    ctx.events.on("gt.reset") { n -> fell.remove(n.toString()); rider(n)?.let { it.feet = null; lift(it) } }
+    ctx.events.on("gt.steal") { m -> for (k in listOf("thief", "target")) rider(of(m, k))?.let { lift(it) } }
     ctx.events.on("racer.gone") { n -> riders.removeAll { r -> (r.entity.name == n).also { if (it) quiet(r) } } }
     ctx.events.on("snowball.burst") { m ->
         fun c(k: String) = (of(m, k) as? Number)?.toFloat() ?: 0f
@@ -217,7 +179,7 @@ onCreate { ctx ->
 }
 
 onUpdate { ctx, dt ->
-    if (dt <= 0f || strips.isEmpty()) return@onUpdate
+    if (dt <= 0f) return@onUpdate
     for (r in riders) ride(ctx, r, dt)
     for (n in fell) {
         val r = riders.firstOrNull { it.entity.name == n } ?: continue

@@ -35,9 +35,9 @@ WALKS = {
         + ["typed PlayerM"]),
     "garage": ("the Garage", "Test_Garage", 0, 60, [(40, "DDDDDDDU")],
         chain("PaintButton", "TrimButton", "ShapeButton", "JacketButton", "HelmetButton", "HatButton", "GearButton", "BackButton", "GearButton")),
-    # The pause menu, then the results. Not beyond Restart: a headless run shows the Save row this game hides (reported).
-    "race": ("the pause menu and the results of a race", "Test_Menus", 0, 60, [(60, "S. DU B"), (480, "RLR")],
-        chain("-", "Resume", "Restart", "Resume", "-", "RetryButton", "MenuButton", "RetryButton")),
+    # The pause menu, then the results. Down past Restart is Language: the Save / Load and Camera rows are hidden.
+    "race": ("the pause menu and the results of a race", "Test_Menus", 0, 60, [(60, "S. DDUU B"), (480, "RLR")],
+        chain("-", "Resume", "Restart", "Language", "Restart", "Resume", "-", "RetryButton", "MenuButton", "RetryButton")),
     "lobby": ("the online lobby", "Test_Board", 1, 60, [(150, "RLDRLU")],
         chain("LobbyModeButton", "LobbyMountainButton", "LobbyModeButton", "LobbyStartButton", "LobbyLeaveButton", "LobbyStartButton", "LobbyModeButton")),
     "standings": ("the standings of an online race", "Test_Menus", 1, 60, [(700, "RL")],

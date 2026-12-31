@@ -3,13 +3,12 @@
     "id": "Slope_Slab",
     "template": {
         "name": "Slope_Slab",
-        "guid": "4dfa0f13099f477cb2a7d26779c00288",
+        "guid": "adfc9bb9345a43eebce2aa9c0c7f79a4",
         "isDead": false,
         "isEnabled": true,
         "isVisible": true,
         "isLocked": false,
         "tag": "",
-        "layer": 0,
         "components": [
             {
                 "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -35,13 +34,12 @@
         "children": [
             {
                 "name": "Floor",
-                "guid": "555c1c5df1fa435d8f3fb551fb403d45",
+                "guid": "1314baccaaca47dc8cb7b36057d4f5ad",
                 "isDead": false,
                 "isEnabled": true,
                 "isVisible": true,
                 "isLocked": false,
                 "tag": "",
-                "layer": 0,
                 "components": [
                     {
                         "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -75,7 +73,8 @@
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "bf3e2ca9a8544d93897175b48c6aff5a"
+                        "materialPath": "bf3e2ca9a8544d93897175b48c6aff5a",
+                        "receiveTrails": true
                     },
                     {
                         "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
@@ -120,13 +119,12 @@
             },
             {
                 "name": "FenceL",
-                "guid": "3c6f1fa743ed4687bcecf20c0aa759e5",
+                "guid": "d799aed0b15a4c60984741e3b27b71a9",
                 "isDead": false,
                 "isEnabled": true,
                 "isVisible": true,
                 "isLocked": false,
                 "tag": "",
-                "layer": 0,
                 "components": [
                     {
                         "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -160,7 +158,8 @@
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a"
+                        "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a",
+                        "receiveTrails": false
                     },
                     {
                         "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
@@ -205,13 +204,12 @@
             },
             {
                 "name": "FenceR",
-                "guid": "bf0b148d97904165884aea8b5bc56d5b",
+                "guid": "797893b3bea34f03a8989f57a2fc7637",
                 "isDead": false,
                 "isEnabled": true,
                 "isVisible": true,
                 "isLocked": false,
                 "tag": "",
-                "layer": 0,
                 "components": [
                     {
                         "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -245,7 +243,8 @@
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a"
+                        "materialPath": "c1b3a6f4391846408af2c3b7b3ff969a",
+                        "receiveTrails": false
                     },
                     {
                         "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
@@ -290,13 +289,12 @@
             },
             {
                 "name": "Body",
-                "guid": "e4849a3cf4b742239e31e3d78b7a03b5",
+                "guid": "fde5038682ee4deaabf2857b3f802a7b",
                 "isDead": false,
                 "isEnabled": true,
                 "isVisible": true,
                 "isLocked": false,
                 "tag": "",
-                "layer": 0,
                 "components": [
                     {
                         "type": "com.pafoid.skate.engine.ecs.components.Transform",
@@ -330,7 +328,8 @@
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "577a8ec0fcb548a48bad152e28755f4c"
+                        "materialPath": "577a8ec0fcb548a48bad152e28755f4c",
+                        "receiveTrails": false
                     }
                 ],
                 "children": []

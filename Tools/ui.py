@@ -485,27 +485,41 @@ def net_results(u):
 
 
 def garage(u):
-    """The Garage canvas: one button per look (each press picks the next option), the stars and Back (CB-3)."""
+    """The Garage canvas: one button per look (each press picks the next option), the stars and Back (CB-3). The Parts page (CB-35) takes the place of the looks and
+    has the same Back below it. A Garage that has a canvas gets a new one."""
+    with open(f"Scenes/{u.scene}.scene", encoding="utf-8") as f:
+        if any(e["name"] == "Canvas" for e in json.load(f)["children"]):
+            u.op("entity.delete", entity="Canvas")
     u.op("entity.createUi", kind="CANVAS")
     modal(u)
     u.text("GarageTitle", "garage.title", corner(0, 0, 60, 40, 800, 100), size=84, color=YELLOW)
     u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
-    p = u.panel("LooksPanel", corner(0, 0.5, 60, 0, 760, 780), [0.06, 0.16, 0.38, 0.8])
-    y = 14
-    for group, names in (("GtText", ("Paint", "Trim", "Shape")), ("RiderText", ("Jacket", "Helmet", "Hat", "Gear"))):
+    place, tint = corner(0, 0.5, 60, -8, 760, 760), [0.06, 0.16, 0.38, 0.8]
+    p = u.panel("LooksPanel", place, tint)
+    y = 12
+    for group, names in (("GtText", ("Paint", "Trim", "Shape", "Parts")), ("RiderText", ("Jacket", "Helmet", "Hat", "Gear"))):
         u.text(group, f"garage.{group[:-4].lower()}", corner(0.5, 0, 0, y, 680, 44), size=32, color=YELLOW, parent=p)
-        y += 48
+        y += 46
         for name in names:
-            u.label_button(f"{name}Button", f"garage.{name.lower()}", corner(0.5, 0, 0, y, 680, 78), parent=p,
-                           focus=(name == "Paint"), size=34, args=["-"])
-            y += 86
-        y += 6
-    u.text("LockText", "garage.locked", corner(0.5, 1, 0, -10, 740, 40), size=26, color=WHITE, align=0.5,
-           args=["-", "-"], parent=p)
-    u.op("component.set", entity="Canvas/LooksPanel/LockText", component="UIElementComponent",
+            rect = corner(0.5, 0, 0, y, 680, 70)
+            if name == "Parts":                      # no value to show
+                u.button("PartsButton", "garage.parts", rect, parent=p, size=34)
+            else:
+                u.label_button(f"{name}Button", f"garage.{name.lower()}", rect, parent=p, focus=(name == "Paint"), size=34, args=["-"])
+            y += 77
+        y += 4
+    p = u.panel("PartsPanel", place, tint, visible=False)
+    u.text("PartsText", "garage.parts_title", corner(0.5, 0, 0, 14, 680, 44), size=32, color=YELLOW, parent=p)
+    for i, name in enumerate(("Steering", "Seat", "Nose", "Skis", "Frame")):
+        u.label_button(f"{name}Button", f"garage.{name.lower()}", corner(0.5, 0, 0, 70 + i * 96, 680, 84), parent=p, focus=(i == 0), size=36, args=["-"])
+    u.text("LockText", "garage.locked", corner(0, 0.5, 70, 348, 740, 36), size=26, color=WHITE, align=0.5,
+           args=["-", "-"])
+    u.op("component.set", entity="Canvas/LockText", component="UIElementComponent",
          fields={"visible": False})
     u.button("BackButton", "menu.back", corner(0, 1, 60, -60, 400, 90))
     u.text("HintText", "garage.hint", corner(0.5, 1, 200, -70, 1200, 50), size=28, color=WHITE, align=0.5)
+    for name, size in (("GarageTitle", 84), ("StarsText", 40), ("HintText", 28)):       # on the snow when the camera comes close
+        outline(u, name, size)
     u.script("Canvas", "Assets/Scripts/Garage.kts")
 
 

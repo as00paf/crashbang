@@ -33,8 +33,9 @@ WALKS = {
                 "CodeInput", "HostButton", "OnlineButton", "TutorialButton", "PlayBackButton", "TutorialButton", "PlayButton")
         + [f"page {p}" for p in ("Board", "Options", "Controls", "Play", "Tutorial", "Mountains", "Standing", "Online", "Main")]
         + ["typed PlayerM"]),
-    "garage": ("the Garage", "Test_Garage", 0, 60, [(40, "DDDDDDDU")],
-        chain("PaintButton", "TrimButton", "ShapeButton", "JacketButton", "HelmetButton", "HatButton", "GearButton", "BackButton", "GearButton")),
+    "garage": ("the Garage", "Test_Garage", 0, 60, [(40, "DDDA.. DDDDDUA. B.. DDDDDU")],         # the Parts page and back (CB-35)
+        chain("PaintButton", "TrimButton", "ShapeButton", "PartsButton") + chain("SteeringButton", "SeatButton", "NoseButton", "SkisButton", "FrameButton", "BackButton", "FrameButton")
+        + chain("PartsButton", "JacketButton", "HelmetButton", "HatButton", "GearButton", "BackButton", "GearButton")),
     # The pause menu, then the results. Down past Restart is Language: the Save / Load and Camera rows are hidden.
     "race": ("the pause menu and the results of a race", "Test_Menus", 0, 60, [(60, "S. DDUU B"), (480, "RLR")],
         chain("-", "Resume", "Restart", "Language", "Restart", "Resume", "-", "RetryButton", "MenuButton", "RetryButton")),

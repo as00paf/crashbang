@@ -1,6 +1,7 @@
 // TEST Sleds (Test_Sleds, a copy of Garage; CB-15): the player's GT shows exactly the parts of each of the five sleds in turn, and of a sled of mixed parts (one key a
-// slot); Paint and Runners colour what they should. TEST SledsGarage: the Garage's Body button sets the whole sled, and a sled that is locked is not kept.
-// Input: Scenarios/sleds.jsonl (Body pressed twice from frame 90: Shark; Back at frame 150).
+// slot); Paint and Runners colour what they should. TEST SledsGarage: the Garage's Sled button sets the whole sled, the Parts page (CB-35)
+// changes one part of it, without the rider in the way, and says how many stars it needs; what is locked is not kept.
+// Input: Scenarios/sleds.jsonl (Paint pressed at frame 50: Blue, which is kept; Sled twice from frame 90: Shark; the Parts page at 165, its steering pressed at 185: Retro; Back at 215 and 235).
 
 val common = setOf("Strut", "Brake")
 val skis = setOf("RunnerL", "RunnerR", "Ski")
@@ -46,15 +47,23 @@ onUpdate { ctx, _ ->
     if (frame == 40) {
         if (fails.isEmpty()) ctx.log.info("TEST Sleds: PASS five sleds and a mixed one, purple") else fails.forEach { ctx.log.error("TEST Sleds: FAIL $it") }
         fails.clear()
-        wear(ctx, mapOf("paint" to 1))
+        wear(ctx, mapOf("paint" to 0))
     }
-    if (frame == 140) expect(ctx, "Body pressed twice", sleds[2])
+    if (frame == 140) expect(ctx, "Sled pressed twice", sleds[2])
+    if (frame == 205) {
+        expect(ctx, "Steering pressed on the Shark", sleds[2] - "Shark_Steer" + setOf("Retro_Steer", "Retro_Bar"))
+        if (gt(ctx).children.first { it.name == "Rider" }.visible) fails.add("the rider hides the parts")
+        val lock = ctx.scene.find("LockText")?.getComponent(ScriptUiText::class)
+        if (lock?.visible != true || lock.args != listOf("@shape.retro", "6")) fails.add("the lock text says ${lock?.args}")
+        if (ctx.scene.find("ShapeLabel")?.getComponent(ScriptUiText::class)?.args != listOf("@shape.mixed")) fails.add("the Sled row should say it is a mix")
+    }
+    if (frame == 228 && !gt(ctx).children.first { it.name == "Rider" }.visible) fails.add("the rider should be back")
 }
 
 onDestroy { ctx ->
     val l = ctx.saves.data["looks"] as? Map<*, *>
     val kept = listOf("shape", "steering", "seat", "nose", "skis", "frame").map { l?.get(it) }
-    if (frame < 145) fails.add("left the Garage at frame $frame")
+    if (frame < 230) fails.add("left the Garage at frame $frame")
     if (kept.any { it != 0 } || l?.get("paint") != 1) fails.add("without stars the Garage keeps $l")
-    if (fails.isEmpty()) ctx.log.info("TEST SledsGarage: PASS the Shark shown, not kept") else fails.forEach { ctx.log.error("TEST SledsGarage: FAIL $it") }
+    if (fails.isEmpty()) ctx.log.info("TEST SledsGarage: PASS the Shark with another steering shown, not kept") else fails.forEach { ctx.log.error("TEST SledsGarage: FAIL $it") }
 }

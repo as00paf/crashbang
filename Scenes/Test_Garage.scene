@@ -2656,8 +2656,47 @@
             ]
         },
         {
+            "name": "NavTest",
+            "guid": "746ad911295c4ff8b30cb852aff58d97",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "631ab2acd7fe4430b250d2d213b8f071",
+                    "properties": {}
+                }
+            ],
+            "children": []
+        },
+        {
             "name": "Canvas",
-            "guid": "53f4c39eef0a491e953569db4ad4bd45",
+            "guid": "c9fc9302b444416086acb1cd06cfec8e",
             "isDead": false,
             "isEnabled": true,
             "isVisible": true,
@@ -2715,7 +2754,7 @@
             "children": [
                 {
                     "name": "GarageTitle",
-                    "guid": "f3d4f1f7a72748999e5f593e3de67452",
+                    "guid": "6ae05df3877b495db8fff5837b76eb17",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -2774,12 +2813,12 @@
                             "quantity": null,
                             "fontPath": null,
                             "outlineColor": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0,
+                                "x": 0.08,
+                                "y": 0.09,
+                                "z": 0.11,
                                 "w": 1.0
                             },
-                            "outlineWidth": 0.0,
+                            "outlineWidth": 6.7,
                             "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
@@ -2814,7 +2853,7 @@
                 },
                 {
                     "name": "StarsText",
-                    "guid": "3261ac8015394bc5ad88bc2d315cbd3a",
+                    "guid": "c88c5917af2740ec8a1d0bb6e6046ba3",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -2875,12 +2914,12 @@
                             "quantity": null,
                             "fontPath": null,
                             "outlineColor": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0,
+                                "x": 0.08,
+                                "y": 0.09,
+                                "z": 0.11,
                                 "w": 1.0
                             },
-                            "outlineWidth": 0.0,
+                            "outlineWidth": 3.2,
                             "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
@@ -2915,7 +2954,7 @@
                 },
                 {
                     "name": "LooksPanel",
-                    "guid": "1ee88c3a8d474713b2ae01715e7c0197",
+                    "guid": "0dcccf592f55494da36fab8904adc44d",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -2933,9 +2972,9 @@
                             "pivotX": 0.0,
                             "pivotY": 0.5,
                             "x": 60.0,
-                            "y": 0.0,
+                            "y": -8.0,
                             "width": 760.0,
-                            "height": 780.0,
+                            "height": 760.0,
                             "layout": {
                                 "kind": "NONE",
                                 "paddingLeft": 0.0,
@@ -2996,7 +3035,7 @@
                     "children": [
                         {
                             "name": "GtText",
-                            "guid": "6466b337bd2948b498ae5492bd5b31d7",
+                            "guid": "09dce7e0db544b4eb8ec70805c1a383e",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -3014,7 +3053,7 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 14.0,
+                                    "y": 12.0,
                                     "width": 680.0,
                                     "height": 44.0,
                                     "layout": {
@@ -3095,7 +3134,7 @@
                         },
                         {
                             "name": "PaintButton",
-                            "guid": "c0c4dd8405144e13857da8dfc141a02f",
+                            "guid": "0d8cd3a1bdf94daa9113a6fff1f02fc4",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -3113,9 +3152,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 62.0,
+                                    "y": 58.0,
                                     "width": 680.0,
-                                    "height": 78.0,
+                                    "height": 70.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -3204,7 +3243,7 @@
                             "children": [
                                 {
                                     "name": "PaintLabel",
-                                    "guid": "8b3b4c953b6847dc9c30b12ebc0c6ad1",
+                                    "guid": "39995279aadc41cd887c34d186530890",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -3307,7 +3346,7 @@
                         },
                         {
                             "name": "TrimButton",
-                            "guid": "dfebec4a854d42e7ad817e6dfb2d1c94",
+                            "guid": "fb36c76c17d34171bdd77baa076524e4",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -3325,9 +3364,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 148.0,
+                                    "y": 135.0,
                                     "width": 680.0,
-                                    "height": 78.0,
+                                    "height": 70.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -3416,7 +3455,7 @@
                             "children": [
                                 {
                                     "name": "TrimLabel",
-                                    "guid": "11fdbe681fd244abb49634a95facb8bc",
+                                    "guid": "c4d82ea4dfdb45d7b5355e8d914500b7",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -3519,7 +3558,7 @@
                         },
                         {
                             "name": "ShapeButton",
-                            "guid": "d43e835ff3454a2fb00777b987788a15",
+                            "guid": "e1a0d462c229484ebe803e319d493fff",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -3537,9 +3576,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 234.0,
+                                    "y": 212.0,
                                     "width": 680.0,
-                                    "height": 78.0,
+                                    "height": 70.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -3628,7 +3667,7 @@
                             "children": [
                                 {
                                     "name": "ShapeLabel",
-                                    "guid": "9691961d0eca435488c860e6b118f218",
+                                    "guid": "9eff906b83ac491dbd35be7d99206d33",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -3730,8 +3769,8 @@
                             ]
                         },
                         {
-                            "name": "RiderText",
-                            "guid": "79de1577bed54bc9889a244bd4577314",
+                            "name": "PartsButton",
+                            "guid": "b568f3dc995c4b328b11b69b9d412363",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -3749,7 +3788,117 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 326.0,
+                                    "y": 289.0,
+                                    "width": 680.0,
+                                    "height": 70.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "garage.parts",
+                                    "normalColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.78,
+                                        "z": 0.17,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 34.0,
+                                    "labelArgs": []
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "RiderText",
+                            "guid": "d045bdb9c3ec425b80a622eb6ac5f021",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.5,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.5,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.5,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 370.0,
                                     "width": 680.0,
                                     "height": 44.0,
                                     "layout": {
@@ -3830,7 +3979,7 @@
                         },
                         {
                             "name": "JacketButton",
-                            "guid": "371c275f1e3344458421b3ad3baceddb",
+                            "guid": "bbaaf25f47324383ae9e60ef37618ed6",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -3848,9 +3997,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 374.0,
+                                    "y": 416.0,
                                     "width": 680.0,
-                                    "height": 78.0,
+                                    "height": 70.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -3939,7 +4088,7 @@
                             "children": [
                                 {
                                     "name": "JacketLabel",
-                                    "guid": "7e24a652de264c49adb034bf41f117f5",
+                                    "guid": "1f455170c75040e2be3fd466c52c1162",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -4042,7 +4191,7 @@
                         },
                         {
                             "name": "HelmetButton",
-                            "guid": "e79dc397090a4c28a612a1472d4656ee",
+                            "guid": "89d163c69dee44149d97177d17f9709f",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -4060,9 +4209,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 460.0,
+                                    "y": 493.0,
                                     "width": 680.0,
-                                    "height": 78.0,
+                                    "height": 70.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -4151,7 +4300,7 @@
                             "children": [
                                 {
                                     "name": "HelmetLabel",
-                                    "guid": "246f114fc2034ac1a0c17149153e0c9f",
+                                    "guid": "daef0b97b0a041db91137ba4b388b8db",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -4254,7 +4403,7 @@
                         },
                         {
                             "name": "HatButton",
-                            "guid": "960df25978a5405fb84f6ec2657cd605",
+                            "guid": "9f09141f5b774c7db756aa3c9094f297",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -4272,9 +4421,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 546.0,
+                                    "y": 570.0,
                                     "width": 680.0,
-                                    "height": 78.0,
+                                    "height": 70.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -4363,7 +4512,7 @@
                             "children": [
                                 {
                                     "name": "HatLabel",
-                                    "guid": "7c812e6e92f94ae280f66cc7da98e134",
+                                    "guid": "5d23d11880ef4c36ae615601cda741d9",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -4466,7 +4615,7 @@
                         },
                         {
                             "name": "GearButton",
-                            "guid": "f7bbf53b69844234a740c305cae3658f",
+                            "guid": "95e88e567ed944c0997f38e6f3dd96b5",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -4484,9 +4633,9 @@
                                     "pivotX": 0.5,
                                     "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": 632.0,
+                                    "y": 647.0,
                                     "width": 680.0,
-                                    "height": 78.0,
+                                    "height": 70.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -4575,7 +4724,7 @@
                             "children": [
                                 {
                                     "name": "GearLabel",
-                                    "guid": "35263a160ce044dca7eea828e85d12f3",
+                                    "guid": "c92db9cbe3734b938d7c014d62fba18e",
                                     "isDead": false,
                                     "isEnabled": true,
                                     "isVisible": true,
@@ -4675,10 +4824,93 @@
                                     "children": []
                                 }
                             ]
+                        }
+                    ]
+                },
+                {
+                    "name": "PartsPanel",
+                    "guid": "f1f7d7822c7b4995bbb74842ed937303",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                            "enabled": true,
+                            "name": "UIElementComponent",
+                            "anchorMinX": 0.0,
+                            "anchorMinY": 0.5,
+                            "anchorMaxX": 0.0,
+                            "anchorMaxY": 0.5,
+                            "pivotX": 0.0,
+                            "pivotY": 0.5,
+                            "x": 60.0,
+                            "y": -8.0,
+                            "width": 760.0,
+                            "height": 760.0,
+                            "layout": {
+                                "kind": "NONE",
+                                "paddingLeft": 0.0,
+                                "paddingTop": 0.0,
+                                "paddingRight": 0.0,
+                                "paddingBottom": 0.0,
+                                "spacing": 0.0,
+                                "alignX": 0.0,
+                                "alignY": 0.0,
+                                "fillCross": false,
+                                "columns": 1,
+                                "cellWidth": 100.0,
+                                "cellHeight": 100.0
+                            },
+                            "visible": false,
+                            "interactable": true,
+                            "opacity": 1.0,
+                            "zOrder": 0,
+                            "initialFocus": false
                         },
                         {
-                            "name": "LockText",
-                            "guid": "662b630575bf45128330ee6962661817",
+                            "type": "com.pafoid.skate.engine.ui.UIImageComponent",
+                            "enabled": true,
+                            "name": "UIImageComponent",
+                            "texturePath": null,
+                            "tint": {
+                                "x": 0.06,
+                                "y": 0.16,
+                                "z": 0.38,
+                                "w": 0.8
+                            },
+                            "sliceLeft": 0,
+                            "sliceTop": 0,
+                            "sliceRight": 0,
+                            "sliceBottom": 0
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "PartsText",
+                            "guid": "78ae2a0aadc34055b791ec7810268813",
                             "isDead": false,
                             "isEnabled": true,
                             "isVisible": true,
@@ -4690,15 +4922,15 @@
                                     "enabled": true,
                                     "name": "UIElementComponent",
                                     "anchorMinX": 0.5,
-                                    "anchorMinY": 1.0,
+                                    "anchorMinY": 0.0,
                                     "anchorMaxX": 0.5,
-                                    "anchorMaxY": 1.0,
+                                    "anchorMaxY": 0.0,
                                     "pivotX": 0.5,
-                                    "pivotY": 1.0,
+                                    "pivotY": 0.0,
                                     "x": 0.0,
-                                    "y": -10.0,
-                                    "width": 740.0,
-                                    "height": 40.0,
+                                    "y": 14.0,
+                                    "width": 680.0,
+                                    "height": 44.0,
                                     "layout": {
                                         "kind": "NONE",
                                         "paddingLeft": 0.0,
@@ -4713,7 +4945,7 @@
                                         "cellWidth": 100.0,
                                         "cellHeight": 100.0
                                     },
-                                    "visible": false,
+                                    "visible": true,
                                     "interactable": true,
                                     "opacity": 1.0,
                                     "zOrder": 0,
@@ -4723,19 +4955,16 @@
                                     "type": "com.pafoid.skate.engine.ui.UITextComponent",
                                     "enabled": true,
                                     "name": "UITextComponent",
-                                    "key": "garage.locked",
-                                    "args": [
-                                        "-",
-                                        "-"
-                                    ],
+                                    "key": "garage.parts_title",
+                                    "args": [],
                                     "color": {
                                         "x": 1.0,
-                                        "y": 1.0,
-                                        "z": 1.0,
+                                        "y": 0.78,
+                                        "z": 0.17,
                                         "w": 1.0
                                     },
-                                    "fontSize": 26.0,
-                                    "alignX": 0.5,
+                                    "fontSize": 32.0,
+                                    "alignX": 0.0,
                                     "alignY": 0.5,
                                     "quantity": null,
                                     "fontPath": null,
@@ -4777,12 +5006,1174 @@
                                 }
                             ],
                             "children": []
+                        },
+                        {
+                            "name": "SteeringButton",
+                            "guid": "1ede705c9ed348c89d395da0eb54b0f1",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.5,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.5,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.5,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 70.0,
+                                    "width": 680.0,
+                                    "height": 84.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": true
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "",
+                                    "normalColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.78,
+                                        "z": 0.17,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                }
+                            ],
+                            "children": [
+                                {
+                                    "name": "SteeringLabel",
+                                    "guid": "eeb1b703fd5e45039570d8f6d907fd1d",
+                                    "isDead": false,
+                                    "isEnabled": true,
+                                    "isVisible": true,
+                                    "isLocked": false,
+                                    "tag": "",
+                                    "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                            "enabled": true,
+                                            "name": "UIElementComponent",
+                                            "anchorMinX": 0.0,
+                                            "anchorMinY": 0.0,
+                                            "anchorMaxX": 1.0,
+                                            "anchorMaxY": 1.0,
+                                            "pivotX": 0.5,
+                                            "pivotY": 0.5,
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "width": 0.0,
+                                            "height": 0.0,
+                                            "layout": {
+                                                "kind": "NONE",
+                                                "paddingLeft": 0.0,
+                                                "paddingTop": 0.0,
+                                                "paddingRight": 0.0,
+                                                "paddingBottom": 0.0,
+                                                "spacing": 0.0,
+                                                "alignX": 0.0,
+                                                "alignY": 0.0,
+                                                "fillCross": false,
+                                                "columns": 1,
+                                                "cellWidth": 100.0,
+                                                "cellHeight": 100.0
+                                            },
+                                            "visible": true,
+                                            "interactable": true,
+                                            "opacity": 1.0,
+                                            "zOrder": 0,
+                                            "initialFocus": false
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
+                                            "enabled": true,
+                                            "name": "UITextComponent",
+                                            "key": "garage.steering",
+                                            "args": [
+                                                "-"
+                                            ],
+                                            "color": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0,
+                                                "w": 1.0
+                                            },
+                                            "fontSize": 36.0,
+                                            "alignX": 0.5,
+                                            "alignY": 0.5,
+                                            "quantity": null,
+                                            "fontPath": null,
+                                            "outlineColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 1.0
+                                            },
+                                            "outlineWidth": 0.0,
+                                            "shadowColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 0.6
+                                            },
+                                            "shadowX": 0.0,
+                                            "shadowY": 0.0
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "name": "SeatButton",
+                            "guid": "a892ded86dd3407fae05eb74f1a0e086",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.5,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.5,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.5,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 166.0,
+                                    "width": 680.0,
+                                    "height": 84.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "",
+                                    "normalColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.78,
+                                        "z": 0.17,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                }
+                            ],
+                            "children": [
+                                {
+                                    "name": "SeatLabel",
+                                    "guid": "6aff7a9afecf494487066634d9845d4a",
+                                    "isDead": false,
+                                    "isEnabled": true,
+                                    "isVisible": true,
+                                    "isLocked": false,
+                                    "tag": "",
+                                    "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                            "enabled": true,
+                                            "name": "UIElementComponent",
+                                            "anchorMinX": 0.0,
+                                            "anchorMinY": 0.0,
+                                            "anchorMaxX": 1.0,
+                                            "anchorMaxY": 1.0,
+                                            "pivotX": 0.5,
+                                            "pivotY": 0.5,
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "width": 0.0,
+                                            "height": 0.0,
+                                            "layout": {
+                                                "kind": "NONE",
+                                                "paddingLeft": 0.0,
+                                                "paddingTop": 0.0,
+                                                "paddingRight": 0.0,
+                                                "paddingBottom": 0.0,
+                                                "spacing": 0.0,
+                                                "alignX": 0.0,
+                                                "alignY": 0.0,
+                                                "fillCross": false,
+                                                "columns": 1,
+                                                "cellWidth": 100.0,
+                                                "cellHeight": 100.0
+                                            },
+                                            "visible": true,
+                                            "interactable": true,
+                                            "opacity": 1.0,
+                                            "zOrder": 0,
+                                            "initialFocus": false
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
+                                            "enabled": true,
+                                            "name": "UITextComponent",
+                                            "key": "garage.seat",
+                                            "args": [
+                                                "-"
+                                            ],
+                                            "color": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0,
+                                                "w": 1.0
+                                            },
+                                            "fontSize": 36.0,
+                                            "alignX": 0.5,
+                                            "alignY": 0.5,
+                                            "quantity": null,
+                                            "fontPath": null,
+                                            "outlineColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 1.0
+                                            },
+                                            "outlineWidth": 0.0,
+                                            "shadowColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 0.6
+                                            },
+                                            "shadowX": 0.0,
+                                            "shadowY": 0.0
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "name": "NoseButton",
+                            "guid": "c76bffc9eccc4de4a1821caee8876547",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.5,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.5,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.5,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 262.0,
+                                    "width": 680.0,
+                                    "height": 84.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "",
+                                    "normalColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.78,
+                                        "z": 0.17,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                }
+                            ],
+                            "children": [
+                                {
+                                    "name": "NoseLabel",
+                                    "guid": "10d9070740b04b67a59b8b0fd7471e3a",
+                                    "isDead": false,
+                                    "isEnabled": true,
+                                    "isVisible": true,
+                                    "isLocked": false,
+                                    "tag": "",
+                                    "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                            "enabled": true,
+                                            "name": "UIElementComponent",
+                                            "anchorMinX": 0.0,
+                                            "anchorMinY": 0.0,
+                                            "anchorMaxX": 1.0,
+                                            "anchorMaxY": 1.0,
+                                            "pivotX": 0.5,
+                                            "pivotY": 0.5,
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "width": 0.0,
+                                            "height": 0.0,
+                                            "layout": {
+                                                "kind": "NONE",
+                                                "paddingLeft": 0.0,
+                                                "paddingTop": 0.0,
+                                                "paddingRight": 0.0,
+                                                "paddingBottom": 0.0,
+                                                "spacing": 0.0,
+                                                "alignX": 0.0,
+                                                "alignY": 0.0,
+                                                "fillCross": false,
+                                                "columns": 1,
+                                                "cellWidth": 100.0,
+                                                "cellHeight": 100.0
+                                            },
+                                            "visible": true,
+                                            "interactable": true,
+                                            "opacity": 1.0,
+                                            "zOrder": 0,
+                                            "initialFocus": false
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
+                                            "enabled": true,
+                                            "name": "UITextComponent",
+                                            "key": "garage.nose",
+                                            "args": [
+                                                "-"
+                                            ],
+                                            "color": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0,
+                                                "w": 1.0
+                                            },
+                                            "fontSize": 36.0,
+                                            "alignX": 0.5,
+                                            "alignY": 0.5,
+                                            "quantity": null,
+                                            "fontPath": null,
+                                            "outlineColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 1.0
+                                            },
+                                            "outlineWidth": 0.0,
+                                            "shadowColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 0.6
+                                            },
+                                            "shadowX": 0.0,
+                                            "shadowY": 0.0
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "name": "SkisButton",
+                            "guid": "2caa68a68c9f47679a1a1074f2dcd51b",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.5,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.5,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.5,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 358.0,
+                                    "width": 680.0,
+                                    "height": 84.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "",
+                                    "normalColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.78,
+                                        "z": 0.17,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                }
+                            ],
+                            "children": [
+                                {
+                                    "name": "SkisLabel",
+                                    "guid": "bd5de7aef9bd4f64885f39bd5e7bef59",
+                                    "isDead": false,
+                                    "isEnabled": true,
+                                    "isVisible": true,
+                                    "isLocked": false,
+                                    "tag": "",
+                                    "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                            "enabled": true,
+                                            "name": "UIElementComponent",
+                                            "anchorMinX": 0.0,
+                                            "anchorMinY": 0.0,
+                                            "anchorMaxX": 1.0,
+                                            "anchorMaxY": 1.0,
+                                            "pivotX": 0.5,
+                                            "pivotY": 0.5,
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "width": 0.0,
+                                            "height": 0.0,
+                                            "layout": {
+                                                "kind": "NONE",
+                                                "paddingLeft": 0.0,
+                                                "paddingTop": 0.0,
+                                                "paddingRight": 0.0,
+                                                "paddingBottom": 0.0,
+                                                "spacing": 0.0,
+                                                "alignX": 0.0,
+                                                "alignY": 0.0,
+                                                "fillCross": false,
+                                                "columns": 1,
+                                                "cellWidth": 100.0,
+                                                "cellHeight": 100.0
+                                            },
+                                            "visible": true,
+                                            "interactable": true,
+                                            "opacity": 1.0,
+                                            "zOrder": 0,
+                                            "initialFocus": false
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
+                                            "enabled": true,
+                                            "name": "UITextComponent",
+                                            "key": "garage.skis",
+                                            "args": [
+                                                "-"
+                                            ],
+                                            "color": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0,
+                                                "w": 1.0
+                                            },
+                                            "fontSize": 36.0,
+                                            "alignX": 0.5,
+                                            "alignY": 0.5,
+                                            "quantity": null,
+                                            "fontPath": null,
+                                            "outlineColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 1.0
+                                            },
+                                            "outlineWidth": 0.0,
+                                            "shadowColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 0.6
+                                            },
+                                            "shadowX": 0.0,
+                                            "shadowY": 0.0
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "name": "FrameButton",
+                            "guid": "920af206050c4298a340741a1237459f",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                    "enabled": true,
+                                    "name": "UIElementComponent",
+                                    "anchorMinX": 0.5,
+                                    "anchorMinY": 0.0,
+                                    "anchorMaxX": 0.5,
+                                    "anchorMaxY": 0.0,
+                                    "pivotX": 0.5,
+                                    "pivotY": 0.0,
+                                    "x": 0.0,
+                                    "y": 454.0,
+                                    "width": 680.0,
+                                    "height": 84.0,
+                                    "layout": {
+                                        "kind": "NONE",
+                                        "paddingLeft": 0.0,
+                                        "paddingTop": 0.0,
+                                        "paddingRight": 0.0,
+                                        "paddingBottom": 0.0,
+                                        "spacing": 0.0,
+                                        "alignX": 0.0,
+                                        "alignY": 0.0,
+                                        "fillCross": false,
+                                        "columns": 1,
+                                        "cellWidth": 100.0,
+                                        "cellHeight": 100.0
+                                    },
+                                    "visible": true,
+                                    "interactable": true,
+                                    "opacity": 1.0,
+                                    "zOrder": 0,
+                                    "initialFocus": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ui.UIButtonComponent",
+                                    "enabled": true,
+                                    "name": "UIButtonComponent",
+                                    "labelKey": "",
+                                    "normalColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "hoverColor": {
+                                        "x": 0.18,
+                                        "y": 0.44,
+                                        "z": 0.85,
+                                        "w": 1.0
+                                    },
+                                    "pressedColor": {
+                                        "x": 0.12,
+                                        "y": 0.2,
+                                        "z": 0.45,
+                                        "w": 1.0
+                                    },
+                                    "disabledColor": {
+                                        "x": 0.15,
+                                        "y": 0.15,
+                                        "z": 0.15,
+                                        "w": 0.5
+                                    },
+                                    "focusColor": {
+                                        "x": 1.0,
+                                        "y": 0.78,
+                                        "z": 0.17,
+                                        "w": 1.0
+                                    },
+                                    "labelColor": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0,
+                                        "w": 1.0
+                                    },
+                                    "fontSize": 36.0,
+                                    "labelArgs": []
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                }
+                            ],
+                            "children": [
+                                {
+                                    "name": "FrameLabel",
+                                    "guid": "eb0c78208e654258a04b4b9ce1ae0564",
+                                    "isDead": false,
+                                    "isEnabled": true,
+                                    "isVisible": true,
+                                    "isLocked": false,
+                                    "tag": "",
+                                    "components": [
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                                            "enabled": true,
+                                            "name": "UIElementComponent",
+                                            "anchorMinX": 0.0,
+                                            "anchorMinY": 0.0,
+                                            "anchorMaxX": 1.0,
+                                            "anchorMaxY": 1.0,
+                                            "pivotX": 0.5,
+                                            "pivotY": 0.5,
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "width": 0.0,
+                                            "height": 0.0,
+                                            "layout": {
+                                                "kind": "NONE",
+                                                "paddingLeft": 0.0,
+                                                "paddingTop": 0.0,
+                                                "paddingRight": 0.0,
+                                                "paddingBottom": 0.0,
+                                                "spacing": 0.0,
+                                                "alignX": 0.0,
+                                                "alignY": 0.0,
+                                                "fillCross": false,
+                                                "columns": 1,
+                                                "cellWidth": 100.0,
+                                                "cellHeight": 100.0
+                                            },
+                                            "visible": true,
+                                            "interactable": true,
+                                            "opacity": 1.0,
+                                            "zOrder": 0,
+                                            "initialFocus": false
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
+                                            "enabled": true,
+                                            "name": "UITextComponent",
+                                            "key": "garage.frame",
+                                            "args": [
+                                                "-"
+                                            ],
+                                            "color": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0,
+                                                "w": 1.0
+                                            },
+                                            "fontSize": 36.0,
+                                            "alignX": 0.5,
+                                            "alignY": 0.5,
+                                            "quantity": null,
+                                            "fontPath": null,
+                                            "outlineColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 1.0
+                                            },
+                                            "outlineWidth": 0.0,
+                                            "shadowColor": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0,
+                                                "w": 0.6
+                                            },
+                                            "shadowX": 0.0,
+                                            "shadowY": 0.0
+                                        },
+                                        {
+                                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                            "enabled": true,
+                                            "name": "Transform",
+                                            "translation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            },
+                                            "scale": {
+                                                "x": 1.0,
+                                                "y": 1.0,
+                                                "z": 1.0
+                                            },
+                                            "rotation": {
+                                                "x": 0.0,
+                                                "y": 0.0,
+                                                "z": 0.0
+                                            }
+                                        }
+                                    ],
+                                    "children": []
+                                }
+                            ]
                         }
                     ]
                 },
                 {
+                    "name": "LockText",
+                    "guid": "8d35adee19974fc2a94ee9ff6bda5898",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ui.UIElementComponent",
+                            "enabled": true,
+                            "name": "UIElementComponent",
+                            "anchorMinX": 0.0,
+                            "anchorMinY": 0.5,
+                            "anchorMaxX": 0.0,
+                            "anchorMaxY": 0.5,
+                            "pivotX": 0.0,
+                            "pivotY": 0.5,
+                            "x": 70.0,
+                            "y": 348.0,
+                            "width": 740.0,
+                            "height": 36.0,
+                            "layout": {
+                                "kind": "NONE",
+                                "paddingLeft": 0.0,
+                                "paddingTop": 0.0,
+                                "paddingRight": 0.0,
+                                "paddingBottom": 0.0,
+                                "spacing": 0.0,
+                                "alignX": 0.0,
+                                "alignY": 0.0,
+                                "fillCross": false,
+                                "columns": 1,
+                                "cellWidth": 100.0,
+                                "cellHeight": 100.0
+                            },
+                            "visible": false,
+                            "interactable": true,
+                            "opacity": 1.0,
+                            "zOrder": 0,
+                            "initialFocus": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ui.UITextComponent",
+                            "enabled": true,
+                            "name": "UITextComponent",
+                            "key": "garage.locked",
+                            "args": [
+                                "-",
+                                "-"
+                            ],
+                            "color": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0,
+                                "w": 1.0
+                            },
+                            "fontSize": 26.0,
+                            "alignX": 0.5,
+                            "alignY": 0.5,
+                            "quantity": null,
+                            "fontPath": null,
+                            "outlineColor": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0,
+                                "w": 1.0
+                            },
+                            "outlineWidth": 0.0,
+                            "shadowColor": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0,
+                                "w": 0.6
+                            },
+                            "shadowX": 0.0,
+                            "shadowY": 0.0
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        }
+                    ],
+                    "children": []
+                },
+                {
                     "name": "BackButton",
-                    "guid": "69d948f66e184ba2ae81e6145fefd7e7",
+                    "guid": "64a35eb5aa3141f085f855c96a263d97",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -4892,7 +6283,7 @@
                 },
                 {
                     "name": "HintText",
-                    "guid": "9a4e2638d518458386fcac89eaa12565",
+                    "guid": "7ba9746400a645d999e0626a23fbc30a",
                     "isDead": false,
                     "isEnabled": true,
                     "isVisible": true,
@@ -4951,12 +6342,12 @@
                             "quantity": null,
                             "fontPath": null,
                             "outlineColor": {
-                                "x": 0.0,
-                                "y": 0.0,
-                                "z": 0.0,
+                                "x": 0.08,
+                                "y": 0.09,
+                                "z": 0.11,
                                 "w": 1.0
                             },
-                            "outlineWidth": 0.0,
+                            "outlineWidth": 2.2,
                             "shadowColor": {
                                 "x": 0.0,
                                 "y": 0.0,
@@ -4990,45 +6381,6 @@
                     "children": []
                 }
             ]
-        },
-        {
-            "name": "NavTest",
-            "guid": "746ad911295c4ff8b30cb852aff58d97",
-            "isDead": false,
-            "isEnabled": true,
-            "isVisible": true,
-            "isLocked": false,
-            "tag": "",
-            "components": [
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                    "enabled": true,
-                    "name": "Transform",
-                    "translation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "rotation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    }
-                },
-                {
-                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
-                    "enabled": true,
-                    "name": "ScriptComponent",
-                    "path": "631ab2acd7fe4430b250d2d213b8f071",
-                    "properties": {}
-                }
-            ],
-            "children": []
         }
     ],
     "sceneName": "Test_Garage"

@@ -201,9 +201,12 @@ onUpdate { ctx, dt ->
             fun child(n: String) = ctx.scene.findAll(n).firstOrNull { it.parent?.id == g.id }
             fun color(n: String) = child(n)?.getComponent(ScriptMaterial::class)?.color
             hats.withIndex().any { (h, n) -> child(n)?.active != (h == id % 3) } || color("Helmet") == color("Body") ||
-                listOf("Body", "Rocket_Seat", "Shark_Seat", "Retro_Seat", "Comet_Seat").withIndex().any { (s, n) -> child(n)?.active != (s == 1 + id % 4) }
+                listOf("Body", "Rocket_Seat", "Shark_Seat", "Retro_Seat", "Comet_Seat").withIndex().any { (s, n) -> child(n)?.active != (s == 1 + id % 4) } ||
+                listOf("Steer", "Rocket_Steer", "Shark_Steer", "Retro_Steer", "Comet_Steer").withIndex().any { (s, n) -> child(n)?.active != (s == (id + 2) % 5) } ||
+                child("Rocket_Nose")?.active != (id % 3 == 1) || child("Shark_Nose")?.active != (id % 3 == 2) || child("Ski")?.active != false ||
+                child("Retro_Ski")?.active != (id % 2 == 0) || child("Comet_Ski")?.active != (id % 2 == 1) || child("Rocket_Frame")?.active != (id % 2 == 1)
         }.map { it.value.name }
-        if (wrong.isEmpty()) ctx.log.info("TEST NetLooks: PASS each of the $n riders wears their own looks, on their own sled")
+        if (wrong.isEmpty()) ctx.log.info("TEST NetLooks: PASS each of the $n riders wears their own looks, on their own mixed sled")
         else ctx.log.error("TEST NetLooks: FAIL wrong looks on $wrong")
     }
     for (g in gts) {

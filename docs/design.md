@@ -95,7 +95,8 @@ Progress and leaderboards are saved locally.
 - **Rider**: 6 base kids (different heights and faces), hat/helmet, goggles, jacket, scarf, mittens, colour of each.
 - **GT**: five sleds (Classic, Rocket, Shark, Retro, Comet), each of five parts that fit every other sled: steering, seat, nose,
   skis, frame; the colour of the paint and of the runners (cosmetic only: no stat differences, keeps races fair). A sled needs
-  0, 2, 4, 6 or 8 stars (Classic to Comet). The garage picks whole sleds; one row per part comes with CB-35.
+  0, 2, 4, 6 or 8 stars (Classic to Comet). The garage picks a whole sled, or mixes them part by
+  part (steering of one, seat of another, no nose); a part needs the stars of its sled. Everyone sees the mix, online too.
 - Bought with stars; shown in a garage screen with a turntable.
 
 ### 2.6 Look and feel

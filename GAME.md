@@ -1032,8 +1032,7 @@ not through the editor's asset store window. Licences are as each model's own pa
 
 - **All five sleds are approved** by the human, and Purple is a new colour (paint, runners, jacket, helmet). Colours are saved by index: a new one goes at the end of the list.
 - **Five slots** (`slots` in `GtLooks.kts`): steering, seat, nose, skis, frame, each with a key of its own in `ctx.saves.data["looks"]` whose value is a sled (0 Classic to 4 Comet). A slot
-  without a key takes the sled of `shape`, so old saves still work. *Body* in the Garage sets `shape` and all five. The catalogue has names and stars per slot (`steering`, `steering.stars`...).
-  **CB-35** adds the five rows to the Garage: `rows` and `groups` in `Garage.kts`, buttons and strings.
+  without a key takes the sled of `shape`, so old saves still work. *Sled* in the Garage sets `shape` and all five. The catalogue has names and stars per slot (`steering`, `steering.stars`...).
 - **Every part is an entity**: a script can change an entity's colour, not its mesh or its material. So the player's and the online GTs hold the parts of all five sleds (32) and show 8 to 10 of them.
   Names: the Classic's `Steer`, another sled's `Rocket_Steer`; `Body` is the Classic's seat, `Rocket_Seat` the Rocket's. Hidden parts cost nothing to draw, but move in a steal like the rest.
 - **One table**: `SLOTS` in `Tools/models/shapes_scene.py` (the modeler's). `every_part` in `Tools/course.py` reads it; the `slots` of `GtLooks.kts` are the same by hand, and it warns when a part is missing.
@@ -1048,6 +1047,18 @@ not through the editor's asset store window. Licences are as each model's own pa
 - **Not checked**: how the sleds look to a person in motion; frame time on a slower computer or with 16 GTs online; loading time (scene files are 15 to 30 % bigger); the new ghost by eye (`trial-ghost` passes).
 - **Tests**: scenario `sleds` (each sled shows its parts and no other, a mixed one, purple, a locked sled is not kept), `doubles`, `steal`; online `net_test.py trial` (everyone sees everyone's sled).
 - **Assumption**: an online player who never opened the Garage rides a Classic, in a colour of their own.
+
+## CB-35: the Garage mixes parts (2026-12-30)
+
+- **The Parts page** (*Mix the parts*, `PartsPanel`) takes the place of the looks, five rows and the same Back. A page, not five more rows: at 1280 x 720 the rows stay 45 px high and more.
+- **The part is in view**: the turntable stops, the rider is hidden (`visible`, so hats keep their `active`), and the sled and the camera ease to `views` in `Garage.kts` for the highlighted row.
+- **Equal parts are offered once**: `<slot>.as` in the catalogue says which sled first has the same part (the Rocket's skis are the Classic's), and such a part costs that sled's stars.
+- **What is saved is `kept`**: the last options that were not locked. Looking at a locked sled or part changes nothing of a saved mix. Looks changed by anything but the Garage while it is open are not saved.
+- **Sled** shows *Your mix* when the parts are of no one sled; pressing it then goes to the next whole sled.
+- **Online and saves** needed nothing new: the slots are keys of `looks` since CB-15.
+- **Changing it**: `python3 Tools/ui.py garage s.jsonl <Scene>` + `skate batch . s.jsonl` makes the canvas anew; the test copies' script properties (`slot`, `backScene`) must be set again.
+- **Assumption**: one mix is kept, not several to choose from.
+- **Tests**: `garage-mix`, `online-mix`, `sleds`, `steal`, `nav-garage-*`. **Not checked**: by a person, with a real gamepad.
 
 ## CB-30: powder lit by the scene (2026-12-30)
 

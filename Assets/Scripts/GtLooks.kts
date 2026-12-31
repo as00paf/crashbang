@@ -4,7 +4,8 @@
 // it styles its parent's parts (the sled's are in `slots`, CB-15: a script cannot change a mesh, so a GT holds every part of every sled and shows those chosen;
 // Helmet, Rider, and what the rider wears, named <option>_<part>: Beanie_Pom, Scarf_Ring...) and
 // shows the gunner (Gunner, GunnerHelmet) in doubles. It also publishes the catalogue the Garage shows, in
-// ctx.saves.data["looks.catalog"]: per option key the names, and "<key>.stars" the stars each one needs.
+// ctx.saves.data["looks.catalog"]: per option key the names, and "<key>.stars" the stars each one needs. A slot has one of each per sled and "<slot>.as": the first
+// sled with the same part (the Rocket's skis are the Classic's), which is the one the Garage offers.
 // Online (CB-6), on a GT of the pool (Net_1..n): the looks its pilot sent ("looks" in their player data), or, for a
 // player who never opened the Garage, a paint of the GT's own so the pack can be told apart. The gunner of a duo wears their own jacket and helmet.
 // Events in: net.playerChanged, net.playerLeft, looks.changed (re-apply: the Garage changed ctx.saves.data["looks"], or Title loaded them).
@@ -112,7 +113,10 @@ fun apply(ctx: ScriptContext) {
 }
 
 onCreate { ctx ->
-    val slotOptions = slots.keys.flatMap { listOf(it to shapeNames, "$it.stars" to shapeStars) }       // a part needs the stars of its sled
+    val slotOptions = slots.flatMap { (key, sleds) ->
+        val same = sleds.map { sleds.indexOf(it) }                          // a part needs the stars of its sled, the first that has it
+        listOf(key to shapeNames.mapIndexed { i, n -> if (sleds[i].isEmpty()) "None" else n }, "$key.stars" to same.map { shapeStars[it] }, "$key.as" to same)
+    }
     ctx.saves.data["looks.catalog"] = hashMapOf<String, Any?>(*slotOptions.toTypedArray(),
         "paint" to colorNames, "trim" to colorNames, "jacket" to colorNames, "helmet" to listOf("Match") + colorNames,
         "shape" to shapeNames, "shape.stars" to shapeStars, "hat" to hatNames, "hat.stars" to hatStars,

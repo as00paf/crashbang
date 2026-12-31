@@ -1,7 +1,7 @@
 // Snow you feel (CB-14), entity Snow of every race scene. Looks only: nothing here changes a race.
 // - Spray: powder and grains fly up behind the rear runners of every racer on the snow, and a little powder at the front ski: more with speed, most in a hard turn or on the brake.
 // - Trails (CB-31): the engine presses them. Two writers on every GT (Groove under the runners, SkiGroove under the front ski) and "Receive Trails" on the
-//   snow of the run (Tools/course.py trails); none on ice and kickers. Here they are only lifted for a moment when a GT is put somewhere else (a reset, a steal,
+//   snow of the run (Tools/course.py trails); none on ice and kickers. Here they are only switched off for a moment when a GT is put somewhere else (a reset, a steal,
 //   back on it), or a line would lead across the snow to its new place.
 // - Puffs on a landing (`landAir` s in the air or more) and under a fall; a burst where a snowball hits; stars off a rider who is knocked off,
 //   then round their head until they stand up.
@@ -46,7 +46,7 @@ class Rider(val entity: ScriptEntity, val spray: Effect?) {
     var air = 0f
     var brake = false
     val grooves = entity.children.filter { it.name == "Groove" || it.name == "SkiGroove" }       // what presses its trails
-    var lifted = 0f                    // seconds until they do again
+    var pause = 0                      // frames until they do again
     var feet: Vector3f? = null         // off the GT: the rider
 }
 
@@ -94,18 +94,17 @@ fun aim(e: ScriptEntity, y: Vector3f, z: Vector3f) {
     e.transform.setOrientation(Quaternionf().setFromNormalized(Matrix3f(x, y, Vector3f(x).cross(y).normalize())))
 }
 
-// No line from where the GT was to where it is now: its writers are high above the snow for a few frames, as in a jump. (Switched off, a writer goes on
-// from its last point when it is on again.)
-val LIFT = 20f
-fun lift(r: Rider) { if (r.lifted <= 0f) for (g in r.grooves) g.transform.position.y += LIFT; r.lifted = 0.05f }
+// No line from where the GT was to where it is now: a writer that was switched off starts a new one. Three frames: the event may come before this frame's ride
+// or before the GT is moved, and the engine must see the writers off at least once.
+fun newLine(r: Rider) { for (g in r.grooves) g.active = false; r.pause = 3 }
 
 fun ride(ctx: ScriptContext, r: Rider, dt: Float) {
     val p = r.entity.transform.position
     val moved = Vector3f(p).sub(r.last)
-    if (r.lifted > 0f) { r.lifted -= dt; if (r.lifted <= 0f) for (g in r.grooves) g.transform.position.y -= LIFT }
+    if (r.pause > 0 && --r.pause == 0) for (g in r.grooves) g.active = true
     r.last.set(p)
     if (!r.entity.active || !near(ctx, p)) { quiet(r); r.air = 0f; return }
-    if (moved.length() > 3f + 60f * dt) { quiet(r); lift(r); r.v.set(0f, 0f, 0f); r.air = 0f; return }         // put somewhere else
+    if (moved.length() > 3f + 60f * dt) { quiet(r); newLine(r); r.v.set(0f, 0f, 0f); r.air = 0f; return }         // put somewhere else
     val before = Vector3f(r.v)
     r.v.lerp(moved.div(dt), 1f - exp(-12f * dt))
     val speed = r.v.length()
@@ -165,11 +164,11 @@ onCreate { ctx ->
         val p = (of(m, "at") as? List<*>)?.map { (it as? Number)?.toFloat() ?: 0f }?.takeIf { it.size >= 3 } ?: return@on
         rider(of(m, "racer"))?.let { r -> (r.feet ?: Vector3f().also { r.feet = it }).set(p[0], p[1], p[2]) }
     }
-    ctx.events.on("gt.seated") { m -> rider(of(m, "racer"))?.let { it.feet = null; lift(it) } }
+    ctx.events.on("gt.seated") { m -> rider(of(m, "racer"))?.let { it.feet = null; newLine(it) } }
     ctx.events.on("gt.knocked_off") { n -> fell.add(n.toString()) }
     // Off the run and put back at a gate at once: nobody fell in the snow.
-    ctx.events.on("gt.reset") { n -> fell.remove(n.toString()); rider(n)?.let { it.feet = null; lift(it) } }
-    ctx.events.on("gt.steal") { m -> for (k in listOf("thief", "target")) rider(of(m, k))?.let { lift(it) } }
+    ctx.events.on("gt.reset") { n -> fell.remove(n.toString()); rider(n)?.let { it.feet = null; newLine(it) } }
+    ctx.events.on("gt.steal") { m -> for (k in listOf("thief", "target")) rider(of(m, k))?.let { newLine(it) } }
     ctx.events.on("racer.gone") { n -> riders.removeAll { r -> (r.entity.name == n).also { if (it) quiet(r) } } }
     ctx.events.on("snowball.burst") { m ->
         fun c(k: String) = (of(m, k) as? Number)?.toFloat() ?: 0f

@@ -707,7 +707,7 @@ def sled_parts(b, name, have=(), dressed=False):
 # What presses the trails (CB-31): (name, metres before the middle of the GT, half the distance between its two lines, half a line's width). The runners'
 # lines begin under the back half of the runners, the ski's under the front ski. Two entities: one writer has one pair of lines, and 0 makes it one.
 GROOVES = (("Groove", -0.6, 0.5, 0.12), ("SkiGroove", 0.8, 0.0, 0.14))
-GROOVE_Y = -0.4              # 13 cm above the snow: a writer that dips under it (a landing, a lean) writes nothing
+GROOVE_Y = -0.53             # where the runners touch flat snow
 
 
 def grooves(b, name, have=()):
@@ -719,7 +719,7 @@ def grooves(b, name, have=()):
         b.op("entity.transform", entity=path, position=v(0, GROOVE_Y, z), rotation="0,0,0")
         b.op("component.set", entity=path, component="TrailWriterComponent",
              fields={"wheels": True, "wheelHalfTrack": half, "wheelHalfBase": 0.0, "wheelRadius": wide, "wheelStrength": 0.7,
-                     "contactDistance": 0.38})         # to 25 cm under the runners: less, and the lines have gaps on uneven snow at speed
+                     "contactDistance": 0.25})         # above and under the snow: less, and the lines have gaps on uneven snow at speed
 
 
 def takes_trails(b, path):

@@ -13,10 +13,9 @@ all="seat runner frame brake strut ski steer rocket_nose rocket_trim rocket_seat
   retro_runner retro_ski retro_seat retro_pads retro_bar retro_steer
   comet_runner comet_runner_r comet_ski comet_seat comet_pads comet_steer comet_grips"
 riders() {
-  sculta eval --out .work/glasses.glb Tools/models/riders/glasses.sculta > .work/glasses.log 2>&1 || { cat .work/glasses.log; exit 1; }
-  "${BLENDER:-/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}" --background --factory-startup --python-exit-code 1 --python Tools/models/riders/alex.py -- .work/glasses.glb \
+  "${BLENDER:-/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}" --background --factory-startup --python-exit-code 1 --python Tools/models/riders/alex.py \
     > .work/riders.log 2>&1 || { cat .work/riders.log; exit 1; }
-  grep -E 'triangles|too far|not closed' .work/riders.log
+  grep -E 'triangles|too far|not closed|parted|mirrored|used' .work/riders.log
 }
 if [[ ${1:-} == riders ]]; then riders; exit; fi
 if [[ ${1:-} == preview ]]; then

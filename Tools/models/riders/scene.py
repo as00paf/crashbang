@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The scene Test_Model_Rider (CB-33): Alex on the classic sled, Alex with a copilot, Alex standing; and its pictures. Run from the project folder.
   python3 Tools/models/riders/scene.py scene .work/s.jsonl  && skate batch . .work/s.jsonl            makes the scene and the materials
-  python3 Tools/models/riders/scene.py photos .work/p.jsonl && skate batch . .work/p.jsonl --dry-run  the pictures, in Captures/riders/<name>/"""
+  python3 Tools/models/riders/scene.py photos .work/p.jsonl && skate batch . .work/p.jsonl --dry-run  the pictures, in Captures/riders/<name>/
+  ... steerings .work/p.jsonl: the five steerings; ... race .work/p.jsonl CrashBang: in a race; both with --dry-run, nothing is saved"""
+import json
 import math
 import os
 import sys
@@ -12,93 +14,137 @@ import course as c
 import shapes_scene as sleds
 
 NAME, MODELS, MATS, ART = "Test_Model_Rider", "Assets/Models/Riders/", "Assets/Materials/", "Assets/Textures/Riders/"
-SEATS = {"ride": .375, "copilot": .955, "stand": 0.0}               # how far behind the sled models' zero each clip's hips are
+SEATS = {"ride": .375, "copilot": .955}                             # how far behind the sled models' zero the hips of the clips are (standing: 0)
 SOCKET = (0, -.17, -.02)                                         # from the engine's "head" socket back to the head bone, measured
-AT = {"Solo": -2.2, "Duo": 0.0, "Stand": 4.4, "Big": 2.2}
+AT = {"Solo": -2.2, "Duo": 0.0, "Stand": 4.4, "Faces": 8.0}
+FACES = ("stand", "grin", "shout")
 
 
-def rider(b, name, parent, at, look, clip, top="hat", big=1.0):
+def rider(b, name, parent, at, look, clip, top="hat"):
     """A rider: the skinned body with its clip, and what is on its head, hung on the head bone."""
     path = c.prim(b, "CUBE", name, "1,1,1", parent=parent, collider=False, body="NONE")
-    b.op("entity.transform", entity=path, position=c.v(at[0], at[1], at[2] - SEATS[clip]), rotation="0,0,0", scale="1,1,1")
-    b.op("material.setModel", entity=path, model=MODELS + ("alex_big.glb" if big > 1 else "alex.glb"))
+    b.op("entity.transform", entity=path, position=c.v(at[0], at[1], at[2] - SEATS.get(clip.split("_")[0], 0)), rotation="0,0,0", scale="1,1,1")
+    b.op("material.setModel", entity=path, model=MODELS + "alex.glb")
     b.op("material.assign", entity=path, kind="link", path=f"{MATS}rider_{look}.skmat")
-    if clip:
-        b.op("animation.apply", entity=path, animation=f"{MODELS}rider_{clip}.glb")
-        b.op("component.set", entity=path, component="Animator", fields={"isPlaying": True})
-    for part in {"hat": ("hat", "hair_hat"), "hair": ("hair",)}[top]:
+    b.op("animation.apply", entity=path, animation=f"{MODELS}rider_{clip}.glb")
+    b.op("component.set", entity=path, component="Animator", fields={"isPlaying": True})
+    for part in {"hat": ("hat", "hair_hat"), "hair": ("hair",)}[top] + ("lenses",):
         p = c.prim(b, "CUBE", f"{name}_{part}", "1,1,1", parent=path, collider=False, body="NONE")
         b.op("entity.transform", entity=p, position="0,0,0", rotation="0,0,0", scale="1,1,1")
         b.op("material.setModel", entity=p, model=f"{MODELS}alex_{part}.glb")
-        b.op("material.assign", entity=p, kind="link", path=f"{MATS}rider_{look}_{part}.skmat")
+        b.op("material.assign", entity=p, kind="link", path=f"{MATS}rider_{part}.skmat" if part == "lenses" else f"{MATS}rider_{look}_{part}.skmat")
         b.op("component.add", entity=p, type="BoneAttachment")
-        b.op("component.set", entity=p, component="BoneAttachment", fields={"socket": "head", "offset": dict(zip("xyz", SOCKET)), "scale": dict(zip("xyz", (big,) * 3))})
+        b.op("component.set", entity=p, component="BoneAttachment", fields={"socket": "head", "offset": dict(zip("xyz", SOCKET))})
+        if part == "lenses":
+            b.op("component.set", entity=p, component="RenderComponent", fields={"castShadow": False})
 
 
 LEAN = math.radians(40)
-# Where the left wrist goes on each steering, seen from its pivot: out, up the steering axis, forward in the wheel's plane. The right one mirrors it.
-GRIPS = {"Classic": (.305, .425, -.060), "Rocket": (.300, .408, -.020), "Shark": (.262, .480, .020), "Retro": (.380, .600, .025), "Comet": (.285, .427, .000)}
-WRIST = (.045, .055, .030)                                       # from the middle of the rim to the wrist: out, up, back
+CO, SI = math.cos(LEAN), math.sin(LEAN)
+# Where the left hand holds each steering, seen from its pivot (out, up the steering axis, forward in the wheel's plane), as GRIPS in pose.py: the middle of
+# the bar, the thumb's way, the fingers' way, from the wrist to the bar along the hand, and from the hand's middle to the bar.
+UPRIGHT = ((0, 0, 1), (0, -1, 0))
+GRIPS = {"Classic": ((.305, .425, -.060), *UPRIGHT, .054, .048), "Rocket": ((.300, .408, -.020), *UPRIGHT, .054, .050), "Shark": ((.264, .478, .020), *UPRIGHT, .054, .048),
+         "Retro": ((.385, .600, .020), (-1, 0, 0), (0, -.8647, .5015), .062, .046), "Comet": ((.284, .427, .000), *UPRIGHT, .054, .046)}
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def engine(q):
+    """From (out, up the axis, forward) to the engine's axes."""
+    return (q[0], q[1] * CO + q[2] * SI, -q[1] * SI + q[2] * CO)
+
+
+def euler(m):
+    return ",".join(f"{math.degrees(q):.3f}" for q in (math.atan2(-m[1][2], m[2][2]), math.asin(max(-1, min(1, m[0][2]))), math.atan2(-m[0][1], m[0][0])))
 
 
 def hold(b, sled, rider_path, shape):
     """Two targets on the steering and the arms' IK that reaches for them. The engine finds a target by its name in the whole scene: every rider needs names of their own."""
     b.op("component.add", entity=rider_path, type="IkSetup")
+    bar, thumb, y, along, deep = GRIPS[shape]
+    z = cross([-q for q in thumb], y)
+    wrist = [p - q * along - r * deep for p, q, r in zip(bar, y, z)]
     chains = []
     for side, m in (("Left", 1), ("Right", -1)):
-        x, up, on = (g + w for g, w in zip(GRIPS[shape], (WRIST[0], WRIST[1], -WRIST[2])))
+        p, ey, ez = ([m * q[0], q[1], q[2]] for q in (engine(wrist), engine(y), engine(z)))
+        ex = cross(ey, ez)
         name = f"{sled}_Grip{side}"
-        b.op("entity.create", name=name, position=c.v(m * x, up * math.cos(LEAN) + on * math.sin(LEAN), -up * math.sin(LEAN) + on * math.cos(LEAN)))
+        b.op("entity.create", name=name, position=c.v(*p))
         b.op("entity.reparent", entity=name, parent=f"{sled}/Steer", keepLocal=True)
-        chains.append({"name": side, "boneNames": [side + "Arm", side + "ForeArm", side + "Hand"], "target": name})
+        b.op("entity.transform", entity=f"{sled}/Steer/{name}", rotation=euler([[ex[i], ey[i], ez[i]] for i in range(3)]))
+        chains.append({"name": side, "boneNames": [side + "Arm", side + "ForeArm", side + "Hand"], "target": name, "alignRotation": True})
     b.op("component.set", entity=rider_path, component="IkSetup", fields={"chains": chains})
 
 
 def steered(deg):
     """The turn, in Euler degrees, of a part that turns about the leaning steering axis (as drawSteering in Brawl.kts)."""
-    a, (x, y, z) = math.radians(deg), (0, math.cos(LEAN), -math.sin(LEAN))
+    a, (x, y, z) = math.radians(deg), (0, CO, -SI)
     co, si, k = math.cos(a), math.sin(a), 1 - math.cos(a)
-    m = [[co + x * x * k, x * y * k - z * si, x * z * k + y * si], [y * x * k + z * si, co + y * y * k, y * z * k - x * si], [z * x * k - y * si, z * y * k + x * si, co + z * z * k]]
-    return ",".join(f"{math.degrees(q):.3f}" for q in (math.atan2(-m[1][2], m[2][2]), math.asin(m[0][2]), math.atan2(-m[0][1], m[0][0])))
+    return euler([[co + x * x * k, x * y * k - z * si, x * z * k + y * si], [y * x * k + z * si, co + y * y * k, y * z * k - x * si], [z * x * k - y * si, z * y * k + x * si, co + z * z * k]])
 
 
 def steerings(b):
-    """Not saved: Alex on all five sleds, the hands led by IK, straight and turned both ways."""
+    """Not saved: Alex on all five sleds; straight with the clip of each steering, then turned both ways with the hands led by IK."""
     c.SCENE = NAME
     only(b)
     for shape, x in sleds.AT.items():
         n = "S_" + shape
         sleds.place(b, n, sleds.SHAPES[shape], x * .85)
-        rider(b, n + "_Pilot", n, (0, c.SNOW_Y, c.SLED_Z), "alex", "ride")
-        hold(b, n, f"{n}/{n}_Pilot", shape)
+        rider(b, n + "_Pilot", n, (0, c.SNOW_Y, c.SLED_Z), "alex", "ride" if shape == "Classic" else "ride_" + shape.lower())
     for name, deg in (("straight", 0), ("left", 30), ("right", -30)):
         for shape in sleds.AT:
+            if name == "left":
+                hold(b, f"S_{shape}", f"S_{shape}/S_{shape}_Pilot", shape)
             for part in sleds.SHAPES[shape]:
                 if part in sleds.TURNING:
                     b.op("entity.transform", entity=f"S_{shape}/{part}", rotation=steered(deg))
         shot(b, f"steerings-{name}", (0, 2.7, 6.2), 0, 19, 30, (2000, 760))
         for shape, x in sleds.AT.items():
             shot(b, f"steering-{shape.lower()}-{name}", (x * .85 + .7, 1.55, 1.25), -30, 28, 36, (900, 700))
+            if name == "straight":
+                shot(b, f"hand-{shape.lower()}", (x * .85 + 1.0, 1.25, .75), -62, 32, 26, (900, 700))
+                shot(b, f"hand-{shape.lower()}-front", (x * .85 + .45, 1.15, 1.5), -8, 22, 22, (900, 700))
+
+
+def materials(b):
+    for look, part, maps in (("alex", "", "alex"), ("stand_in", "", "alex"), ("alex", "_hat", "alex_hat"), ("alex", "_hair", "alex_hair"), ("alex", "_hair_hat", "alex_hair_hat"),
+                             ("stand_in", "_hair", "alex_hair")):
+        c.material(b, f"{MATS}rider_{look}{part}.skmat", f"Rider {look}{part}", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
+        b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{look}{part}.png", "normal": f"{ART}{maps}_relief.png", "metallicRoughness": f"{ART}{maps}_shine.png"}
+    for name in ("alex", "alex_hat", "alex_hair", "alex_hair_hat"):
+        for kind in ("relief", "shine"):
+            b.op("asset.setTextureImport", path=f"{ART}{name}_{kind}.png", settings={"texture.srgb": "false"})
+            b.ops[-1]["args"].pop("scene", None)
+    c.material(b, f"{MATS}rider_lenses.skmat", "Rider lenses", [.018, .021, .025, .10], roughness=.08, metallic=1.0)      # so dark a mirror that the sky is only a hint in it
+    b.ops[-1]["args"]["material"]["alphaMode"] = "BLEND"
+    b.ops[-1]["args"]["material"]["params"]["transmission"] = [.9]
 
 
 def scene(b):
     c.SCENE = NAME
-    b.op("scene.create", name=NAME)
-    for look in ("alex", "stand_in"):
-        for part, rough in (("", .55), ("_hat", .95), ("_hair", .8), ("_hair_hat", .8)):
-            c.material(b, f"{MATS}rider_{look}{part}.skmat", f"Rider {look}{part}", [1, 1, 1, 1], roughness=rough)
-            b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{look}{part}.png"}
+    if os.path.exists(f"Scenes/{NAME}.scene"):                      # made again in place: its id and its entry in the project stay
+        with open(f"Scenes/{NAME}.scene", encoding="utf-8") as f:
+            for e in json.load(f)["children"]:
+                if e["name"] in ("Solo", "Duo", "Big", "Stand", "Faces", "Floor"):
+                    b.op("entity.delete", entity=e["name"])
+    else:
+        b.op("scene.create", name=NAME)
+    materials(b)
     c.prim(b, "CUBE", "Floor", "40,0.5,40", pos=c.v(0, -0.5, 0), mat=c.SNOW)
     low = (0, c.SNOW_Y, c.SLED_Z)
     for n in ("Solo", "Duo"):
         sleds.place(b, n, sleds.SHAPES["Classic"], AT[n])
         rider(b, n + "_Pilot", n, low, "alex", "ride")
     rider(b, "Duo_Copilot", "Duo", low, "stand_in", "copilot", "hair")
-    sleds.place(b, "Big", sleds.SHAPES["Classic"], AT["Big"])
-    rider(b, "Big_Pilot", "Big", low, "alex", "ride", big=1.22)
     b.op("entity.create", name="Stand", position=c.v(AT["Stand"], 0, 0))
     rider(b, "Stand_Hat", "Stand", (-.75, 0, 0), "alex", "stand")
     rider(b, "Stand_Hair", "Stand", (.75, 0, 0), "alex", "stand", "hair")
+    b.op("entity.create", name="Faces", position=c.v(AT["Faces"], 0, 0))
+    for i, face in enumerate(FACES):
+        rider(b, "Face_" + face, "Faces", (.95 * (i - 1), 0, 0), "alex", face)
     b.op("entity.transform", entity="Camera", position=c.v(0, 3.3, -6.8), rotation=c.v(14, 180, 0))
     b.op("environment.applyPreset", preset="CLEAR_DAY")
     b.op("environment.set", property="timeOfDay", value=11.0)
@@ -124,23 +170,43 @@ def photos(b):
         shot(b, f"{k}-4-behind", (x, 1.45, -4.6), 180, 9, 28)
         shot(b, f"{k}-5-behind-side", (x + 2.4, 1.7, -3.2), 180 + 37, 15, 31)
     only(b, "Solo")
-    shot(b, "alex-6-close", (AT["Solo"] + 1.0, 1.35, 1.75), -31, 6, 34)
-    shot(b, "alex-7-hands", (AT["Solo"] + 1.15, 1.45, .75), -62, 32, 34)
-    shot(b, "alex-9-over-shoulder", (AT["Solo"] + .55, 1.75, -1.15), 180 + 22, 38, 42)
-    shot(b, "alex-8-feet", (AT["Solo"] + 1.7, .9, 1.0), -62, 20, 30)
+    x = AT["Solo"]
+    shot(b, "alex-6-close", (x + 1.0, 1.35, 1.75), -31, 6, 34)
+    shot(b, "alex-7-hands", (x + 1.15, 1.45, .75), -62, 32, 34)
+    shot(b, "alex-8-feet", (x + 1.7, .9, 1.0), -62, 20, 30)
+    shot(b, "alex-9-over-shoulder", (x + .55, 1.75, -1.15), 180 + 22, 38, 42)
     only(b, "Stand")
-    shot(b, "stand-front", (AT["Stand"], .95, 5.2), 0, 1, 24, (1600, 1000))
-    shot(b, "stand-back", (AT["Stand"], .95, -5.2), 180, 1, 24, (1600, 1000))
-    only(b, "Solo", "Big")
-    b.op("entity.transform", entity="Big", position=c.v(AT["Solo"] + 1.5, -c.SNOW_Y, 0))
-    shot(b, "heads-front", (AT["Solo"] + .75, 1.3, 5.2), 0, 5, 26, (1700, 1000))
-    shot(b, "heads-behind", (AT["Solo"] + .75, 2.2, -5.2), 180, 14, 28, (1700, 1000))
-    b.op("entity.transform", entity="Big", position=c.v(AT["Big"], -c.SNOW_Y, 0))
-    only(b, "Solo", "Duo", "Big")
-    shot(b, "race-camera", (0, 3.3, -6.8), 180, 14, 60, (1920, 1080))
+    x = AT["Stand"]
+    shot(b, "stand-front", (x, .95, 5.2), 0, 1, 24, (1600, 1000))
+    shot(b, "stand-back", (x, .95, -5.2), 180, 1, 24, (1600, 1000))
+    shot(b, "stand-side", (x + 5.2, .95, 0), -90, 1, 20, (1100, 1100))
+    shot(b, "face-hat", (x - .75 + .62, 1.58, 1.75), -20, 1, 23, (1200, 1200))
+    shot(b, "face-hair", (x + .75 + .62, 1.58, 1.75), -20, 1, 23, (1200, 1200))
+    shot(b, "face-hair-side", (x + .75 + 1.9, 1.62, 0), -90, 2, 23, (1200, 1200))
+    shot(b, "boots", (x - .75 + .75, .42, 1.0), -37, 14, 27, (1400, 1000))
+    shot(b, "boots-front", (x - .75, .35, 1.25), 0, 8, 26, (1400, 1000))
+    only(b, "Faces")
+    shot(b, "faces", (AT["Faces"], 1.58, 4.2), 0, 1, 14.5, (2100, 900))
+    only(b, "Solo", "Duo")
+    shot(b, "race-camera", (-1.1, 3.3, -6.8), 180, 14, 60, (1920, 1080))
+
+
+def race(b, name):
+    """Not saved: Alex on the player's GT and the stand-in on two rivals, in a real race scene."""
+    c.SCENE = name
+    for gt, look, top in (("Player", "alex", "hat"), ("Racer_1", "stand_in", "hair"), ("Racer_2", "stand_in", "hair")):
+        for old in ("Rider", "Helmet"):                             # the boxes of today
+            b.op("entity.transform", entity=f"{gt}/{old}", scale="0.001,0.001,0.001")
+        rider(b, f"{gt}_Rider", gt, (0, c.SNOW_Y, c.SLED_Z), look, "ride", top)
+    with open(f"Scenes/{name}.scene", encoding="utf-8") as f:
+        p = next(e for e in json.load(f)["children"] if e["name"] == "Player")["components"]
+    p = next(k for k in p if k["type"].endswith("Transform"))["translation"]
+    for i, (dx, dz) in enumerate(((2.0, -3.6), (-2.3, 3.4))):
+        b.op("scene.capture", frames=40, view=c.v(p["x"] + dx, p["y"] + 1.5, p["z"] + dz), lookAt="Player/Body", fov=46, ui=False, width=1600, height=1150, out=f"Captures/riders/start-{name}-{i}")
+    b.op("scene.capture", at=",".join(str(f) for f in range(160, 560, 40)), ui=True, width=1920, height=1080, out=f"Captures/riders/race-{name}")
 
 
 if __name__ == "__main__":
     b = c.Batch()
-    {"scene": scene, "photos": photos, "steerings": steerings}[sys.argv[1]](b)
+    {"scene": scene, "photos": photos, "steerings": steerings, "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
     b.write(sys.argv[2])

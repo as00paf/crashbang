@@ -67,14 +67,20 @@ def turn(p, at, deg, axis=0):
     return out + np.array(at, float)
 
 
-def mesh(name, f, low, high, step=0.006, quads=None, mirror=False, even=True):
-    """The surface of f in the box low..high as an object, brought down to twice `quads` triangles; mirror adds the other side; even: the two sides alike."""
+def mesh(name, f, low, high, step=0.006, triangles=None, mirror=False, even=True, keep=None):
+    """The surface of f in the box low..high as an object, brought down to about `triangles`; mirror adds the other side; even: the two sides alike; keep: where it stays finer."""
     ob = surface(name, f, low, high, step)
     alone(ob)
-    if quads:                                                      # the quad remesher refuses most of these shapes, closed as they are
+    if triangles:
         thin = ob.modifiers.new("thin", "DECIMATE")
-        thin.ratio, thin.use_symmetry, thin.symmetry_axis = quads / len(ob.data.polygons), not mirror and even, "X"
+        thin.ratio, thin.use_symmetry, thin.symmetry_axis = triangles / (2 * len(ob.data.polygons)), not mirror and even, "X"
+        if keep:                                                   # how much finer than the rest a place stays, 0 to 1
+            g = ob.vertex_groups.new(name="thin")
+            for v, w in enumerate(keep(np.array([v.co for v in ob.data.vertices]))):
+                g.add([v], float(1 - w), "REPLACE")
+            thin.vertex_group, thin.vertex_group_factor = "thin", 30.0
         bpy.ops.object.modifier_apply(modifier="thin")
+        ob.vertex_groups.clear()
     if not outward(ob.data):
         ob.data.flip_normals()
     if mirror:
@@ -125,3 +131,42 @@ def alone(ob):
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
+
+
+# ---- Relief: small changes of the distance (above 0 goes in, below 0 comes out) -----------------------------------------------------------
+_rng = np.random.default_rng(33)
+_WAVES = [(_rng.normal(size=3), _rng.uniform(0, 6.283)) for _ in range(9)]
+
+
+def noise(p, size):
+    """Smooth and random, about -1 to 1, with bumps about `size` metres wide."""
+    out = np.zeros(p.shape[:-1])
+    for v, a in _WAVES:
+        out += np.sin((p @ (v / np.linalg.norm(v))) * (3.14159 / size) * (.7 + .1 * abs(v[0])) + a)
+    return out / 3.2
+
+
+def crease(p, size, soft=.22):
+    """1 in the creases of crumpled cloth, 0 on the puffs between them."""
+    return np.exp(-(noise(p + .35 * size * np.stack([noise(p[..., [1, 2, 0]], size * 1.3)] * 3, -1), size) / soft) ** 2)
+
+
+def near(d, width):
+    return np.exp(-(d / width) ** 2)
+
+
+def seam(d, along, puff=.0035):
+    """A sewn line: a narrow groove, the padding falling off to it, and the pucker of the thread."""
+    return .0022 * near(d, .0022) + puff * near(d, .013) + .0011 * np.cos(along * 420) * near(np.abs(d) - .006, .006)
+
+
+def inside(d, soft=.002):
+    """1 where d is below 0, 0 above, with a soft edge."""
+    return .5 - .5 * np.tanh(d / soft)
+
+
+def slope(f, p, e=.0005):
+    """Which way f grows at p: the way the surface faces."""
+    k = np.array([(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)], float)
+    g = sum(f(p + v * e)[..., None] * v for v in k)
+    return g / np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-12)

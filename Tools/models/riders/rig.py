@@ -26,6 +26,18 @@ _LEFT = {
     "Foot": ("Leg", (0.095, 0, 0.115), (0.10, -0.11, 0.035)),
     "ToeBase": ("Foot", (0.10, -0.11, 0.035), (0.105, -0.19, 0.035)),
 }
+# The face, as placed on the head before it is made bigger (BIG): what the expressions move. The mouth's halves part, the lids turn about the eye.
+HEAD, BIG = Vector((0, 0, 1.37)), 1.22
+_FACE = {
+    "Jaw": ((0, -0.01, 1.49), (0, -0.10, 1.41)),
+    "LipUp": ((0, -0.10, 1.452), (0, -0.13, 1.452)),
+}
+_FACE_LEFT = {
+    "Mouth": ((0.043, -0.085, 1.449), (0.043, -0.115, 1.449)),
+    "Brow": ((0.055, -0.09, 1.583), (0.055, -0.12, 1.583)),
+    "LidUp": ((0.057, -0.080, 1.541), (0.057, -0.125, 1.541)),
+    "LidLow": ((0.057, -0.080, 1.541), (0.057, -0.123, 1.535)),
+}
 ARMS = ("Shoulder", "Arm", "ForeArm", "Hand", "HandIndex1", "HandIndex2", "HandThumb1", "HandThumb2")
 
 
@@ -36,6 +48,12 @@ def bones():
         for n, (p, h, t) in _LEFT.items():
             z = (0, 0, -1) if n in ARMS else (0, 0, 1) if n in ("Foot", "ToeBase") else (0, -1, 0)
             out[side + n] = (p if p in _MID else side + p, Vector((h[0] * m, *h[1:])), Vector((t[0] * m, *t[1:])), Vector(z))
+    grow = lambda q: HEAD + (Vector(q) - HEAD) * BIG
+    face = dict(_FACE)
+    for n, (h, t) in _FACE_LEFT.items():
+        face |= {"Left" + n: (h, t), "Right" + n: ((-h[0], *h[1:]), (-t[0], *t[1:]))}
+    for n, (h, t) in face.items():
+        out[n] = ("Head", grow(h), grow(t), Vector((0, 0, 1)))
     return out
 
 

@@ -1,4 +1,4 @@
-// TEST Sleds (Test_Sleds, a copy of Garage; CB-15): the player's GT shows exactly the parts of each of the five sleds in turn, and of a sled of mixed parts (one key a
+// TEST Sleds (Test_Sleds, a copy of Title on its Garage page; CB-15): the player's GT shows exactly the parts of each of the five sleds in turn, and of a sled of mixed parts (one key a
 // slot); Paint and Runners colour what they should. TEST SledsGarage: the Garage's Sled button sets the whole sled, the Parts page (CB-35)
 // changes one part of it, without the rider in the way, and says how many stars it needs; what is locked is not kept.
 // Input: Scenarios/sleds.jsonl (Paint pressed at frame 50: Blue, which is kept; Sled twice from frame 90: Shark; the Parts page at 165, its steering pressed at 185: Retro; Back at 215 and 235).
@@ -30,7 +30,10 @@ fun colour(ctx: ScriptContext, part: String, want: Vector4f) {
     if (c == null || c.distance(want) > 0.02f) fails.add("$part is $c, want $want")
 }
 
-onCreate { ctx -> ctx.log.info("TEST Sleds: started") }
+onCreate { ctx ->
+    ctx.log.info("TEST Sleds: started")
+    ctx.events.on("title.page") { m -> if ((m as? Map<*, *>)?.get("page") == "Main") left(ctx) }
+}
 
 onUpdate { ctx, _ ->
     frame++
@@ -53,14 +56,14 @@ onUpdate { ctx, _ ->
     if (frame == 205) {
         expect(ctx, "Steering pressed on the Shark", sleds[2] - "Shark_Steer" + setOf("Retro_Steer", "Retro_Bar"))
         if (gt(ctx).children.first { it.name == "Rider" }.visible) fails.add("the rider hides the parts")
-        val lock = ctx.scene.find("LockText")?.getComponent(ScriptUiText::class)
+        val lock = ctx.scene.find("GarageLockText")?.getComponent(ScriptUiText::class)
         if (lock?.visible != true || lock.args != listOf("@shape.retro", "6")) fails.add("the lock text says ${lock?.args}")
         if (ctx.scene.find("ShapeLabel")?.getComponent(ScriptUiText::class)?.args != listOf("@shape.mixed")) fails.add("the Sled row should say it is a mix")
     }
     if (frame == 228 && !gt(ctx).children.first { it.name == "Rider" }.visible) fails.add("the rider should be back")
 }
 
-onDestroy { ctx ->
+fun left(ctx: ScriptContext) {
     val l = ctx.saves.data["looks"] as? Map<*, *>
     val kept = listOf("shape", "steering", "seat", "nose", "skis", "frame").map { l?.get(it) }
     if (frame < 230) fails.add("left the Garage at frame $frame")

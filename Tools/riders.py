@@ -17,7 +17,7 @@ import scene as m
 KIDS = ("Alex",)
 PREFABS = "Assets/Prefabs/Riders/"
 STEERINGS = ("Classic", "Rocket", "Shark", "Retro", "Comet")          # as shapeNames in GtLooks.kts
-WORKSHOP = "Garage"                                                   # where a prefab is put together; nothing stays there
+WORKSHOP = "Title"                                                   # where a prefab is put together; nothing stays there
 WHITE = "Assets/Materials/rider_gear.skmat"                           # what the script colours
 
 # What anybody can wear, until there are models of it: (name, primitive, half extents, socket of the skeleton, place there, turn, material).

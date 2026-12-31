@@ -484,7 +484,7 @@ Main: Play, Garage, Leaderboards, Options, Quit
 - **French** added (assumption: a Language option needs a second language): `strings_fr.properties` holds every key.
   Names passed as text arguments are `@key` now (mountains, medals, colours, bodies). The mountains keep their names.
 - The player's GT turns beside the menu, with the Garage looks (a stage copied from `Garage`; the camera too).
-- Not done (assumption: later polish): music and menu sounds, a logo, separate music and effects volumes.
+- Not done (assumption: later polish): menu sounds, a logo. (Music and the separate volumes: CB-17.)
 
 ### Tests
 
@@ -1056,7 +1056,7 @@ not through the editor's asset store window. Licences are as each model's own pa
 - **What is saved is `kept`**: the last options that were not locked. Looking at a locked sled or part changes nothing of a saved mix. Looks changed by anything but the Garage while it is open are not saved.
 - **Sled** shows *Your mix* when the parts are of no one sled; pressing it then goes to the next whole sled.
 - **Online and saves** needed nothing new: the slots are keys of `looks` since CB-15.
-- **Changing it**: `python3 Tools/ui.py garage s.jsonl <Scene>` + `skate batch . s.jsonl` makes the canvas anew; the test copies' script properties (`slot`, `backScene`) must be set again.
+- **Changing it**: `python3 Tools/ui.py title s.jsonl` + `skate batch . s.jsonl` makes the canvas anew (CB-17), then `bash Tools/test_scenes.sh menu` and `nav`.
 - **Assumption**: one mix is kept, not several to choose from.
 - **Tests**: `garage-mix`, `online-mix`, `sleds`, `steal`, `nav-garage-*`. **Not checked**: by a person, with a real gamepad.
 
@@ -1114,6 +1114,31 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
 - **Look at the exported game too**: the first build had no riders at all, though every headless run was right (the prefab's path was built by the script). Scenario `riders-window` (`--windowed`) checks it.
 - **Tests**: scenario `riders`, `Tools/riders_test.py` (the hands), `Tools/frame_time.py` (a race against an older commit: figures in `docs/testing/CB-16.md`).
 - **Not checked**: by a person, in motion; a weaker PC; fingers on the other four bars in steering, tuck and brake (those clips are made for the Classic's wheel).
+
+## CB-17: music and sounds (2026-12-31)
+
+Step 1: the music and the volumes. Step 2, the sound effects, waits for a review: the list is in `docs/testing/CB-17.md`.
+
+- **Source**: the five songs were made by the game's owner with **Google Flow Music** (free plan, December 2026); he allowed the loops in this public repo on 2026-12-31. Google claims no ownership; nothing was found that
+  forbids or clearly allows commercial use on the free plan. Before the game is **sold**: clear it, or make them again on a paid plan. **Steam** wants AI content declared. The songs as he made them are not in the repo.
+- **Loops** (`Assets/Sounds/Music`, cut by `Tools/music.py make <folder>`, measured by `Tools/music.py check`): each ends where the song repeats what follows its loop start, on the beat, before the takes that die away do.
+  `day_1`, `day_2` and `night_1` play what comes before once (`sound.loopStart` in their `.meta`). All are at -16 LUFS, peaks at -2.7 dBTP or lower.
+
+| Loop | From | Where |
+|---|---|---|
+| `menu` | crashbang_menu | Title, all its pages and the Garage |
+| `day_1`, `day_2` | Gelato Drift, both takes | Bluebird Bowl, Greyrock Gulch, Yellowpine Pass, Frostbite Falls, and (assumption) Bunny Hill and Last One Standing |
+| `night_1`, `night_2` | Neon Arcade Nights, both takes | Mount CrashBang, the one night mountain |
+
+- **`Music.kts`** (entity `Music` in each scene, put there by `Tools/music_scenes.py`): the takes in turn, one a visit; in over 1 s, out over 0.4 s (`music.leave`: every script that opens another scene sends it and opens it after that);
+  **Pause**: the engine stops every sound while the game is paused and a script cannot start one (reported), so the song stops, then goes on where it was, rising from 30 %. Online, where nothing pauses, it sinks to 30 % while the menu is open. *Restart race* in the pause menu is the engine's: the music stops there without a fade, from its low level.
+- **The Garage is a page of `Title`** now, on `GarageCanvas`; the scene `Garage` is gone. A scene change stops every sound and a script can start one only from the beginning, so this is what keeps the menu song going (and the Garage opens at once).
+  `Test_Garage`, `Test_Sleds` and `Test_GarageMix` are copies of Title with `startPage` `Garage`. `Tools/ui.py title` makes the Garage too. Back lands on the Garage button.
+- **Options**: *Volume* (everything), *Music* and *Effects*, ten percent a press; the last two are `volume.music` and `volume.effects` in the profile, 0 to 1. The engine gives scripts the master volume only, not the buses, so
+  `Music.kts` multiplies its source by the first. **Whoever adds a sound (step 2) multiplies its volume by the second.** The engine's own sounds cannot follow Effects (reported).
+- **Measuring what the game plays**: OpenAL can write to a file instead of the speakers: `ALSOFT_DRIVERS=wave` and an `ALSOFT_CONF` file with `[wave]` `file = ...`, both named in `WSLENV`, before `skate op project.play`.
+- **Leaving from the pause menu is at once**, without a fade: the game is still frozen behind it and no `onUpdate` would count the 0.4 s down (`pause-title` tests it).
+- **Tests**: `menu-mix`, `menu-volume` (windowed), `menu-garage`, `pause-title`, `nav-garage-*`; the exported game in `docs/testing/CB-17.md`.
 
 ## Questions for the human
 

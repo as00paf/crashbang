@@ -10,12 +10,14 @@
 // race.message is a string key, or Map key/args.
 // Off the GT (CB-10): once the player is up in the snow, a hint to run to a GT stays until they sit on one.
 // Events in: gt.on_foot, gt.seated, ghost.info, ghost.saved, race.hud, race.countdown, race.message, race.racer_finished, race.finished, snowball.ammo,
-//   progress.updated, ui.clicked. Events out: results.shown (the online board beside the panel shows with it, CB-4).
+//   progress.updated, ui.clicked. Events out: music.leave (seconds), results.shown (the online board beside the panel shows with it, CB-4).
 // @param player: String = Player
 // @param messageSeconds: Float = 2.0
 // @param resultsDelay: Float = 3.0
 // @param titleScene: String = Title
 
+var goTo = ""                         // the scene to open once the music is out; "again": this one
+var goIn = 0f
 var countdownHide = 0f
 var messageHide = 0f
 var resultsIn = -1f
@@ -72,6 +74,14 @@ fun showResults(ctx: ScriptContext) {
     ui(ctx, "RetryButton")?.focus()
     ctx.events.emit("results.shown", r)
     ctx.log.info("Hud: results ${v("time")} position ${v("position")} of ${v("racers")}, medal $medal")
+}
+
+fun go(ctx: ScriptContext, scene: String) {
+    if (goTo.isNotEmpty()) return
+    if (ctx.game.paused) { ctx.scene.load(scene); return }        // from the pause menu: no onUpdate counts down, and the sound has stopped
+    goTo = scene
+    goIn = 0.4f
+    ctx.events.emit("music.leave", goIn)
 }
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 
@@ -201,13 +211,17 @@ onCreate { ctx ->
     }
     ctx.events.on("ui.clicked") { click ->
         when ((click as ScriptUiClick).entity.name) {
-            "RetryButton" -> ctx.scene.restart()
-            "MenuButton", "PauseTitleButton" -> if (!ctx.net.isOnline) ctx.scene.load(ctx.properties["titleScene"] ?: "Title")
+            "RetryButton" -> go(ctx, "again")
+            "MenuButton", "PauseTitleButton" -> if (!ctx.net.isOnline) go(ctx, ctx.properties["titleScene"] ?: "Title")
         }
     }
 }
 
 onUpdate { ctx, dt ->
+    if (goTo.isNotEmpty()) {
+        goIn -= dt
+        if (goIn <= 0f) { if (goTo == "again") ctx.scene.restart() else ctx.scene.load(goTo) }
+    }
     showRole(ctx)
     if (countdownHide > 0f) {
         countdownHide -= dt

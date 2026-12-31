@@ -56531,6 +56531,150 @@
                 }
             ],
             "children": []
+        },
+        {
+            "name": "Music",
+            "guid": "364c4407469048b58ba159e9ec0e1b8e",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "89d0ac71ca174d61833db8220193b9f2",
+                    "properties": {
+                        "song": "night"
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "night_1",
+                    "guid": "28ca77c6adfb43b6ad2df960d4141eb7",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.AudioComponent",
+                            "enabled": true,
+                            "name": "AudioComponent",
+                            "soundFilePath": "ce3887b40d73426aa8ce91d405d2d845",
+                            "is3D": false,
+                            "loops": true,
+                            "volume": 0.0,
+                            "bus": "MUSIC",
+                            "attenuationModel": "INVERSE_CLAMPED",
+                            "minDistance": 1.0,
+                            "maxDistance": 50.0,
+                            "rolloff": 1.0,
+                            "dopplerFactor": 1.0,
+                            "priority": 250,
+                            "clips": [],
+                            "streamMode": "AUTO",
+                            "playOnAwake": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "night_2",
+                    "guid": "e54b9cd32677402eb1deead6541f706f",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.AudioComponent",
+                            "enabled": true,
+                            "name": "AudioComponent",
+                            "soundFilePath": "997be7eb0a1b4798bf0945b51ce30794",
+                            "is3D": false,
+                            "loops": true,
+                            "volume": 0.0,
+                            "bus": "MUSIC",
+                            "attenuationModel": "INVERSE_CLAMPED",
+                            "minDistance": 1.0,
+                            "maxDistance": 50.0,
+                            "rolloff": 1.0,
+                            "dopplerFactor": 1.0,
+                            "priority": 250,
+                            "clips": [],
+                            "streamMode": "AUTO",
+                            "playOnAwake": false
+                        }
+                    ],
+                    "children": []
+                }
+            ]
         }
     ],
     "sceneName": "CrashBang"

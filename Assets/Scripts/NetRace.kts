@@ -64,6 +64,8 @@ val names = HashMap<Int, String>()    // crew -> its riders, kept for when they 
 var t = 0f
 var ready = false
 var shown = false
+var goIn = -1f                        // seconds until the menu opens: the music fades out first
+var goAll = false
 
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
@@ -185,11 +187,21 @@ fun takeResult(ctx: ScriptContext, from: Int, data: Any?) {
     ctx.log.info("NetRace: ${gtName(crew)} finished in ${formatTime(ms)}, results $next")
 }
 
+// To the menu once the music is out; `all`: the host takes everyone along.
+fun out(ctx: ScriptContext, all: Boolean) {
+    // From the pause menu, which freezes the game once it is offline: now, or no onUpdate counts down.
+    if (!all && (ctx.game.paused || ui(ctx, "PauseMenu")?.visible == true)) { ctx.scene.load(lobbyScene(ctx)); return }
+    if (goIn >= 0f) { goAll = goAll && all; return }
+    goIn = 0.4f
+    goAll = all
+    ctx.events.emit("music.leave", goIn)
+}
+
 fun leave(ctx: ScriptContext, notice: String?) {
     ctx.saves.data["net.notice"] = notice
     if (ctx.net.isOnline) ctx.net.leave()
     online = false
-    ctx.scene.load(lobbyScene(ctx))
+    out(ctx, false)
 }
 
 fun showStandings(ctx: ScriptContext) {
@@ -424,13 +436,17 @@ onCreate { ctx ->
     ctx.events.on("game.pause_requested") { _ -> if (online) ctx.game.paused = false }
     ctx.events.on("ui.clicked") { click ->
         when ((click as ScriptUiClick).entity.name) {
-            "OnlineLobbyButton" -> if (ctx.net.isHost) ctx.net.loadScene(lobbyScene(ctx))
+            "OnlineLobbyButton" -> if (ctx.net.isHost) out(ctx, true)
             "OnlineLeaveButton", "PauseTitleButton" -> leave(ctx, null)
         }
     }
 }
 
 onUpdate { ctx, dt ->
+    if (goIn >= 0f) {
+        goIn -= dt
+        if (goIn < 0f) { if (goAll && ctx.net.isHost) ctx.net.loadScene(lobbyScene(ctx)) else ctx.scene.load(lobbyScene(ctx)) }
+    }
     if (!online) return@onUpdate
     t += dt
     move(ctx, dt)

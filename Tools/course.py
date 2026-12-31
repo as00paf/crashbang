@@ -782,10 +782,10 @@ GARAGE_Y = -0.55 + 0.1425 - SNOW_Y         # the engine's cylinder is 1.425 time
 
 
 def garage(b):
-    """CB-3: the Garage scene: a snow floor, the player's GT on a turntable (no physics) and the camera."""
+    """CB-3: the stage of the Title scene and its Garage page (one scene since CB-17; the menus come from ui.py title): a snow floor, the player's GT on a turntable (no physics) and the camera."""
     global SCENE
-    SCENE = "Garage"
-    b.op("scene.create", name="Garage")
+    SCENE = "Title"
+    b.op("scene.create", name="Title")
     material(b, SNOW, "Snow", [0.93, 0.96, 1.0, 1.0], roughness=0.85, surface="snow")
     prim(b, "CYLINDER", "Turntable", "3,0.1,3", pos=v(1.4, -0.55, 0), mat=SNOW_SIDE)
     prim(b, "CUBE", "Floor", "30,0.5,30", pos=v(0, -1.15, 0), mat=SNOW)

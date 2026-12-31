@@ -4,7 +4,7 @@
 #   bash Tools/test_scenes.sh flags      flags every Scenes/Test_*.scene (one made by hand)
 #   bash Tools/test_scenes.sh menu [type]   Test_Board, Test_NetLobby (copies of Title); type: what NetLobbyTest puts in
 #                                        the code box (127.0.0.1, or "code": the last host's code)
-#   bash Tools/test_scenes.sh nav        Test_Garage, Test_Sleds and Test_GarageMix (copies of Garage) and Test_Menus (of Bluebird: its pause menu, results and online standings)
+#   bash Tools/test_scenes.sh nav        Test_Garage, Test_Sleds and Test_GarageMix (copies of Title that start on the Garage page) and Test_Menus (of Bluebird: its pause menu, results and online standings)
 #   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
 #   bash Tools/test_scenes.sh rebind     Test_Rebind (a copy of Title) and Test_RebindJump (of Test_Jump), for Tools/rebind_test.sh
 #   bash Tools/test_scenes.sh standing   Test_NetStanding, Test_Standing, Test_StandingDuo, Test_Slope (copies of LastStanding)
@@ -60,6 +60,7 @@ flags)
 menu)
   copy Title Test_Board
   props Test_Board Canvas '{"slot":"menu_test"}'
+  props Test_Board GarageCanvas '{"slot":"menu_test"}'
   props Test_Board Canvas/BoardPanel '{"source":"fake"}'
   props Test_Board Canvas/ControlsPanel '{"test":"true"}'
   script Test_Board BoardTest; script Test_Board MenuTest; script Test_Board ControlsTest; script Test_Board NavTest
@@ -70,14 +71,15 @@ menu)
   script Test_NetLobby NetLobbyTest
   props Test_NetLobby NetLobbyTest "{\"type\":\"${2:-127.0.0.1}\"}" ;;
 nav)
-  copy Garage Test_Garage
-  props Test_Garage Canvas '{"slot":"menu_test"}'
+  for t in "Test_Garage menu_test" "Test_Sleds sleds_test" "Test_GarageMix mix_test"; do
+    read -r scene slot <<< "$t"
+    copy Title "$scene"
+    props "$scene" Canvas "{\"slot\":\"$slot\",\"startPage\":\"Garage\"}"
+    props "$scene" Canvas/BoardPanel '{"source":"fake"}'
+    props "$scene" GarageCanvas "{\"slot\":\"$slot\"}"
+  done
   script Test_Garage NavTest
-  copy Garage Test_Sleds
-  props Test_Sleds Canvas '{"slot":"sleds_test"}'
   script Test_Sleds SledsTest
-  copy Garage Test_GarageMix
-  props Test_GarageMix Canvas '{"slot":"mix_test","backScene":"Test_GarageMix"}'
   script Test_GarageMix GarageMixTest
   copy Bluebird Test_Menus
   props Test_Menus Canvas '{"titleScene":"Test_Board","resultsDelay":"0.5"}'

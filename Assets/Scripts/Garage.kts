@@ -1,13 +1,12 @@
-// The Garage: the player's GT on a turntable and one button per look (the GT: Paint, Runners, Sled; the rider:
+// The Garage, a page of the Title scene (its canvas `GarageCanvas` is shown and hidden by Title.kts): the player's GT on a turntable and one button per look (the GT: Paint, Runners, Sled; the rider:
 // Kid, Hat colour, Hat, Gear); each press picks the next option. Sled is a whole sled: it sets its five parts.
 // "Mix the parts" opens the Parts page (CB-35) in the same place: Steering, Seat, Nose, Skis and Frame, each from any sled. There the turntable stops, the rider
 // steps off, and the sled and the camera turn to the part of the highlighted row (`views`).
 // Some sleds, hats and gear need stars (medals: bronze 1, silver 2, gold 3 per mountain), a part those of its sled: a locked one is shown but not kept.
-// Back (Esc, gamepad B) leaves the Parts page, or saves the looks in the slot `slot` and goes to the scene `backScene`.
+// Back (Esc, gamepad B) leaves the Parts page, or saves the looks in the slot `slot` and goes back to the first page.
 // Looks: ctx.saves.data["looks"] (option indexes; of a slot: which sled's part), catalogue from GtLooks.kts and Riders.kts (ctx.saves.data["looks.catalog"]).
-// Events in: ui.clicked, ui.focus_changed. Events out: looks.changed.
+// Events in: ui.clicked, ui.focus_changed, title.page. Events out: looks.changed, menu.show.
 // @param slot: String = profile
-// @param backScene: String = Title
 // @param turnSpeed: Float = 25.0
 
 import kotlin.math.exp
@@ -18,6 +17,8 @@ val defaults = mapOf("paint" to 0, "trim" to 1, "shape" to 0, "kid" to 0, "helme
 val rows = defaults.keys + slots                                             // row paint: PaintButton, PaintLabel
 val groups = slots.associateWith { "shape" } + listOf("shape", "kid", "hat", "gear").associateWith { it }       // their names' string keys; else color
 val kept = HashMap<String, Any?>()                                            // the looks to save: the last options that were not locked
+var open = false                                                            // this page is the one shown
+var first = true
 var starCount = 0
 var shown = false
 var parts = false                                                           // the Parts page is open
@@ -75,7 +76,7 @@ fun refresh(ctx: ScriptContext) {
     // A locked sled is one with locked parts. The row pressed last first, else the dearest.
     val locked = (rows - "shape").filter { starsFor(ctx, it, l[it] as Int) > starCount }
         .maxByOrNull { if (it == last) 1000 else starsFor(ctx, it, l[it] as Int) }
-    text(ctx, "LockText")?.let {
+    text(ctx, "GarageLockText")?.let {
         it.visible = locked != null
         if (locked != null) it.args = listOf(nameOf(ctx, locked, l[locked] as Int), starsFor(ctx, locked, l[locked] as Int).toString())
     }
@@ -86,33 +87,44 @@ fun saveAndLeave(ctx: ScriptContext) {
     val slot = ctx.properties["slot"] ?: "profile"
     if (!ctx.saves.save(slot)) ctx.log.warn("Garage: could not write the save slot $slot")
     ctx.log.info("Garage: looks saved ${ctx.saves.data["looks"]}")
-    ctx.scene.load(ctx.properties["backScene"] ?: "Title")
+    open = false
+    ctx.events.emit("looks.changed", "kept")              // what was locked comes off
+    ctx.events.emit("menu.show", mapOf("page" to "Main", "focus" to "GarageButton"))
 }
 
-fun page(ctx: ScriptContext, open: Boolean) {
-    parts = open
-    ui(ctx, "LooksPanel")?.visible = !open
-    ui(ctx, "PartsPanel")?.visible = open
-    ctx.scene.find("Player")?.children?.firstOrNull { it.name == "Rider" }?.visible = !open
-    if (open) slot = "steering"
-    ui(ctx, if (open) "SteeringButton" else "PartsButton")?.focus()
+fun page(ctx: ScriptContext, second: Boolean) {
+    parts = second
+    ui(ctx, "LooksPanel")?.visible = !second
+    ui(ctx, "PartsPanel")?.visible = second
+    ctx.scene.find("Player")?.children?.firstOrNull { it.name == "Rider" }?.visible = !second
+    if (second) slot = "steering"
+    ui(ctx, if (second) "SteeringButton" else "PartsButton")?.focus()
 }
 
 fun back(ctx: ScriptContext) = if (parts) page(ctx, false) else saveAndLeave(ctx)
 
-onCreate { ctx ->
+fun enter(ctx: ScriptContext) {
+    open = true
+    shown = false
+    last = ""
     starCount = (ctx.saves.data["progress"] as? Map<*, *>)?.values?.sumOf {
         stars[(it as? Map<*, *>)?.get("medal")?.toString()] ?: 0
     } ?: 0
-    text(ctx, "StarsText")?.args = listOf(starCount.toString())
+    text(ctx, "GarageStars")?.args = listOf(starCount.toString())
+}
+
+onCreate { ctx ->
+    ctx.events.on("title.page") { m -> if ((m as? Map<*, *>)?.get("page") == "Garage") enter(ctx) else open = false }
     ctx.scene.find("Camera")?.transform?.let { eye.set(it.position); tilt.set(it.rotation) }
     ctx.events.on("ui.focus_changed") { e ->
+        if (!open) return@on
         val to = (e as ScriptUiFocusChange).to?.name?.removeSuffix("Button")?.lowercase()
         if (to in slots) slot = to!!
     }
     ctx.events.on("ui.clicked") { click ->
+        if (!open) return@on
         val name = (click as ScriptUiClick).entity.name
-        if (name == "BackButton") { back(ctx); return@on }
+        if (name == "GarageBackButton") { back(ctx); return@on }
         if (name == "PartsButton") { page(ctx, true); return@on }
         val row = name.removeSuffix("Button").lowercase().takeIf { it in rows && shown } ?: return@on
         val l = looks(ctx)
@@ -144,14 +156,17 @@ fun look(ctx: ScriptContext, gt: ScriptEntity, dt: Float) {
 }
 
 onUpdate { ctx, dt ->
+    val gt = ctx.scene.find("Player") ?: return@onUpdate
+    if (first) { first = false; if (!open && ui(ctx, "GarageCanvas")?.visible == true) enter(ctx) }         // the first page, opened before this script was there
+    look(ctx, gt, dt)                                      // also while the camera goes back
+    if (!open) return@onUpdate
     if (ctx.input.wasActionPressed("ui.cancel")) { val leave = !parts; back(ctx); if (leave) return@onUpdate }
     // The catalogue comes from GtLooks.kts and Riders.kts, whose onCreate may run after this one.
     if (!shown && listOf("shape", "kid").all { catalog(ctx, it).isNotEmpty() }) {
         shown = true
+        kept.clear()
         kept.putAll(looks(ctx))
         refresh(ctx)
     }
-    val gt = ctx.scene.find("Player") ?: return@onUpdate
     if (!parts) gt.transform.rotation.y += (ctx.properties["turnSpeed"]?.toFloatOrNull() ?: 25f) * dt
-    look(ctx, gt, dt)
 }

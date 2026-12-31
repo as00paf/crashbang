@@ -27,8 +27,11 @@ fun check(ctx: ScriptContext, what: String, swapped: Boolean) {
     val mine = if (swapped) blue else rocket
     val theirs = if (swapped) rocket else blue
     if (mine?.parent?.name != "Player" || theirs?.parent?.name != "Racer_1") fails.add("$what: the player sits on the GT of ${mine?.parent?.name}")
-    val cone = ctx.scene.find("Rocket_Cone")
-    if (cone?.active != true || cone.parent?.name != (if (swapped) "Racer_1" else "Player")) fails.add("$what: the rocket's cone is on ${cone?.parent?.name}")
+    val cone = part(ctx, "Rocket_Nose", if (swapped) racer else player)
+    if (cone?.active != true) fails.add("$what: the rocket's nose is not on ${if (swapped) "Racer_1" else "Player"}")
+    if (part(ctx, "Shark_Nose", if (swapped) player else racer)?.active != true) fails.add("$what: the racer's shark nose is not on ${if (swapped) "Player" else "Racer_1"}")
+    val steers = part(ctx, "Rocket_Steer", if (swapped) racer else player)?.transform?.position
+    if (steers == null || steers.z !in 0.5f..0.55f) fails.add("$what: the rocket's yoke stands at $steers")
     for (n in listOf("Rider", "Gunner", "GunnerHelmet", "Viking_HornL")) if (part(ctx, n, player)?.active != true) fails.add("$what: the player lost $n")
     val body = theirs?.getComponent(ScriptMaterial::class)?.color
     if (swapped && (body == null || body.x < 0.8f || body.y > 0.3f)) fails.add("$what: the rocket should stay red: $body")

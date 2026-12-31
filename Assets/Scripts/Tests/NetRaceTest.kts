@@ -200,9 +200,10 @@ onUpdate { ctx, dt ->
             val id = ((crews(ctx)[i] as List<*>)[0] as Number).toInt()
             fun child(n: String) = ctx.scene.findAll(n).firstOrNull { it.parent?.id == g.id }
             fun color(n: String) = child(n)?.getComponent(ScriptMaterial::class)?.color
-            hats.withIndex().any { (h, n) -> child(n)?.active != (h == id % 3) } || color("Helmet") == color("Body")
+            hats.withIndex().any { (h, n) -> child(n)?.active != (h == id % 3) } || color("Helmet") == color("Body") ||
+                listOf("Body", "Rocket_Seat", "Shark_Seat", "Retro_Seat", "Comet_Seat").withIndex().any { (s, n) -> child(n)?.active != (s == 1 + id % 4) }
         }.map { it.value.name }
-        if (wrong.isEmpty()) ctx.log.info("TEST NetLooks: PASS each of the $n riders wears their own looks")
+        if (wrong.isEmpty()) ctx.log.info("TEST NetLooks: PASS each of the $n riders wears their own looks, on their own sled")
         else ctx.log.error("TEST NetLooks: FAIL wrong looks on $wrong")
     }
     for (g in gts) {

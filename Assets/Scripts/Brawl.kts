@@ -118,8 +118,8 @@ fun racer(name: Any?) = racers.firstOrNull { it.name == name && it.name !in done
 fun targets(attacker: ScriptEntity) = racers.filter { it.name != attacker.name && it.name !in done && now >= (stolenAt[it.name] ?: -99f) }
 
 // The parts that are the GT; every other part of a racer is its riders.
-val sledParts = setOf("Body", "Nose", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer", "Brake")
-val sledShapes = listOf("Rocket_", "Shark_", "Retro_")
+val sledParts = setOf("Body", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer", "Brake")
+val sledShapes = listOf("Rocket_", "Shark_", "Retro_", "Comet_")          // hidden ones too: GtLooks.kts may show them later
 val notRiders = setOf("Looks", "Groove", "SkiGroove")          // the grooves stay with the body: it is what rides
 fun isSled(e: ScriptEntity) = e.name in sledParts || sledShapes.any { e.name.startsWith(it) }
 
@@ -131,13 +131,14 @@ fun changeGts(a: ScriptEntity, b: ScriptEntity) {
     turning.clear()
 }
 
-// The front ski, its strut and the steering wheel turn together (CB-15) about the steering axis, which leans 40 degrees back; the parts are modelled about it.
+// The front ski, its strut and the steering (of whichever sled) turn together (CB-15) about the steering axis, which leans 40 degrees back; the parts are modelled about it.
 // With what the racer steers; another player's GT online with how it turns. Looks only.
+fun turns(e: ScriptEntity) = isSled(e) && (e.name in setOf("Ski", "Strut", "Steer", "Retro_Bar", "Comet_Grips") || e.name.endsWith("_Ski") || e.name.endsWith("_Steer"))
 val turning = HashMap<String, List<ScriptEntity>>()
 val turned = HashMap<String, Float>()
 val lastYaw = HashMap<String, Float>()
 fun drawSteering(ctx: ScriptContext, e: ScriptEntity, dt: Float) {
-    val parts = turning.getOrPut(e.name) { e.children.filter { it.name == "Ski" || it.name == "Strut" || it.name == "Steer" } }
+    val parts = turning.getOrPut(e.name) { e.children.filter { turns(it) } }
     if (parts.isEmpty() || dt <= 0f) return
     val to = if (rides(ctx, e.name)) e.getComponent(ScriptVehicle::class)?.steering ?: 0f else {
         val f = Quaternionf(e.transform.orientation).transform(Vector3f(0f, 0f, 1f))

@@ -1,6 +1,6 @@
 # Rocket, Shark, Retro (CB-32) and Comet (CB-34): hand-over
 
-**State: the human approved Rocket, Shark and Retro; the Comet is accepted by the lead and waits for the human's look.** Do not wire the Comet before the lead says so. Every part fits every sled (CB-35's slots).
+**State: the human approved all five sleds (2026-12-30); they are in the game (CB-15, `GAME.md`).** Every part fits every sled (CB-35's slots).
 Pictures: `docs/testing/CB-32/`, `docs/testing/CB-34/`. Test scene: `Test_Model_Shapes` (from the front, left to right: Classic, Rocket, Shark, Retro, Comet).
 
 ## Slots
@@ -82,7 +82,9 @@ The Rocket's 0.442 is measured in a pressed line of the seat. The steering axis 
 - **`frame.glb`, which the game already uses, changed**: the tubes' shine broke up because their normals leaned. Same shape, place and name; 2,444 triangles. The other six
   shared parts are byte for byte the same.
 
-## To wire (skate-gamedev, once accepted)
+## Wired (CB-15)
+
+This list was the plan; how it is done is in `GAME.md`, CB-15, step 3 (every option is an entity of its own: a script cannot change a mesh).
 
 - Run `skate op asset.reimport . --path Assets/Models/GT/<part>.glb` for the changed files.
 - `GtLooks.kts`: choose by slot. `Body`, `Steer`, `RunnerL/R` and `Ski` change mesh and material, `Frame` its material; the added parts are shown or hidden. The old boxes

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Exports the GT models (CB-15, CB-32, CB-34) with sculta (0.6.0): Assets/Models/GT/<part>.glb, one mesh per material, with texture coordinates (uv.py) for the grain (Tools/gt_art.py).
 #   bash Tools/models/build.sh [part...]              all parts, or those named; then `skate op asset.reimport . --path Assets/Models/GT/<part>.glb` for each changed file
+#   bash Tools/models/build.sh riders                 the riders (CB-33): Tools/models/riders/, with headless Blender; also part of a build of everything
 #   bash Tools/models/build.sh preview [shape]        .work/gt_<shape>.png: a whole sled (classic, rocket, shark, retro, comet)
 # Sources: gt_classic.sculta is the shared sled; gt_shapes.sculta, read after it, has the parts of the next three, gt_comet.sculta those of the fifth. Which part goes on which sled: docs/models/gt_shapes.md.
 # The parts that turn with the steering (ski, strut, steer) are exported about the steering axis: PY and PZ in the source.
@@ -11,6 +12,13 @@ classic=Tools/models/gt_classic.sculta shapes=Tools/models/gt_shapes.sculta come
 all="seat runner frame brake strut ski steer rocket_nose rocket_trim rocket_seat rocket_steer shark_nose shark_fin shark_seat shark_steer
   retro_runner retro_ski retro_seat retro_pads retro_bar retro_steer
   comet_runner comet_runner_r comet_ski comet_seat comet_pads comet_steer comet_grips"
+riders() {
+  sculta eval --out .work/glasses.glb Tools/models/riders/glasses.sculta > .work/glasses.log 2>&1 || { cat .work/glasses.log; exit 1; }
+  "${BLENDER:-/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}" --background --factory-startup --python-exit-code 1 --python Tools/models/riders/alex.py -- .work/glasses.glb \
+    > .work/riders.log 2>&1 || { cat .work/riders.log; exit 1; }
+  grep -E 'triangles|too far|not closed' .work/riders.log
+}
+if [[ ${1:-} == riders ]]; then riders; exit; fi
 if [[ ${1:-} == preview ]]; then
   shape=${2:-classic}
   # The parts of each sled, as docs/models/gt_shapes.md lists them.
@@ -96,3 +104,4 @@ for part in "${parts[@]}"; do
   done <<< "$list"
   GRAIN=$grain python3 Tools/models/uv.py Assets/Models/GT/$part.glb $shade "${files[@]}"
 done
+if (( ! $# )); then riders; fi

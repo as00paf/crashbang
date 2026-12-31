@@ -1,0 +1,127 @@
+"""Soft shapes for the riders (CB-33): a shape is a function giving the distance to its surface (below 0 inside); shapes blend into each
+other, and mesh() turns the result into even quads. numpy and openvdb come with Blender."""
+import bmesh
+import bpy
+import numpy as np
+import openvdb
+
+
+def ball(p, at, r):
+    """An ellipsoid (r is a number or three)."""
+    r = np.broadcast_to(np.array(r, float), 3)
+    q = (p - np.array(at, float)) / r
+    k = np.linalg.norm(q, axis=-1)
+    return (k - 1) * k / np.maximum(np.linalg.norm(q / r, axis=-1), 1e-6)
+
+
+def rope(p, points, flat=(1, 1, 1)):
+    """A soft tube through ((x, y, z), radius) points; flat stretches it along the axes (1.2 in x = 1.2 times as wide)."""
+    f = np.array(flat, float)
+    q, best = p / f, None
+    for (a, ra), (b, rb) in zip(points, points[1:]):
+        a, b = np.array(a, float) / f, np.array(b, float) / f
+        d = b - a
+        t = np.clip(((q - a) @ d) / max(d @ d, 1e-9), 0, 1)
+        new = np.linalg.norm(q - a - t[..., None] * d, axis=-1) - (ra + (rb - ra) * t)
+        best = new if best is None else np.minimum(best, new)
+    return best * f.min()
+
+
+def box(p, at, half, r=0.01):
+    q = np.abs(p - np.array(at, float)) - (np.array(half, float) - r)
+    return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(axis=-1), 0) - r
+
+
+def stack(p, rings, power=2.0):
+    """A body of rings one above the other: (z, half width, front, back[, middle y]). power over 2 makes it squarer."""
+    z = p[..., 2]
+    r = np.array([[*q, 0.0][:5] for q in rings], float)
+    w, f, b, m = (np.interp(z, r[:, 0], r[:, i]) for i in (1, 2, 3, 4))
+    y = p[..., 1] - m
+    d = np.where(y < 0, f, b)
+    k = (np.abs(p[..., 0] / w) ** power + np.abs(y / d) ** power) ** (1 / power)
+    side = (k - 1) * np.minimum(w, d)
+    ends = np.maximum(r[0, 0] - z, z - r[-1, 0])
+    return np.maximum(side, ends)
+
+
+def blend(k, *shapes):
+    """The shapes as one, with a soft join about k wide."""
+    out = shapes[0]
+    for s in shapes[1:]:
+        h = np.maximum(k - np.abs(out - s), 0) / k
+        out = np.minimum(out, s) - h * h * k / 4
+    return out
+
+
+def carve(k, shape, tool):
+    return -blend(k, -shape, tool)
+
+
+def turn(p, at, deg, axis=0):
+    """p as seen by a shape turned deg degrees about an axis (0 x, 1 y, 2 z) through `at`."""
+    a, (i, j) = np.radians(deg), [(1, 2), (2, 0), (0, 1)][axis]
+    q = p - np.array(at, float)
+    out = q.copy()
+    out[..., i], out[..., j] = q[..., i] * np.cos(a) + q[..., j] * np.sin(a), -q[..., i] * np.sin(a) + q[..., j] * np.cos(a)
+    return out + np.array(at, float)
+
+
+def mesh(name, f, low, high, step=0.006, quads=None, mirror=False, even=True):
+    """The surface of f in the box low..high as an object, brought down to twice `quads` triangles; mirror adds the other side; even: the two sides alike."""
+    ob = surface(name, f, low, high, step)
+    alone(ob)
+    if quads:                                                      # the quad remesher refuses most of these shapes, closed as they are
+        thin = ob.modifiers.new("thin", "DECIMATE")
+        thin.ratio, thin.use_symmetry, thin.symmetry_axis = quads / len(ob.data.polygons), not mirror and even, "X"
+        bpy.ops.object.modifier_apply(modifier="thin")
+    if not outward(ob.data):
+        ob.data.flip_normals()
+    if mirror:
+        m = ob.data
+        v = [tuple(x.co) for x in m.vertices]
+        q = [tuple(x.vertices) for x in m.polygons]
+        k = len(v)
+        both = bpy.data.meshes.new(name)
+        both.from_pydata(v + [(-x, y, z) for x, y, z in v], [], q + [tuple(i + k for i in reversed(x)) for x in q])
+        ob.data = both
+    ob.data.shade_smooth()
+    return ob
+
+
+def surface(name, f, low, high, step):
+    low, high = np.array(low, float), np.array(high, float)
+    n = np.ceil((high - low) / step).astype(int) + 1
+    grid = np.stack(np.meshgrid(*[low[i] + step * np.arange(n[i]) for i in range(3)], indexing="ij"), -1)
+    vdb = openvdb.FloatGrid(background=1.0)
+    vdb.copyFromArray(np.asarray(f(grid), dtype=np.float32))
+    points, faces = vdb.convertToQuads(isovalue=0.0)
+    bm = bmesh.new()
+    for v in points * step + low:
+        bm.verts.new(v)
+    bm.verts.ensure_lookup_table()
+    for q in faces:
+        bm.faces.new([bm.verts[i] for i in dict.fromkeys(q.tolist())])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bad = [e for e in bm.edges if not e.is_manifold], [v for v in bm.verts if not v.is_manifold]
+    if bad[0] or bad[1]:
+        print(f"{name}: {len(bad[0])} edges and {len(bad[1])} points are not closed")
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def outward(me):
+    """True when the faces look out: the volume they enclose is positive."""
+    me.calc_loop_triangles()
+    c = [v.co for v in me.vertices]
+    return sum(c[a].dot(c[b].cross(c[d])) for a, b, d in (t.vertices for t in me.loop_triangles)) > 0
+
+
+def alone(ob):
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob

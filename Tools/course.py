@@ -316,7 +316,8 @@ def material(b, path, name, color, roughness=0.8, surface=None, emissive=None, m
         m["surface"] = surface
     if emissive:
         m["params"]["emissiveFactor"] = emissive
-    b.op("material.saveFile", file=path, material=m)
+    if {"op": "material.saveFile", "args": {"file": path, "material": m}} not in b.ops[:200]:       # the same for every GT
+        b.op("material.saveFile", file=path, material=m)
 
 
 def prim(b, kind, name, half, parent=None, pos=None, rot=None, body=None, mat=None, collider=True):
@@ -637,31 +638,70 @@ HALF_LENGTH = 1.11
 TURN = (0, SNOW_Y + 0.35, SLED_Z + 0.413)
 
 
-def sled_parts(b, name, have=()):
-    """A GT's own look (CB-15), a snowracer. Parts in `have` exist (the old boxes, or an earlier model's) and are changed, the others made."""
+# What the rivals ride (CB-15): one whole sled each, in their own colour (GT_COLORS). The player's and the online GTs hold every part of every sled, and
+# GtLooks.kts shows the chosen ones.
+RIVAL_SLED = {"Racer_1": "Shark", "Racer_2": "Retro", "Racer_3": "Comet", "Racer_4": "Rocket", "Racer_5": "Classic"}
+
+
+def is_sled(part):
+    """As isSled in Brawl.kts: a part of the GT, not of its riders."""
+    return part in ("Body", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer", "Brake") or part.startswith(("Rocket_", "Shark_", "Retro_", "Comet_"))
+
+
+def every_part():
+    """The parts of a GT that can be dressed as any sled: {entity: (part, mesh, material)}, those of the Classic first. The part says where it stands. An entity is named
+    as in GtLooks.kts: the Classic's as its part (Steer), another sled's with its name before it (Rocket_Steer; Body is Rocket_Seat). What a sled takes over from the Classic is not made twice."""
+    from models import shapes_scene as shapes
+    parts = {part: (part, *look) for part, look in shapes.SHAPES["Classic"].items()}
+    for options in shapes.SLOTS.values():
+        for sled, chosen in options.items():
+            for part, look in chosen.items():
+                if options["Classic"].get(part) != look:
+                    parts[part if "_" in part else f"{sled}_{'Seat' if part == 'Body' else part}"] = (part, *look)
+    return parts
+
+
+def painted(b, base, kind, color):
+    """A copy of a material of the models in a rival's colour."""
+    with open(base, encoding="utf-8") as f:
+        m = json.load(f)
+    m["name"], m["params"]["baseColor"] = f"{m['name']} {kind}", color
+    path = base.replace("/gt_", "/").replace(".skmat", f"_{kind}.skmat")
+    b.op("material.saveFile", file=path, material=m)
+    return path
+
+
+def sled_parts(b, name, have=(), dressed=False):
+    """A GT's own look (CB-15): the parts of its sled, or of every sled when it is `dressed` by GtLooks.kts. Parts in `have` exist and are changed, the others made; those that do not
+    belong on it (the old boxes, another sled's) go. The Ghost is a Classic of one material."""
+    from models import shapes_scene as shapes
     grain = "Assets/Textures/gt_plastic.png"
     material(b, DARK, "GT painted steel", [0.23, 0.245, 0.29, 1.0], roughness=0.22, shader=SHINY)
     material(b, METAL, "GT bare metal", [0.78, 0.8, 0.83, 1.0], roughness=0.2, metallic=1.0, shader=SHINY)
     material(b, WHEEL_MAT, "GT black plastic", [0.17, 0.17, 0.18, 1.0], roughness=0.5, normal=grain)
     material(b, SKI_MAT, "GT moulded plastic", [0.18, 0.44, 0.85, 1.0], roughness=0.42, normal=grain)
-    kind = "net" if name.startswith("Net_") else name.lower()
+    rival = name in RIVAL_SLED
+    kind = "net" if name.startswith("Net_") else name.lower() if name in GT_COLORS else "player"
+    color = GT_COLORS.get(name, GT_COLORS["Player"])
     seat = f"Assets/Materials/seat_{kind}.skmat"
-    material(b, seat, f"Seat {kind}", GT_COLORS.get(name, GT_COLORS["Player"]), roughness=0.75, normal="Assets/Textures/gt_padding.png")
-    for old, new in (("Nose", "Ski"), ("Rubber", "Frame"), ("Metal", "Strut"), ("Wheel", "Steer")):
-        if old in have and new not in have:
-            b.op("entity.rename", entity=f"{name}/{old}", name=new)
-            have = [*have, new]
-    low = (0, SNOW_Y, SLED_Z)
-    for part, mesh, pos, mat in (
-            ("Body", "seat", low, seat), ("Frame", "frame", low, DARK), ("Brake", "brake", low, METAL),
-            ("RunnerL", "runner", (-0.5, *low[1:]), SKI_MAT), ("RunnerR", "runner", (0.5, *low[1:]), SKI_MAT),
-            ("Ski", "ski", TURN, SKI_MAT), ("Strut", "strut", TURN, METAL), ("Steer", "steer", TURN, WHEEL_MAT)):
-        path = f"{name}/{part}"
-        if part not in have:
-            prim(b, "CUBE", part, "1,1,1", parent=name, collider=False, body="NONE")
-        b.op("entity.transform", entity=path, position=v(*pos), rotation="0,0,0", scale="1,1,1")
+    material(b, seat, f"Seat {kind}", color, roughness=0.75, normal="Assets/Textures/gt_padding.png")
+    own = {shapes.SEAT: seat}
+    parts = every_part() if dressed else {part: (part, *look) for part, look in shapes.SHAPES[RIVAL_SLED.get(name, "Classic")].items()}
+    for old in have:
+        if is_sled(old) and old not in parts:
+            b.op("entity.delete", entity=f"{name}/{old}")
+    for entity, (part, mesh, mat) in parts.items():
+        path = f"{name}/{entity}"
+        if entity not in have:
+            prim(b, "CUBE", entity, "1,1,1", parent=name, collider=False, body="NONE")
+        at = TURN if part in shapes.TURNING else ({"RunnerL": -0.5, "RunnerR": 0.5}.get(part, 0), SNOW_Y, SLED_Z)
+        b.op("entity.transform", entity=path, position=v(*at), rotation="0,0,0", scale="1,1,1")
         b.op("material.setModel", entity=path, model=f"Assets/Models/GT/{mesh}.glb")
-        b.op("material.assign", entity=path, kind="link", path=mat)
+        if rival and part in shapes.PAINT and mat not in own:
+            own[mat] = painted(b, mat, kind, color)
+        b.op("material.assign", entity=path, kind="link", path=GHOST_MAT if name == "Ghost" else own.get(mat, mat))
+        if dressed:
+            b.op("entity.setEnabled", entity=path, enabled=entity in shapes.SHAPES["Classic"])
 
 
 # What presses the trails (CB-31): (name, metres before the middle of the GT, half the distance between its two lines, half a line's width). The runners'
@@ -695,7 +735,7 @@ def trails(b, scene):
         if n["name"] == "Floor":
             takes_trails(b, path)
         parts = [c["name"] for c in n["children"]]
-        if "RunnerL" in parts and any(c["type"].endswith(".RigidBody3D") for c in n["components"]):
+        if "Strut" in parts and any(c["type"].endswith(".RigidBody3D") for c in n["components"]):
             grooves(b, path, have=parts)
         for c in n["children"]:
             look(c, f"{path}/{c['name']}")
@@ -715,24 +755,21 @@ def gt_parts(b, name, mat):
 
 
 def sleds(b, scene):
-    """CB-15: the GT models put on every GT of a scene that has the boxes or an earlier model, in place. The riders move to the seat."""
+    """CB-15: the GT models put on every GT of a scene that exists, in place (may be run again). The riders move to the seat."""
     global SCENE
     SCENE = scene
     with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
         roots = json.load(f)["children"]
-    riders = {n: (x, y, z) for n, _, _, (x, y, z), *_ in SHAPE_PARTS + RIDER_PARTS} | {"Rider": (0, RIDER_Y, RIDER_Z), "Helmet": (0, HELMET_Y, RIDER_Z)}
+    riders = {n: (x, y, z) for n, _, _, (x, y, z), *_ in GUNNER_PARTS + RIDER_PARTS} | {"Rider": (0, RIDER_Y, RIDER_Z), "Helmet": (0, HELMET_Y, RIDER_Z)}
     for gt_ in roots:
-        parts = {c["name"]: c for c in gt_["children"]}
-        if "RunnerL" not in parts:
+        name, parts = gt_["name"], {c["name"]: c for c in gt_["children"]}
+        if "Strut" not in parts and name != "Ghost":
             continue
-        sled_parts(b, gt_["name"], have=parts)
+        sled_parts(b, name, have=parts, dressed="Looks" in parts)
         if any(c["name"] == "BoxCollider3D" for c in gt_["components"]):
-            b.op("component.set", entity=gt_["name"], component="BoxCollider3D", fields={"halfExtents": {"x": 0.55, "y": 0.22, "z": HALF_LENGTH}})
-        for part in parts.keys() & riders.keys():
-            b.op("entity.transform", entity=f"{gt_['name']}/{part}", position=v(*riders[part]))
-    if scene == "Garage":           # its skis stand on the turntable, pale so that dark runners show
-        b.op("material.assign", entity="Turntable", kind="link", path=SNOW_SIDE)
-        b.op("entity.transform", entity="Player", position=v(1.4, GARAGE_Y, 0))
+            b.op("component.set", entity=name, component="BoxCollider3D", fields={"halfExtents": {"x": 0.55, "y": 0.22, "z": HALF_LENGTH}})
+        for part in sorted(parts.keys() & riders.keys()):
+            b.op("entity.transform", entity=f"{name}/{part}", position=v(*riders[part]))
 
 
 GARAGE_Y = -0.55 + 0.1425 - SNOW_Y         # the engine's cylinder is 1.425 times its scale high
@@ -989,17 +1026,8 @@ def test_progress(b):
 
 RIDER = "Assets/Materials/rider.skmat"
 CHROME = "Assets/Materials/chrome.skmat"
-# CB-3 looks: the player's GT body shapes (parts off by default; GtLooks.kts turns on the chosen shape's) and the
-# doubles gunner. Rocket, Shark and Retro are still boxes, stuck on the classic shape (CB-15, step 2). (name, kind, half extents, position, rotation, material: "paint", "chrome" or "rider")
-SHAPE_PARTS = [
-    ("Rocket_Cone", "CYLINDER", "0.3,0.3,0.3", (0, -0.05, 0.96), (90, 0, 0), "paint"),
-    ("Rocket_FinL", "CUBE", "0.04,0.25,0.25", (-0.33, 0.1, -0.96), (0, 0, 20), "paint"),
-    ("Rocket_FinR", "CUBE", "0.04,0.25,0.25", (0.33, 0.1, -0.96), (0, 0, -20), "paint"),
-    ("Shark_Fin", "CUBE", "0.04,0.35,0.3", (0, 0.22, -1.06), (-30, 0, 0), "paint"),
-    ("Shark_Jaw", "CUBE", "0.4,0.05,0.12", (0, -0.24, 0.66), (0, 0, 0), "chrome"),
-    ("Retro_TailL", "CUBE", "0.05,0.22,0.3", (-0.33, 0.08, -0.96), (-15, 0, 0), "paint"),
-    ("Retro_TailR", "CUBE", "0.05,0.22,0.3", (0.33, 0.08, -0.96), (-15, 0, 0), "paint"),
-    ("Retro_Bumper", "CUBE", "0.56,0.06,0.06", (0, -0.24, 0.66), (0, 0, 0), "chrome"),
+# CB-3 looks: the doubles gunner, off by default. (name, kind, half extents, position, rotation, material: "paint" or "rider")
+GUNNER_PARTS = [
     ("Gunner", "CYLINDER", "0.25,0.3,0.25", (0, 0.39, -0.92), (0, 0, 0), "rider"),
     ("GunnerHelmet", "SPHERE", "0.27,0.27,0.27", (0, 0.84, -0.92), (0, 0, 0), "paint"),
 ]
@@ -1098,10 +1126,12 @@ def _parts(b, name, parts, mats):
 
 
 def looks(b, name="Player", paint=None):
-    """CB-3: the player GT's optional parts (body shapes, gunner) and its own runner material."""
+    """The parts of a GT that GtLooks.kts dresses (every sled, CB-15; the gunner, hats and gear) and that script."""
     material(b, CHROME, "Chrome", [0.8, 0.82, 0.86, 1.0], roughness=0.2)
     paint = paint or f"Assets/Materials/gt_{name.lower()}.skmat"
-    _parts(b, name, SHAPE_PARTS, {"paint": paint, "chrome": CHROME, "rider": RIDER})
+    from models import shapes_scene as shapes
+    sled_parts(b, name, have=shapes.SHAPES["Classic"], dressed=True)
+    _parts(b, name, GUNNER_PARTS, {"paint": paint, "rider": RIDER})
     rider_parts(b, name)
     # The script that applies the chosen looks sits on a child (the chassis already runs GtController).
     b.op("entity.create", name="Looks", parent=name)
@@ -1344,11 +1374,10 @@ def ghost(b):
     x, z = GRID_X["Player"], GRID_Z
     b.op("entity.create", name="Ghost", position=v(x, surface_y(z) + 0.7, z))
     b.op("entity.transform", entity="Ghost", rotation=v(0, 180, 0))
-    prim(b, "CUBE", "Body", "0.5,0.18,0.9", parent="Ghost", pos=v(0, 0.02, 0), mat=GHOST_MAT, collider=False,
-         body="NONE")
-    prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent="Ghost", pos=v(0, 0.55, -0.2), mat=GHOST_MAT,
+    sled_parts(b, "Ghost")
+    prim(b, "CYLINDER", "Rider", "0.28,0.35,0.28", parent="Ghost", pos=v(0, RIDER_Y, RIDER_Z), mat=GHOST_MAT,
          collider=False, body="NONE")
-    prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent="Ghost", pos=v(0, 1.05, -0.2), mat=GHOST_MAT, collider=False,
+    prim(b, "SPHERE", "Helmet", "0.3,0.3,0.3", parent="Ghost", pos=v(0, HELMET_Y, RIDER_Z), mat=GHOST_MAT, collider=False,
          body="NONE")
     b.op("component.add", entity="Ghost", type="ScriptComponent")
     b.op("script.setPath", entity="Ghost", path="Assets/Scripts/Ghost.kts")

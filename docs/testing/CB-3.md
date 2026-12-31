@@ -69,7 +69,7 @@ before you start.
 ## 4. Garage (GT looks)
 
 1. Title > **Garage**: your GT turns on a stand. Each press of **Paint**, **Runners**, **Jacket** shows the next of
-   7 colours at once. **Body** cycles Classic, Rocket, Shark, Retro: the ones you cannot afford show their price in
+   8 colours at once. **Body** cycles Classic, Rocket, Shark, Retro, Comet: the ones you cannot afford show their price in
    stars (medals: bronze 1, silver 2, gold 3 per mountain) and are not kept when you leave.
 2. **Back** saves. Start a race: your GT has the new looks; the AI GTs do not change.
 3. Quit the game and start it again: unlocks, medals and looks are still there (save slot `profile`).

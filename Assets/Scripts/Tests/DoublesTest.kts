@@ -35,9 +35,10 @@ onUpdate { ctx, dt ->
     val gunnerOnly = throws.size == 1 && throws[0] in 1.4f..1.8f
     if (x > 1f && gunnerOnly) ctx.log.info("TEST Doubles: PASS pilot steered right (x %.1f), one throw at %.2f s".format(x, throws[0]))
     else ctx.log.error("TEST Doubles: FAIL x %.1f (want > 1, pad 1 steers right), throws at $throws (want one near 1.5 s)".format(x))
-    val body = part(ctx, "Body")?.getComponent(ScriptMaterial::class)?.color
+    val body = part(ctx, "Rocket_Seat")?.getComponent(ScriptMaterial::class)?.color
     val red = body != null && near(body.x, 0.86f) && near(body.y, 0.2f) && near(body.z, 0.18f)
-    val rocket = part(ctx, "Rocket_Cone")?.active == true && part(ctx, "Nose")?.active != true
+    val rocket = listOf("Rocket_Steer", "Rocket_Seat", "Rocket_Nose", "Rocket_Trim", "Rocket_Frame", "RunnerL", "Ski").all { part(ctx, it)?.active == true } &&
+        listOf("Steer", "Body", "Frame", "Shark_Nose", "Retro_Bar", "Comet_Grips", "Comet_Ski").all { part(ctx, it)?.active == false }
     val gunner = part(ctx, "Gunner")?.active == true
     fun shows(name: String) = part(ctx, name)?.active == true
     val worn = shows("Viking_HornL") && shows("Cape_Cloth") && !shows("Beanie_Pom") && !shows("Crown_Band") && !shows("Scarf_Ring") && !shows("Pack_Bag")

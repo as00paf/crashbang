@@ -259,9 +259,9 @@ Not replaced: vehicle presets (PHY-75 / CLI-38: no `physics.applyVehiclePreset` 
 ### GT looks (cosmetic only, owner)
 
 - `Garage` scene: the player's GT on a turntable; buttons cycle Paint, Runners, Jacket (7 colours) and Body (Classic,
-  Rocket 2 stars, Shark 4, Retro 6). A locked body is shown with its price but not kept. Back saves `profile`.
+  Rocket 2 stars, Shark 4, Retro 6, Comet 8). A locked body is shown with its price but not kept. Back saves `profile`.
 - `GtLooks.kts` (on `Player/Looks` in Bluebird, Greyrock and Garage) applies `ctx.saves.data["looks"]` with
-  `ScriptMaterial.color` (per entity) and turns the shape parts (`Rocket_*`, `Shark_*`, `Retro_*`, off in the scene)
+  `ScriptMaterial.color` (per entity) and turns the sleds' parts (CB-15, step 3; `Rocket_*`, `Shark_*`, `Retro_*`, `Comet_*`, off in the scene)
   on with `entity.active`; the gunner shows in doubles. It publishes the catalogue for the Garage
   (`ctx.saves.data["looks.catalog"]`). Rider customization (kids, hats) waits for real models.
 - Button labels cannot take arguments, so buttons whose label changes (mountains, garage rows) are blank buttons with
@@ -553,7 +553,7 @@ Main: Play, Garage, Leaderboards, Options, Quit
 - What happens is in `docs/design.md` section 2.3. Same rules in the Cup, Doubles, Last One Standing and online.
 - **How it is built**: a racer entity (`Player`, `Racer_n`, `Net_n`) is *a rider and the body under them*. Input, camera,
   crew, lives, gates and time hang on that entity and so follow the rider with no change. The GT itself is its look: the
-  parts `Body`, `Nose`, `Runner*`, `Rocket_*`, `Shark_*`, `Retro_*`. A steal (`gt.steal`) moves the two bodies to each
+  parts `sledParts` and `Rocket_*`, `Shark_*`, `Retro_*`, `Comet_*`, shown or not. A steal (`gt.steal`) moves the two bodies to each
   other's place (`GtController.kts`) and hangs each GT's parts under its new rider (`Brawl.kts`, `setParent`). It works
   because every GT rides the same; **if GTs ever get their own speed or grip, those values must move with the parts**.
   So `Racer_1` may sit on the player's GT: look for a GT's parts by parent, not by the racer's name.
@@ -986,7 +986,7 @@ not through the editor's asset store window. Licences are as each model's own pa
 
 ### Step 1: the shared sled, a snowracer, as the classic shape (2026-12-30)
 
-- **Waits for the human's look** before Rocket, Shark and Retro. The first model (dd4ab5f) was rejected: it looked like a snowmobile. Shots: `docs/testing/CB-15/`.
+- **Accepted** (step 2). The first model (dd4ab5f) was rejected: it looked like a snowmobile. Shots: `docs/testing/CB-15/`.
 - **Source**: `Tools/models/gt_classic.sculta` (language: `sculta spec`). `bash Tools/models/build.sh` writes `Assets/Models/GT/*.glb`, `build.sh preview` a picture;
   then `skate op asset.reimport` for each file. About 17,700 triangles a GT (the first model had 8,200).
 - **One mesh per colour**, since a look is one colour per entity: `Body` (the seat) takes the paint; `RunnerL/R` and `Ski` the garage's Runners; `Frame` (tubes, head,
@@ -1003,8 +1003,8 @@ not through the editor's asset store window. Licences are as each model's own pa
 
 ### Step 2: the human's changes to the shared sled (2026-12-30)
 
-- **Waits for the human's look.** The human liked step 1 and asked for grooves, no pull rope, room for two, and parts that differ as plastic and metal do.
-  Shots: `docs/testing/CB-15/`. Rocket, Shark and Retro are not started: their boxes only moved along with the longer sled.
+- **Accepted.** The human liked step 1 and asked for grooves, no pull rope, room for two, and parts that differ as plastic and metal do.
+  Shots: `docs/testing/CB-15/`. Rocket, Shark and Retro: step 3.
 - **Skis**: floors pressed as real ones are, a rib on top is a groove below: three grooves under each runner, five under the front ski; a rolled lip on the runners, a
   raised edge on the ski, solid moulded tips, a bolt on a washer where the tubes meet the runners. The rope, its handle and the two lugs are gone.
 - **Hollows are darker by themselves** (`Tools/models/uv.py`, vertex colours): the engine's fill light is the same in a groove as beside it, so from below, and from the
@@ -1027,6 +1027,38 @@ not through the editor's asset store window. Licences are as each model's own pa
   and hung too high to get back on. The scenario `standing-online-duo` found it.
 - **Not checked**: how the longer GT feels to steer, by a person; frame time on a slower computer.
 - **To know**: `skate batch` saves its edits: for photos that hide the rider use `--dry-run`, which still writes the pictures. After `build.sh`, `asset.reimport` each file.
+
+### Step 3: Rocket, Shark, Retro and Comet in the game (2026-12-30)
+
+- **All five sleds are approved** by the human, and Purple is a new colour (paint, runners, jacket, helmet). Colours are saved by index: a new one goes at the end of the list.
+- **Five slots** (`slots` in `GtLooks.kts`): steering, seat, nose, skis, frame, each with a key of its own in `ctx.saves.data["looks"]` whose value is a sled (0 Classic to 4 Comet). A slot
+  without a key takes the sled of `shape`, so old saves still work. *Sled* in the Garage sets `shape` and all five. The catalogue has names and stars per slot (`steering`, `steering.stars`...).
+- **Every part is an entity**: a script can change an entity's colour, not its mesh or its material. So the player's and the online GTs hold the parts of all five sleds (32) and show 8 to 10 of them.
+  Names: the Classic's `Steer`, another sled's `Rocket_Steer`; `Body` is the Classic's seat, `Rocket_Seat` the Rocket's. Hidden parts cost nothing to draw, but move in a steal like the rest.
+- **One table**: `SLOTS` in `Tools/models/shapes_scene.py` (the modeler's). `every_part` in `Tools/course.py` reads it; the `slots` of `GtLooks.kts` are the same by hand, and it warns when a part is missing.
+- **Rivals** hold only their own sled (`RIVAL_SLED` in `Tools/course.py`): Racer_1 Shark, Racer_2 Retro, Racer_3 Comet, Racer_4 Rocket, Racer_5 Classic, each in their colour (`seat_*`, `shell_*`, `leaf_*`).
+  Their parts keep the plain names (`Steer`, `Body`).
+- **The Time Trial's ghost** was a box still: now a Classic in the ghost's material.
+- **Changing it**: `python3 Tools/course.py sleds s.jsonl bluebird <Scene>` + `skate batch . s.jsonl` puts the parts on every GT of a scene, takes off what does not belong, and may be run again.
+- **A new sled**: its parts in `SLOTS`, its prefix in `is_sled` (`course.py`) and `sledShapes` (`Brawl.kts`), its name, stars and parts in `GtLooks.kts`, a string `shape.<name>`.
+- **Nothing in the riding changed**: same collider, mass, wheels and grooves.
+- **Frame time** (20 rides each, on a busy computer): middle ride 3.48 ms with six Classics, 4.03 ms with the five sleds; about 0.2 ms on a quiet computer. The drawing costs it, not the
+  hidden parts (measured apart). That is about the 0.5 ms limit: nothing was cut, the lead decides. Table: `docs/testing/CB-15.md`.
+- **Not checked**: how the sleds look to a person in motion; frame time on a slower computer or with 16 GTs online; loading time (scene files are 15 to 30 % bigger); the new ghost by eye (`trial-ghost` passes).
+- **Tests**: scenario `sleds` (each sled shows its parts and no other, a mixed one, purple, a locked sled is not kept), `doubles`, `steal`; online `net_test.py trial` (everyone sees everyone's sled).
+- **Assumption**: an online player who never opened the Garage rides a Classic, in a colour of their own.
+
+## CB-35: the Garage mixes parts (2026-12-30)
+
+- **The Parts page** (*Mix the parts*, `PartsPanel`) takes the place of the looks, five rows and the same Back. A page, not five more rows: at 1280 x 720 the rows stay 45 px high and more.
+- **The part is in view**: the turntable stops, the rider is hidden (`visible`, so hats keep their `active`), and the sled and the camera ease to `views` in `Garage.kts` for the highlighted row.
+- **Equal parts are offered once**: `<slot>.as` in the catalogue says which sled first has the same part (the Rocket's skis are the Classic's), and such a part costs that sled's stars.
+- **What is saved is `kept`**: the last options that were not locked. Looking at a locked sled or part changes nothing of a saved mix. Looks changed by anything but the Garage while it is open are not saved.
+- **Sled** shows *Your mix* when the parts are of no one sled; pressing it then goes to the next whole sled.
+- **Online and saves** needed nothing new: the slots are keys of `looks` since CB-15.
+- **Changing it**: `python3 Tools/ui.py garage s.jsonl <Scene>` + `skate batch . s.jsonl` makes the canvas anew; the test copies' script properties (`slot`, `backScene`) must be set again.
+- **Assumption**: one mix is kept, not several to choose from.
+- **Tests**: `garage-mix`, `online-mix`, `sleds`, `steal`, `nav-garage-*`. **Not checked**: by a person, with a real gamepad.
 
 ## CB-30: powder lit by the scene (2026-12-30)
 

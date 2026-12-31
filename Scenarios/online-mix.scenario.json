@@ -1,0 +1,27 @@
+{
+  "name": "Online: everyone sees the others on their own mixed sled",
+  "scene": "Test_NetLobby",
+  "clients": 2,
+  "latencyMs": 60,
+  "loss": 0.03,
+  "frames": 900,
+  "input": [
+    {
+      "frame": 150,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 165,
+      "action": "ui.confirm",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "passEveryPeer": [
+      "TEST NetLobby",
+      "TEST NetLooks"
+    ]
+  }
+}

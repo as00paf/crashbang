@@ -1,7 +1,7 @@
 {
   "name": "The D-pad moves through the Garage",
   "scene": "Test_Garage",
-  "frames": 220,
+  "frames": 520,
   "input": [
     {
       "frame": 40,
@@ -20,26 +20,76 @@
     },
     {
       "frame": 85,
+      "code": "pad.a",
+      "tap": true
+    },
+    {
+      "frame": 160,
       "code": "pad.dpad_down",
       "tap": true
     },
     {
-      "frame": 100,
+      "frame": 175,
       "code": "pad.dpad_down",
       "tap": true
     },
     {
-      "frame": 115,
+      "frame": 190,
       "code": "pad.dpad_down",
       "tap": true
     },
     {
-      "frame": 130,
+      "frame": 205,
       "code": "pad.dpad_down",
       "tap": true
     },
     {
-      "frame": 145,
+      "frame": 220,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 235,
+      "code": "pad.dpad_up",
+      "tap": true
+    },
+    {
+      "frame": 250,
+      "code": "pad.a",
+      "tap": true
+    },
+    {
+      "frame": 295,
+      "code": "pad.b",
+      "tap": true
+    },
+    {
+      "frame": 370,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 385,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 400,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 415,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 430,
+      "code": "pad.dpad_down",
+      "tap": true
+    },
+    {
+      "frame": 445,
       "code": "pad.dpad_up",
       "tap": true
     }
@@ -49,7 +99,14 @@
     "pass": [
       "TEST Nav: PASS PaintButton > TrimButton",
       "TEST Nav: PASS TrimButton > ShapeButton",
-      "TEST Nav: PASS ShapeButton > JacketButton",
+      "TEST Nav: PASS ShapeButton > PartsButton",
+      "TEST Nav: PASS SteeringButton > SeatButton",
+      "TEST Nav: PASS SeatButton > NoseButton",
+      "TEST Nav: PASS NoseButton > SkisButton",
+      "TEST Nav: PASS SkisButton > FrameButton",
+      "TEST Nav: PASS FrameButton > BackButton",
+      "TEST Nav: PASS BackButton > FrameButton",
+      "TEST Nav: PASS PartsButton > JacketButton",
       "TEST Nav: PASS JacketButton > HelmetButton",
       "TEST Nav: PASS HelmetButton > HatButton",
       "TEST Nav: PASS HatButton > GearButton",

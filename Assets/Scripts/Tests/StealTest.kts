@@ -27,8 +27,14 @@ fun check(ctx: ScriptContext, what: String, swapped: Boolean) {
     val mine = if (swapped) blue else rocket
     val theirs = if (swapped) rocket else blue
     if (mine?.parent?.name != "Player" || theirs?.parent?.name != "Racer_1") fails.add("$what: the player sits on the GT of ${mine?.parent?.name}")
-    val cone = ctx.scene.find("Rocket_Cone")
-    if (cone?.active != true || cone.parent?.name != (if (swapped) "Racer_1" else "Player")) fails.add("$what: the rocket's cone is on ${cone?.parent?.name}")
+    val cone = part(ctx, "Rocket_Nose", if (swapped) racer else player)
+    if (cone?.active != true) fails.add("$what: the rocket's nose is not on ${if (swapped) "Racer_1" else "Player"}")
+    if (part(ctx, "Shark_Nose", if (swapped) player else racer)?.active != true) fails.add("$what: the racer's shark nose is not on ${if (swapped) "Player" else "Racer_1"}")
+    // A mixed sled (CB-35): Retro's seat and the Comet's skis go with the Rocket.
+    for (n in listOf("Rocket_Trim", "Retro_Seat", "Retro_Pads", "Comet_Ski", "Comet_RunnerL")) if (part(ctx, n, rocket?.parent)?.active != true) fails.add("$what: the mixed sled lost $n")
+    if (part(ctx, "Ski", rocket?.parent)?.active == true) fails.add("$what: the mixed sled has two front skis")
+    val steers = part(ctx, "Rocket_Steer", if (swapped) racer else player)?.transform?.position
+    if (steers == null || steers.z !in 0.5f..0.55f) fails.add("$what: the rocket's yoke stands at $steers")
     for (n in listOf("Rider", "Gunner", "GunnerHelmet", "Viking_HornL")) if (part(ctx, n, player)?.active != true) fails.add("$what: the player lost $n")
     val body = theirs?.getComponent(ScriptMaterial::class)?.color
     if (swapped && (body == null || body.x < 0.8f || body.y > 0.3f)) fails.add("$what: the rocket should stay red: $body")
@@ -36,7 +42,7 @@ fun check(ctx: ScriptContext, what: String, swapped: Boolean) {
 
 onCreate { ctx ->
     ctx.saves.data["mode"] = "doubles"
-    ctx.saves.data["looks"] = hashMapOf<String, Any?>("paint" to 2, "trim" to 0, "jacket" to 3, "shape" to 1, "helmet" to 6, "hat" to 2)
+    ctx.saves.data["looks"] = hashMapOf<String, Any?>("paint" to 2, "trim" to 0, "jacket" to 3, "shape" to 1, "seat" to 3, "skis" to 4, "helmet" to 6, "hat" to 2)
     player = ctx.scene.find("Player")
     racer = ctx.scene.find("Racer_1")
     rocket = part(ctx, "Body", player)

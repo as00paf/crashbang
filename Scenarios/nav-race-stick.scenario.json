@@ -15,11 +15,21 @@
     },
     {
       "frame": 120,
-      "code": "axis.left_y.neg",
+      "code": "axis.left_y.pos",
       "tap": true
     },
     {
       "frame": 135,
+      "code": "axis.left_y.neg",
+      "tap": true
+    },
+    {
+      "frame": 150,
+      "code": "axis.left_y.neg",
+      "tap": true
+    },
+    {
+      "frame": 165,
       "code": "pad.b",
       "tap": true
     },
@@ -44,6 +54,8 @@
     "pass": [
       "TEST Nav: PASS - > Resume",
       "TEST Nav: PASS Resume > Restart",
+      "TEST Nav: PASS Restart > Language",
+      "TEST Nav: PASS Language > Restart",
       "TEST Nav: PASS Restart > Resume",
       "TEST Nav: PASS Resume > -",
       "TEST Nav: PASS - > RetryButton",

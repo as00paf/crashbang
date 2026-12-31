@@ -120,6 +120,7 @@ fun targets(attacker: ScriptEntity) = racers.filter { it.name != attacker.name &
 // The parts that are the GT; every other part of a racer is its riders.
 val sledParts = setOf("Body", "Nose", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer", "Brake")
 val sledShapes = listOf("Rocket_", "Shark_", "Retro_")
+val notRiders = setOf("Looks", "Groove", "SkiGroove")          // the grooves stay with the body: it is what rides
 fun isSled(e: ScriptEntity) = e.name in sledParts || sledShapes.any { e.name.startsWith(it) }
 
 fun changeGts(a: ScriptEntity, b: ScriptEntity) {
@@ -423,7 +424,7 @@ onCreate { ctx ->
         val e = ctx.scene.find(name)
         if (e == null) ctx.log.warn("Brawl: no racer named $name") else racers.add(e)
     }
-    for (r in racers) seats[r.name] = r.children.filter { !isSled(it) && it.name != "Looks" }
+    for (r in racers) seats[r.name] = r.children.filter { !isSled(it) && it.name !in notRiders }
         .map { Seat(it, Vector3f(it.transform.position), Quaternionf(it.transform.orientation)) }
     ctx.log.info("Brawl: ${racers.size} racers")
     ctx.events.on("race.state") { s -> if (s == "racing") raceFrom = now }

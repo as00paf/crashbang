@@ -1,5 +1,6 @@
-// The snow effects (CB-14), in Test_Snow (Bluebird Bowl, the player steers itself): spray and trail on the snow, none in the air, a puff on
-// the landing, a burst where a snowball hits, stars that follow a fallen rider and end, no strip across a reset.
+// The snow effects (CB-14), in Test_Snow (Bluebird Bowl, the player steers itself): spray on the snow, none in the air, a puff on
+// the landing, a burst where a snowball hits, stars that follow a fallen rider and end. The GT's two trail writers (CB-31) press on the snow, are lifted at a reset, then press again;
+// what they press a script cannot see: the pictures of the scenario trails do.
 // The timeline presses cb.throw, cb.jump and cb.reset. Snow.kts says what it showed (snow.shown).
 // Also (CB-15): the front ski and the steering wheel turn the way the player steers, right and left.
 import org.joml.Quaternionf
@@ -9,19 +10,17 @@ var racing = false
 var t = 0f
 var over = false
 val passed = LinkedHashSet<String>()
-val need = listOf("spray", "trail", "air", "puff", "burst", "stars", "ring", "ring over", "no strip in between", "trail after", "ski right", "ski left")
+val need = listOf("spray", "trail", "air", "puff", "burst", "stars", "ring", "ring over", "lifted", "trail after", "ski right", "ski left")
 var feet: Vector3f? = null
 var knockAt = -1f
 var resetAt = -1f
 var airborne = 0f
 var player: ScriptEntity? = null
-val strips = ArrayList<ScriptEntity>()
+val grooves = ArrayList<ScriptEntity>()
 var spray: ScriptParticleEmitter? = null
 val rings = ArrayList<ScriptEntity>()
-var strange = ""
 
 fun ok(ctx: ScriptContext, what: String) { if (passed.add(what)) ctx.log.info("TEST Snow: $what at %.1f s".format(t)) }
-fun flat(a: Vector3f, b: Vector3f) = Vector3f(a.x - b.x, 0f, a.z - b.z).length()
 
 onCreate { ctx ->
     ctx.log.info("TEST Snow: started")
@@ -45,17 +44,14 @@ onUpdate { ctx, dt ->
     if (!racing || over) return@onUpdate
     t += dt
     val p = player!!.transform.position
-    if (strips.isEmpty()) {
+    if (spray == null) {
         val all = ctx.scene.find("Snow")!!.children
-        strips.addAll(all.filter { it.name.startsWith("Snow_Track") })
+        grooves.addAll(player!!.children.filter { it.name == "Groove" || it.name == "SkiGroove" })
         spray = all.first { it.name.startsWith("Snow_Spray") }.getComponent(ScriptParticleEmitter::class)      // the first racer's, the player's
         rings.addAll(all.filter { it.name.startsWith("Snow_Stars") }.flatMap { it.children })
     }
-    val laid = strips.filter { it.visible }
-    val closest = laid.minOfOrNull { flat(it.transform.position, p) - it.transform.scale.z / 2f } ?: 99f
     val wheels = player!!.getComponent(ScriptVehicle::class)!!.groundedWheels
     airborne = if (wheels == 0) airborne + dt else maxOf(airborne - dt * 3f, 0f)
-    laid.firstOrNull { it.transform.scale.z > 7f }?.let { strange = "a strip of ${it.transform.scale.z} m" }
     // Forward is +Z and right is -X on a GT.
     val steer = player!!.getComponent(ScriptVehicle::class)!!.steering
     val points = listOf("Ski", "Steer").map { n -> player!!.children.firstOrNull { it.name == n }?.let { Quaternionf(it.transform.orientation).transform(Vector3f(0f, 0f, 1f)).x } ?: 0f }
@@ -64,7 +60,7 @@ onUpdate { ctx, dt ->
     val s = spray!!
     if (t > 2f && knockAt < 0f) {
         if (wheels == 4 && s.emissionRate > 20f && s.particleCount > 3) ok(ctx, "spray")
-        if (wheels == 4 && laid.size > 8 && closest < 0.5f) ok(ctx, "trail")
+        if (wheels == 4 && grooves.size == 2 && grooves.all { it.transform.position.y < 0f }) ok(ctx, "trail")
         if (wheels == 0 && airborne > 0.25f && s.emissionRate == 0f && s.particleCount < 5) ok(ctx, "air")
     }
     if (t > 9f && knockAt < 0f && "puff" in passed && "burst" in passed) {
@@ -75,11 +71,9 @@ onUpdate { ctx, dt ->
         val ring = rings.firstOrNull { it.getComponent(ScriptParticleEmitter::class)!!.emissionRate > 0f && it.parent!!.transform.position.distance(feet ?: p) < 1.5f }
         if (ring != null) ok(ctx, "ring") else if ("ring" in passed && t > knockAt + 1.4f) ok(ctx, "ring over")
     }
-    if (resetAt > 0f && t > resetAt + 2f) {
-        if (strange.isEmpty()) ok(ctx, "no strip in between")
-        if (closest < 0.5f) ok(ctx, "trail after")
-    }
+    if (resetAt > 0f && t < resetAt + 0.1f && grooves.none { it.transform.position.y < 0f }) ok(ctx, "lifted")
+    if (resetAt > 0f && t > resetAt + 2f && grooves.all { it.transform.position.y < 0f }) ok(ctx, "trail after")
     val left = need.filter { it !in passed }
     if (left.isEmpty()) { over = true; ctx.log.info("TEST Snow: PASS") }
-    else if (t > 22f) { over = true; ctx.log.error("TEST Snow: FAIL, not seen: $left $strange") }
+    else if (t > 22f) { over = true; ctx.log.error("TEST Snow: FAIL, not seen: $left") }
 }

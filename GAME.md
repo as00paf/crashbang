@@ -75,8 +75,8 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
 
 - `component.set` refuses the GTs' runner grip (`lateralFriction` 10.8 and 7.2: "must be from 0 to 5"). Scenes that hold it load and ride, but **no scene with GTs can be
   built anew**: `Tools/course.py`, `Tools/rebuild.sh`, `Tools/replay_scene.py`.
-- Headless runs and captures show the pause menu's Save / Load row, which this game hides (`game.settings.json`); the exported game hides it.
-- The pause menu has a new **Camera** page (distance, height, field of view, invert) in every race. The docs know it only for first-person cameras. Left as it is.
+- ~~Headless runs and captures show the pause menu's Save / Load row, which this game hides~~: fixed in the engine; `nav-race` goes down past it now (CB-31).
+- The pause menu has a new **Camera** page (distance, height, field of view, invert) in every race. Hidden since CB-31.
 
 ## Questions for the human
 
@@ -953,13 +953,13 @@ Manual steps: `docs/testing/CB-12.md`.
   the brake), two grooves behind every racer, a puff on a landing (0.3 s of air or more) and under a fall, a burst where a snowball hits, stars that fly
   off a rider who is knocked off and then go round their head. Looks only: 2400 frames of Bluebird Bowl end with all six racers on the same spot, to the
   digit, with and without it.
-- **Trails are strips, not pressed snow**: `TrailWriterComponent` writes on terrain only and the runs are meshes. 220 strips (`Snow_Track.prefab`) are
+- **Trails are strips, not pressed snow** (until CB-31, which replaced them): `TrailWriterComponent` writes on terrain only and the runs are meshes. 220 strips (`Snow_Track.prefab`) are
   shared by all racers and used in turn, the oldest first; a new one starts only where the way or the slope bends. None on ice and kickers.
 - **Everything is spawned at the start** (0.15 to 0.3 s of loading), nothing during a race. Beyond 90 m from the camera nothing is made.
 - **It goes by where the racers are**, not by their bodies, so other players' GTs online do it too. New event `snowball.burst` (`Snowballs.kts`).
 - **Night**: Mount CrashBang had powder prefabs of its own until CB-30; now one set, lit by the scene.
 - **To know**: a ray that starts 0.2 m above a GT's middle now and then hits the GT itself in `onUpdate`. Start it from the middle.
-- **Change it**: pictures and strip in `Tools/snow_art.py`; emitters in `snow_prefabs` of `Tools/course.py`, then
+- **Change it**: pictures in `Tools/snow_art.py`; emitters in `snow_prefabs` of `Tools/course.py`, then
   `python3 Tools/course.py snow_prefabs s.jsonl` + `skate batch . s.jsonl`. A scene made by `Tools/rebuild.sh` gets the entity by itself.
 - **Frame time** (real game, 1920x1200, vsync off, 32 s of racing on Bluebird Bowl, player steering itself, 5 rides each, in turns): the median frame went from
   2.6 to 2.9 ms; the slowest 1 in 100 did not get slower. Table: `docs/testing/CB-14.md`.
@@ -1034,11 +1034,28 @@ not through the editor's asset store window. Licences are as each model's own pa
   `Snow.kts` are gone. The stars are not lit: they shine. Shots before and after: `docs/testing/CB-30/`.
 - **By day, lit white powder has the snow's own brightness**, so on sunlit snow only its shade shows it (with the old picture a thin blue rim: bubbles). The picture
   (`Tools/snow_art.py`) now shades the lower half in the blue of shaded snow, the grains are slightly blue, and the powder is denser (0.95, was 0.7 and 0.85). Daytime spray is
-  quieter than the unlit white of CB-14, which was brighter than the snow around it: a particle's colour stops at 1, so lit powder cannot be made brighter.
+  quieter than the unlit white of CB-14, which was brighter than the snow around it: a particle's colour stops at 1, so lit powder could not be made brighter until CB-31 (`litBrightness` 2).
 - **Three prefabs stay**: they differ in shape, spread, fall and how many may be alive, which `ctx` cannot set, not only in colours and sizes.
-- **Left for later**: hiding the pause menu's Camera page (needs an install with GUI-74).
 - **To know**: `standing-slope` measures real frame time, so it can fail on a busy computer (once in the full run here; alone 3 of 3 pass, with and without this change).
 - **Not checked**: whether a person finds the daytime spray strong enough in motion; frame time with lit particles.
+
+## CB-31: real trails (2026-12-30)
+
+- **The engine presses the grooves** into the run: *Receive Trails* is on for every snow `Floor` (and the endless slope's slab prefab), not for ice, kickers or the mountain under the run.
+  The 220 strips, their prefab, model, picture and material, and the code that laid them are gone. Pictures beside each other and the frame time (no real difference): `docs/testing/CB-31.md`.
+- **Two writers on every GT** (`GROOVES` in `Tools/course.py`), the online ones too: `Groove` under the back half of the runners, `SkiGroove` under the front ski. One component has one pair of
+  lines, hence two entities. Lines 24 and 28 cm wide, strength 0.7: at 0.9 the 5 cm steps of the trail map show as saw teeth, at 0.5 the grooves are faint by day.
+- **The writers sit 13 cm above the snow and reach to 25 cm below the runners** (`GROOVE_Y`, `contactDistance` 0.38): on the snow's own height with the default 0.12 the grooves were dashed,
+  because a writer that dips under the snow writes nothing.
+- **A line across the snow** when a GT is put somewhere else (reset, steal, back on the GT): the engine only breaks a line after 4 m in one step, and a writer that was
+  switched off goes on from its last point. So `Snow.kts` lifts the writers 20 m up for 0.05 s then, as in a jump.
+- **`Brawl.kts`** takes every child of a GT that is not a sled part for the rider: a new child that is neither goes into `notRiders`.
+- **Changing it**: `python3 Tools/course.py trails s.jsonl bluebird <Scene>` + `skate batch . s.jsonl` (may be run again); a scene made anew gets it by itself.
+- **Powder**: `litBrightness` 2 on powder and grains, whiter than sunlit snow, dark at night.
+- **Pause menu**: the Camera row is hidden, as Save / Load; `Tools/nav_scenarios.py` goes down to Language.
+- **Tests**: scenario `trails` and `trails-steal` (pictures of a race, after a reset, after a steal from above; with *Receive Trails* off `trails` fails), `snow` (the writers work and are lifted at a reset). A script cannot read trails.
+- **Left as it is**: the sled stands 3 cm above the snow, which the strips needed; not to be seen from the race camera. Riders on foot leave no footprints, the ghost no trail.
+- **Not checked**: online trails by eye (the online races run without an error); a slower computer or a phone.
 
 ## Questions for the human
 

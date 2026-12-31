@@ -15,11 +15,21 @@
     },
     {
       "frame": 120,
-      "code": "pad.dpad_up",
+      "code": "pad.dpad_down",
       "tap": true
     },
     {
       "frame": 135,
+      "code": "pad.dpad_up",
+      "tap": true
+    },
+    {
+      "frame": 150,
+      "code": "pad.dpad_up",
+      "tap": true
+    },
+    {
+      "frame": 165,
       "code": "pad.b",
       "tap": true
     },
@@ -44,6 +54,8 @@
     "pass": [
       "TEST Nav: PASS - > Resume",
       "TEST Nav: PASS Resume > Restart",
+      "TEST Nav: PASS Restart > Language",
+      "TEST Nav: PASS Language > Restart",
       "TEST Nav: PASS Restart > Resume",
       "TEST Nav: PASS Resume > -",
       "TEST Nav: PASS - > RetryButton",

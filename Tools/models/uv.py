@@ -4,9 +4,9 @@
 With pieces, file.glb is made of them, side by side in one mesh, each in its own colour (vertex colours: the material's is multiplied by them).
 Also the shade in hollows, as vertex colours: the engine's light does not get darker in a groove, and one flat colour hides it, below most of all.
 sculta's own unwrap() packs every part into one square: a grain would have another size on each part."""
-import json, math, struct, sys
+import json, math, os, struct, sys
 
-path, shade, scale = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.0, 4.0      # scale: repeats a metre
+path, shade, scale = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.0, float(os.environ.get("GRAIN") or 4)      # scale: repeats of the grain a metre
 pos, nor, idx, tint = [], [], [], []
 for piece in sys.argv[3:] or [path]:
     name, _, colour = piece.partition("@")

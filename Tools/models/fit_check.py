@@ -1,4 +1,4 @@
-"""Does every part fit on every sled (CB-32)? Each pair of choices of two slots is measured, turned from lock to lock in nine steps, on the exported parts:
+"""Does every part fit on every sled (CB-32, CB-34)? Each pair of choices of two slots is measured, turned from lock to lock in nine steps, on the exported parts:
 two parts cut into each other or they do not, whatever the other slots hold, so the pairs cover every sled that can be put together.
   "/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" --background --factory-startup --python Tools/models/fit_check.py -- [out.md]
 For its triangle trees and nothing else: no scene, no file is saved. Run from the project folder. Exit 1 when a pair does not fit.
@@ -52,17 +52,17 @@ def joint(a, b, p):
     """A place where these two go into each other on purpose."""
     names = {a.name, b.name}
     along, r = reach(p)
-    if names & {"Steer"} and names & {"Rocket_Nose", "Rocket_Trim", "Shark_Nose", "Shark_Fin", "Frame", "Strut"} and r < 0.05 and along < 0.25:
+    if names & {"Steer", "Comet_Grips"} and names & {"Rocket_Nose", "Rocket_Trim", "Shark_Nose", "Shark_Fin", "Frame", "Strut"} and r < 0.05 and along < 0.25:
         return True                                                                 # the column goes down through the nose and the frame's head
-    if names & {"Strut"} and names & {"Rocket_Nose", "Shark_Nose", "Frame", "Ski", "Steer", "Brake"}:
+    if names & {"Strut"} and names & {"Rocket_Nose", "Shark_Nose", "Frame", "Ski", "Steer", "Comet_Grips", "Brake"}:
         return True                                                                 # the strut, inside the nose and the head, and in the ski's socket
-    if names & {"Frame"} and names & {"Body", "Retro_Pads"} and p.y > c.SNOW_Y + 0.31:
+    if names & {"Frame"} and names & {"Body", "Retro_Pads", "Comet_Pads"} and p.y > c.SNOW_Y + 0.31:
         return True                                                                 # the tubes carry the seat from inside
     if names & {"Frame", "Brake"} and names & {"Rocket_Nose", "Shark_Nose", "RunnerL", "RunnerR"}:
         return True                                                                 # and the nose, and lie in the runners
     if names & {"Rocket_Nose", "Shark_Nose", "Shark_Fin"} and names & {"RunnerL", "RunnerR"}:
         return True                                                                 # the wings cover the runners' tips: see tips()
-    return names <= {"Steer", "Retro_Bar"} or names <= {"Body", "Retro_Pads"} or names <= {"Frame", "Brake"} \
+    return names <= {"Steer", "Retro_Bar"} or names <= {"Steer", "Comet_Grips"} or names <= {"Body", "Retro_Pads", "Comet_Pads"} or names <= {"Frame", "Brake"} \
         or names <= {"Rocket_Nose", "Rocket_Trim"} or names <= {"Shark_Nose", "Shark_Fin"}      # one part made of two
 
 
@@ -102,7 +102,7 @@ def main():
         return cache.setdefault((name, mesh), Part(name, mesh))
     fixed = {"Every sled": {**s.COMMON, "Frame": ("frame", "")}}
     slots = {n: {ch: p for ch, p in s.SLOTS[n].items() if p} for n in ("Steering", "Seat", "Nose", "Skis")}
-    slots["Skis"] = {n: slots["Skis"][n] for n in ("Classic", "Retro")}             # the Rocket and the Shark have the Classic's
+    slots["Skis"] = {n: slots["Skis"][n] for n in ("Classic", "Retro", "Comet")}             # the Rocket and the Shark have the Classic's
     slots["Common"] = fixed
     names, bad, rows = list(slots), 0, []
     for i, one in enumerate(names):

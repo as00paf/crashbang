@@ -1,7 +1,7 @@
-# Rocket, Shark and Retro (CB-32): hand-over
+# Rocket, Shark, Retro (CB-32) and Comet (CB-34): hand-over
 
 **State: step 2, detail done, waiting for the human's look.** Do not wire before the lead says it is accepted. Every part fits every sled (CB-35's slots).
-Pictures: `docs/testing/CB-32/`. Test scene: `Test_Model_Shapes` (from the front, left to right: Classic, Rocket, Shark, Retro).
+Pictures: `docs/testing/CB-32/`, `docs/testing/CB-34/`. Test scene: `Test_Model_Shapes` (from the front, left to right: Classic, Rocket, Shark, Retro, Comet).
 
 ## Slots
 
@@ -26,10 +26,31 @@ Pictures: `docs/testing/CB-32/`. Test scene: `Test_Model_Shapes` (from the front
 Triangles of a sled: Classic 20,246, Rocket 22,742, Shark 21,806, Retro 21,700. Mixed: 18,012 to 26,048 (Retro steering, Classic seat, Rocket nose, Classic skis). That is over the
 20,000 we aim for; the skis and the tubes are the places to save if it matters.
 
+## Comet (CB-34)
+
+No nose. It adds to the slots above:
+
+| Slot | Entity: mesh (material, triangles) |
+|---|---|
+| **Steering** | `Steer`: `comet_steer` (`gt_ski`, 2,274) and `Comet_Grips`: `comet_grips` (`gt_soft`, 1,452: grips, cap, column) |
+| **Seat** | `Body`: `comet_seat` (the smooth `gt_shell`, not `seat_*`; 3,060) and `Comet_Pads`: `comet_pads` (`gt_leaf`, 2,666) |
+| **Skis** | `RunnerL`: `comet_runner_r`, `RunnerR`: `comet_runner` (`gt_ski`, 2,360 each; mirrored, do not swap), `Ski`: `comet_ski` (`gt_ski`, 2,418) |
+| **Frame** | `Frame`: `frame` (`gt_tubes_white`) |
+
+- `Comet_Grips` stands at `TURN` and turns with `Steer`; `Comet_Pads` at (0, `SNOW_Y`, `SLED_Z`).
+- **Paint** colours `Body` and `Comet_Pads`. **Runners** colours the skis, and `Steer` also when its mesh is `comet_steer`.
+- `drawSteering` in `Brawl.kts` must turn `Comet_Grips` too, and a steal must move the `Comet_` parts.
+- New materials: `gt_leaf` (light and dark grains in `gt_stipple.png`), `gt_soft`, `gt_tubes_white`.
+- Whole sled 22,824 triangles. Top of the seat 0.446 / 0.497, runner's floor z -1.09 to 0.13, length 2.474, steering to the pilot 0.177.
+- The runners' tips reach 0.10 m further forward than the Classic's and lower, so they show under the Rocket's and the Shark's wings.
+- With all five, a mixed sled has 17,446 to 27,880 triangles (most: Retro steering, Comet seat, Rocket nose, Classic skis).
+- Every sled could lose 1,192 triangles unseen (measured): in `frame.glb` the left tubes' pieces hold both sides (Sculta's `mirror` keeps the original), so each tube is there twice. `retro_bar` has the
+  same (528). Not changed here, as those parts wait for the human's look.
+
 ## Do they fit each other
 
 `Tools/models/fit_check.py` takes every pair of choices from different slots, and each choice with the strut and brake, at nine angles from lock to lock (31.5 degrees each way), and looks for
-meshes that cut into each other. **76 pairs, none cuts or hits**, which covers all 192 sleds (4 steerings, 4 seats, 3 noses, 2 ski sets, 2 frame colours). Joints that are meant to
+meshes that cut into each other. **111 pairs, none cuts or hits**, which covers all 675 sleds (5 steerings, 5 seats, 3 noses, 3 ski sets, 3 frame colours). A nose over the runners is a joint: there the script only checks that no tip comes through the top of a wing; the rest was looked at in pictures. Joints that are meant to
 touch are listed in the script. The closest ones:
 
 | Pair | Nearest |
@@ -40,7 +61,7 @@ touch are listed in the script. The closest ones:
 | Rocket nose, either ski set | 12 mm |
 | Rocket seat, either nose | 19 mm |
 
-**The rule for new parts** (CB-34 too): the border is a plane across the steering axis, 0.25 m up it from the pivot (`TURN`). Noses stay below it, steerings above it; only a round column of at
+**The rule for new parts**: the border is a plane across the steering axis, 0.25 m up it from the pivot (`TURN`). Noses stay below it, steerings above it; only a round column of at
 most 45 mm radius goes through, in a well in the nose (the Classic wheel's hub has a radius of 0.10 m, and both wells have room for it). Add the part to `SLOTS` and run the check.
 
 ## The same on all four (measured, metres)
@@ -72,7 +93,7 @@ The Rocket's 0.442 is measured in a pressed line of the seat. The steering axis 
 
 ## Build and check
 
-Sources: `Tools/models/gt_classic.sculta`, then `gt_shapes.sculta`; `art.py` makes `gt_grit.png`.
+Sources: `Tools/models/gt_classic.sculta`, then `gt_shapes.sculta`, and `gt_comet.sculta`; `art.py` makes `gt_grit.png` and `gt_stipple.png`.
 
     bash Tools/models/build.sh                      # every part
     python3 Tools/models/shapes_check.py            # seat, runners, length, triangles

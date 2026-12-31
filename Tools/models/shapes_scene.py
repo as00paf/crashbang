@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The scene Test_Model_Shapes (CB-32): the four sleds side by side on snow, and the photos of it. Run from the project folder.
+"""The scene Test_Model_Shapes (CB-32, CB-34): the five sleds side by side on snow, and the photos of it. Run from the project folder.
   python3 Tools/models/shapes_scene.py scene .work/s.jsonl  && skate batch . .work/s.jsonl             makes the scene and the new materials
   python3 Tools/models/shapes_scene.py photos .work/p.jsonl && skate batch . .work/p.jsonl --dry-run   the pictures, in Captures/shapes/<name>/
-  python3 Tools/models/shapes_scene.py race .work/r.jsonl Bluebird && skate batch . .work/r.jsonl --dry-run   the new sleds in a race (nothing is saved)
+  python3 Tools/models/shapes_scene.py comet .work/p.jsonl  && skate batch . .work/p.jsonl --dry-run   those of the Comet (CB-34)
+  python3 Tools/models/shapes_scene.py race .work/r.jsonl Bluebird [Comet] && skate batch . .work/r.jsonl --dry-run   the new sleds in a race (nothing is saved)
 SHAPES is also the list of what goes on which sled: part: (mesh, material)."""
 import json
 import os
@@ -15,21 +16,26 @@ NAME = "Test_Model_Shapes"
 SHELL, TUBES = "Assets/Materials/gt_shell.skmat", "Assets/Materials/gt_tubes.skmat"
 DETAIL, GRIP, GLOSS = (f"Assets/Materials/gt_{n}.skmat" for n in ("detail", "grip", "ski_gloss"))
 SEAT = "Assets/Materials/seat_player.skmat"
+LEAF, SOFT, WHITE_TUBES = "Assets/Materials/gt_leaf.skmat", "Assets/Materials/gt_soft.skmat", "Assets/Materials/gt_tubes_white.skmat"
 # What the player can choose, one set of parts a slot. The skis are one set: the front ski and both runners.
 CLASSIC_SKIS = {"RunnerL": ("runner", c.SKI_MAT), "RunnerR": ("runner", c.SKI_MAT), "Ski": ("ski", c.SKI_MAT)}
 SLOTS = {
     "Steering": {"Classic": {"Steer": ("steer", c.WHEEL_MAT)}, "Rocket": {"Steer": ("rocket_steer", c.SKI_MAT)}, "Shark": {"Steer": ("shark_steer", DETAIL)},
-                 "Retro": {"Steer": ("retro_steer", DETAIL), "Retro_Bar": ("retro_bar", c.METAL)}},
+                 "Retro": {"Steer": ("retro_steer", DETAIL), "Retro_Bar": ("retro_bar", c.METAL)},
+                 "Comet": {"Steer": ("comet_steer", c.SKI_MAT), "Comet_Grips": ("comet_grips", SOFT)}},
     "Seat": {"Classic": {"Body": ("seat", SEAT)}, "Rocket": {"Body": ("rocket_seat", SEAT)}, "Shark": {"Body": ("shark_seat", SEAT)},
-             "Retro": {"Body": ("retro_seat", SEAT), "Retro_Pads": ("retro_pads", GRIP)}},
+             "Retro": {"Body": ("retro_seat", SEAT), "Retro_Pads": ("retro_pads", GRIP)},
+             "Comet": {"Body": ("comet_seat", SHELL), "Comet_Pads": ("comet_pads", LEAF)}},
     "Nose": {"Classic": {}, "Rocket": {"Rocket_Nose": ("rocket_nose", SHELL), "Rocket_Trim": ("rocket_trim", DETAIL)},
-             "Shark": {"Shark_Nose": ("shark_nose", DETAIL), "Shark_Fin": ("shark_fin", SHELL)}, "Retro": {}},
+             "Shark": {"Shark_Nose": ("shark_nose", DETAIL), "Shark_Fin": ("shark_fin", SHELL)}, "Retro": {}, "Comet": {}},
     "Skis": {"Classic": CLASSIC_SKIS, "Rocket": CLASSIC_SKIS, "Shark": CLASSIC_SKIS,
-             "Retro": {"RunnerL": ("retro_runner", GLOSS), "RunnerR": ("retro_runner", GLOSS), "Ski": ("retro_ski", GLOSS)}},
-    "Frame": {"Classic": {"Frame": ("frame", c.DARK)}, "Rocket": {"Frame": ("frame", TUBES)}, "Shark": {"Frame": ("frame", c.DARK)}, "Retro": {"Frame": ("frame", c.DARK)}},
+             "Retro": {"RunnerL": ("retro_runner", GLOSS), "RunnerR": ("retro_runner", GLOSS), "Ski": ("retro_ski", GLOSS)},
+             "Comet": {"RunnerL": ("comet_runner_r", c.SKI_MAT), "RunnerR": ("comet_runner", c.SKI_MAT), "Ski": ("comet_ski", c.SKI_MAT)}},
+    "Frame": {"Classic": {"Frame": ("frame", c.DARK)}, "Rocket": {"Frame": ("frame", TUBES)}, "Shark": {"Frame": ("frame", c.DARK)}, "Retro": {"Frame": ("frame", c.DARK)},
+              "Comet": {"Frame": ("frame", WHITE_TUBES)}},
 }
 COMMON = {"Strut": ("strut", c.METAL), "Brake": ("brake", c.METAL)}              # on every sled, whatever is chosen
-TURNING = ("Ski", "Strut", "Steer", "Retro_Bar")
+TURNING = ("Ski", "Strut", "Steer", "Retro_Bar", "Comet_Grips")
 
 
 def sled(steering, seat, nose, skis, frame):
@@ -40,15 +46,17 @@ def sled(steering, seat, nose, skis, frame):
     return parts
 
 
-SHAPES = {shape: sled(*[shape] * 5) for shape in ("Classic", "Rocket", "Shark", "Retro")}
-PAINT = ("Body", "Rocket_Nose", "Shark_Fin")                       # what the Garage's Paint colours, and its Runners
-AT = dict(zip(SHAPES, (-2.85, -0.95, 0.95, 2.85)))                  # they face +z, so the first is on the left seen from the front
+SHAPES = {shape: sled(*[shape] * 5) for shape in ("Classic", "Rocket", "Shark", "Retro", "Comet")}
+PAINT = ("Body", "Rocket_Nose", "Shark_Fin", "Comet_Pads")                       # what the Garage's Paint colours, and its Runners
+AT = dict(zip(SHAPES, (-3.8, -1.9, 0.0, 1.9, 3.8)))                  # they face +z, so the first is on the left seen from the front
 
 
 def place(b, name, parts, x, have=None):
     """A sled of these parts; `have` are those it has already, which are only changed."""
     if have is None:
         b.op("entity.create", name=name, position=c.v(x, -c.SNOW_Y, 0))
+    else:
+        b.op("entity.transform", entity=name, position=c.v(x, -c.SNOW_Y, 0))
     for part, (mesh, mat) in parts.items():
         at = c.TURN if part in TURNING else ({"RunnerL": -0.5, "RunnerR": 0.5}.get(part, 0), c.SNOW_Y, c.SLED_Z)
         path = f"{name}/{part}"
@@ -74,6 +82,10 @@ def scene(b):
     c.material(b, GRIP, "GT rough rubber", [0.2, 0.2, 0.21, 1.0], roughness=0.95, normal=grit)
     c.material(b, GLOSS, "GT polished plastic", [0.18, 0.44, 0.85, 1.0], roughness=0.3, shader=c.SHINY)
     c.material(b, TUBES, "GT Rocket tubes", [1.0, 0.5, 0.04, 1.0], roughness=0.22, shader=c.SHINY)
+    c.material(b, WHITE_TUBES, "GT white tubes", [0.93, 0.94, 0.95, 1.0], roughness=0.3, shader=c.SHINY)
+    c.material(b, SOFT, "GT soft rubber", [0.17, 0.17, 0.185, 1.0], roughness=0.6, normal="Assets/Textures/gt_plastic.png")
+    c.material(b, LEAF, "GT leaf pads", c.GT_COLORS["Player"], roughness=0.9, normal=grit)
+    b.ops[-1]["args"]["material"]["textures"]["baseColor"] = "Assets/Textures/gt_stipple.png"
     if not have:
         c.prim(b, "CUBE", "Floor", "40,0.5,40", pos=c.v(0, -0.5, 0), mat=c.SNOW)
     for shape, parts in SHAPES.items():
@@ -101,7 +113,7 @@ MIXED = {
 
 def look(b, name, parts, paint, trim):
     for part, (mesh, _) in parts.items():
-        colour = paint if part in PAINT else trim if part in ("RunnerL", "RunnerR", "Ski") or mesh == "rocket_steer" else None
+        colour = paint if part in PAINT else trim if part in ("RunnerL", "RunnerR", "Ski") or mesh in ("rocket_steer", "comet_steer") else None
         if colour:
             b.op("material.assign", entity=f"{name}/{part}", kind="unlink")        # edits of a linked material change nothing
             b.op("material.edit", entity=f"{name}/{part}", values={"baseColor": colour})
@@ -157,7 +169,7 @@ def photos(b):
         shot(b, f"{name}-3-front", (x, 0.95, 4.6), 0, 8, 26, (1200, 900))
     for shape in SHAPES:
         b.op("entity.setEnabled", entity=shape, enabled=False)
-    for x, (name, (choice, colours)) in zip(AT.values(), MIXED.items()):
+    for x, (name, (choice, colours)) in zip(AT.values(), MIXED.items()):                       # the Comet's place stays empty
         place(b, name, sled(*choice), x)
         look(b, name, sled(*choice), *colours)
     shot(b, "mixed-front", (0, 2.6, 7.6), 0, 16.5, 25, wide)
@@ -168,10 +180,47 @@ def photos(b):
         shot(b, f"mixed-{i + 1}", (x + 1.5, 1.45, 2.35), -33, 23, 42)
 
 
-def race(b, name):
-    """The player on the Rocket, two rivals on the Shark and the Retro, in a real race scene; for --dry-run only."""
+PURPLE = [0.5, 0.36, 0.82, 1]
+MIXED_COMET = {                                                    # each part of the Comet on another's sled, and theirs on its frame
+    "Mix_1": (("Comet", "Shark", "Shark", "Comet", "Classic"), (RED, YELLOW)),
+    "Mix_2": (("Retro", "Comet", "Rocket", "Comet", "Comet"), (WHITE, BLUE)),
+    "Mix_3": (("Comet", "Rocket", "Rocket", "Retro", "Comet"), (GREEN, PURPLE)),
+}
+
+
+def comet(b):
+    c.SCENE = NAME
+    x, wide = AT["Comet"], (2200, 800)
+    shot(b, "comet-row-front", (0, 2.75, 8.7), 0, 15.5, 25, wide)
+    shot(b, "comet-row-back", (0, 2.75, -8.7), 180, 15.5, 25, wide)
+    alone(b, "Comet")
+    shot(b, "comet-default", (x + 1.75, 1.6, 2.35), -35, 25, 40)
+    look(b, "Comet", SHAPES["Comet"], PURPLE, PURPLE)               # the picture's one colour
+    shot(b, "comet-1-reference-angle", (x, 4.1, -1.75), 180, 65, 36, (900, 1500))        # stood on its end in the picture: seen from behind and above
+    shot(b, "comet-2-front", (x, 0.95, 4.6), 0, 8, 26, (1200, 900))
+    shot(b, "comet-3-side", (x + 4.6, 0.75, 0.0), -90, 5, 27, (1600, 800))
+    shot(b, "comet-4-close", (x + 1.0, 1.35, 1.75), -33, 30, 40)
+    shot(b, "comet-5-close-behind", (x + 1.0, 1.45, -1.75), 180 + 31, 32, 42)
+    shot(b, "comet-6-wheel", (x, 1.25, -0.35), 180, 40, 38)
+    shot(b, "comet-7-tip", (x + 1.15, 1.25, 1.25), -40, 48, 34)
+    shot(b, "comet-8-seat", (x + 0.75, 1.05, -1.25), 180 + 42, 38, 40)
+    shot(b, "comet-9-tail", (x + 1.25, 0.75, -2.0), 180 + 36, 28, 34)
+    b.op("entity.setEnabled", entity="Comet", enabled=False)
+    for x, (name, (choice, colours)) in zip((-1.9, 0.0, 1.9), MIXED_COMET.items()):
+        place(b, name, sled(*choice), x)
+        look(b, name, sled(*choice), *colours)
+    shot(b, "comet-mixed-front", (0, 2.4, 6.4), 0, 17, 25, (1900, 900))
+    shot(b, "comet-mixed-back", (0, 2.4, -6.4), 180, 17, 25, (1900, 900))
+    for i, x in enumerate((-1.9, 0.0, 1.9)):
+        for name in MIXED_COMET:
+            b.op("entity.setEnabled", entity=name, enabled=name == f"Mix_{i + 1}")
+        shot(b, f"comet-mixed-{i + 1}", (x + 1.5, 1.45, 2.35), -33, 23, 42)
+
+
+def race(b, name, mine="Rocket"):
+    """The player on the Rocket (or the shape named behind the scene), two rivals on the Shark and the Retro, in a real race scene; for --dry-run only."""
     c.SCENE = name
-    for gt, shape, n in (("Player", "Rocket", "player"), ("Racer_1", "Shark", "racer_1"), ("Racer_2", "Retro", "racer_2")):
+    for gt, shape, n in (("Player", mine, "player"), ("Racer_1", "Shark", "racer_1"), ("Racer_2", "Retro", "racer_2")):
         for part, (mesh, mat) in SHAPES[shape].items():
             path = f"{gt}/{part}"
             if part not in SHAPES["Classic"]:
@@ -192,5 +241,5 @@ def race(b, name):
 
 if __name__ == "__main__":
     b = c.Batch()
-    {"scene": scene, "photos": photos, "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
+    {"scene": scene, "photos": photos, "comet": comet, "race": lambda b: race(b, *sys.argv[3:])}[sys.argv[1]](b)
     b.write(sys.argv[2])

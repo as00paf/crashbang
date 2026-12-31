@@ -1,0 +1,3324 @@
+{
+    "schema": 4,
+    "name": "Test_Model_Rider",
+    "guid": "a4b23f2bf0334fc69b9e684127aa79c9",
+    "isDead": false,
+    "isEnabled": true,
+    "isVisible": true,
+    "isLocked": false,
+    "tag": "",
+    "components": [
+        {
+            "type": "com.pafoid.skate.engine.ecs.components.EnvironmentComponent",
+            "enabled": true,
+            "name": "EnvironmentComponent",
+            "skyColor": {
+                "x": 0.6,
+                "y": 0.7,
+                "z": 0.9
+            },
+            "skyTint": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "skyExposure": 1.0,
+            "skyRotation": 0.0,
+            "skyTexture": null,
+            "fogColor": {
+                "x": 0.6,
+                "y": 0.7,
+                "z": 0.9
+            },
+            "fogMode": "EXP2",
+            "fogDensity": 0.004,
+            "fogStart": 10.0,
+            "fogEnd": 150.0,
+            "fogHeight": 0.0,
+            "fogHeightFalloff": 0.02,
+            "renderSky": true,
+            "renderFog": true,
+            "ambientColor": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "ambientIntensity": 0.25,
+            "reflectionIntensity": 1.0,
+            "skyLightIntensity": 0.35,
+            "fogCycleButton": "",
+            "windDirection": 45.0,
+            "windSpeed": 3.0,
+            "windGustStrength": 0.4,
+            "windGustScale": 20.0,
+            "windTurbulence": 0.3,
+            "animateInEditor": true,
+            "windCycleButton": "",
+            "trailDecay": "SURFACE",
+            "snowCover": 0.0,
+            "freshSnowResetsTrails": false,
+            "streamingStatsOverlay": false
+        },
+        {
+            "type": "com.pafoid.skate.engine.ecs.components.DayNightCycleComponent",
+            "enabled": true,
+            "name": "DayNightCycleComponent",
+            "timeOfDay": 11.0,
+            "dayDuration": 300.0,
+            "autoAmbient": true,
+            "timeScale": 1.0,
+            "noonColor": {
+                "x": 1.0,
+                "y": 0.95,
+                "z": 0.8
+            },
+            "duskColor": {
+                "x": 1.0,
+                "y": 0.6,
+                "z": 0.3
+            },
+            "nightColor": {
+                "x": 0.3,
+                "y": 0.4,
+                "z": 0.6
+            },
+            "dawnColor": {
+                "x": 1.0,
+                "y": 0.7,
+                "z": 0.5
+            },
+            "nightAmbient": {
+                "x": 0.05,
+                "y": 0.05,
+                "z": 0.1
+            },
+            "dayAmbient": {
+                "x": 0.3,
+                "y": 0.3,
+                "z": 0.35
+            }
+        }
+    ],
+    "children": [
+        {
+            "name": "Sun",
+            "guid": "55644222d6714b1fba4818f1db6851df",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 10.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.DirectionalLightComponent",
+                    "enabled": true,
+                    "name": "DirectionalLightComponent",
+                    "direction": {
+                        "x": -1.0,
+                        "y": -1.0,
+                        "z": -1.0
+                    },
+                    "color": {
+                        "x": 1.0,
+                        "y": 0.95,
+                        "z": 0.8
+                    },
+                    "intensity": 1.0,
+                    "orthoLeft": -20.0,
+                    "orthoRight": 20.0,
+                    "orthoBottom": -20.0,
+                    "orthoTop": 20.0,
+                    "orthoNear": 0.1,
+                    "orthoFar": 100.0,
+                    "shadowDistance": 50.0,
+                    "autoCalculateBounds": true,
+                    "stabilizeProjection": true,
+                    "depthBias": 0.001,
+                    "slopeScaledBias": 0.002,
+                    "castShadows": true
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Camera",
+            "guid": "a2ae882aba594f309dee6689bd0e42f4",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.CameraComponent",
+                    "enabled": true,
+                    "name": "CameraComponent",
+                    "isOrthographic": false,
+                    "fov": 45.0,
+                    "nearPlane": 0.1,
+                    "farPlane": 1000.0,
+                    "zoom": 1.0,
+                    "isDefault": true,
+                    "fovAxis": "FIT",
+                    "referenceAspect": 1.7777778,
+                    "orthoSize": 540.0
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 3.3,
+                        "z": -6.8
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 14.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Floor",
+            "guid": "8c30ee7ed4b9420496472a47429e9951",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": -0.5,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 40.0,
+                        "y": 0.5,
+                        "z": 40.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                    "enabled": true,
+                    "name": "RenderComponent",
+                    "model": {
+                        "path": "engine:Models/cube.obj"
+                    },
+                    "material": null,
+                    "textureScale": 1.0,
+                    "renderMode": "MESH",
+                    "castShadow": true,
+                    "receiveShadow": true,
+                    "materialPath": "bf3e2ca9a8544d93897175b48c6aff5a",
+                    "receiveTrails": false
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.BoxCollider3D",
+                    "enabled": true,
+                    "name": "BoxCollider3D",
+                    "halfExtents": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "offset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "margin": 0.04
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.RigidBody3D",
+                    "enabled": true,
+                    "name": "RigidBody3D",
+                    "mass": 1.0,
+                    "bodyType": "Static",
+                    "useCCD": false,
+                    "friction": 0.5,
+                    "restitution": 0.0,
+                    "collisionLayer": 1,
+                    "collisionMask": -1,
+                    "isTrigger": false,
+                    "linearDamping": 0.0,
+                    "angularDamping": 0.0,
+                    "buoyancy": "AUTO",
+                    "gravityScale": 1.0,
+                    "centerOfMass": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Solo",
+            "guid": "8bac20850824458e81b2c904dfc3efbc",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": -2.2,
+                        "y": 0.495,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Strut",
+                    "guid": "c0869fc6c1bb4308a6668f2aaf57cb8c",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.145,
+                                "z": 0.523
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "ccf53f89fb3e4440bbd6cc1b53c045e6"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "1c8154a605bb4791bb5988563fd25deb",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Brake",
+                    "guid": "82de35a87a5c4dd29d4cb9d24b825ea5",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "68e138b6371144e49afa48ddb4d16f1b"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "1c8154a605bb4791bb5988563fd25deb",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Steer",
+                    "guid": "3b6779935b864ab3b8438551bfdfb245",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.145,
+                                "z": 0.523
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "d2d0236119be4495b2d2529a5c1e1d0f"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "40925e9c68d04685b542c36953e103cc",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Body",
+                    "guid": "c0ffb0b570e64f90a16674d1e2531391",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "7a7241d30fa8468d8c628971edb1c271"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "d2e13451cc1842ed8f685b677bf08c7a",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerL",
+                    "guid": "a12b6a32c565401dbab4abbd9fc7b4a2",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": -0.5,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "a94782b6c14145d0bc3ade701a6d4e9b"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c860ca78ae6c49b8995e62bf44b02cf7",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerR",
+                    "guid": "5a9e5fc44d06481b981f702171647240",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.5,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "a94782b6c14145d0bc3ade701a6d4e9b"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c860ca78ae6c49b8995e62bf44b02cf7",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Ski",
+                    "guid": "6b9ed9dff874432ea6741224804240c2",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.145,
+                                "z": 0.523
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "49b8c6af4f034e729b55699bc3c0804d"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c860ca78ae6c49b8995e62bf44b02cf7",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Frame",
+                    "guid": "4b72e78eeefa4bb1a7b4090db6c9e2f9",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "0ceae786af954cb88e2a4822b6aefde6"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "41cf5918f12d42ffb5212658a20b67b8",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Solo_Pilot",
+                    "guid": "05ee4d9280ce4a258463c1d47bd6a5af",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": -0.265
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "37c9cef71ed84a75a7f96b1380624bfb"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "4a8d24a0d7b54c62bf49a9ec744221ec",
+                            "receiveTrails": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Animator",
+                            "enabled": true,
+                            "name": "Animator",
+                            "animations": [
+                                {
+                                    "name": "ride",
+                                    "path": "178b795016844c4d804f42b5b6ce9767"
+                                }
+                            ],
+                            "isPlaying": true,
+                            "controllerPath": null,
+                            "mask": {
+                                "preset": "FULL_BODY",
+                                "rootBone": ""
+                            },
+                            "lod": {
+                                "enabled": true,
+                                "nearDistance": 15.0,
+                                "farDistance": 40.0,
+                                "midRate": 30.0,
+                                "farRate": 10.0,
+                                "offscreenRate": 4.0
+                            },
+                            "rootMotion": {
+                                "enabled": false,
+                                "rootBone": "",
+                                "horizontal": true,
+                                "vertical": false,
+                                "yaw": true,
+                                "applyToObject": false
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Solo_Pilot_hat",
+                            "guid": "89bc69e6553f4c01bd91513b2c1de0b4",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "4ee4767e634747018dceca041601d9f6"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "8f4c578de7294bf4a06249b08ff698f0",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Solo_Pilot_hair_hat",
+                            "guid": "41eae6c477b54d2abefb8668451aa8b3",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "db668c74cbd94311b68048a48982fce1"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "611d900130154f998868d304b5ed8311",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Solo_Pilot_lenses",
+                            "guid": "5d467f0676c84911b33a2e87eeac5532",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2688b50e181d4ff5acd1b3878fd9a61d"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": false,
+                                    "receiveShadow": true,
+                                    "materialPath": "cee897e18e684f768590fc4da8c8fc73",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Duo",
+            "guid": "0e95a7a0aaad489a991e3fd0a6f035dc",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.495,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Strut",
+                    "guid": "673b1e37408648439068ee85469d60e9",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.145,
+                                "z": 0.523
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "ccf53f89fb3e4440bbd6cc1b53c045e6"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "1c8154a605bb4791bb5988563fd25deb",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Brake",
+                    "guid": "35fbf0141a7949cdb9d4e280007f7e45",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "68e138b6371144e49afa48ddb4d16f1b"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "1c8154a605bb4791bb5988563fd25deb",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Steer",
+                    "guid": "942e8fb8702f4e1ebc9ad353e11ba9ad",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.145,
+                                "z": 0.523
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "d2d0236119be4495b2d2529a5c1e1d0f"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "40925e9c68d04685b542c36953e103cc",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Body",
+                    "guid": "8e5efefcc24442b0badd115c8ab88a76",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "7a7241d30fa8468d8c628971edb1c271"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "d2e13451cc1842ed8f685b677bf08c7a",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerL",
+                    "guid": "f74b30b56e0445f3ba7dd415676adfd4",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": -0.5,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "a94782b6c14145d0bc3ade701a6d4e9b"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c860ca78ae6c49b8995e62bf44b02cf7",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "RunnerR",
+                    "guid": "73a14439ba814864a4955f25043bc32a",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.5,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "a94782b6c14145d0bc3ade701a6d4e9b"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c860ca78ae6c49b8995e62bf44b02cf7",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Ski",
+                    "guid": "ebbe6d5b3e104eb09106efbcf0c858ca",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.145,
+                                "z": 0.523
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "49b8c6af4f034e729b55699bc3c0804d"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "c860ca78ae6c49b8995e62bf44b02cf7",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Frame",
+                    "guid": "61c44dc0d4ff45b08fb50441b217ce3f",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": 0.11
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "0ceae786af954cb88e2a4822b6aefde6"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "41cf5918f12d42ffb5212658a20b67b8",
+                            "receiveTrails": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "Duo_Pilot",
+                    "guid": "4b7c988d009d4a83aa44ae24652eb2c7",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": -0.265
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "37c9cef71ed84a75a7f96b1380624bfb"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "4a8d24a0d7b54c62bf49a9ec744221ec",
+                            "receiveTrails": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Animator",
+                            "enabled": true,
+                            "name": "Animator",
+                            "animations": [
+                                {
+                                    "name": "ride",
+                                    "path": "178b795016844c4d804f42b5b6ce9767"
+                                }
+                            ],
+                            "isPlaying": true,
+                            "controllerPath": null,
+                            "mask": {
+                                "preset": "FULL_BODY",
+                                "rootBone": ""
+                            },
+                            "lod": {
+                                "enabled": true,
+                                "nearDistance": 15.0,
+                                "farDistance": 40.0,
+                                "midRate": 30.0,
+                                "farRate": 10.0,
+                                "offscreenRate": 4.0
+                            },
+                            "rootMotion": {
+                                "enabled": false,
+                                "rootBone": "",
+                                "horizontal": true,
+                                "vertical": false,
+                                "yaw": true,
+                                "applyToObject": false
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Duo_Pilot_hat",
+                            "guid": "dfca457d74ff463a8e034514a1dbfa03",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "4ee4767e634747018dceca041601d9f6"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "8f4c578de7294bf4a06249b08ff698f0",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Duo_Pilot_hair_hat",
+                            "guid": "33532337b7c948b999b3f8bb9de46507",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "db668c74cbd94311b68048a48982fce1"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "611d900130154f998868d304b5ed8311",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Duo_Pilot_lenses",
+                            "guid": "dcccdb53feaa42d7bcdee8cf06cfc412",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2688b50e181d4ff5acd1b3878fd9a61d"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": false,
+                                    "receiveShadow": true,
+                                    "materialPath": "cee897e18e684f768590fc4da8c8fc73",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Duo_Copilot",
+                    "guid": "3279b570febf49f9929c603c6e40e73c",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": -0.495,
+                                "z": -0.845
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "37c9cef71ed84a75a7f96b1380624bfb"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "2f9f9c3d39a64c42a5ed02b16d2ca126",
+                            "receiveTrails": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Animator",
+                            "enabled": true,
+                            "name": "Animator",
+                            "animations": [
+                                {
+                                    "name": "copilot",
+                                    "path": "6be4392b4960401090ba1c09523a184d"
+                                }
+                            ],
+                            "isPlaying": true,
+                            "controllerPath": null,
+                            "mask": {
+                                "preset": "FULL_BODY",
+                                "rootBone": ""
+                            },
+                            "lod": {
+                                "enabled": true,
+                                "nearDistance": 15.0,
+                                "farDistance": 40.0,
+                                "midRate": 30.0,
+                                "farRate": 10.0,
+                                "offscreenRate": 4.0
+                            },
+                            "rootMotion": {
+                                "enabled": false,
+                                "rootBone": "",
+                                "horizontal": true,
+                                "vertical": false,
+                                "yaw": true,
+                                "applyToObject": false
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Duo_Copilot_hair",
+                            "guid": "7e1719f6ff214d4980ab4c56e120606a",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2da0b97e286b4aee9eefba125de5c710"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "0972231688834a63945d57204acfb5b3",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Duo_Copilot_lenses",
+                            "guid": "c4e050e0d0fe4cc18c6c1f4c792fd970",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2688b50e181d4ff5acd1b3878fd9a61d"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": false,
+                                    "receiveShadow": true,
+                                    "materialPath": "cee897e18e684f768590fc4da8c8fc73",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Stand",
+            "guid": "2a2e4c8d7e7c452db300e47c79646236",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 4.4,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Stand_Hat",
+                    "guid": "096921b326264c4db9039401b67329c5",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": -0.75,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "37c9cef71ed84a75a7f96b1380624bfb"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "4a8d24a0d7b54c62bf49a9ec744221ec",
+                            "receiveTrails": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Animator",
+                            "enabled": true,
+                            "name": "Animator",
+                            "animations": [
+                                {
+                                    "name": "stand",
+                                    "path": "5a08ffc94db146bfa40a6cb52b7cc030"
+                                }
+                            ],
+                            "isPlaying": true,
+                            "controllerPath": null,
+                            "mask": {
+                                "preset": "FULL_BODY",
+                                "rootBone": ""
+                            },
+                            "lod": {
+                                "enabled": true,
+                                "nearDistance": 15.0,
+                                "farDistance": 40.0,
+                                "midRate": 30.0,
+                                "farRate": 10.0,
+                                "offscreenRate": 4.0
+                            },
+                            "rootMotion": {
+                                "enabled": false,
+                                "rootBone": "",
+                                "horizontal": true,
+                                "vertical": false,
+                                "yaw": true,
+                                "applyToObject": false
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Stand_Hat_hat",
+                            "guid": "ac2d58d367434bff93c7a0e813bb2cf7",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "4ee4767e634747018dceca041601d9f6"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "8f4c578de7294bf4a06249b08ff698f0",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Stand_Hat_hair_hat",
+                            "guid": "990ec63c36b64524a41eb9892de61a2b",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "db668c74cbd94311b68048a48982fce1"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "611d900130154f998868d304b5ed8311",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Stand_Hat_lenses",
+                            "guid": "22b8469e695a418188995c6f791ecea6",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2688b50e181d4ff5acd1b3878fd9a61d"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": false,
+                                    "receiveShadow": true,
+                                    "materialPath": "cee897e18e684f768590fc4da8c8fc73",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Stand_Hair",
+                    "guid": "b09ddaa050f5424a9e99bbac111efc2b",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.75,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "37c9cef71ed84a75a7f96b1380624bfb"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "4a8d24a0d7b54c62bf49a9ec744221ec",
+                            "receiveTrails": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Animator",
+                            "enabled": true,
+                            "name": "Animator",
+                            "animations": [
+                                {
+                                    "name": "stand",
+                                    "path": "5a08ffc94db146bfa40a6cb52b7cc030"
+                                }
+                            ],
+                            "isPlaying": true,
+                            "controllerPath": null,
+                            "mask": {
+                                "preset": "FULL_BODY",
+                                "rootBone": ""
+                            },
+                            "lod": {
+                                "enabled": true,
+                                "nearDistance": 15.0,
+                                "farDistance": 40.0,
+                                "midRate": 30.0,
+                                "farRate": 10.0,
+                                "offscreenRate": 4.0
+                            },
+                            "rootMotion": {
+                                "enabled": false,
+                                "rootBone": "",
+                                "horizontal": true,
+                                "vertical": false,
+                                "yaw": true,
+                                "applyToObject": false
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Stand_Hair_hair",
+                            "guid": "d6aa74636e16498bacc35ba5589b4357",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2da0b97e286b4aee9eefba125de5c710"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "691015b936cc4ee6b95ab79392e9bdf3",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Stand_Hair_lenses",
+                            "guid": "0601817977fd4093a4055ad6a142f0bc",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2688b50e181d4ff5acd1b3878fd9a61d"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": false,
+                                    "receiveShadow": true,
+                                    "materialPath": "cee897e18e684f768590fc4da8c8fc73",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Faces",
+            "guid": "93678a88d88a4aeabd0bf834fb78670b",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 8.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "Face_stand",
+                    "guid": "47ffe08936894b0697de94c98b17c649",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": -0.95,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "37c9cef71ed84a75a7f96b1380624bfb"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "4a8d24a0d7b54c62bf49a9ec744221ec",
+                            "receiveTrails": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Animator",
+                            "enabled": true,
+                            "name": "Animator",
+                            "animations": [
+                                {
+                                    "name": "stand",
+                                    "path": "5a08ffc94db146bfa40a6cb52b7cc030"
+                                }
+                            ],
+                            "isPlaying": true,
+                            "controllerPath": null,
+                            "mask": {
+                                "preset": "FULL_BODY",
+                                "rootBone": ""
+                            },
+                            "lod": {
+                                "enabled": true,
+                                "nearDistance": 15.0,
+                                "farDistance": 40.0,
+                                "midRate": 30.0,
+                                "farRate": 10.0,
+                                "offscreenRate": 4.0
+                            },
+                            "rootMotion": {
+                                "enabled": false,
+                                "rootBone": "",
+                                "horizontal": true,
+                                "vertical": false,
+                                "yaw": true,
+                                "applyToObject": false
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Face_stand_hat",
+                            "guid": "ea6710d648524cf58e000a0e086ead14",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "4ee4767e634747018dceca041601d9f6"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "8f4c578de7294bf4a06249b08ff698f0",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Face_stand_hair_hat",
+                            "guid": "5b6cd9cf93564f96bf9e9a9d02191a78",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "db668c74cbd94311b68048a48982fce1"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "611d900130154f998868d304b5ed8311",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Face_stand_lenses",
+                            "guid": "ad8be8f3a60c41f6a206ae1a73f1f398",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2688b50e181d4ff5acd1b3878fd9a61d"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": false,
+                                    "receiveShadow": true,
+                                    "materialPath": "cee897e18e684f768590fc4da8c8fc73",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Face_grin",
+                    "guid": "f05f0ccb9df24d37be8eea098822d164",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "37c9cef71ed84a75a7f96b1380624bfb"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "4a8d24a0d7b54c62bf49a9ec744221ec",
+                            "receiveTrails": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Animator",
+                            "enabled": true,
+                            "name": "Animator",
+                            "animations": [
+                                {
+                                    "name": "grin",
+                                    "path": "9f506573225249d9a6c94db7c84fda23"
+                                }
+                            ],
+                            "isPlaying": true,
+                            "controllerPath": null,
+                            "mask": {
+                                "preset": "FULL_BODY",
+                                "rootBone": ""
+                            },
+                            "lod": {
+                                "enabled": true,
+                                "nearDistance": 15.0,
+                                "farDistance": 40.0,
+                                "midRate": 30.0,
+                                "farRate": 10.0,
+                                "offscreenRate": 4.0
+                            },
+                            "rootMotion": {
+                                "enabled": false,
+                                "rootBone": "",
+                                "horizontal": true,
+                                "vertical": false,
+                                "yaw": true,
+                                "applyToObject": false
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Face_grin_hat",
+                            "guid": "10cf6263f2dd4067bca5da333be2729f",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "4ee4767e634747018dceca041601d9f6"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "8f4c578de7294bf4a06249b08ff698f0",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Face_grin_hair_hat",
+                            "guid": "c95662be022c4360ae68f816a6884d09",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "db668c74cbd94311b68048a48982fce1"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "611d900130154f998868d304b5ed8311",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Face_grin_lenses",
+                            "guid": "880ea0714fd4489bba5a19d3b32d34bb",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2688b50e181d4ff5acd1b3878fd9a61d"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": false,
+                                    "receiveShadow": true,
+                                    "materialPath": "cee897e18e684f768590fc4da8c8fc73",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Face_shout",
+                    "guid": "bf9b839dd452415a98e8b348c9928775",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.95,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                            "enabled": true,
+                            "name": "RenderComponent",
+                            "model": {
+                                "path": "37c9cef71ed84a75a7f96b1380624bfb"
+                            },
+                            "material": null,
+                            "textureScale": 1.0,
+                            "renderMode": "MESH",
+                            "castShadow": true,
+                            "receiveShadow": true,
+                            "materialPath": "4a8d24a0d7b54c62bf49a9ec744221ec",
+                            "receiveTrails": false
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Animator",
+                            "enabled": true,
+                            "name": "Animator",
+                            "animations": [
+                                {
+                                    "name": "shout",
+                                    "path": "4dcf57e8f45941408f19b5c158a41fbd"
+                                }
+                            ],
+                            "isPlaying": true,
+                            "controllerPath": null,
+                            "mask": {
+                                "preset": "FULL_BODY",
+                                "rootBone": ""
+                            },
+                            "lod": {
+                                "enabled": true,
+                                "nearDistance": 15.0,
+                                "farDistance": 40.0,
+                                "midRate": 30.0,
+                                "farRate": 10.0,
+                                "offscreenRate": 4.0
+                            },
+                            "rootMotion": {
+                                "enabled": false,
+                                "rootBone": "",
+                                "horizontal": true,
+                                "vertical": false,
+                                "yaw": true,
+                                "applyToObject": false
+                            }
+                        }
+                    ],
+                    "children": [
+                        {
+                            "name": "Face_shout_hat",
+                            "guid": "6da794b6fb58492cb42d4872424f7788",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "4ee4767e634747018dceca041601d9f6"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "8f4c578de7294bf4a06249b08ff698f0",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Face_shout_hair_hat",
+                            "guid": "faeb66f8ab0c491a84b2190ee2177153",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "db668c74cbd94311b68048a48982fce1"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": true,
+                                    "receiveShadow": true,
+                                    "materialPath": "611d900130154f998868d304b5ed8311",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        },
+                        {
+                            "name": "Face_shout_lenses",
+                            "guid": "848ec3988d944f7891a6ddf18bed434e",
+                            "isDead": false,
+                            "isEnabled": true,
+                            "isVisible": true,
+                            "isLocked": false,
+                            "tag": "",
+                            "components": [
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                    "enabled": true,
+                                    "name": "Transform",
+                                    "translation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "rotation": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    }
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                    "enabled": true,
+                                    "name": "RenderComponent",
+                                    "model": {
+                                        "path": "2688b50e181d4ff5acd1b3878fd9a61d"
+                                    },
+                                    "material": null,
+                                    "textureScale": 1.0,
+                                    "renderMode": "MESH",
+                                    "castShadow": false,
+                                    "receiveShadow": true,
+                                    "materialPath": "cee897e18e684f768590fc4da8c8fc73",
+                                    "receiveTrails": false
+                                },
+                                {
+                                    "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                                    "enabled": true,
+                                    "name": "BoneAttachment",
+                                    "socket": "head",
+                                    "offset": {
+                                        "x": 0.0,
+                                        "y": -0.17,
+                                        "z": -0.02
+                                    },
+                                    "rotationDeg": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    }
+                                }
+                            ],
+                            "children": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "sceneName": "Test_Model_Rider"
+}

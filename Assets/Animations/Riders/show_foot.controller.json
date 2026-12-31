@@ -1,0 +1,71 @@
+{
+    "name": "show_foot",
+    "defaultState": "idle",
+    "states": [
+        {
+            "name": "idle",
+            "motion": "idle",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "run",
+            "motion": "run",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "fall",
+            "motion": "fall",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        }
+    ],
+    "transitions": [
+        {
+            "from": "idle",
+            "to": "run",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "run",
+            "to": "fall",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "fall",
+            "to": "idle",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        }
+    ],
+    "motions": {},
+    "poses": {},
+    "clipFits": {},
+    "version": 1,
+    "parameters": [],
+    "layout": {},
+    "clips": [],
+    "tilts": [],
+    "layers": []
+}

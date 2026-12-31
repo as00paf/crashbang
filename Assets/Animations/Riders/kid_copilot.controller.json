@@ -1,0 +1,299 @@
+{
+    "name": "kid_copilot",
+    "defaultState": "riding",
+    "states": [
+        {
+            "name": "riding",
+            "motion": "riding",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "on_foot",
+            "motion": "on_foot",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "copilot_throw_left",
+            "motion": "copilot_throw_left",
+            "speed": 1.6,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "copilot_throw_right",
+            "motion": "copilot_throw_right",
+            "speed": 1.6,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "tackle",
+            "motion": "tackle",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "land",
+            "motion": "land",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "fall",
+            "motion": "fall",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        }
+    ],
+    "transitions": [
+        {
+            "from": null,
+            "to": "copilot_throw_left",
+            "conditions": [
+                {
+                    "parameter": "throw_left",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.08,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
+            "from": null,
+            "to": "copilot_throw_right",
+            "conditions": [
+                {
+                    "parameter": "throw_right",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.08,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
+            "from": "copilot_throw_left",
+            "to": "riding",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": "copilot_throw_right",
+            "to": "riding",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": null,
+            "to": "tackle",
+            "conditions": [
+                {
+                    "parameter": "tackle",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.05,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
+            "from": "tackle",
+            "to": "land",
+            "conditions": [],
+            "duration": 0.03,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": "land",
+            "to": "riding",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": null,
+            "to": "land",
+            "conditions": [
+                {
+                    "parameter": "land",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.05,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
+            "from": null,
+            "to": "fall",
+            "conditions": [
+                {
+                    "parameter": "fall",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.05,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
+            "from": "fall",
+            "to": "on_foot",
+            "conditions": [],
+            "duration": 0.1,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": null,
+            "to": "riding",
+            "conditions": [
+                {
+                    "parameter": "ride",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.08,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        }
+    ],
+    "motions": {
+        "riding": {
+            "type": "blend2d",
+            "parameterX": "steer",
+            "parameterY": "crouch",
+            "children": [
+                {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot"
+                    }
+                },
+                {
+                    "x": 1.0,
+                    "y": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_left"
+                    }
+                },
+                {
+                    "x": -1.0,
+                    "y": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_right"
+                    }
+                },
+                {
+                    "x": 0.0,
+                    "y": 1.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_crouch"
+                    }
+                },
+                {
+                    "x": 0.0,
+                    "y": -1.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot"
+                    }
+                }
+            ]
+        },
+        "on_foot": {
+            "type": "blend1d",
+            "parameter": "pace",
+            "children": [
+                {
+                    "threshold": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "idle"
+                    }
+                },
+                {
+                    "threshold": 4.2,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "run"
+                    }
+                }
+            ]
+        }
+    },
+    "poses": {},
+    "clipFits": {},
+    "version": 1,
+    "parameters": [
+        {
+            "name": "steer",
+            "type": "FLOAT",
+            "default": 0.0
+        },
+        {
+            "name": "crouch",
+            "type": "FLOAT",
+            "default": 0.0
+        },
+        {
+            "name": "pace",
+            "type": "FLOAT",
+            "default": 0.0
+        }
+    ],
+    "layout": {},
+    "clips": [],
+    "tilts": [],
+    "layers": []
+}

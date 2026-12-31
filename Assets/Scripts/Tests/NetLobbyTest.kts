@@ -22,7 +22,7 @@ fun dress(ctx: ScriptContext) {
     if (dressed || !ctx.net.isOnline || page != "Lobby") return
     dressed = true
     val id = ctx.net.localPlayer.id
-    ctx.net.setPlayerData("looks", mapOf("paint" to id % 7, "hat" to 1 + id % 3, "helmet" to 1 + (id + 1) % 7, "gear" to 1 + id % 3, "steering" to (id + 2) % 5, "seat" to 1 + id % 4, "nose" to id % 3, "skis" to 3 + id % 2, "frame" to id % 2))
+    ctx.net.setPlayerData("looks", mapOf("paint" to id % 7, "kid" to 0, "hat" to 1 + id % 3, "helmet" to 1 + (id + 1) % 7, "gear" to 1 + id % 3, "steering" to (id + 2) % 5, "seat" to 1 + id % 4, "nose" to id % 3, "skis" to 3 + id % 2, "frame" to id % 2))
 }
 
 var typed = false

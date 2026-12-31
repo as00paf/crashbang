@@ -1,19 +1,24 @@
-// TEST GarageMix (Test_GarageMix, a copy of Garage with the slot mix_test that comes back to itself; CB-35): with the stars for everything, the keys of
+// TEST GarageMix (Test_GarageMix, a copy of Title on its Garage page, with the slot mix_test; CB-35): with the stars for everything, the keys of
 // Scenarios/garage-mix.scenario.json put a sled together on the Parts page: Retro's steering, the Comet's seat, the Rocket's nose, Retro's skis, the Comet's frame. The GT shows it at once.
 // TEST GarageMixSaved: Back saves it; with the session's values forgotten, as after a start of the game, the profile brings the same sled back.
-// The scene opens three times (ctx.saves.data["test.mix"]): to give the stars, to be played, to look.
+// The scene opens twice (ctx.saves.data["test.mix"]): to give the stars, to be played; back on the first page it looks.
 // @param checkAt: Int = 280
 
 val want = mapOf("steering" to 3, "seat" to 4, "nose" to 1, "skis" to 3, "frame" to 4)
 val shows = setOf("Strut", "Brake", "Retro_Steer", "Retro_Bar", "Comet_Seat", "Comet_Pads", "Rocket_Nose", "Rocket_Trim", "Retro_RunnerL", "Retro_RunnerR", "Retro_Ski", "Comet_Frame")
 val sledPart = Regex("(Body|Frame|RunnerL|RunnerR|Ski|Strut|Steer|Brake|(Rocket|Shark|Retro|Comet)_.*)")
 var frame = 0
+var back = false
 
 fun check(ctx: ScriptContext, test: String) {
     val has = ctx.scene.find("Player")!!.children.filter { it.active && sledPart.matches(it.name) }.map { it.name }.toSet()
     val looks = ctx.saves.data["looks"] as? Map<*, *>
     if (has == shows && want.all { (k, v) -> looks?.get(k) == v }) ctx.log.info("TEST $test: PASS")
     else ctx.log.error("TEST $test: FAIL too many ${has - shows}, missing ${shows - has}, looks $looks")
+}
+
+onCreate { ctx ->
+    ctx.events.on("title.page") { m -> if ((m as? Map<*, *>)?.get("page") == "Main") { back = true; frame = 0 } }
 }
 
 onUpdate { ctx, _ ->
@@ -28,7 +33,7 @@ onUpdate { ctx, _ ->
         check(ctx, "GarageMix")
         ctx.saves.data["test.mix"] = 2                 // Back saves this too
     }
-    if (visit != 2 || frame > 8) return@onUpdate
+    if (visit != 2 || !back || frame > 8) return@onUpdate
     if (frame == 3) {
         for (key in listOf("progress", "looks")) ctx.saves.data[key] = null
         ctx.events.emit("looks.changed", "test")

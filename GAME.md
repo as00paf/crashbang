@@ -258,7 +258,7 @@ Not replaced: vehicle presets (PHY-75 / CLI-38: no `physics.applyVehiclePreset` 
 
 ### GT looks (cosmetic only, owner)
 
-- `Garage` scene: the player's GT on a turntable; buttons cycle Paint, Runners, Jacket (7 colours) and Body (Classic,
+- `Garage` scene: the player's GT on a turntable; buttons cycle Paint, Runners, Jacket (the kid since CB-16) and Body (Classic,
   Rocket 2 stars, Shark 4, Retro 6, Comet 8). A locked body is shown with its price but not kept. Back saves `profile`.
 - `GtLooks.kts` (on `Player/Looks` in Bluebird, Greyrock and Garage) applies `ctx.saves.data["looks"]` with
   `ScriptMaterial.color` (per entity) and turns the sleds' parts (CB-15, step 3; `Rocket_*`, `Shark_*`, `Retro_*`, `Comet_*`, off in the scene)
@@ -484,7 +484,7 @@ Main: Play, Garage, Leaderboards, Options, Quit
 - **French** added (assumption: a Language option needs a second language): `strings_fr.properties` holds every key.
   Names passed as text arguments are `@key` now (mountains, medals, colours, bodies). The mountains keep their names.
 - The player's GT turns beside the menu, with the Garage looks (a stage copied from `Garage`; the camera too).
-- Not done (assumption: later polish): music and menu sounds, a logo, separate music and effects volumes.
+- Not done (assumption: later polish): menu sounds, a logo. (Music and the separate volumes: CB-17.)
 
 ### Tests
 
@@ -1056,7 +1056,7 @@ not through the editor's asset store window. Licences are as each model's own pa
 - **What is saved is `kept`**: the last options that were not locked. Looking at a locked sled or part changes nothing of a saved mix. Looks changed by anything but the Garage while it is open are not saved.
 - **Sled** shows *Your mix* when the parts are of no one sled; pressing it then goes to the next whole sled.
 - **Online and saves** needed nothing new: the slots are keys of `looks` since CB-15.
-- **Changing it**: `python3 Tools/ui.py garage s.jsonl <Scene>` + `skate batch . s.jsonl` makes the canvas anew; the test copies' script properties (`slot`, `backScene`) must be set again.
+- **Changing it**: `python3 Tools/ui.py title s.jsonl` + `skate batch . s.jsonl` makes the canvas anew (CB-17), then `bash Tools/test_scenes.sh menu` and `nav`.
 - **Assumption**: one mix is kept, not several to choose from.
 - **Tests**: `garage-mix`, `online-mix`, `sleds`, `steal`, `nav-garage-*`. **Not checked**: by a person, with a real gamepad.
 
@@ -1077,17 +1077,68 @@ not through the editor's asset store window. Licences are as each model's own pa
   The 220 strips, their prefab, model, picture and material, and the code that laid them are gone. Pictures beside each other and the frame time (no real difference): `docs/testing/CB-31.md`.
 - **Two writers on every GT** (`GROOVES` in `Tools/course.py`), the online ones too: `Groove` under the back half of the runners, `SkiGroove` under the front ski. One component has one pair of
   lines, hence two entities. Lines 24 and 28 cm wide, strength 0.7: at 0.9 the 5 cm steps of the trail map show as saw teeth, at 0.5 the grooves are faint by day.
-- **The writers sit 13 cm above the snow and reach to 25 cm below the runners** (`GROOVE_Y`, `contactDistance` 0.38): on the snow's own height with the default 0.12 the grooves were dashed,
-  because a writer that dips under the snow writes nothing.
-- **A line across the snow** when a GT is put somewhere else (reset, steal, back on the GT): the engine only breaks a line after 4 m in one step, and a writer that was
-  switched off goes on from its last point. So `Snow.kts` lifts the writers 20 m up for 0.05 s then, as in a jump.
-- **`Brawl.kts`** takes every child of a GT that is not a sled part for the rider: a new child that is neither goes into `notRiders`.
+- **The writers sit where the runners touch the snow** (`GROOVE_Y` -0.53) and press within 25 cm above or under it (`contactDistance` 0.25). Until CB-36 they sat 13 cm higher,
+  because a writer that dipped under the snow wrote nothing (GPL-147).
+- **A line across the snow** when a GT is put somewhere else (reset, steal, back on the GT): `Snow.kts` switches the writers off for three frames (`newLine`), which ends the line. The engine
+  ends one by itself at a single `teleport`, but not for the online GTs: they are teleported every frame and keep their lines, so a steal must end theirs. Checked in CB-36 with a GT
+  teleported every frame, with and without the switch: `docs/testing/CB-36/online-line.png`.
+- **`Brawl.kts`** swaps the children named in `sledParts` (and `Rocket_*` ...) at a steal: a new sled part is added there; the rest stays with the body.
 - **Changing it**: `python3 Tools/course.py trails s.jsonl bluebird <Scene>` + `skate batch . s.jsonl` (may be run again); a scene made anew gets it by itself.
 - **Powder**: `litBrightness` 2 on powder and grains, whiter than sunlit snow, dark at night.
 - **Pause menu**: the Camera row is hidden, as Save / Load; `Tools/nav_scenarios.py` goes down to Language.
-- **Tests**: scenario `trails` and `trails-steal` (pictures of a race, after a reset, after a steal from above; with *Receive Trails* off `trails` fails), `snow` (the writers work and are lifted at a reset). A script cannot read trails.
+- **Tests**: scenario `trails` and `trails-steal` (pictures of a race, after a reset, after a steal from above; with *Receive Trails* off `trails` fails), `snow` (the writers work and are switched off at a reset). A script cannot read trails.
 - **Left as it is**: the sled stands 3 cm above the snow, which the strips needed; not to be seen from the race camera. Riders on foot leave no footprints, the ghost no trail.
 - **Not checked**: online trails by eye (the online races run without an error); a slower computer or a phone.
+
+## CB-16: the kids ride (2026-12-31)
+
+Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/riders.md`); the block riders are gone from every scene.
+
+- **`Riders.kts`** (one entity `Riders` a scene) draws every rider: it spawns the kid's prefab under each GT, dresses it, plays its moves from the game's events, and carries it through leaps, falls and runs.
+  `Brawl.kts` has the rules only, `GtLooks.kts` the sled only.
+- **A new kid**: the modeler's files (names in the head of `Tools/riders.py`), the name in `KIDS` there and at the end of `kidNames` (and its prefabs in `kidPrefabs`, paths in full: an export leaves out a file whose path is built by a script) in `Riders.kts`, `kid.<name>` in both strings files, then
+  `python3 Tools/riders.py kids .work/k.jsonl && skate batch . .work/k.jsonl`. No scene names a kid. The rivals take the kids in turn, those the player left first.
+- **Controllers**: `kid_pilot` and `kid_copilot` are the modeler's with `grip` (whose bar is held: the riding clip with those fingers) and throws and kicks played 1.6 times as fast. `Tools/riders.py kids` makes them.
+- **The grips** hang under each GT in `Grips` (`GripL`, `GripR`, and an empty child with the steering's name). They are a sled part: at a steal they change GT with the steering, and the hands follow.
+- **The grips are held one frame ahead** (`lead`): the engine's IK reaches for where the target was a frame ago, which left the hands 0.13 to 0.37 m behind the bar at race speed. Now under 2 cm: `python3 Tools/riders_test.py`.
+- **The snowball leaves 0.14 s after the press** (`windUp` in `Snowballs.kts`), when the arm is there. The hand is the one on the side of the throw.
+- **Tuck and brake** show almost the whole clip (`lean`): half of it did not read from the race camera.
+- **Garage**: *Kid* takes the place of *Jacket*. *Hat colour* colours the hat, helmet or horned helmet; *Hat* is Helmet, Their own (default), Viking, Crown, None. Saved as `kid` in `looks`, sent online with the rest.
+  Saves keep the old number of a hat: 0 was the beanie and is now a helmet. An unknown `kid` falls back to Alex, `jacket` in an old save is ignored.
+- **Six Alexes** are told apart by hat colour; no rival has the player's or, in a duo, the copilot's.
+- **Helmet, horns, crown, scarf, pack and cape** are simple shapes on the head and chest, until there are models.
+- **The ghost** has a rider in one pale light. On the Garage's Parts page the rider steps off, as before.
+- **Remaking**: `python3 Tools/riders.py put p.jsonl <Scene>...` for a scene that exists; `Tools/course.py` does it for a new one; `bash Tools/test_scenes.sh riders` makes `Test_Riders`.
+- **Assumptions**: the copilot on this computer has no looks of their own (the next kid, the hat in the runners' colour); in a duo it is the pilot who kicks and is seen kicked (there are no such copilot clips).
+- **A scene entered again keeps what a script spawned under its entities the last time** (reported to the engine): `Riders.kts` removes the riders of the last visit first.
+- **Look at the exported game too**: the first build had no riders at all, though every headless run was right (the prefab's path was built by the script). Scenario `riders-window` (`--windowed`) checks it.
+- **Tests**: scenario `riders`, `Tools/riders_test.py` (the hands), `Tools/frame_time.py` (a race against an older commit: figures in `docs/testing/CB-16.md`).
+- **Not checked**: by a person, in motion; a weaker PC; fingers on the other four bars in steering, tuck and brake (those clips are made for the Classic's wheel).
+
+## CB-17: music and sounds (2026-12-31)
+
+Step 1: the music and the volumes. Step 2, the sound effects, waits for a review: the list is in `docs/testing/CB-17.md`.
+
+- **Source**: the five songs were made by the game's owner with **Google Flow Music** (free plan, December 2026); he allowed the loops in this public repo on 2026-12-31. Google claims no ownership; nothing was found that
+  forbids or clearly allows commercial use on the free plan. Before the game is **sold**: clear it, or make them again on a paid plan. **Steam** wants AI content declared. The songs as he made them are not in the repo.
+- **Loops** (`Assets/Sounds/Music`, cut by `Tools/music.py make <folder>`, measured by `Tools/music.py check`): each ends where the song repeats what follows its loop start, on the beat, before the takes that die away do.
+  `day_1`, `day_2` and `night_1` play what comes before once (`sound.loopStart` in their `.meta`). All are at -16 LUFS, peaks at -2.7 dBTP or lower.
+
+| Loop | From | Where |
+|---|---|---|
+| `menu` | crashbang_menu | Title, all its pages and the Garage |
+| `day_1`, `day_2` | Gelato Drift, both takes | Bluebird Bowl, Greyrock Gulch, Yellowpine Pass, Frostbite Falls, and (assumption) Bunny Hill and Last One Standing |
+| `night_1`, `night_2` | Neon Arcade Nights, both takes | Mount CrashBang, the one night mountain |
+
+- **`Music.kts`** (entity `Music` in each scene, put there by `Tools/music_scenes.py`): the takes in turn, one a visit; in over 1 s, out over 0.4 s (`music.leave`: every script that opens another scene sends it and opens it after that);
+  **Pause**: the engine stops every sound while the game is paused and a script cannot start one (reported), so the song stops, then goes on where it was, rising from 30 %. Online, where nothing pauses, it sinks to 30 % while the menu is open. *Restart race* in the pause menu is the engine's: the music stops there without a fade, from its low level.
+- **The Garage is a page of `Title`** now, on `GarageCanvas`; the scene `Garage` is gone. A scene change stops every sound and a script can start one only from the beginning, so this is what keeps the menu song going (and the Garage opens at once).
+  `Test_Garage`, `Test_Sleds` and `Test_GarageMix` are copies of Title with `startPage` `Garage`. `Tools/ui.py title` makes the Garage too. Back lands on the Garage button.
+- **Options**: *Volume* (everything), *Music* and *Effects*, ten percent a press; the last two are `volume.music` and `volume.effects` in the profile, 0 to 1. The engine gives scripts the master volume only, not the buses, so
+  `Music.kts` multiplies its source by the first. **Whoever adds a sound (step 2) multiplies its volume by the second.** The engine's own sounds cannot follow Effects (reported).
+- **Measuring what the game plays**: OpenAL can write to a file instead of the speakers: `ALSOFT_DRIVERS=wave` and an `ALSOFT_CONF` file with `[wave]` `file = ...`, both named in `WSLENV`, before `skate op project.play`.
+- **Leaving from the pause menu is at once**, without a fade: the game is still frozen behind it and no `onUpdate` would count the 0.4 s down (`pause-title` tests it).
+- **Tests**: `menu-mix`, `menu-volume` (windowed), `menu-garage`, `pause-title`, `nav-garage-*`; the exported game in `docs/testing/CB-17.md`.
 
 ## Questions for the human
 
@@ -1109,3 +1160,4 @@ not through the editor's asset store window. Licences are as each model's own pa
     Asked: no free model is a GT. (a) **Models built by a script in `Tools/`** (recommended: four shapes on one frame, each split into
     painted, runner and dark parts for the garage; ours, no licence), (b) adapt a CC-BY snowmobile (with credit): one shape, a motor snowmobile look, the
     other three still to make, or (c) the human supplies or orders models whose licence allows a public repo.
+12. **The snowball's delay** (CB-16): the ball leaves 0.14 s after the press, so that the arm throws it (recommended), or at once, before the arm has moved?

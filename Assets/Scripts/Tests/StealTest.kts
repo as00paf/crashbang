@@ -35,14 +35,14 @@ fun check(ctx: ScriptContext, what: String, swapped: Boolean) {
     if (part(ctx, "Ski", rocket?.parent)?.active == true) fails.add("$what: the mixed sled has two front skis")
     val steers = part(ctx, "Rocket_Steer", if (swapped) racer else player)?.transform?.position
     if (steers == null || steers.z !in 0.5f..0.55f) fails.add("$what: the rocket's yoke stands at $steers")
-    for (n in listOf("Rider", "Gunner", "GunnerHelmet", "Viking_HornL")) if (part(ctx, n, player)?.active != true) fails.add("$what: the player lost $n")
+    for ((n, of) in listOf("Rider" to player, "Gunner" to player, "Viking_HornL" to part(ctx, "Rider", player), "Hat" to part(ctx, "Gunner", player))) if (part(ctx, n, of)?.active != true) fails.add("$what: the player lost $n")
     val body = theirs?.getComponent(ScriptMaterial::class)?.color
     if (swapped && (body == null || body.x < 0.8f || body.y > 0.3f)) fails.add("$what: the rocket should stay red: $body")
 }
 
 onCreate { ctx ->
     ctx.saves.data["mode"] = "doubles"
-    ctx.saves.data["looks"] = hashMapOf<String, Any?>("paint" to 2, "trim" to 0, "jacket" to 3, "shape" to 1, "seat" to 3, "skis" to 4, "helmet" to 6, "hat" to 2)
+    ctx.saves.data["looks"] = hashMapOf<String, Any?>("paint" to 2, "trim" to 0, "shape" to 1, "seat" to 3, "skis" to 4, "helmet" to 6, "hat" to 2)
     player = ctx.scene.find("Player")
     racer = ctx.scene.find("Racer_1")
     rocket = part(ctx, "Body", player)

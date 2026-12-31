@@ -8,7 +8,7 @@ val results = ArrayList<String>()
 val knocked = ArrayList<String>()
 val fails = ArrayList<String>()
 val before = HashMap<String, ScriptEntity>()     // "<racer>/<part>" as the ride started
-val sled = listOf("Body", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer", "Brake")
+val sled = listOf("Body", "Frame", "RunnerL", "RunnerR", "Ski", "Strut", "Steer", "Brake", "Grips")
 val seat = Vector3f()
 var stolenAt = -1f
 var stolenZ = 0f
@@ -21,8 +21,6 @@ var t = 0f
 var done = false
 
 onCreate { ctx ->
-    for (r in listOf("Player", "Racer_1")) for (p in sled + listOf("Rider", "Helmet")) before["$r/$p"] = child(ctx, r, p).first()
-    seat.set(before["Player/Rider"]!!.transform.position)
     ctx.events.on("brawl.result") { m ->
         val map = m as Map<*, *>
         if (map["attacker"] == "Player") results.add("${map["kind"]} ${map["result"]}")
@@ -39,6 +37,10 @@ onCreate { ctx ->
 
 onUpdate { ctx, dt ->
     t += dt
+    if (before.isEmpty()) {                  // Riders.kts put the riders there
+        for (r in listOf("Player", "Racer_1")) for (p in sled + "Rider") before["$r/$p"] = child(ctx, r, p).first()
+        seat.set(before["Player/Rider"]!!.transform.position)
+    }
     if (!beside && t > 10.6f) {              // just before the tackle of the input (frame 650)
         beside = true
         val p = ctx.scene.find("Player")!!
@@ -50,7 +52,7 @@ onUpdate { ctx, dt ->
         sat = true
         for ((r, other) in listOf("Player" to "Racer_1", "Racer_1" to "Player")) {
             for (p in sled) if (child(ctx, r, p).map { it.id } != listOf(before["$other/$p"]!!.id)) fails.add("$r should sit on the $p of $other")
-            for (p in listOf("Rider", "Helmet")) if (child(ctx, r, p).map { it.id } != listOf(before["$r/$p"]!!.id)) fails.add("$r should keep its own $p")
+            if (child(ctx, r, "Rider").map { it.id } != listOf(before["$r/Rider"]!!.id)) fails.add("$r should keep its own rider")
         }
         val sits = before["Player/Rider"]!!.transform.position
         if (kotlin.math.abs(sits.y - seat.y) > 0.01f || kotlin.math.abs(sits.x) > 0.01f) fails.add("the thief should sit after the leap: $sits")

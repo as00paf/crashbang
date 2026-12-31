@@ -4,7 +4,7 @@
 #   bash Tools/test_scenes.sh flags      flags every Scenes/Test_*.scene (one made by hand)
 #   bash Tools/test_scenes.sh menu [type]   Test_Board, Test_NetLobby (copies of Title); type: what NetLobbyTest puts in
 #                                        the code box (127.0.0.1, or "code": the last host's code)
-#   bash Tools/test_scenes.sh nav        Test_Garage, Test_Sleds and Test_GarageMix (copies of Garage) and Test_Menus (of Bluebird: its pause menu, results and online standings)
+#   bash Tools/test_scenes.sh nav        Test_Garage, Test_Sleds and Test_GarageMix (copies of Title that start on the Garage page) and Test_Menus (of Bluebird: its pause menu, results and online standings)
 #   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
 #   bash Tools/test_scenes.sh rebind     Test_Rebind (a copy of Title) and Test_RebindJump (of Test_Jump), for Tools/rebind_test.sh
 #   bash Tools/test_scenes.sh standing   Test_NetStanding, Test_Standing, Test_StandingDuo, Test_Slope (copies of LastStanding)
@@ -12,6 +12,7 @@
 #   bash Tools/test_scenes.sh race       Test_NetRace (the straight run Bluebird was before its bends, CB-27, whose online GTs ride by
 #                                        themselves; cb.jump still jumps)
 #   bash Tools/test_scenes.sh snow       Test_Snow (a copy of Bluebird: the player steers itself, nobody kicks or steals)
+#   bash Tools/test_scenes.sh riders     Test_Riders (a copy of Bluebird: the player steers itself, RidersTest.kts makes everybody move)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .work
@@ -59,6 +60,7 @@ flags)
 menu)
   copy Title Test_Board
   props Test_Board Canvas '{"slot":"menu_test"}'
+  props Test_Board GarageCanvas '{"slot":"menu_test"}'
   props Test_Board Canvas/BoardPanel '{"source":"fake"}'
   props Test_Board Canvas/ControlsPanel '{"test":"true"}'
   script Test_Board BoardTest; script Test_Board MenuTest; script Test_Board ControlsTest; script Test_Board NavTest
@@ -69,14 +71,15 @@ menu)
   script Test_NetLobby NetLobbyTest
   props Test_NetLobby NetLobbyTest "{\"type\":\"${2:-127.0.0.1}\"}" ;;
 nav)
-  copy Garage Test_Garage
-  props Test_Garage Canvas '{"slot":"menu_test"}'
+  for t in "Test_Garage menu_test" "Test_Sleds sleds_test" "Test_GarageMix mix_test"; do
+    read -r scene slot <<< "$t"
+    copy Title "$scene"
+    props "$scene" Canvas "{\"slot\":\"$slot\",\"startPage\":\"Garage\"}"
+    props "$scene" Canvas/BoardPanel '{"source":"fake"}'
+    props "$scene" GarageCanvas "{\"slot\":\"$slot\"}"
+  done
   script Test_Garage NavTest
-  copy Garage Test_Sleds
-  props Test_Sleds Canvas '{"slot":"sleds_test"}'
   script Test_Sleds SledsTest
-  copy Garage Test_GarageMix
-  props Test_GarageMix Canvas '{"slot":"mix_test","backScene":"Test_GarageMix"}'
   script Test_GarageMix GarageMixTest
   copy Bluebird Test_Menus
   props Test_Menus Canvas '{"titleScene":"Test_Board","resultsDelay":"0.5"}'
@@ -149,6 +152,15 @@ snow)
   merge Bluebird Test_Snow Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
   props Test_Snow Progress '{"mountain":"bluebird","next":"greyrock","slot":"snow_test","course":"2"}'
   script Test_Snow SnowTest ;;
-*) echo "flags, menu, nav, looks, rebind, race, bends, snow or standing"; exit 1 ;;
+riders)
+  copy Bluebird Test_Riders
+  merge Bluebird Test_Riders Player '{"autosteer":"true","aiBrake":"true"}'
+  merge Bluebird Test_Riders Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
+  for i in 1 2 3 4 5; do merge Bluebird Test_Riders Racer_$i '{"aiThrowMin":"900","aiThrowMax":"901"}'; done
+  props Test_Riders Progress '{"mountain":"bluebird","next":"greyrock","slot":"riders_test","course":"2"}'
+  script Test_Riders RidersTest
+  op '{"op":"entity.create","args":{"scene":"Test_Riders","name":"ShotCamera"}}'
+  op '{"op":"component.add","args":{"scene":"Test_Riders","entity":"ShotCamera","type":"CameraComponent"}}' ;;
+*) echo "riders, flags, menu, nav, looks, rebind, race, bends, snow or standing"; exit 1 ;;
 esac
 skate batch . "$out" | tail -1

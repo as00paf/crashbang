@@ -6,7 +6,7 @@ Usage: python3 Tools/ui.py <section> <out.jsonl> [scene]
             controls_fit (CB-20: the Look back row on a title that exists),
             modal (CB-29: the menus of a scene that exists take the left stick),
             readable (CB-22, CB-25: outline, places and one highlight on a scene that exists),
-            title (CB-7: rebuilds the home menu: the Title canvas and its Options menu), garage (the Garage canvas),
+            title (CB-7: rebuilds the home menu: the Title canvas and its Options menu, and the Garage's canvas),
             net_results (CB-6: the online standings panel of a race scene),
             board_results (CB-4: the board panel beside an existing race scene's results panel; needs the mountain id)
 Then:  skate batch . <out.jsonl>
@@ -121,9 +121,9 @@ def hud_text(u, name, key, rect, size, color, align, args, shown):
     outline(u, name, size)
 
 
-def outline(u, name, size):
+def outline(u, name, size, canvas="Canvas"):
     """A dark edge round the letters (CB-22: white and yellow on snow), drawn by the engine (CB-25)."""
-    u.op("component.set", entity=f"Canvas/{name}", component="UITextComponent",
+    u.op("component.set", entity=f"{canvas}/{name}", component="UITextComponent",
          fields={"outlineColor": vec4(INK), "outlineWidth": round(size * OUTLINE, 1)})
 
 
@@ -135,12 +135,12 @@ def modal(u, canvas="Canvas"):
 RESULTS = "ResultsCanvas"
 
 
-def results_canvas(u):
+def results_canvas(u, name=RESULTS):
     """CB-29: what a race ends with (the results, the online standings) on a modal canvas of its own, above the HUD, hidden until
     Hud.kts or NetRace.kts shows it."""
-    u.op("entity.create", name=RESULTS)
-    u.op("component.add", entity=RESULTS, type="UICanvasComponent")
-    u.op("component.set", entity=RESULTS, component="UICanvasComponent",
+    u.op("entity.create", name=name)
+    u.op("component.add", entity=name, type="UICanvasComponent")
+    u.op("component.set", entity=name, component="UICanvasComponent",
          fields={"modal": True, "visible": False, "sortOrder": 10, "screenMatch": "EXPAND"})
 
 
@@ -297,6 +297,7 @@ def title(u):
     board_page(u)
     u.script("Canvas", "Assets/Scripts/Title.kts")
     options_page(u)
+    garage(u, roots)
 
 
 def online_pages(u, tint):
@@ -392,7 +393,7 @@ ENGINE_BUTTON = {"normalColor": vec4([0.2, 0.2, 0.25, 0.9]), "hoverColor": vec4(
 
 def options_page(u):
     """The engine's pause menu as the Options page: Back (its Resume row), Language, Frame rate and Display (the engine
-    adds these two), then this game's volume row and Controls. Off until Title.kts opens it, so Esc does not."""
+    adds these two), then this game's three volume rows and Controls. Off until Title.kts opens it, so Esc does not."""
     p = "PauseMenu/Panel"
     u.op("entity.createUi", kind="PAUSE_MENU")
     for name in ("Restart", "SaveLoad", "Quit", "VolumeLabel", "Volume"):
@@ -400,13 +401,14 @@ def options_page(u):
     u.op("component.set", entity=f"{p}/Title", component="UITextComponent",
          fields={"key": "menu.options", "color": vec4(YELLOW)})
     u.op("component.set", entity=f"{p}/Resume", component="UIButtonComponent", fields={"labelKey": "menu.back"})
-    row = u.panel("VolumeRow", corner(0, 0, 0, 0, 100, 80), [0.0, 0.0, 0.0, 0.0], parent=p)
-    u.button("VolumeDownButton", "options.less", corner(0, 0.5, 0, 0, 110, 80), parent=row, size=52)
-    u.text("VolumeText", "options.volume", corner(0.5, 0.5, 0, 0, 380, 60), size=40, align=0.5, args=["100"], parent=row)
-    u.button("VolumeUpButton", "options.more", corner(1, 0.5, 0, 0, 110, 80), parent=row, size=52)
+    for name in ("Volume", "Music", "Effects"):           # all sound, then the two parts of it (CB-17)
+        row = u.panel(f"{name}Row", corner(0, 0, 0, 0, 100, 80), [0.0, 0.0, 0.0, 0.0], parent=p)
+        u.button(f"{name}DownButton", "options.less", corner(0, 0.5, 0, 0, 110, 80), parent=row, size=52)
+        u.text(f"{name}Text", f"options.{name.lower()}", corner(0.5, 0.5, 0, 0, 380, 60), size=40, align=0.5, args=["100"], parent=row)
+        u.button(f"{name}UpButton", "options.more", corner(1, 0.5, 0, 0, 110, 80), parent=row, size=52)
     u.button("ControlsButton", "options.controls", corner(0, 0, 0, 0, 100, 80), parent=p)
-    u.op("component.set", entity=p, component="UIElementComponent", fields={"width": 700.0, "height": 760.0})
-    for name in ("VolumeRow/VolumeDownButton", "VolumeRow/VolumeUpButton", "ControlsButton"):
+    u.op("component.set", entity=p, component="UIElementComponent", fields={"width": 700.0, "height": 950.0})
+    for name in [f"{n}Row/{n}{way}Button" for n in ("Volume", "Music", "Effects") for way in ("Down", "Up")] + ["ControlsButton"]:
         u.op("component.set", entity=f"{p}/{name}", component="UIButtonComponent", fields=ENGINE_BUTTON)
     u.op("entity.setEnabled", entity="PauseMenu", enabled=False)
 
@@ -484,20 +486,21 @@ def net_results(u):
     u.button("OnlineLeaveButton", "lobby.leave", corner(0.5, 1, 235, -26, 450, 88), parent=p, size=36)
 
 
-def garage(u):
+GARAGE = "GarageCanvas"
+
+
+def garage(u, roots):
     """The Garage canvas: one button per look (each press picks the next option), the stars and Back (CB-3). The Parts page (CB-35) takes the place of the looks and
-    has the same Back below it. A Garage that has a canvas gets a new one."""
-    with open(f"Scenes/{u.scene}.scene", encoding="utf-8") as f:
-        if any(e["name"] == "Canvas" for e in json.load(f)["children"]):
-            u.op("entity.delete", entity="Canvas")
-    u.op("entity.createUi", kind="CANVAS")
-    modal(u)
-    u.text("GarageTitle", "garage.title", corner(0, 0, 60, 40, 800, 100), size=84, color=YELLOW)
-    u.text("StarsText", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"])
+    has the same Back below it. A page of the Title scene since CB-17, on a canvas of its own that Title.kts shows."""
+    if GARAGE in roots:
+        u.op("entity.delete", entity=GARAGE)
+    results_canvas(u, GARAGE)
+    u.text("GarageTitle", "garage.title", corner(0, 0, 60, 40, 800, 100), size=84, color=YELLOW, parent=GARAGE)
+    u.text("GarageStars", "menu.stars", corner(1, 0, -40, 30, 400, 60), size=40, color=YELLOW, align=1.0, args=["0"], parent=GARAGE)
     place, tint = corner(0, 0.5, 60, -8, 760, 760), [0.06, 0.16, 0.38, 0.8]
-    p = u.panel("LooksPanel", place, tint)
+    p = u.panel("LooksPanel", place, tint, parent=GARAGE)
     y = 12
-    for group, names in (("GtText", ("Paint", "Trim", "Shape", "Parts")), ("RiderText", ("Jacket", "Helmet", "Hat", "Gear"))):
+    for group, names in (("GtText", ("Paint", "Trim", "Shape", "Parts")), ("RiderText", ("Kid", "Helmet", "Hat", "Gear"))):
         u.text(group, f"garage.{group[:-4].lower()}", corner(0.5, 0, 0, y, 680, 44), size=32, color=YELLOW, parent=p)
         y += 46
         for name in names:
@@ -508,25 +511,24 @@ def garage(u):
                 u.label_button(f"{name}Button", f"garage.{name.lower()}", rect, parent=p, focus=(name == "Paint"), size=34, args=["-"])
             y += 77
         y += 4
-    p = u.panel("PartsPanel", place, tint, visible=False)
+    p = u.panel("PartsPanel", place, tint, parent=GARAGE, visible=False)
     u.text("PartsText", "garage.parts_title", corner(0.5, 0, 0, 14, 680, 44), size=32, color=YELLOW, parent=p)
     for i, name in enumerate(("Steering", "Seat", "Nose", "Skis", "Frame")):
         u.label_button(f"{name}Button", f"garage.{name.lower()}", corner(0.5, 0, 0, 70 + i * 96, 680, 84), parent=p, focus=(i == 0), size=36, args=["-"])
-    u.text("LockText", "garage.locked", corner(0, 0.5, 70, 348, 740, 36), size=26, color=WHITE, align=0.5,
-           args=["-", "-"])
-    u.op("component.set", entity="Canvas/LockText", component="UIElementComponent",
+    u.text("GarageLockText", "garage.locked", corner(0, 0.5, 70, 348, 740, 36), size=26, color=WHITE, align=0.5,
+           args=["-", "-"], parent=GARAGE)
+    u.op("component.set", entity=f"{GARAGE}/GarageLockText", component="UIElementComponent",
          fields={"visible": False})
-    u.button("BackButton", "menu.back", corner(0, 1, 60, -60, 400, 90))
-    u.text("HintText", "garage.hint", corner(0.5, 1, 200, -70, 1200, 50), size=28, color=WHITE, align=0.5)
-    for name, size in (("GarageTitle", 84), ("StarsText", 40), ("HintText", 28)):       # on the snow when the camera comes close
-        outline(u, name, size)
-    u.script("Canvas", "Assets/Scripts/Garage.kts")
+    u.button("GarageBackButton", "menu.back", corner(0, 1, 60, -60, 400, 90), parent=GARAGE)
+    u.text("HintText", "garage.hint", corner(0.5, 1, 200, -70, 1200, 50), size=28, color=WHITE, align=0.5, parent=GARAGE)
+    for name, size in (("GarageTitle", 84), ("GarageStars", 40), ("HintText", 28)):       # on the snow when the camera comes close
+        outline(u, name, size, GARAGE)
+    u.script(GARAGE, "Assets/Scripts/Garage.kts")
 
 
 if __name__ == "__main__":
     section, out = sys.argv[1], sys.argv[2]
-    default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "title": "Title", "controls_fit": "Title",
-               "garage": "Garage"}.get(section)
+    default = {"tutorial": "BunnyHill", "pause": "Bluebird", "hud": "Bluebird", "results_panel": "Bluebird", "title": "Title", "controls_fit": "Title"}.get(section)
     if section == "board_results":
         scene, mountain = sys.argv[3], sys.argv[4]
         u = Ui(scene)
@@ -536,6 +538,6 @@ if __name__ == "__main__":
         sys.exit(0)
     scene = sys.argv[3] if len(sys.argv) > 3 else default
     u = Ui(scene)
-    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "modal": modal_fit, "readable": readable, "board_fit": board_fit, "controls_fit": controls_fit, "title": title, "net_results": net_results, "garage": garage}[section](u)
+    {"tutorial": tutorial, "pause": pause, "hud": hud, "results_panel": results_panel, "modal": modal_fit, "readable": readable, "board_fit": board_fit, "controls_fit": controls_fit, "title": title, "net_results": net_results}[section](u)
     u.write(out)
     print(f"{len(u.ops)} operations for {scene}")

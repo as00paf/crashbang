@@ -1,0 +1,74 @@
+{
+  "name": "Options: Music and Effects have a volume each, ten percent a press; the menu song follows Music",
+  "scene": "Test_Board",
+  "frames": 460,
+  "input": [
+    {
+      "frame": 60,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 80,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 100,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 120,
+      "action": "ui.confirm",
+      "tap": true
+    },
+    {
+      "frame": 160,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 180,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 200,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 220,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 240,
+      "action": "ui.confirm",
+      "tap": true
+    },
+    {
+      "frame": 260,
+      "action": "ui.confirm",
+      "tap": true
+    },
+    {
+      "frame": 280,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 300,
+      "action": "ui.confirm",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Menu: PASS page Options focus Resume",
+      "TEST Mix: PASS music 80 effects 90"
+    ]
+  }
+}

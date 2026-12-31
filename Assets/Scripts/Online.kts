@@ -9,7 +9,7 @@
 // Duos: two to a GT, pilot and gunner; the Seat button moves this player to the next free seat.
 // Player data (each player writes their own): "seat" (duos), "name" (the leaderboard name: the engine's own is the computer's user
 // name), "looks" (GtLooks.kts).
-// Events in: ui.clicked, ui.text_submitted, title.page, net.*. Events out: menu.show (Map page[, focus]).
+// Events in: ui.clicked, ui.text_submitted, title.page, net.*. Events out: menu.show (Map page[, focus]), music.leave (seconds).
 // `scene.<mountain>` properties replace a mountain's scene (the game tests' copies).
 // @param maxPlayers: Int = 16
 // @param scene.bluebird: String =
@@ -22,6 +22,9 @@ val mountains = listOf("bluebird" to "Bluebird", "greyrock" to "Greyrock", "yell
 val modes = linkedMapOf("trial" to (8 to 1), "standing" to (16 to 1), "duos" to (8 to 2))
 var page = "Main"
 var handlers = false
+var goTo = ""                   // the host: the scene to open for everyone once the music is out
+var goIn = 0f
+var matchBefore: Any? = null    // the match of the race before, still in the shared state
 var hostedFor = 0f              // the service gives the code; asleep, it takes up to a minute
 
 fun text(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiText::class)
@@ -110,7 +113,7 @@ fun blocked(ctx: ScriptContext): Pair<String, List<String>>? {
 }
 
 fun start(ctx: ScriptContext) {
-    if (!ctx.net.isHost || !ctx.net.isOnline || blocked(ctx) != null) return
+    if (goTo.isNotEmpty() || !ctx.net.isHost || !ctx.net.isOnline || blocked(ctx) != null) return
     val m = mountain(ctx)
     val place = if (mode(ctx) == "trial") m else "standing"
     val scene = ctx.properties["scene.$place"]?.takeIf { it.isNotEmpty() }
@@ -123,7 +126,8 @@ fun start(ctx: ScriptContext) {
         // The slope every game builds (Slope.kts): `seed`, for a test, or with 0 a new one each match.
         "seed" to (ctx.properties["seed"]?.toIntOrNull()?.takeIf { it != 0 } ?: (System.nanoTime() / 1000L % 1000000000L).toInt()))
     ctx.log.info("Online: start ${mode(ctx)} on $scene, crews ${crews(ctx)}")
-    if (!ctx.net.loadScene(scene)) message(ctx, "online.lost")
+    goTo = scene
+    goIn = 0.4f
 }
 
 fun refresh(ctx: ScriptContext) {
@@ -199,6 +203,7 @@ fun join(ctx: ScriptContext) {
 }
 
 onCreate { ctx ->
+    matchBefore = if (ctx.net.isOnline) ctx.net.shared["match"] else null
     ctx.events.on("title.page") { m ->
         val next = (m as? Map<*, *>)?.get("page")?.toString() ?: return@on
         val before = page
@@ -245,6 +250,13 @@ onCreate { ctx ->
 
 var pingIn = 1f
 onUpdate { ctx, dt ->
+    // A new match: every game fades its music out while the host waits to open the race.
+    val match = if (ctx.net.isOnline) ctx.net.shared["match"] else null
+    if (match != matchBefore) { matchBefore = match; if (match != null) ctx.events.emit("music.leave", 0.4f) }
+    if (goTo.isNotEmpty()) {
+        goIn -= dt
+        if (goIn <= 0f) { val scene = goTo; goTo = ""; if (!ctx.net.isHost || !ctx.net.loadScene(scene)) message(ctx, "online.lost") }
+    }
     hostedFor += dt
     // Why the last race ended (NetRace.kts): Title.kts opened the Online page for it.
     ctx.saves.data["net.notice"]?.toString()?.let { ctx.saves.data["net.notice"] = null; showOnline(ctx, it) }

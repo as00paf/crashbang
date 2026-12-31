@@ -2,7 +2,7 @@
 // the keyboard and player 1's throw button do nothing. Input: Scenarios/doubles.jsonl (keyboard steers left and
 // throws at frame 40, pad 1 steers right from frame 10 and presses throw at frame 120, pad 2 throws at frame 90).
 // TEST Looks: the chosen looks (red paint, rocket body, black helmet, horns, cape) and the gunner show on the GT.
-// TEST Room: neither rider overlaps the other or the steering wheel.
+// TEST Grips (CB-16): the grips are on the rocket's yoke, the gunner sits behind the pilot. Tools/riders_test.py measures the hands.
 // @param checkAt: Float = 3.5
 
 var done = false
@@ -10,12 +10,12 @@ var started = false
 val throws = ArrayList<Float>()
 
 fun near(a: Float, b: Float) = kotlin.math.abs(a - b) < 0.02f
-fun part(ctx: ScriptContext, name: String) = ctx.scene.findAll(name).firstOrNull { it.parent?.name == "Player" }
+fun part(ctx: ScriptContext, name: String, of: String = "Player") = ctx.scene.findAll(name).firstOrNull { it.parent?.name == of }
 
 onCreate { ctx ->
     ctx.log.info("TEST Doubles: started")
     ctx.saves.data["mode"] = "doubles"
-    ctx.saves.data["looks"] = hashMapOf<String, Any?>("paint" to 2, "trim" to 0, "jacket" to 3, "shape" to 1, "helmet" to 6, "hat" to 2, "gear" to 3)
+    ctx.saves.data["looks"] = hashMapOf<String, Any?>("paint" to 2, "trim" to 0, "shape" to 1, "helmet" to 6, "hat" to 2, "gear" to 3)
     ctx.events.on("snowball.ammo") { m ->
         val map = m as? Map<*, *> ?: return@on
         if (map["racer"] == "Player" && (map["count"] as Number).toInt() < 3) throws.add(ctx.time.elapsed)
@@ -40,19 +40,14 @@ onUpdate { ctx, dt ->
     val rocket = listOf("Rocket_Steer", "Rocket_Seat", "Rocket_Nose", "Rocket_Trim", "Rocket_Frame", "RunnerL", "Ski").all { part(ctx, it)?.active == true } &&
         listOf("Steer", "Body", "Frame", "Shark_Nose", "Retro_Bar", "Comet_Grips", "Comet_Ski").all { part(ctx, it)?.active == false }
     val gunner = part(ctx, "Gunner")?.active == true
-    fun shows(name: String) = part(ctx, name)?.active == true
-    val worn = shows("Viking_HornL") && shows("Cape_Cloth") && !shows("Beanie_Pom") && !shows("Crown_Band") && !shows("Scarf_Ring") && !shows("Pack_Bag")
-    val helmet = part(ctx, "Helmet")?.getComponent(ScriptMaterial::class)?.color
+    fun shows(name: String) = part(ctx, name, "Rider")?.active == true
+    val worn = shows("Viking_HornL") && shows("Cape_Cloth") && shows("HairHat") && !shows("Hat") && !shows("Crown_Band") && !shows("Scarf_Ring") && !shows("Pack_Bag")
+    val helmet = part(ctx, "Helmet", "Rider")?.getComponent(ScriptMaterial::class)?.color
     val black = helmet != null && helmet.x < 0.12f
     if (red && rocket && gunner && worn && black) ctx.log.info("TEST Looks: PASS red paint, rocket body, gunner on board, black helmet, horns and cape")
     else ctx.log.error("TEST Looks: FAIL body colour $body (want red), rocket $rocket, gunner $gunner, helmet $helmet (want black), horns and cape only $worn")
-    // Room on the seat (CB-15): the pilot clears the steering wheel (its rim reaches 0.473 m behind the steering axis) and the gunner, front to back.
-    val pilot = part(ctx, "Rider")?.transform
-    val copilot = part(ctx, "Gunner")?.transform
-    val wheel = part(ctx, "Steer")?.transform
-    if (pilot == null || copilot == null || wheel == null) { ctx.log.error("TEST Room: FAIL a part is missing"); return@onUpdate }
-    val behind = (pilot.position.z - pilot.scale.z) - (copilot.position.z + copilot.scale.z)
-    val before = (wheel.position.z - 0.473f) - (pilot.position.z + pilot.scale.z)
-    val what = "%.2f m between pilot and gunner, %.2f m between pilot and wheel".format(behind, before)
-    if (behind > 0.02f && before > 0.02f) ctx.log.info("TEST Room: PASS $what") else ctx.log.error("TEST Room: FAIL $what (want more than 0.02)")
+    val grip = part(ctx, "GripL", "Grips")?.transform?.position
+    val behind = (part(ctx, "Rider")?.transform?.position?.z ?: 0f) - (part(ctx, "Gunner")?.transform?.position?.z ?: 0f)
+    val yoke = grip != null && near(grip.y, 0.341f) && part(ctx, "Rocket", "Grips") != null
+    if (yoke && behind in 0.55f..0.62f) ctx.log.info("TEST Grips: PASS") else ctx.log.error("TEST Grips: FAIL the left grip at $grip, the gunner %.2f m behind".format(behind))
 }

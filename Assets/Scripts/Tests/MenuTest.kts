@@ -1,15 +1,18 @@
 // TEST Menu: each page of the home menu (Test_Board: a copy of Title with a fake leaderboard). Whenever Title.kts opens a
 // page, five frames later exactly that page's panel shows and its button has the focus; then it logs
 //   TEST Menu: PASS page <page> focus <button>
+// TEST Mix (CB-17): PASS music <n> effects <n>, whenever one of the two changes: the menu song is as loud as that asks, and Options shows it.
 // The scenarios menu-*.scenario.json press the buttons and list the lines they expect.
 // Events in: title.page.
 
 val panels = mapOf("Main" to "MainPanel", "Play" to "PlayPanel", "Mountains" to "MountainPanel",
     "Tutorial" to "TutorialPanel", "Board" to "BoardPanel", "Options" to "PauseMenu", "Controls" to "ControlsPanel",
-    "Online" to "OnlinePanel", "Standing" to "StandingPanel", "Lobby" to "LobbyPanel")
+    "Online" to "OnlinePanel", "Standing" to "StandingPanel", "Garage" to "GarageCanvas", "Lobby" to "LobbyPanel")
 var page = ""
 var button = ""
 var wait = 0
+var mix = "100 100"
+var mixIn = 0
 
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
 
@@ -22,7 +25,19 @@ onCreate { ctx ->
     }
 }
 
+fun percent(ctx: ScriptContext, name: String) = Math.round(((ctx.saves.data["volume.$name"] as? Number)?.toFloat() ?: 1f) * 100)
+
 onUpdate { ctx, _ ->
+    val now = "${percent(ctx, "music")} ${percent(ctx, "effects")}"
+    if (now != mix) { mix = now; mixIn = 90 }                       // the song has faded in by then
+    if (mixIn > 0 && --mixIn == 0) {
+        val v = ctx.scene.find("menu")?.getComponent(ScriptAudioSource::class)?.volume ?: -1f
+        val want = 0.8f * percent(ctx, "music") / 100f
+        val shown = listOf("MusicText", "EffectsText").map { ctx.scene.find(it)?.getComponent(ScriptUiText::class)?.args?.firstOrNull() }
+        val wrong = page == "Options" && shown != mix.split(" ")
+        if (Math.abs(v - want) < 0.01f && !wrong) ctx.log.info("TEST Mix: PASS music ${percent(ctx, "music")} effects ${percent(ctx, "effects")}")
+        else ctx.log.error("TEST Mix: FAIL $mix: the song plays at $v, not $want; Options shows $shown")
+    }
     if (page.isEmpty()) {            // Title.kts opened its first page before this script existed
         page = "Main"
         button = "PlayButton"

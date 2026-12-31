@@ -19,11 +19,11 @@ def chain(*names):
 WALKS = {
     "title": ("the pages of the Title and the on-screen keyboard", "Test_Board", 0, 60, [(60,
         "DDA.. A.. LRDA. DRRAS. DB.."             # Leaderboards: the next mountain, the name typed on the keyboard
-        "DA.. DDDDA.. RRLDU B.. B.."              # Options, Controls
+        "DA.. DDDDDDA.. RRLDU B.. B.."              # Options, Controls
         "UUUA.. A.. RLDURA.. DUB.."               # Play, the tutorial's offer, skipped: the mountains
         "DDDA.. DDUB.. DA.. DRLDUUB.. DDUB..")],  # Last One Standing, Online
         chain("PlayButton", "GarageButton", "BoardButton", "NextBoardButton", "PrevBoardButton", "NextBoardButton", "NameInput")
-        + ["NameInput > BoardBackButton", "BoardButton > OptionsButton", "Resume > Language", "VolumeDownButton > ControlsButton",
+        + ["NameInput > BoardBackButton", "BoardButton > OptionsButton", "Resume > Language", "VolumeDownButton > MusicDownButton", "MusicDownButton > EffectsDownButton", "EffectsDownButton > ControlsButton",
            "Bind_steer_left_1 > Bind_steer_left_2", "Bind_steer_left_2 > Bind_steer_left_3", "Bind_steer_left_3 > Bind_steer_left_2",
            "OptionsButton > BoardButton", "GarageButton > PlayButton",
            "PlayTutorialButton > SkipTutorialButton", "SkipTutorialButton > PlayTutorialButton", "PlayTutorialButton > TutorialBackButton",
@@ -34,8 +34,8 @@ WALKS = {
         + [f"page {p}" for p in ("Board", "Options", "Controls", "Play", "Tutorial", "Mountains", "Standing", "Online", "Main")]
         + ["typed PlayerM"]),
     "garage": ("the Garage", "Test_Garage", 0, 60, [(40, "DDDA.. DDDDDUA. B.. DDDDDU")],         # the Parts page and back (CB-35)
-        chain("PaintButton", "TrimButton", "ShapeButton", "PartsButton") + chain("SteeringButton", "SeatButton", "NoseButton", "SkisButton", "FrameButton", "BackButton", "FrameButton")
-        + chain("PartsButton", "JacketButton", "HelmetButton", "HatButton", "GearButton", "BackButton", "GearButton")),
+        chain("PaintButton", "TrimButton", "ShapeButton", "PartsButton") + chain("SteeringButton", "SeatButton", "NoseButton", "SkisButton", "FrameButton", "GarageBackButton", "FrameButton")
+        + chain("PartsButton", "KidButton", "HelmetButton", "HatButton", "GearButton", "GarageBackButton", "GearButton")),
     # The pause menu, then the results. Down past Restart is Language: the Save / Load and Camera rows are hidden.
     "race": ("the pause menu and the results of a race", "Test_Menus", 0, 60, [(60, "S. DDUU B"), (480, "RLR")],
         chain("-", "Resume", "Restart", "Language", "Restart", "Resume", "-", "RetryButton", "MenuButton", "RetryButton")),

@@ -6,37 +6,45 @@
 //       Standing (Last One Standing alone, or a duo on two gamepads)
 //       Tutorial (offered to a new profile before its first race: play it, skip it, Back)
 //     Board (the online top 10, driven by Leaderboard.kts), Options, Controls (opened from Options, driven by Controls.kts)
+//     Garage (a canvas of its own, driven by Garage.kts; a page of this scene since CB-17, so the music goes on)
 // Every page focuses its first button; Back, Esc and gamepad B return one step, to the button that opened the page.
 // Options is the engine's own pause menu (`PauseMenu`, restyled: its Resume row is Back), so Language, Frame rate and
 // Display work and are saved as in a race. The entity is off while another page shows: Esc would open it.
 // Workarounds: each time the entity goes on, the engine adds its Frame rate and Display rows again, so they are destroyed
 // when the page closes; a pause menu shown by a script does not refresh its rows, so this script writes the Language
 // label, and the volume row is this script's (ctx.game.masterVolume) in place of the engine's slider.
+// Music and Effects (CB-17) are kept in the profile as "volume.music" and "volume.effects", 0 to 1: Music.kts, and every script that plays a sound, multiply by them.
+// A scene opens `leaveTime` after its button, while the music fades out.
 // Mountains: Bluebird Bowl opens once the tutorial is finished or skipped, every other one once the one before it was
 // finished in the top 3 of a race (Progress.kts). Loads the save slot `slot` at start (progress, unlocks, looks, ghosts).
 // Sets ctx.saves.data["mode"] ("solo", "timetrial", "doubles" or "standing") for the race scenes.
 // Starts on the Lobby when an online race brought the players back, on Online when it was lost ("net.notice").
 // Events in: ui.clicked, menu.show (Map page[, focus]), game.pause_requested (Android back). Events out: board.open, looks.changed (the profile was loaded),
-// title.page (Map page/focus).
+// title.page (Map page/focus), music.leave (seconds).
 // @param slot: String = profile
 // @param turnSpeed: Float = 20.0
+// @param leaveTime: Float = 0.4
+// @param startPage: String = Main
 
 // page -> (its panel, its first button)
 val pages = mapOf(
     "Main" to ("MainPanel" to "PlayButton"), "Play" to ("PlayPanel" to "CupButton"),
     "Mountains" to ("MountainPanel" to "BluebirdButton"), "Tutorial" to ("TutorialPanel" to "PlayTutorialButton"),
     "Board" to ("BoardPanel" to "NextBoardButton"), "Options" to ("PauseMenu" to "Resume"),
+    "Garage" to ("GarageCanvas" to "PaintButton"),
     "Controls" to ("ControlsPanel" to "Bind_steer_left_1"),
     "Standing" to ("StandingPanel" to "StandingSoloButton"),
     "Online" to ("OnlinePanel" to "HostButton"), "Lobby" to ("LobbyPanel" to "LobbyLeaveButton"))
-val parents = mapOf("Play" to "Main", "Standing" to "Play", "Online" to "Play", "Lobby" to "Online", "Mountains" to "Play", "Tutorial" to "Play", "Board" to "Main",
+val parents = mapOf("Play" to "Main", "Standing" to "Play", "Online" to "Play", "Lobby" to "Online", "Mountains" to "Play", "Tutorial" to "Play", "Board" to "Main", "Garage" to "Main",
     "Options" to "Main", "Controls" to "Options")
 val modeButtons = mapOf("solo" to "CupButton", "timetrial" to "TrialButton", "doubles" to "DoublesButton")
 val languageNames = mapOf("en" to "English", "fr" to "Français")
-val optionRows = setOf("Title", "Resume", "Language", "VolumeRow", "ControlsButton")     // ours in the engine's menu
+val optionRows = setOf("Title", "Resume", "Language", "VolumeRow", "MusicRow", "EffectsRow", "ControlsButton")     // ours in the engine's menu
 var page = "Main"
 var shownLanguage = ""
 var optionsIn = 0            // frames until the engine menu shows: it must be active for a frame first
+var goTo = ""                // the scene to open once the music is out
+var goIn = 0f
 var keyboardWasOpen = false  // the on-screen keyboard's B closes the keyboard, not the page
 
 val mountains = listOf(
@@ -81,6 +89,7 @@ fun show(ctx: ScriptContext, name: String, focus: String? = null) {
         }
     }
     text(ctx, "TitleText")?.visible = name == "Main" || name == "Play"
+    text(ctx, "StarsText")?.visible = name != "Garage"       // it has its own
     text(ctx, "MessageText")?.visible = false
     val button = focus ?: pages.getValue(name).second
     if (name != "Options") ui(ctx, button)?.focus()        // the engine menu focuses its first row itself
@@ -102,8 +111,27 @@ fun back(ctx: ScriptContext) {
     show(ctx, parents[page] ?: return, opener)
 }
 
+// Opens a scene once the music has faded out.
+fun go(ctx: ScriptContext, scene: String) {
+    if (goTo.isNotEmpty()) return
+    goTo = scene
+    goIn = ctx.properties["leaveTime"]?.toFloatOrNull() ?: 0.4f
+    ctx.events.emit("music.leave", goIn)
+}
+
 fun showVolume(ctx: ScriptContext) {
     text(ctx, "VolumeText")?.args = listOf(Math.round(ctx.game.masterVolume * 100).toString())
+    text(ctx, "MusicText")?.args = listOf(Math.round((number(ctx, "volume.music") ?: 1f) * 100).toString())
+    text(ctx, "EffectsText")?.args = listOf(Math.round((number(ctx, "volume.effects") ?: 1f) * 100).toString())
+}
+
+// Music or effects, ten percent a press.
+fun changeMix(ctx: ScriptContext, name: String, by: Int) {
+    val v = (Math.round((number(ctx, "volume.$name") ?: 1f) * 10) + by).coerceIn(0, 10) / 10f
+    ctx.saves.data["volume.$name"] = v
+    save(ctx)
+    showVolume(ctx)
+    ctx.log.info("Title: $name ${Math.round(v * 100)}")
 }
 
 fun changeVolume(ctx: ScriptContext, by: Int) {
@@ -203,7 +231,7 @@ fun standing(ctx: ScriptContext, duo: Boolean) {
     ctx.saves.data["mode"] = "standing"
     ctx.saves.data["duo"] = duo
     ctx.log.info("Title: Last One Standing${if (duo) ", duo" else ""}")
-    ctx.scene.load("LastStanding")
+    go(ctx, "LastStanding")
 }
 
 fun countStars(ctx: ScriptContext) = (ctx.saves.data["progress"] as? Map<*, *>)?.values?.sumOf {
@@ -225,7 +253,7 @@ onCreate { ctx ->
     when {
         ctx.net.isOnline -> show(ctx, "Lobby", if (ctx.net.isHost) "LobbyModeButton" else "LobbyLeaveButton")
         ctx.saves.data["net.notice"] != null -> show(ctx, "Online")
-        else -> show(ctx, "Main")
+        else -> show(ctx, ctx.properties["startPage"] ?: "Main")
     }
     ctx.events.on("menu.show") { m ->
         val map = m as? Map<*, *> ?: return@on
@@ -235,6 +263,7 @@ onCreate { ctx ->
         if ((r as? Map<*, *>)?.get("source") == "back" || r.toString().contains("source=back")) back(ctx)
     }
     ctx.events.on("ui.clicked") { click ->
+        if (goTo.isNotEmpty()) return@on
         when ((click as ScriptUiClick).entity.name) {
             "PlayButton" -> show(ctx, "Play")
             "OptionsButton" -> show(ctx, "Options")
@@ -242,6 +271,10 @@ onCreate { ctx ->
             "ControlsButton" -> show(ctx, "Controls")
             "VolumeDownButton" -> changeVolume(ctx, -1)
             "VolumeUpButton" -> changeVolume(ctx, 1)
+            "MusicDownButton" -> changeMix(ctx, "music", -1)
+            "MusicUpButton" -> changeMix(ctx, "music", 1)
+            "EffectsDownButton" -> changeMix(ctx, "effects", -1)
+            "EffectsUpButton" -> changeMix(ctx, "effects", 1)
             "CupButton" -> choose(ctx, "solo")
             "TrialButton" -> choose(ctx, "timetrial")
             "DoublesButton" -> if (twoPads(ctx)) choose(ctx, "doubles")
@@ -251,7 +284,7 @@ onCreate { ctx ->
             "TutorialButton", "PlayTutorialButton" -> {
                 ctx.saves.data["mode"] = "solo"
                 ctx.log.info("Title: tutorial")
-                ctx.scene.load("BunnyHill")
+                go(ctx, "BunnyHill")
             }
             "SkipTutorialButton" -> {
                 val list = ArrayList(unlocked(ctx))
@@ -266,7 +299,7 @@ onCreate { ctx ->
                 show(ctx, "Board")
                 ctx.events.emit("board.open", mapOf<String, Any?>())
             }
-            "GarageButton" -> ctx.scene.load("Garage")
+            "GarageButton" -> show(ctx, "Garage")
             "QuitButton" -> ctx.game.quit()
             "PlayBackButton", "BackButton", "TutorialBackButton", "BoardBackButton", "ControlsBackButton",
             "OnlineBackButton", "StandingBackButton", "LobbyLeaveButton" -> back(ctx)
@@ -274,7 +307,7 @@ onCreate { ctx ->
                 val i = buttons.indexOf(click.entity.name)
                 if (i >= 0 && mountains[i].first in unlocked(ctx)) {
                     ctx.log.info("Title: ${mountains[i].third} (${ctx.saves.data["mode"]})")
-                    ctx.scene.load(mountains[i].second)
+                    go(ctx, mountains[i].second)
                 }
             }
         }
@@ -282,6 +315,12 @@ onCreate { ctx ->
 }
 
 onUpdate { ctx, dt ->
+    if (goTo.isNotEmpty()) {
+        goIn -= dt
+        if (goIn <= 0f) ctx.scene.load(goTo)
+        return@onUpdate
+    }
+    if (page == "Garage") return@onUpdate                    // Garage.kts turns the GT and goes back
     ctx.scene.find("Player")?.let { it.transform.rotation.y += (ctx.properties["turnSpeed"]?.toFloatOrNull() ?: 20f) * dt }
     val keyboardOpen = listOf("NameInput", "CodeInput").any {
         ctx.scene.find(it)?.getComponent(ScriptUiTextInput::class)?.keyboardOpen == true }

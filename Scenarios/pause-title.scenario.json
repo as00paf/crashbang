@@ -1,0 +1,43 @@
+{
+  "name": "The pause menu's Title screen opens the title, though the game is frozen",
+  "scene": "Test_Menus",
+  "frames": 300,
+  "input": [
+    {
+      "frame": 60,
+      "code": "pad.start",
+      "tap": true
+    },
+    {
+      "frame": 90,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 105,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 120,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 135,
+      "action": "ui.down",
+      "tap": true
+    },
+    {
+      "frame": 150,
+      "action": "ui.confirm",
+      "tap": true
+    }
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": [
+      "TEST Menu: PASS page Main focus PlayButton"
+    ]
+  }
+}

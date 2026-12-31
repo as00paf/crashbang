@@ -1,18 +1,13 @@
 {
-  "name": "Home > Garage opens it; Esc / B saves and returns to the menu, where confirm opens Play",
-  "scene": "Title",
+  "name": "Home > Garage opens it; Esc / B saves and returns to the Garage button",
+  "scene": "Test_Board",
   "frames": 400,
   "input": "menu-garage.jsonl",
   "expect": {
-    "positions": {
-      "Player": {
-        "max": [
-          null,
-          null,
-          null
-        ]
-      }
-    },
+    "pass": [
+      "TEST Menu: PASS page Garage focus PaintButton",
+      "TEST Menu: PASS page Main focus GarageButton"
+    ],
     "noErrors": true
   }
 }

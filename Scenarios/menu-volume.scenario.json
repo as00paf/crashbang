@@ -1,10 +1,11 @@
 {
-  "name": "The volume chosen in Options comes back when the game starts again (windowed: a headless run has no sound volume)",
+  "name": "The volumes chosen in Options (all, music, effects) come back when the game starts again (windowed: a headless run has no sound volume)",
   "scene": "Test_Volume",
-  "seconds": 6,
+  "seconds": 14,
   "expect": {
     "pass": [
-      "TEST Volume: PASS 40"
+      "TEST Volume: PASS 40",
+      "TEST Mix: PASS music 30 effects 60"
     ],
     "noErrors": true
   }

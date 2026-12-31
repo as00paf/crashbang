@@ -13,8 +13,10 @@ sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "../..")]
 import course as c
 import shapes_scene as sleds
 
+CLIPS = "Assets/Animations/Riders/"
 NAME, MODELS, MATS, ART = "Test_Model_Rider", "Assets/Models/Riders/", "Assets/Materials/", "Assets/Textures/Riders/"
 SEATS = {"ride": .375, "copilot": .955}                             # how far behind the sled models' zero the hips of the clips are (standing: 0)
+ON_FOOT = ("fall", "run", "idle", "stand", "grin", "shout")
 SOCKET = (0, -.17, -.02)                                         # from the engine's "head" socket back to the head bone, measured
 AT = {"Solo": -2.2, "Duo": 0.0, "Stand": 4.4, "Faces": 8.0}
 FACES = ("stand", "grin", "shout")
@@ -23,10 +25,10 @@ FACES = ("stand", "grin", "shout")
 def rider(b, name, parent, at, look, clip, top="hat"):
     """A rider: the skinned body with its clip, and what is on its head, hung on the head bone."""
     path = c.prim(b, "CUBE", name, "1,1,1", parent=parent, collider=False, body="NONE")
-    b.op("entity.transform", entity=path, position=c.v(at[0], at[1], at[2] - SEATS.get(clip.split("_")[0], 0)), rotation="0,0,0", scale="1,1,1")
+    b.op("entity.transform", entity=path, position=c.v(at[0], at[1], at[2] - (0 if clip in ON_FOOT else SEATS["copilot" if clip.startswith("copilot") else "ride"])), rotation="0,0,0", scale="1,1,1")
     b.op("material.setModel", entity=path, model=MODELS + "alex.glb")
     b.op("material.assign", entity=path, kind="link", path=f"{MATS}rider_{look}.skmat")
-    b.op("animation.apply", entity=path, animation=f"{MODELS}rider_{clip}.glb")
+    b.op("animation.apply", entity=path, animation=f"{CLIPS}{clip}.skanim")
     b.op("component.set", entity=path, component="Animator", fields={"isPlaying": True})
     for part in {"hat": ("hat", "hair_hat"), "hair": ("hair",)}[top] + ("lenses",):
         p = c.prim(b, "CUBE", f"{name}_{part}", "1,1,1", parent=path, collider=False, body="NONE")
@@ -58,6 +60,8 @@ def engine(q):
 
 
 def euler(m):
+    if abs(m[0][2]) > .99999:                                       # straight up or down: only the sum of two turns counts
+        return f"{math.degrees(math.atan2(m[2][1], m[1][1])):.3f},{math.copysign(90, m[0][2]):.3f},0.000"
     return ",".join(f"{math.degrees(q):.3f}" for q in (math.atan2(-m[1][2], m[2][2]), math.asin(max(-1, min(1, m[0][2]))), math.atan2(-m[0][1], m[0][0])))
 
 
@@ -87,7 +91,7 @@ def steered(deg):
 
 
 def steerings(b):
-    """Not saved: Alex on all five sleds; straight with the clip of each steering, then turned both ways with the hands led by IK."""
+    """Not saved: Alex on all five sleds; straight with the clip of each steering, then turned both ways with the hands led by IK (it takes half a second to turn a hand)."""
     c.SCENE = NAME
     only(b)
     for shape, x in sleds.AT.items():
@@ -101,19 +105,28 @@ def steerings(b):
             for part in sleds.SHAPES[shape]:
                 if part in sleds.TURNING:
                     b.op("entity.transform", entity=f"S_{shape}/{part}", rotation=steered(deg))
-        shot(b, f"steerings-{name}", (0, 2.7, 6.2), 0, 19, 30, (2000, 760))
+        shot(b, f"steerings-{name}", (0, 2.7, 6.2), 0, 19, 30, (2000, 760), 60)
         for shape, x in sleds.AT.items():
-            shot(b, f"steering-{shape.lower()}-{name}", (x * .85 + .7, 1.55, 1.25), -30, 28, 36, (900, 700))
+            shot(b, f"steering-{shape.lower()}-{name}", (x * .85 + .7, 1.55, 1.25), -30, 28, 36, (900, 700), 60)
             if name == "straight":
-                shot(b, f"hand-{shape.lower()}", (x * .85 + 1.0, 1.25, .75), -62, 32, 26, (900, 700))
-                shot(b, f"hand-{shape.lower()}-front", (x * .85 + .45, 1.15, 1.5), -8, 22, 22, (900, 700))
+                shot(b, f"hand-{shape.lower()}", (x * .85 + 1.0, 1.25, .75), -62, 32, 26, (900, 700), 60)
+                shot(b, f"hand-{shape.lower()}-front", (x * .85 + .45, 1.15, 1.5), -8, 22, 22, (900, 700), 60)
+
+
+def glow(b):
+    """On the material just written: the zigzag's yarn shines faintly, so that it shows on a black hat."""
+    m = b.ops[-1]["args"]["material"]
+    m["params"]["emissiveFactor"] = [.20, .20, .22]
+    m["textures"]["emissive"] = f"{ART}alex_hat_glow.png"
 
 
 def materials(b):
-    for look, part, maps in (("alex", "", "alex"), ("stand_in", "", "alex"), ("alex", "_hat", "alex_hat"), ("alex", "_hair", "alex_hair"), ("alex", "_hair_hat", "alex_hair_hat"),
+    for look, part, maps in (("alex", "", "alex"), ("stand_in", "", "alex"), ("alex", "_hat", "alex_hat"), ("alex", "_hair", "alex_hair"), ("alex", "_hat_pale", "alex_hat"), ("alex", "_hair_hat", "alex_hair_hat"),
                              ("stand_in", "_hair", "alex_hair")):
         c.material(b, f"{MATS}rider_{look}{part}.skmat", f"Rider {look}{part}", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
         b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{look}{part}.png", "normal": f"{ART}{maps}_relief.png", "metallicRoughness": f"{ART}{maps}_shine.png"}
+        if part == "_hat_pale":
+            glow(b)
     for name in ("alex", "alex_hat", "alex_hair", "alex_hair_hat"):
         for kind in ("relief", "shine"):
             b.op("asset.setTextureImport", path=f"{ART}{name}_{kind}.png", settings={"texture.srgb": "false"})
@@ -150,13 +163,203 @@ def scene(b):
     b.op("environment.set", property="timeOfDay", value=11.0)
 
 
-def shot(b, name, at, yaw, pitch, fov, size=(1400, 1100)):
-    b.op("scene.capture", frames=12, view=c.v(*at), yaw=yaw, pitch=pitch, fov=fov, ui=False, width=size[0], height=size[1], out=f"Captures/riders/{name}")
+def shot(b, name, at, yaw, pitch, fov, size=(1400, 1100), frames=12):
+    b.op("scene.capture", frames=frames, view=c.v(*at), yaw=yaw, pitch=pitch, fov=fov, ui=False, width=size[0], height=size[1], out=f"Captures/riders/{name}")
 
 
 def only(b, *names):
     for n in AT:
         b.op("entity.setEnabled", entity=n, enabled=n in names)
+
+
+# How each clip is shown: (frames of the clip, a camera); the camera is seen from the sled: place, yaw, pitch, fov.
+FRONT, BACK, SIDE, WALK = ((2.05, 1.62, 2.75), -37, 13, 32), ((1.5, 2.0, -2.9), 180 + 26, 21, 33), ((4.6, 1.20, .05), -90, 3, 24), ((4.4, 1.35, 1.9), -67, 7, 24)
+FACE, LEFT, DUO = ((.62, 1.58, 1.75), -20, 1, 23), ((.25, 1.75, 3.6), -4, 14, 28), ((3.2, 1.95, 2.35), -51, 15, 31)
+STRIPS = {"ride": ((0, 15, 30, 38, 45, 60), FRONT), "steer_left": ((0, 20, 40, 60), LEFT), "steer_right": ((0, 20, 40, 60), LEFT), "crouch": ((0, 20, 40, 60), SIDE), "brake": ((0, 20, 40, 60), SIDE),
+          "throw_right": ((0, 2, 4, 6, 7, 10, 15, 22), LEFT), "throw_left": ((0, 2, 4, 6, 7, 10, 15, 22), LEFT), "kick_left": ((0, 2, 4, 6, 7, 10, 13, 18), LEFT),
+          "kick_right": ((0, 2, 4, 6, 7, 10, 13, 18), LEFT), "hit_left": ((0, 3, 6, 10, 14, 18, 26, 42), LEFT), "hit_right": ((0, 3, 6, 10, 14, 18, 26, 42), LEFT),
+          "tackle": ((0, 3, 5, 7, 9, 11, 14), SIDE), "land": ((0, 2, 4, 6, 9, 12, 16, 24), SIDE), "fall": ((0, 3, 5, 8, 10, 13, 18, 24, 28, 31, 34, 37, 39, 45), WALK),
+          "run": ((0, 2, 4, 6, 8, 10, 12, 14), SIDE), "idle": ((0, 15, 30, 48, 62, 75), FRONT), "grin": ((0,), FACE), "shout": ((0,), FACE), "copilot": ((0, 20, 40, 60), BACK), "copilot_left": ((0, 20, 40, 60), DUO),
+          "copilot_right": ((0, 20, 40, 60), DUO), "copilot_crouch": ((0, 20, 40, 60), DUO), "copilot_throw_right": ((0, 2, 4, 6, 7, 10, 15, 22), DUO),
+          "copilot_throw_left": ((0, 2, 4, 6, 7, 10, 15, 22), DUO)}
+ENDS = {"tackle": 14, "land": 24, "fall": 45, "hit_left": 42, "hit_right": 42}         # a clip played without a controller begins again
+PILOTS = {"copilot_left": "steer_left", "copilot_right": "steer_right", "copilot_crouch": "crouch"}
+
+
+def strips(b, *names):
+    """Not saved: each clip played on the Classic sled (or on the snow), the hands led by IK; Captures/riders/clip-<name>/ has its frames."""
+    c.SCENE = NAME
+    only(b)
+    low, before = (0, c.SNOW_Y, c.SLED_Z), None
+    for name in names or STRIPS:
+        n = "Clip_" + name
+        if name in ON_FOOT:
+            b.op("entity.create", name=n, position="0,0,0")
+            rider(b, n + "_Rider", n, (0, 0, 0), "alex", name)
+        else:
+            sleds.place(b, n, sleds.SHAPES["Classic"], 0)
+            pilot = PILOTS.get(name, "ride") if name.startswith("copilot") else name
+            rider(b, n + "_Pilot", n, low, "alex", pilot)
+            hold(b, n, f"{n}/{n}_Pilot", "Classic")
+            turned = {"steer_left": LOCK, "steer_right": -LOCK}.get(pilot, 0)
+            for part in sleds.SHAPES["Classic"]:
+                if part in sleds.TURNING:
+                    b.op("entity.transform", entity=f"{n}/{part}", rotation=steered(turned))
+            if name.startswith("copilot"):
+                rider(b, n + "_Copilot", n, low, "stand_in", name, "hair")
+        if before:
+            b.op("entity.setEnabled", entity=before, enabled=False)
+        before = n
+        frames, (at, yaw, pitch, fov) = STRIPS[name]
+        b.op("scene.capture", at=",".join(str(2 * f + 1 - 2 * (f == ENDS.get(name))) for f in frames), view=c.v(*at), yaw=yaw, pitch=pitch, fov=fov, ui=False, width=620, height=700, out=f"Captures/riders/clip-{name}")
+
+
+LOCK = 31.5
+
+
+# ---- Controllers ---------------------------------------------------------------------------------------------------------------------------
+def controller(b, name, q):
+    path = f"{CLIPS}{name}.controller.json"
+    b.op("animation.editController" if os.path.exists(path) else "animation.createController", path=path, controller=q)
+    b.ops[-1]["args"].pop("scene")
+
+
+def state(name, loop):
+    return {"name": name, "motion": name, "loop": loop}
+
+
+def game_controller(b, copilot):
+    """For the game: `steer` (-1 right to 1 left, what the wheel is turned by) and `crouch` (-1 up and back on the brake, 1 low) blend the riding; triggers play the rest."""
+    on = "copilot" if copilot else "ride"
+    clip = lambda n: {"type": "clip", "clip": n}
+    sides = ("copilot_left", "copilot_right", "copilot_crouch", "copilot") if copilot else ("steer_left", "steer_right", "crouch", "brake")
+    riding = {"type": "blend2d", "parameterX": "steer", "parameterY": "crouch",
+              "children": [{"x": x, "y": y, "motion": clip(n)} for x, y, n in ((0, 0, on), (1, 0, sides[0]), (-1, 0, sides[1]), (0, 1, sides[2]), (0, -1, sides[3]))]}
+    acts = ("copilot_throw_left", "copilot_throw_right") if copilot else ("throw_left", "throw_right", "kick_left", "kick_right", "hit_left", "hit_right")
+    go = lambda a, z, trigger, s=.08: {"from": a, "to": z, "conditions": [{"parameter": trigger, "op": "TRIGGER"}], "duration": s}
+    then = lambda a, z, s=.12: {"from": a, "to": z, "hasExitTime": True, "exitTime": .95, "duration": s}
+    moves = [go(None, n, n.replace("copilot_", "")) for n in acts] + [then(n, "riding") for n in acts]
+    moves += [go(None, "tackle", "tackle", .05), then("tackle", "land", .03), then("land", "riding"), go(None, "land", "land", .05), go(None, "fall", "fall", .05), then("fall", "on_foot", .1), go(None, "ride", "ride")]
+    moves = [m for m in moves if m["to"] != "ride"] + [go(None, "riding", "ride")]
+    foot = {"type": "blend1d", "parameter": "pace", "children": [{"threshold": 0.0, "motion": clip("idle")}, {"threshold": 4.2, "motion": clip("run")}]}
+    controller(b, "rider_copilot" if copilot else "rider_pilot", {
+        "name": "rider_copilot" if copilot else "rider_pilot", "defaultState": "riding",
+        "parameters": [{"name": n, "type": "FLOAT"} for n in ("steer", "crouch", "pace")],
+        "states": [state("riding", True), state("on_foot", True)] + [state(n, False) for n in (*acts, "tackle", "land", "fall")],
+        "motions": {"riding": riding, "on_foot": foot}, "transitions": moves})
+    return [*dict.fromkeys((on, *sides)), *acts, "tackle", "land", "fall", "idle", "run"]
+
+
+SHOWS = {"pilot": ("ride", "steer_left", "steer_right", "crouch", "brake", "throw_right", "throw_left", "kick_right", "kick_left", "hit_left", "hit_right", "tackle", "land"),
+         "copilot": ("copilot", "copilot_throw_right", "copilot_throw_left"), "leaning": ("copilot_left", "copilot_right", "copilot_crouch"), "foot": ("idle", "run", "fall")}
+
+
+def show(b):
+    """The scene Test_Model_Clips: press Play and the clips follow one another, on a sled, with a copilot and on foot (the run on the spot)."""
+    c.SCENE = "Test_Model_Clips"
+    if os.path.exists(f"Scenes/{c.SCENE}.scene"):
+        with open(f"Scenes/{c.SCENE}.scene", encoding="utf-8") as f:
+            for e in json.load(f)["children"]:
+                if e["name"] in ("Floor", "Alone", "Duo", "Foot"):
+                    b.op("entity.delete", entity=e["name"])
+    else:
+        b.op("scene.create", name=c.SCENE)
+    c.prim(b, "CUBE", "Floor", "40,0.5,40", pos=c.v(0, -0.5, 0), mat=c.SNOW)
+    for name, clips in SHOWS.items():
+        if name == "leaning":
+            continue
+        loops = ("ride", "steer_left", "steer_right", "crouch", "brake", "copilot", "idle", "run")
+        controller(b, "show_" + name, {"name": "show_" + name, "defaultState": clips[0], "states": [state(n, n in loops) for n in clips],
+                                       "transitions": [{"from": n, "to": clips[(i + 1) % len(clips)], "hasExitTime": True, "exitTime": .97, "duration": .03 if n == "tackle" else .12} for i, n in enumerate(clips)]})
+    low = (0, c.SNOW_Y, c.SLED_Z)
+
+    def cast(path, clips, name):
+        for n in clips[1:]:
+            b.op("animation.apply", entity=path, animation=f"{CLIPS}{n}.skanim")
+        b.op("animation.setController", entity=path, controller=f"{CLIPS}{name}.controller.json")
+    for n, x in (("Alone", -1.6), ("Duo", .4)):
+        sleds.place(b, n, sleds.SHAPES["Classic"], x)
+        rider(b, n + "_Pilot", n, low, "alex", "ride")
+        hold(b, n, f"{n}/{n}_Pilot", "Classic")
+    cast("Alone/Alone_Pilot", SHOWS["pilot"], "show_pilot")
+    rider(b, "Duo_Copilot", "Duo", low, "stand_in", "copilot", "hair")
+    cast("Duo/Duo_Copilot", SHOWS["copilot"], "show_copilot")
+    b.op("entity.create", name="Foot", position=c.v(2.4, 0, 0))
+    rider(b, "Foot_Rider", "Foot", (0, 0, 0), "alex", "idle", "hair")
+    cast("Foot/Foot_Rider", SHOWS["foot"], "show_foot")
+    b.op("entity.transform", entity="Camera", position=c.v(.4, 1.9, 4.5), rotation=c.v(13, 0, 0))
+    b.op("environment.applyPreset", preset="CLEAR_DAY")
+    b.op("environment.set", property="timeOfDay", value=11.0)
+
+
+def tries(b):
+    """Not saved: the game's controllers, with parameters set by their defaults: half a turn left with half a crouch, and a throw over a turn."""
+    c.SCENE = NAME
+    only(b)
+    low = (0, c.SNOW_Y, c.SLED_Z)
+    for i, (steer, crouch) in enumerate(((.5, .5), (-1, 0), (0, -1), (1, 1))):
+        n = f"Try_{i}"
+        sleds.place(b, n, sleds.SHAPES["Classic"], 0)
+        rider(b, n + "_Pilot", n, low, "alex", "ride")
+        rider(b, n + "_Copilot", n, low, "stand_in", "copilot", "hair")
+        hold(b, n, f"{n}/{n}_Pilot", "Classic")
+        for part in sleds.SHAPES["Classic"]:
+            if part in sleds.TURNING:
+                b.op("entity.transform", entity=f"{n}/{part}", rotation=steered(LOCK * steer))
+        for who, copilot in (("Pilot", False), ("Copilot", True)):
+            k = len(b.ops)
+            clips = game_controller(b, copilot)
+            q = b.ops.pop(k)["args"]["controller"]
+            for p in q["parameters"]:
+                p["default"] = {"steer": float(steer), "crouch": float(crouch)}.get(p["name"], 0.0)
+            path = f"{CLIPS}try_{i}_{who.lower()}.controller.json"
+            b.op("animation.createController", path=path, controller=q)
+            b.ops[-1]["args"].pop("scene")
+            for m in clips[1:]:
+                b.op("animation.apply", entity=f"{n}/{n}_{who}", animation=f"{CLIPS}{m}.skanim")
+            b.op("animation.setController", entity=f"{n}/{n}_{who}", controller=path)
+        if i:
+            b.op("entity.setEnabled", entity=f"Try_{i - 1}", enabled=False)
+        shot(b, f"try-{i}", DUO[0], *DUO[1:], (900, 900))
+
+
+# ---- The hat in the garage's colours -------------------------------------------------------------------------------------------------------
+def hats(b):
+    """Not saved: the pale hat in each colour of the garage (GtLooks.kts), and the hat as it is."""
+    c.SCENE = NAME
+    only(b)
+    colors = ((1, .78, .17), (.18, .44, .85), (.86, .2, .18), (.2, .7, .3), (.95, .96, .98), (.08, .09, .11), (.55, .59, .63), None)
+    for i, q in enumerate(colors):
+        n = f"Hat_{i}"
+        x = (i % 4 - 1.5) * .62
+        rider(b, n, "", (x, -.72 * (i // 4), .6 * (i // 4)), "alex", "stand")
+        if q:
+            path = f"{MATS}tmp_hat_{i}.skmat"
+            c.material(b, path, n, [*q, 1], roughness=1.0, metallic=1.0)
+            b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}alex_hat_pale.png", "normal": f"{ART}alex_hat_relief.png", "metallicRoughness": f"{ART}alex_hat_shine.png"}
+            glow(b)
+            b.op("material.assign", entity=f"{n}/{n}_hat", kind="link", path=path)
+    shot(b, "hats", (0, 1.62, 4.6), 0, 3, 20, (2000, 1100))
+    b.op("environment.set", property="timeOfDay", value=22.0)
+    b.op("environment.set", property="sunIntensity", value=.25)     # as at night in Tools/course.py
+    b.op("environment.set", property="ambientLight", value=[.25, .3, .5])
+    b.op("environment.set", property="ambientIntensity", value=.35)
+    b.op("component.set", component="EnvironmentComponent", fields={"skyColor": {"x": .02, "y": .03, "z": .08}, "skyLightIntensity": .15})
+    shot(b, "hats-night", (0, 1.62, 4.6), 0, 3, 20, (2000, 1100))
+
+
+def ages(b, first):
+    """Not saved: the face of today beside the first one (a file `first` made with FACE = "first" in alex.py)."""
+    c.SCENE = NAME
+    only(b)
+    for i, (face, x) in enumerate((("first", -20), ("young", 20))):
+        rider(b, "Age_" + face, "", (x, 0, 0), "alex", "stand")
+        if face == "first":
+            b.op("material.setModel", entity="Age_" + face, model=first)
+            b.op("material.assign", entity="Age_" + face, kind="link", path=f"{MATS}rider_alex.skmat")
+        shot(b, f"age-{face}-1", (x + .95, 1.60, 1.62), -30, 1, 17, (900, 900))
+        shot(b, f"age-{face}-2", (x, 1.58, 1.88), 0, 1, 17, (900, 900))
+        shot(b, f"age-{face}-3", (x + 1.88, 1.58, .02), -90, 1, 17, (900, 900))
 
 
 def photos(b):
@@ -208,5 +411,5 @@ def race(b, name):
 
 if __name__ == "__main__":
     b = c.Batch()
-    {"scene": scene, "photos": photos, "steerings": steerings, "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
+    {"materials": lambda b: (setattr(c, "SCENE", NAME), materials(b)), "show": show, "tries": tries, "hats": hats, "controllers": lambda b: [game_controller(b, k) for k in (False, True)], "ages": lambda b: ages(b, sys.argv[3]), "strips": lambda b: strips(b, *sys.argv[3:]), "scene": scene, "photos": photos, "steerings": steerings, "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
     b.write(sys.argv[2])

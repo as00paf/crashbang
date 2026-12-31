@@ -1,4 +1,4 @@
-"""Alex (CB-33): body on the shared skeleton (rig.py), curls, hat and glass on the head bone, textures, held poses.
+"""Alex (CB-33): body on the shared skeleton (rig.py), curls, hat and glass on the head bone, textures. Its clips: clips.py.
   bash Tools/models/build.sh riders
 Everything is in the T-pose, metres, 0 under the soles, facing -Y. A part is a function giving its detailed shape (shape.py): a light mesh is made of it, and
 the detail goes into the textures (bake.py). What is drawn here follows the model sheet and the human's words; the sheet is not in the repo."""
@@ -14,7 +14,6 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bake
-import pose as ps
 import rig
 import shape as s
 
@@ -32,6 +31,8 @@ ALEX = dict(main=rgb("FF3A92"), second=rgb("1CB0F0"), third=rgb("FFDC28"), dark=
             hair=rgb("54392C"), glasses=rgb("E3202B"), band=rgb("D9468F"), zig=rgb("FFC4DC"), felt=rgb("F1EADB"))
 STAND_IN = ALEX | dict(main=rgb("4E9A51"), second=rgb("E8E2CC"), third=rgb("C94A3A"), skin=rgb("E5B08E"), lips=rgb("C97F70"), hair=rgb("7A4E30"), glasses=rgb("404048"))
                                                                     # the copilot in the pictures: nobody of the ten
+PALE = ALEX | dict(second=rgb("F7F7F7"), band=rgb("8E8E8E"), zig=rgb("FFFFFF"))       # the hat for the garage's colours: a script multiplies all of it by one colour
+GLOW = PALE | dict(second=rgb("000000"), band=rgb("5A5A5A"), zig=rgb("FFFFFF"))      # its yarn that shines faintly by itself: on a black hat nothing else could show
 
 
 def both(p):
@@ -820,31 +821,27 @@ def export(path, objects, **more):
     print("wrote", path)
 
 
-# The face bones look forward: their x is the world's -x, their z is up.
-GRIN = {"Jaw": ((-5, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, .0045)), "LeftMouth": ((0, 0, 0), (-.013, -.007, .012)), "RightMouth": ((0, 0, 0), (.013, -.007, .012)),
-        "LeftBrow": ((0, -9, 0), (0, 0, .010)), "RightBrow": ((0, 9, 0), (0, 0, .010)), "LeftLidLow": ((5, 0, 0), (0, 0, 0)), "RightLidLow": ((5, 0, 0), (0, 0, 0))}
-SHOUT = {"Jaw": ((-25, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, .002, .006)), "LeftMouth": ((0, 0, 0), (.003, 0, -.004)), "RightMouth": ((0, 0, 0), (-.003, 0, -.004)),
-         "LeftBrow": ((0, 13, 0), (0, 0, -.005)), "RightBrow": ((0, -13, 0), (0, 0, -.005)), "LeftLidUp": ((4, 0, 0), (0, 0, 0)), "RightLidUp": ((4, 0, 0), (0, 0, 0))}
+# ---- A younger face ---------------------------------------------------------------------------------------------------------------------------
+FACE = "young"                                                      # "first": the face as the human first saw it (step 3, part A); build again and it is back
 
 
-def poses(arm):
-    y, z = Vector((.005, -.11, -.08)), Vector((0, 0, 1))
-    slope = Matrix.Rotation(math.radians(12), 3, "Z") @ Matrix.Rotation(math.radians(18), 3, "X")              # the brake pedal's: toes down
-    pedal = (Vector((.275, -.095, .239)) + slope @ Vector((0, .062, .117)), slope @ y, slope @ z)
-    flat = Matrix.Rotation(math.radians(20), 3, "Z")
-    floor, ground = (Vector((.475, .70, .185)), flat @ y, flat @ z), (Vector((.115, 0, .115)), flat @ y, flat @ z)
-    waist = (Vector((.240, .455, .80)), Vector((-.25, -.9, -.25)), Vector((-.92, .15, -.2)))
-    lean = {"Hips": 0, "Spine": 9, "Spine1": 9, "Spine2": 8, "Neck": -8, "Head": -14}
-    down = (Vector((.385, -.02, .83)), Vector((.25, -.1, -1)), Vector((-1, 0, -.25)))
-    ride = dict(hip=(0, .375, .556), bend=lean, feet=pedal, elbows=(.75, .55, .55), knees=(.75, -.5, 1.35))
-    stand = dict(hip=(0, 0, .775), bend={}, hands=down, feet=ground, elbows=(.9, .9, 1.0), knees=(.25, -2, .5), curl=(18, 24), thumb=(4, 8), shoulders=0)
-    out = {("ride" if n == "classic" else f"ride_{n}"): ride | dict(hands=ps.grip(n), curl=CURLS[n][0], thumb=CURLS[n][1]) for n in ps.GRIPS}
-    return out | {"copilot": dict(hip=(0, .955, .602), bend={"Spine": 5, "Spine1": 5, "Spine2": 5, "Neck": -4, "Head": -8}, hands=waist, feet=floor, elbows=(.9, .95, .5), knees=(.95, .1, 1.1),
-                                  curl=(40, 45), thumb=(10, 15)),
-                  "stand": stand, "grin": stand | dict(face=GRIN), "shout": stand | dict(face=SHOUT)}
-
-
-CURLS = {n: ((78, 88), (26, 40)) for n in ps.GRIPS}
+def young(v):
+    """Moves a point of the head (still at its first size): larger eyes, softer brows, a smaller mouth, a shorter and rounder chin. Lips, teeth, lids and eyeballs are moved
+    by the same rule, so they still fit."""
+    x, y, z = v
+    a, m = abs(x), math.copysign(1, x)
+    front, near_front = 1 - step(-.05, .05, y), 1 - step(-.10, .11, y)
+    k = front * step(1.556, 1.574, z) * (1 - step(1.590, 1.640, z))
+    z += k * (.0015 + .0085 * (1 - step(.020, .085, a)))             # the brows: the inner ends go up most
+    e = Vector((a, y, z)) - Vector(EYE)
+    k = (1 - step(BALL + .004, BALL + .040, e.length)) * (1 - step(.022, .042, e.z))
+    a, y, z = a + .13 * k * e.x * min(1, a / .028), y + .05 * k * e.y, z + .13 * k * e.z
+    r = math.hypot(a / .044, (z - LIP) / .020)                      # the mouth: narrower, the lips a little thinner
+    k = front * (1 - step(1, 2.3, r))
+    a, z, y = a * (1 - .15 * k), LIP + (z - LIP) * (1 - .10 * k), y + .0020 * k
+    k = near_front * (1 - step(1.405, 1.487, z)) * step(1.320, 1.385, z)       # what is under the nose moves up, the chin most
+    a *= 1 + .16 * k * (1 - step(1.415, 1.440, z))
+    return Vector((m * a, y + .006 * k, z + .0125 * k))
 
 
 def main():
@@ -876,7 +873,7 @@ def main():
     for name, (f, low, high, grid, triangles, colours, size) in ON_HEAD.items():
         ob = s.mesh(name, f, low, high, grid, triangles, even=name == "hat")
         bake.lay_out([ob], {name: 1.0})
-        bake.bake([ob], {name: f}, {name: colours}, {f"alex_{name}": (ALEX, 0)} | ({"stand_in_hair": (STAND_IN, 1)} if name == "hair" else {}), ART, f"alex_{name}", size, .5)
+        bake.bake([ob], {name: f}, {name: colours}, {f"alex_{name}": (ALEX, 0)} | {"hair": {"stand_in_hair": (STAND_IN, 1)}, "hat": {"alex_hat_pale": (PALE, 0), "alex_hat_glow": (GLOW, 1)}}.get(name, {}), ART, f"alex_{name}", size, .5)
         ob.data.transform(larger @ Matrix.Translation(-HEAD))
         print(f"{name}: {count(ob)} triangles")
         export(f"{OUT}alex_{name}.glb", [ob])
@@ -895,6 +892,8 @@ def main():
                 (ob.vertex_groups.get(n) or ob.vertex_groups.new(name=n)).add([v.index], x / sum(q for q, _ in w), "REPLACE")
         if ob.name in ("head", "eyes", "glasses", *MOUTH):
             for v in ob.data.vertices:
+                if FACE == "young" and ob.name != "glasses":
+                    v.co = young(v.co)
                 v.co = v.co.lerp(grow @ v.co, step(1.33, 1.40, v.co.z))
     s.alone(made[0])
     for ob in made:
@@ -906,11 +905,6 @@ def main():
     body.modifiers.new("Rider", "ARMATURE").object = arm
     print(f"body: {count(body)} triangles")
     export(f"{OUT}alex.glb", [arm, body])
-    bpy.context.scene.render.fps = 30
-    bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, 30
-    for name, how in poses(arm).items():
-        ps.pose(arm, name, **how)
-        export(f"{OUT}rider_{name}.glb", [arm], export_animations=True, export_animation_mode="ACTIVE_ACTIONS", export_force_sampling=True)
 
 
 main()

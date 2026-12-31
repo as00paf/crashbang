@@ -1,0 +1,251 @@
+{
+    "name": "show_pilot",
+    "defaultState": "ride",
+    "states": [
+        {
+            "name": "ride",
+            "motion": "ride",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "steer_left",
+            "motion": "steer_left",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "steer_right",
+            "motion": "steer_right",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "crouch",
+            "motion": "crouch",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "brake",
+            "motion": "brake",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "throw_right",
+            "motion": "throw_right",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "throw_left",
+            "motion": "throw_left",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "kick_right",
+            "motion": "kick_right",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "kick_left",
+            "motion": "kick_left",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "hit_left",
+            "motion": "hit_left",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "hit_right",
+            "motion": "hit_right",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "tackle",
+            "motion": "tackle",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "land",
+            "motion": "land",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        }
+    ],
+    "transitions": [
+        {
+            "from": "ride",
+            "to": "steer_left",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "steer_left",
+            "to": "steer_right",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "steer_right",
+            "to": "crouch",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "crouch",
+            "to": "brake",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "brake",
+            "to": "throw_right",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "throw_right",
+            "to": "throw_left",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "throw_left",
+            "to": "kick_right",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "kick_right",
+            "to": "kick_left",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "kick_left",
+            "to": "hit_left",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "hit_left",
+            "to": "hit_right",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "hit_right",
+            "to": "tackle",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "tackle",
+            "to": "land",
+            "conditions": [],
+            "duration": 0.03,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "land",
+            "to": "ride",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        }
+    ],
+    "motions": {},
+    "poses": {},
+    "clipFits": {},
+    "version": 1,
+    "parameters": [],
+    "layout": {},
+    "clips": [],
+    "tilts": [],
+    "layers": []
+}

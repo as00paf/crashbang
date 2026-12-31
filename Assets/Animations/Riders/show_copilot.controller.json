@@ -1,0 +1,71 @@
+{
+    "name": "show_copilot",
+    "defaultState": "copilot",
+    "states": [
+        {
+            "name": "copilot",
+            "motion": "copilot",
+            "speed": 1.0,
+            "loop": true,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "copilot_throw_right",
+            "motion": "copilot_throw_right",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        },
+        {
+            "name": "copilot_throw_left",
+            "motion": "copilot_throw_left",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false
+        }
+    ],
+    "transitions": [
+        {
+            "from": "copilot",
+            "to": "copilot_throw_right",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "copilot_throw_right",
+            "to": "copilot_throw_left",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        },
+        {
+            "from": "copilot_throw_left",
+            "to": "copilot",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.97,
+            "exceptFrom": []
+        }
+    ],
+    "motions": {},
+    "poses": {},
+    "clipFits": {},
+    "version": 1,
+    "parameters": [],
+    "layout": {},
+    "clips": [],
+    "tilts": [],
+    "layers": []
+}

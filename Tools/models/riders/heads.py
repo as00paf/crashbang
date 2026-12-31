@@ -21,11 +21,12 @@ OUT, ART = "Assets/Models/Riders/", "Assets/Textures/Riders/"
 TRIANGLES = 5040                                                    # the skin of the head and the neck
 rgb = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 
-SHUT, AHEAD = -56, .0040                                            # degrees the upper lid turns to be shut, metres it goes forward, round the eyeball
+# The upper and the lower lid shut, to meet over the eyeball: degrees they turn, metres they go forward and up.
+UPPER, LOWER = ((-40, 0, 0), (0, .016, 0)), ((45, 0, 0), (0, .014, .008))
 # What a bone does when its weight is learned (degrees; metres of the finished head: outward or to its x, forward, up), and the base's expression it has to match.
 LEARN = {
-    "LidUp": (((SHUT, 0, 0), (0, AHEAD, 0)), {"x_eye-left-closure": 1.0}),
-    "LidLow": (((14, 0, 0), (0, 0, 0)), {"x_eye-left-slit": 1.0}),
+    "LidUp": (UPPER, None),                                                # the lids: face.closing
+    "LidLow": (LOWER, None),
     "Mouth": (((0, 0, 0), (-.0100, -.0075, .0200)), {"x_mouth-corner-puller": 1.0}),
     "Brow": (((0, 0, 0), (0, 0, .0095)), {"x_eyebrows-left-up": 1.0, "x_eyebrows-left-inner-up": 1.0, "x_eyebrows-left-extern-up": .6}),
     "Jaw": (((-24, 0, 0), (0, 0, 0)), {"x_mouth-open": .8}),
@@ -33,7 +34,8 @@ LEARN = {
 }
 
 
-WORK = {"Jaw": ((-16, 0, 0), (0, 0, 0)), "LeftLidUp": ((SHUT, 0, 0), (0, AHEAD, 0)), "RightLidUp": ((SHUT, 0, 0), (0, AHEAD, 0))}
+WORK = {"Jaw": ((-16, 0, 0), (0, 0, 0)), "LeftLidUp": UPPER, "RightLidUp": UPPER,
+        "LeftLidLow": LOWER, "RightLidLow": LOWER}
 
 
 def big(p):
@@ -67,22 +69,24 @@ def weights(kid):
     p = big(fc.shape(kid)[0])
     out = {}
     for bone, (pose, looks) in LEARN.items():
-        go = big(fc.shape(kid, looks)[0]) - p
-        if bone in ("LidUp", "LidLow"):
-            eye = big(fc.shape(kid)[1])
-            if bone == "LidUp":
-                go = shut(p, go)
-            else:
-                go[p[:, 2] > eye[2] - .002] = 0
+        go = (big(fc.shape(kid, looks)[0]) - p) if looks else fc.closing(kid, bone == "LidUp") * rig.BIG
         pairs = [("Left" + bone, p[:, 0] > 0)] if bone in ("LidUp", "LidLow", "Mouth", "Brow") else [(bone, p[:, 0] > -9)]
         for name, on in pairs:
             way = moved(name, pose, p) - p
-            if bone == "LidUp":                                     # its height must be right, the lid has room before the eyeball
-                w = np.clip(go[:, 2] / np.minimum(way[:, 2], -1e-6), 0, 1) * on
+            if not looks:                                           # its height must be right, the lid has room before the eyeball
+                w = np.clip(go[:, 2] / np.where(np.abs(way[:, 2]) < .004, 9, way[:, 2]), 0, 1) * on
             else:
                 w = np.clip((go * way).sum(1) / np.maximum((way ** 2).sum(1), 1e-12), 0, 1) * on
             out[name] = w
-    n = MIRROR()
+    skin = fc.part("skin")
+    lips = np.isin(skin, fc.loop_of(*fc.LIPS_END)) | fc.lining(skin)
+    q = p[skin] - big(np.array((0, 0, kid["form"]["nose"][0][2])))
+    calm = fc.rise(.7, 1.5, np.hypot(q[:, 0] / .034, q[:, 2] / .026)) * (q[:, 1] < 0) + (q[:, 1] >= 0)
+    for name in ("LeftMouth", "LipUp"):                             # the face gives way softly, the nose stays
+        for _ in range(8):
+            go = fc.spread(out[name][skin][:, None])[:, 0]
+            out[name][skin] = np.where(lips, out[name][skin], .5 * out[name][skin] + .5 * go) * np.where(lips, 1, calm)
+    n = fc.twins(np.arange(len(p)))
     for name in [q for q in out if q.startswith("Left")]:
         if name == "LeftMouth":                                     # the middle belongs to both
             out[name] *= fc.rise(-.002, .020, p[:, 0])
@@ -96,40 +100,16 @@ def weights(kid):
         for name, w in out.items():
             if name != "Jaw":
                 w[fc.part(q)] = 0
-    lid = out["LeftLidUp"] + out["RightLidUp"]                      # a lid's own way comes first
-    others = sum(w for q, w in out.items() if "LidUp" not in q)
+    lid = sum(w for q, w in out.items() if "Lid" in q)              # a lid's own way comes first
+    others = sum(w for q, w in out.items() if "Lid" not in q)
     for q, w in out.items():
-        if "LidUp" not in q:
+        if "Lid" not in q:
             w *= np.minimum(1, (1 - lid) / np.maximum(others, 1e-9))
     head = 1 - sum(out.values())
     top = fc.rise(1.352, 1.400, p[:, 2])
     for w in out.values():
         w *= top
     return out | {"Head": head * top, "Neck": 1 - top}
-
-
-def shut(p, go):
-    """The left upper lid's way down, made longer or shorter so that its edge lies on the lower lid all along."""
-    up, low = p[fc.rim(True)], p[fc.rim(False)]
-    want = up[:, 2] - np.interp(up[:, 0], low[:, 0], low[:, 2]) + .0006
-    k = np.clip(want, 0, 1) / np.maximum(-go[fc.rim(True)][:, 2], .0004)
-    k = np.convolve(np.pad(np.minimum(k, 3), 1, "edge"), (.25, .5, .25), "valid") * .5 + np.minimum(k, 3) * .5
-    out = go * np.interp(p[:, 0], up[:, 0], k)[:, None]
-    out[fc.rim(True), 2] = -np.clip(want, 0, 1)
-    out[fc.rim(False)] = 0
-    return out
-
-
-def MIRROR():
-    if "mirror" not in fc.CACHE:
-        v = fc.BASE["v"].astype(float)
-        from mathutils.kdtree import KDTree
-        t = KDTree(len(v))
-        for i, q in enumerate(v):
-            t.insert(q, i)
-        t.balance()
-        fc.CACHE["mirror"] = np.array([t.find((-q[0], q[1], q[2]))[1] for q in v])
-    return fc.CACHE["mirror"]
 
 
 def unmoved(bone, pose_, p):
@@ -211,25 +191,30 @@ def triangles(faces):
     return np.array(out)
 
 
-def keep(p, eye, r):
+def keep(p, eye, r, kid):
     """Where the light mesh stays fine: lids, lips, nose; the scalp, the neck and what is hidden inside go coarse."""
     a, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
     lids = 1 - fc.rise(1.25 * r, 2.1 * r, np.linalg.norm(np.stack([a, y, z], -1) - eye, axis=1))
     lids *= y < eye[1] - .35 * r
-    mouth = np.exp(-((a / .042) ** 4 + ((z - 1.442) / .024) ** 4)) * (y < -.095)
-    nose = np.exp(-((a / .028) ** 4 + ((z - 1.490) / .026) ** 4)) * (y < -.105)
+    mouth = np.exp(-((a / .042) ** 4 + ((z - kid["mouth"][0]) / .024) ** 4)) * (y < -.085)
+    nose = np.exp(-((a / .028) ** 4 + ((z - 1.496) / .022) ** 4)) * (y < -.105)
     face = .42 * (y < -.03) * (z > 1.365) * (z < 1.60)
-    chin = .62 * (y < -.06) * (a < .050) * (z > 1.350) * (z < 1.42)
-    return np.clip(np.maximum.reduce([chin, 1.15 * lids, 1.15 * mouth, .8 * nose, face, .80 * (a > .108) * (np.abs(z - 1.520) < .065) * (y > -.05), .26 * (z > 1.385)]), 0, 1)
+    chin = .85 * (y < -.06) * (a < .050) * (z > 1.350) * (z < 1.42)
+    return np.clip(np.maximum.reduce([chin, 1.15 * lids, 1.15 * mouth, .8 * nose, face, .55 * (a > .108) * (np.abs(z - 1.520) < .065) * (y > -.05), np.where(z > 1.425, .62, .80)]), 0, 1)
 
 
-def light(p, faces, rest, eye, r):
-    """The light mesh, as an object posed like p: lids, lips and nose keep every point, the rest is thinned; the neck ends in a clean ring."""
+def light(p, faces, rest, eye, r, kid, data):
+    """The light mesh, as an object posed like p: lids, lips and nose keep every point, the rest is thinned; the neck ends in a clean ring.
+    data: numbers of the points, which go with them; returns (object, its points' numbers)."""
+    faces = faces[~(fc.CACHE["behind"][faces] > 3).all(1)]           # deep in the sockets nobody can look
     ob, used = solid("head", p, faces)
     s.alone(ob)
     me = ob.data
-    fine = keep(rest[used], eye, r)
-    low = 1.338
+    fine = keep(rest[used], eye, r, kid)
+    names = [f"d{i}" for i in range(data.shape[1])]
+    for i, n in enumerate(names):
+        me.attributes.new(n, "FLOAT", "POINT").data.foreach_set("value", data[used, i].astype(np.float32))
+    low = 1.352
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
@@ -264,18 +249,21 @@ def light(p, faces, rest, eye, r):
     print(f"head: {stay} triangles kept as they were")
     ob.vertex_groups.clear()
     me.shade_smooth()
-    return ob
+    out = np.zeros((len(me.vertices), len(names)), np.float32)
+    for i, n in enumerate(names):
+        q = np.zeros(len(me.vertices), np.float32)
+        me.attributes[n].data.foreach_get("value", q)
+        out[:, i] = q
+        me.attributes.remove(me.attributes[n])
+    return ob, out.astype(float)
 
 
-def inner(p, faces):
-    """1 for the points of the mouth's inside: the lips stand before them."""
-    t = BVHTree.FromPolygons([tuple(q) for q in p], [tuple(dict.fromkeys(q)) for q in faces.tolist()])
-    out = np.zeros(len(p))
-    for i in np.unique(faces):
-        x, y, z = p[i]
-        if abs(x) < .055 and 1.40 < z < 1.482 and y < -.02:
-            hit = t.ray_cast(Vector((x, y - .0015, z)), Vector((0, -1, 0)), .15)
-            out[i] = hit[0] is not None
+def inner():
+    """1 for the points of the mouth's inside, behind the lips."""
+    out, ring = np.zeros(len(fc.BASE["v"])), fc.loop_of(*fc.LIPS_END)
+    skin = fc.part("skin")
+    for i, (k, _) in fc.steps(ring, skin[~fc.lining(skin) & ~np.isin(skin, ring)]).items():
+        out[i] = min(k / 2, 1)
     return out
 
 
@@ -283,7 +271,7 @@ def sorts(p):
     """For the base's points: in a socket behind the lids' edges, in the mouth behind the lips, on an ear, on the front of the face."""
     skin, out = fc.part("skin"), np.zeros((len(fc.BASE["v"]), 4))
     out[skin, 0] = fc.socket()
-    for side in (fc.rim(), MIRROR()[fc.rim()]):
+    for side in (fc.rim(), fc.twins(fc.rim())):
         out[side, 0] = 0
     out[skin, 1] = fc.lining(skin)
     out[:, 2] = np.linalg.norm(fc.target("ear-scale-incr"), axis=1) > .02
@@ -308,7 +296,20 @@ def seams(ob, sort):
         e.use_seam = bool(len(at.get(e.key, ())) > 1 or back)
         cut += back
     print(f"head: {cut} edges cut down the back")
-    return [.3 if k[0] or k[1] else 1.7 if k[3] else .75 for k in kind]
+    return [.3 if k[0] else .8 if k[1] else 1.7 if k[3] else .75 for k in kind]
+
+
+def cap(at, r, around=16, rings=4, wide=68):
+    """The front of an eyeball."""
+    v, f = [at - (0, r, 0)], []
+    for i in range(1, rings + 1):
+        t = math.radians(wide * i / rings)
+        for j in range(around):
+            a = 2 * math.pi * j / around
+            v.append(at + (r * math.sin(t) * math.cos(a), -r * math.cos(t), r * math.sin(t) * math.sin(a)))
+            b, c = 1 + (i - 1) * around, 1 + (j + 1) % around - 1
+            f.append((0, 1 + j, 1 + c, 1 + c) if i == 1 else (b + j - around, b + j, b + c, b + c - around))
+    return np.array(v), np.array(f)
 
 
 def build(name, kid, look):
@@ -320,21 +321,28 @@ def build(name, kid, look):
     skin = fc.BASE["f_skin"].astype(int)
     # Lips and lids touch at rest: the head is thinned, unwrapped and painted with its mouth open and its eyes shut, and then put back.
     at_work = small(pose(big(p), w, WORK))
-    lips, deep = np.maximum(fc.lips(), fc.lining(np.arange(len(p)))), inner(p, skin)
+    lips, deep = np.maximum(fc.lips(), fc.lining(np.arange(len(p)))), inner()
     fine = Surface(*finer("fine", at_work, skin, np.concatenate([np.stack([lips, deep, 0 * deep], 1), p], 1)))
-    made = [light(at_work, skin, p, eye, r)]
-    raw = Surface(at_work, triangles(skin), np.concatenate([W, p, np.stack([lips, deep], 1), sorts(p)], 1))
-    back = raw(np.array([v.co for v in made[0].data.vertices]))[1][0]
+    ob, back = light(at_work, skin, p, eye, r, kid, np.concatenate([W, p, np.stack([lips, deep], 1), sorts(p)], 1))
+    made = [ob]
     sizes = seams(made[0], back[:, -4:])
     given, rests, own = [back[:, :len(names)]], [back[:, len(names):-6]], back[:, len(names):]
+    used_eye = fc.part("eye_l")[:1]
     for n in ("eye_l", "eye_r", "teeth_up", "teeth_low", "tongue"):
         f = fc.BASE["f_" + n].astype(int)
+        if n.startswith("eye"):                                     # only the front of the ball can be seen
+            v, f = cap(eye * ((1 if n == "eye_l" else -1), 1, 1), r)
+            ob, _ = solid(n, v, f)
+            made.append(ob)
+            rests.append(v)
+            given.append(np.repeat(W[used_eye], len(v), 0))
+            continue
         ob, used = solid(n, at_work, f)
         rests.append(p[used])
         if n == "tongue":
             s.alone(ob)
             m = ob.modifiers.new("thin", "DECIMATE")
-            m.ratio = .28
+            m.ratio = .34
             bpy.ops.object.modifier_apply(modifier="thin")
             given.append(np.repeat(W[used[:1]], len(ob.data.vertices), 0))
             rests[-1] = None
@@ -348,7 +356,7 @@ def build(name, kid, look):
         bm.to_mesh(ob.data)
         bm.free()
         print(f"{ob.name}: {len(ob.data.polygons)} triangles")
-    paint(name, kid, look, made, fine, own, sizes, p, at_work, eye, r)
+    paint(name, kid, look, made, fine, own, sizes, p, eye, r)
     for ob, q in zip(made, rests):
         if q is None:                                               # the tongue goes with the jaw
             q = small(unmoved("Jaw", WORK["Jaw"], big(np.array([v.co for v in ob.data.vertices]))))
@@ -357,16 +365,16 @@ def build(name, kid, look):
     return [(ob, {n: g[:, i] for i, n in enumerate(names)}) for ob, g in zip(made, given)]
 
 
-def paint(name, kid, look, made, fine, own, sizes, p, at_work, eye, r, size=1024):
+def paint(name, kid, look, made, fine, own, sizes, p, eye, r, size=1024):
     share = {"head": 1.0, "eye_l": 1.7, "eye_r": 1.7, "teeth_up": .9, "teeth_low": .7, "tongue": .5}
-    bake.lay_out(made, share, .004, {"head": sizes})
+    bake.lay_out(made, share, .012, {"head": sizes})
     verts, tris = [], []
     for ob in made:
         k = len(verts)
         verts += [tuple(v.co) for v in ob.data.vertices]
         tris += [tuple(i + k for i in f.vertices) for f in ob.data.polygons]
     tree = BVHTree.FromPolygons(verts, tris)
-    colour, relief = np.zeros((size * size, 3), np.float32), np.full((size * size, 3), (.5, .5, 1), np.float32)
+    colour, relief = np.tile(look["skin"].astype(np.float32), (size * size, 1)), np.full((size * size, 3), (.5, .5, 1), np.float32)
     shine, full = np.full((size * size, 3), (1, .6, 0), np.float32), np.zeros(size * size, bool)
     unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
     for ob in made:
@@ -379,20 +387,25 @@ def paint(name, kid, look, made, fine, own, sizes, p, at_work, eye, r, size=1024
             shutq, (detail, extra) = fine(P)
             detail, there, lip, deep, mine = unit(detail), extra[:, 3:6], extra[:, 0], extra[:, 1:2], t[:, 19:].astype(float)
             # where shut lids or lips touch, the nearest place may be the other one's: there the light mesh's own numbers count
-            near = np.linalg.norm(np.abs(mine[:, :3]) * (1, .55, 1) - eye * (1, .55, 1), axis=1) < 1.5 * r
+            near = np.linalg.norm((mine[:, :3] * np.where(mine[:, :1] < 0, (-1, 1, 1), 1) - eye) * (1, .55, 1), axis=1) < 1.5 * r
+            near |= np.linalg.norm((mine[:, :3] - (0, -.110, kid["mouth"][0])) * (1, .5, 1), axis=1) < .050
             lost = near | (np.linalg.norm(there - mine[:, :3], axis=1) > .0015)
             shutq, there, lip, deep = np.where(lost[:, None], P, shutq), np.where(lost[:, None], mine[:, :3], there), np.where(lost, mine[:, 3], lip), np.where(lost[:, None], mine[:, 4:5], deep)
-            detail = np.where((lost & ((detail * N).sum(-1) < .9))[:, None], N, detail)
-            c = sum(fc.paint(there + dx * ox + dy * oy, shutq + dx * ox + dy * oy, lip, at_work[fc.rim(True)], p, eye, r, kid, look) for ox, oy in ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25))) / 4
+            detail = np.where((near | lost & ((detail * N).sum(-1) < .9))[:, None], N, detail)
+            c = sum(fc.paint(there + dx * ox + dy * oy, p, eye, r, kid, look) for ox, oy in ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25))) / 4
             inside = np.clip(deep, 0, 1)
             c = c * (1 - inside) + rgb("5A1A1C") * inside
+            wall = np.clip(mine[:, 5:6] * 2 - .6, 0, 1)             # the lids' edge towards the ball
+            c = c * (1 - wall) + look["skin"] * (.52, .40, .36) * wall
             shade = shade * (1 - inside) + inside
-            rough = .52 - .14 * np.clip(lip, 0, 1)
+            round_eye = 1 - fc.rise(1.55, 2.1, np.hypot(np.abs(mine[:, 0]) - eye[0], mine[:, 2] - eye[2]) / kid["open"][0])       # the shut lids of the pose cast no shade
+            shade = shade + (1 - shade) * round_eye[:, None] * (mine[:, 1:2] < -.05)
+            rough = .56 - .08 * np.clip(lip, 0, 1) + .35 * inside[:, 0]
         elif ob.name.startswith("eye"):
             c, rough = sum(fc.paint_eye(P + dx * ox + dy * oy, eye, r, kid, look) for ox, oy in ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25))) / 4, np.full(len(P), .16)
             shade = np.ones_like(shade)
         elif ob.name == "tongue":
-            c, rough, shade = np.tile(rgb("C4545C"), (len(P), 1)), np.full(len(P), .4), np.ones_like(shade)
+            c, rough, shade = np.tile(rgb("B94E58"), (len(P), 1)), np.full(len(P), .4), np.ones_like(shade)
         else:
             gap = np.abs(np.sin(np.arctan2(P[:, 0], -(P[:, 1] + .080)) * 9)) < .07
             c, rough, shade = np.where(gap[:, None], rgb("D8D0C4"), rgb("FBF8F0")), np.full(len(P), .3), np.ones_like(shade)
@@ -407,7 +420,7 @@ def paint(name, kid, look, made, fine, own, sizes, p, at_work, eye, r, size=1024
 
 
 # ---- Glasses --------------------------------------------------------------------------------------------------------------------------------------
-RIM, LENS = 22, (.0500, .0375, .0310)                               # points round a lens; a lens: its middle's x, half its width, half its height
+RIM, LENS = 22, (.0520, .0410, .0360)                               # points round a lens; a lens: its middle's x, half its width, half its height
 
 
 def ring(m, grow=0.0):

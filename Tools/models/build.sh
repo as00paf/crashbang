@@ -4,6 +4,7 @@
 #   bash Tools/models/build.sh riders                 the riders (CB-33): Tools/models/riders/, with headless Blender; also part of a build of everything
 #   bash Tools/models/build.sh rider mel [tina...]    only those kids (CB-37)
 #   bash Tools/models/build.sh heads alex mel         the new heads (CB-37)
+#   bash Tools/models/build.sh bodies alex mel        their bodies without the old heads, for the test scene
 #   bash Tools/models/build.sh clips                  only the riders' clips (half a minute)
 #   bash Tools/models/build.sh preview [shape]        .work/gt_<shape>.png: a whole sled (classic, rocket, shark, retro, comet)
 # Sources: gt_classic.sculta is the shared sled; gt_shapes.sculta, read after it, has the parts of the next three, gt_comet.sculta those of the fifth. Which part goes on which sled: docs/models/gt_shapes.md.
@@ -26,6 +27,7 @@ if [[ ${1:-} == clips ]]; then blend clips; exit; fi
 if [[ ${1:-} == riders ]]; then riders; exit; fi
 if [[ ${1:-} == rider ]]; then for kid in "${@:2}"; do blend "$kid"; done; exit; fi
 if [[ ${1:-} == heads ]]; then shift; blend heads -- "$@"; exit; fi
+if [[ ${1:-} == bodies ]]; then shift; blend bodies -- "$@"; exit; fi
 if [[ ${1:-} == preview ]]; then
   shape=${2:-classic}
   # The parts of each sled, as docs/models/gt_shapes.md lists them.

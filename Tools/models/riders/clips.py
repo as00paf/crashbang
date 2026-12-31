@@ -261,17 +261,30 @@ def copilot(turned=0, lean=0):
     return {"Hips": (0, 0, -4 * k)} | spine(20 + lean, 9 * k, 15 * k, (-4, 6 * k, -4 * k), (-8 - lean * .5, 10 * k, -9 * k))
 
 
-def expression(jaw=0, lip=0, mouth=(0, 0, 0), tilt=(0, 0), rise=(0, 0), up=(0, 0), low=(0, 0)):
-    """A face of the new heads. jaw: degrees open; lip: the upper lip up; mouth: the corners out, forward, up; of the left and the right side: the brow's tilt and rise, how shut the upper lid is and how far the lower one is raised."""
+def expression(jaw=0, lip=0, mouth=((0, 0, 0), (0, 0, 0)), tilt=(0, 0), rise=(0, 0), up=(0, 0), low=(0, 0)):
+    """A face of the new heads. jaw: degrees open; lip: the upper lip up; of the left and the right side: the mouth's corner out, forward, up; the brow's tilt and rise; how shut the upper and the
+    lower lid are (both 1: they meet; UPPER and LOWER in heads.py)."""
     out = {"Jaw": ((-jaw, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, lip))}
     for i, (side, m) in enumerate((("Left", 1), ("Right", -1))):
-        out |= {side + "Mouth": ((0, 0, 0), (-mouth[0] * m, mouth[1], mouth[2])), side + "Brow": ((0, tilt[i] * m, 0), (0, 0, rise[i])),
-                side + "LidUp": ((-56 * up[i], 0, 0), (0, .004 * up[i], 0)), side + "LidLow": ((14 * low[i], 0, 0), (0, 0, 0))}
+        x, y, z = mouth[i]
+        out |= {side + "Mouth": ((0, 0, 0), (-x * m, y, z)), side + "Brow": ((0, tilt[i] * m, 0), (0, 0, rise[i])),
+                side + "LidUp": ((-40 * up[i], 0, 0), (0, .016 * up[i], 0)), side + "LidLow": ((45 * low[i], 0, 0), (0, .014 * low[i], .008 * low[i]))}
     return out
 
 
-FACES = {"calm": expression(mouth=(.002, -.002, .005), up=(.06, .06), low=(.2, .2)), "grin": expression(7, .004, (.019, -.007, .017), rise=(.008, .008), up=(.04, .04), low=(.6, .6)), "shout": expression(24, .003, (-.003, 0, -.002), (10, 10), (-.004, -.004)),
-         "wink": expression(0, 0, (.007, -.005, .011), rise=(.008, -.004), up=(0, 1), low=(0, .6)), "half": expression(up=(.5, .5))}
+FACES = {"calm": expression(mouth=((.010, -.005, .014), (.001, 0, .001)), tilt=(0, 3), rise=(.007, -.004), up=(.28, .34)),                       # a confident half smile
+         "grin": expression(9, .006, ((.017, -.009, .019),) * 2, rise=(.008, .008), low=(.26, .26)),
+         "shout": expression(24, .004, ((-.010, -.001, -.005),) * 2, (-9, -9), (.007, .007)),
+         "wink": expression(0, 0, ((.004, -.003, .006), (.009, -.005, .015)), (0, 5), (.007, -.008), (.06, 1), (0, 1)), "half": expression(up=(.5, .5), low=(.2, .2))}
+
+# As on the character select: Alex with his arms crossed; Mel with a hand on her hip, the other on her sled, a foot before the other.
+CROSSED = {"LeftHand": hand((-.075, -.250, 1.115), (-.93, .22, .22), (.05, 1, -.1), (.50, -.10, .75)), "RightHand": hand((.085, -.205, 1.075), (.95, .10, .25), (0, 1, -.1), (-.50, -.10, .75))} | \
+    fingers("Left", (14, 14), (0, 0)) | fingers("Right", (20, 20), (0, 0))
+SELECT = {"alex": STAND | CROSSED | {"up": .765, "Hips": (0, 0, 2)} | spine(-3, 0, 0, (0, -5, -2), (3, -9, -4)) | {"LeftShoulder": (0, 0, -6), "RightShoulder": (0, 0, 6)} |
+          both("Foot", foot((.15, 0, .115), (.45, -1, 0), knee=(.35, -2, .5))) | FACES["calm"],
+          "mel": STAND | {"up": .755, "Hips": (0, 0, 5)} | spine(-2, -9, 5, (0, 2, -1), (2, 3, -3)) | {"LeftHand": hand((.245, -.03, .865), (-.75, -.45, -.45), (-.6, .3, .7), (.95, .35, 1.05)),
+          "RightHand": hand((-.408, -.062, .700), (-.55, -.80, -.25), (0, .25, -1), (-.8, .5, .95))} | fingers("Left", (30, 40), (10, 10)) | fingers("Right", (50, 62), (15, 20)) |
+          {"LeftFoot": foot((-.050, -.120, .125), (.25, -1, -.12), knee=(.30, -2, .5)), "RightFoot": foot((-.075, .05, .115), (-.30, -1, 0), knee=(-.30, -2, .5))} | FACES["wink"]}
 
 
 def everything():
@@ -301,6 +314,8 @@ def everything():
     out["wink"] = dict(length=1, keys=[(0, STAND | wink)], loop=True, free=on_foot)          # Mel's right eye; any kid can
     for name, look in FACES.items():                                # the new heads (CB-37), until every kid has one
         out["face_" + name] = dict(length=1, keys=[(0, STAND | look)], loop=True, free=on_foot)
+    for name, q in SELECT.items():
+        out["select_" + name] = dict(length=1, keys=[(0, q)], loop=True, free=on_foot)
     seat = {"back": BEHIND, "with": "ride"}
     out["copilot"] = seat | dict(length=60, keys=[(0, COPILOT)], loop=True, more=alive(60, 1, 21))
     for side, m in SIDES.items():

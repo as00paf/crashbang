@@ -205,11 +205,7 @@ def crew_photos(b, *kids):
         shot(b, f"{kid}-ride", (r + 2.3, 1.5, 3.1), -37, 12, 31, (1100, 900))
         shot(b, f"{kid}-ride-behind", (r, 1.45, -4.6), 180, 9, 27, (1100, 900))
         shot(b, f"{kid}-face-side", (x - 1.75, 1.58, .62), 70, 1, 23, (900, 900))
-    b.op("environment.set", property="timeOfDay", value=22.0)
-    b.op("environment.set", property="sunIntensity", value=.25)     # as at night in Tools/course.py
-    b.op("environment.set", property="ambientLight", value=[.25, .3, .5])
-    b.op("environment.set", property="ambientIntensity", value=.35)
-    b.op("component.set", component="EnvironmentComponent", fields={"skyColor": {"x": .02, "y": .03, "z": .08}, "skyLightIntensity": .15})
+    night(b)
     shot(b, "crew-night", (0, 1.0, 6.4), 0, 1, 24, (1900, 900))
 
 
@@ -242,7 +238,7 @@ def heads(b):
     if os.path.exists(f"Scenes/{HEADS}.scene"):
         with open(f"Scenes/{HEADS}.scene", encoding="utf-8") as f:
             for e in json.load(f)["children"]:
-                if e["name"] in ("Floor", "dressed", *ROWS):
+                if e["name"] in ("Floor", "dressed", "select", *ROWS):
                     b.op("entity.delete", entity=e["name"])
     else:
         b.op("scene.create", name=HEADS)
@@ -262,14 +258,42 @@ def heads(b):
     b.op("entity.create", name="dressed", position=c.v(0, 0, -18))
     head(b, "dressed_alex", "dressed", -.6, "alex", "face_calm", [worn["glasses"], worn["lenses"], ("alex_hat", "rider_alex_hat"), ("alex_hair_hat", "rider_alex_hair_hat")])
     head(b, "dressed_mel", "dressed", .6, "mel", "face_wink", [(f"mel_{q}", f"rider_mel_{q}") for q in ("hat", "hair_hat", "goggles")])
+    b.op("entity.create", name="select", position=c.v(0, 0, -24))   # with suit, hair and hat, as they stand on the character select
+    for kid, x, top in (("alex", .9, [worn["glasses"], worn["lenses"], ("alex_hair", "rider_alex_hair")]), ("mel", -.9, [(f"mel_{q}", f"rider_mel_{q}") for q in ("hat", "hair_hat", "goggles")])):
+        head(b, f"select_{kid}", "select", x, kid, f"select_{kid}", top)
+        path = c.prim(b, "CUBE", f"select_{kid}_body", "1,1,1", parent="select", collider=False, body="NONE")
+        b.op("entity.transform", entity=path, position=c.v(x, 0, 0), rotation="0,0,0", scale="1,1,1")
+        b.op("material.setModel", entity=path, model=f"{MODELS}body_{kid}.glb")
+        b.op("material.assign", entity=path, kind="link", path=f"{MATS}rider_{kid}.skmat")
+        b.op("animation.apply", entity=path, animation=f"{CLIPS}select_{kid}.skanim", skipMissingBones=True)
+        b.op("component.set", entity=path, component="Animator", fields={"isPlaying": True})
+    sleds.place(b, "Sled", sleds.SHAPES["Classic"], 0)                 # Mel's hand lies on its wheel
+    b.op("entity.reparent", entity="Sled", parent="select")
+    b.op("entity.transform", entity="select/Sled", position=c.v(-.9 - .435 - .305, -c.SNOW_Y, .10 - .204), rotation="0,0,0")
     b.op("entity.transform", entity="Camera", position=c.v(0, 1.65, 4.5), rotation=c.v(1, 0, 0))
     b.op("environment.applyPreset", preset="CLEAR_DAY")
     b.op("environment.set", property="timeOfDay", value=13.0)
 
 
+def night(b):
+    b.op("environment.set", property="timeOfDay", value=22.0)
+    b.op("environment.set", property="sunIntensity", value=.25)     # as at night in Tools/course.py
+    b.op("environment.set", property="ambientLight", value=[.25, .3, .5])
+    b.op("environment.set", property="ambientIntensity", value=.35)
+    b.op("component.set", component="EnvironmentComponent", fields={"skyColor": {"x": .02, "y": .03, "z": .08}, "skyLightIntensity": .15})
+
+
 def heads_photos(b, *rows):
     """Not saved: Captures/riders/face-<row>-<look>-<view>/, and -small as big as in a race. The heads turn, the camera and the sun stay."""
     c.SCENE = HEADS
+    everyone = (*ROWS, "dressed", "select")
+    if not rows or "select" in rows:
+        for other in everyone:
+            b.op("entity.setEnabled", entity=other, enabled=other == "select")
+        for kid, x in (("alex", .9), ("mel", -.9)):
+            shot(b, f"select-{kid}", (x - .22 * (kid == "mel"), .95, -24 + 5.2), 0, 0, 23, (1300, 1500))
+            shot(b, f"select-{kid}-face", (x, 1.60, -24 + 3.0), 0, 0, 17, (800, 880))
+            shot(b, f"select-{kid}-three", (x + 1.7, 1.62, -24 + 2.5), -34, 0, 17, (800, 880))
     for view, turn in (("front", 0), ("three", -35), ("side", -90)):
         for i, row in enumerate((*ROWS, "dressed")):
             if rows and row not in rows:
@@ -277,12 +301,18 @@ def heads_photos(b, *rows):
             names = ("alex", "mel") if row == "dressed" else LOOKS
             for j, q in enumerate(names):
                 b.op("entity.transform", entity=f"{row}/{row}_{q}", rotation=c.v(0, turn, 0))
-            for other in (*ROWS, "dressed"):
+            for other in everyone:
                 b.op("entity.setEnabled", entity=other, enabled=other == row)
             for j, q in enumerate(names):
                 shot(b, f"face-{row}-{q}-{view}", (1.2 * (j - (len(names) - 1) / 2), 1.59 + .05 * (row == "dressed"), -6 * i + 2.6), 0, 0, 12 + 3 * (row == "dressed"), (900, 960))
             if row != "dressed":
                 shot(b, f"face-{row}-small-{view}", (0, 1.62, -6 * i + 5), 0, 0, 60, (1920, 1080))
+    if not rows or "night" in rows:
+        for other in everyone:
+            b.op("entity.setEnabled", entity=other, enabled=other == "select")
+        night(b)
+        for kid, x in (("alex", .9), ("mel", -.9)):
+            shot(b, f"select-{kid}-night", (x, 1.60, -24 + 3.0), 0, 0, 17, (800, 880))
 
 
 def scene(b):
@@ -498,11 +528,7 @@ def hats(b, kid="alex"):
             glow(b, maps)
             b.op("material.assign", entity=f"{n}/{n}_{part}", kind="link", path=path)
     shot(b, pre + "hats", (0, 1.62, 4.6), 0, 3, 20, (2000, 1100))
-    b.op("environment.set", property="timeOfDay", value=22.0)
-    b.op("environment.set", property="sunIntensity", value=.25)     # as at night in Tools/course.py
-    b.op("environment.set", property="ambientLight", value=[.25, .3, .5])
-    b.op("environment.set", property="ambientIntensity", value=.35)
-    b.op("component.set", component="EnvironmentComponent", fields={"skyColor": {"x": .02, "y": .03, "z": .08}, "skyLightIntensity": .15})
+    night(b)
     shot(b, pre + "hats-night", (0, 1.62, 4.6), 0, 3, 20, (2000, 1100))
 
 

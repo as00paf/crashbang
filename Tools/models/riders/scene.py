@@ -16,7 +16,7 @@ import shapes_scene as sleds
 CLIPS = "Assets/Animations/Riders/"
 NAME, MODELS, MATS, ART = "Test_Model_Rider", "Assets/Models/Riders/", "Assets/Materials/", "Assets/Textures/Riders/"
 SEATS = {"ride": .375, "copilot": .955}                             # how far behind the sled models' zero the hips of the clips are (standing: 0)
-ON_FOOT = ("fall", "run", "idle", "stand", "grin", "shout")
+ON_FOOT = ("fall", "run", "idle", "stand", "grin", "shout", "wink")
 SOCKET = (0, -.17, -.02)                                         # from the engine's "head" socket back to the head bone, measured
 AT = {"Solo": -2.2, "Duo": 0.0, "Stand": 4.4, "Faces": 8.0}
 FACES = ("stand", "grin", "shout")
@@ -95,34 +95,35 @@ def steered(deg):
     return euler([[co + x * x * k, x * y * k - z * si, x * z * k + y * si], [y * x * k + z * si, co + y * y * k, y * z * k - x * si], [z * x * k - y * si, z * y * k + x * si, co + z * z * k]])
 
 
-def steerings(b):
-    """Not saved: Alex on all five sleds; straight with the clip of each steering, then turned both ways with the hands led by IK (it takes half a second to turn a hand)."""
+def steerings(b, kid="alex"):
+    """Not saved: a kid (Alex if none is named) on all five sleds; straight with the clip of each steering, then turned both ways with the hands led by IK (it takes half a second to turn a hand)."""
     c.SCENE = NAME
     only(b)
+    pre = "" if kid == "alex" else kid + "-"
     for shape, x in sleds.AT.items():
         n = "S_" + shape
         sleds.place(b, n, sleds.SHAPES[shape], x * .85)
-        rider(b, n + "_Pilot", n, (0, c.SNOW_Y, c.SLED_Z), "alex", "ride" if shape == "Classic" else "ride_" + shape.lower())
-    for name, deg in (("straight", 0), ("left", 30), ("right", -30)):
+        rider(b, n + "_Pilot", n, (0, c.SNOW_Y, c.SLED_Z), kid, "ride" if shape == "Classic" else "ride_" + shape.lower())
+    for name, deg in (("straight", 0), ("left", LOCK), ("right", -LOCK)):
         for shape in sleds.AT:
             if name == "left":
                 hold(b, f"S_{shape}", f"S_{shape}/S_{shape}_Pilot", shape)
             for part in sleds.SHAPES[shape]:
                 if part in sleds.TURNING:
                     b.op("entity.transform", entity=f"S_{shape}/{part}", rotation=steered(deg))
-        shot(b, f"steerings-{name}", (0, 2.7, 6.2), 0, 19, 30, (2000, 760), 60)
+        shot(b, f"{pre}steerings-{name}", (0, 2.7, 6.2), 0, 19, 30, (2000, 760), 60)
         for shape, x in sleds.AT.items():
-            shot(b, f"steering-{shape.lower()}-{name}", (x * .85 + .7, 1.55, 1.25), -30, 28, 36, (900, 700), 60)
+            shot(b, f"{pre}steering-{shape.lower()}-{name}", (x * .85 + .7, 1.55, 1.25), -30, 28, 36, (900, 700), 60)
             if name == "straight":
-                shot(b, f"hand-{shape.lower()}", (x * .85 + 1.0, 1.25, .75), -62, 32, 26, (900, 700), 60)
-                shot(b, f"hand-{shape.lower()}-front", (x * .85 + .45, 1.15, 1.5), -8, 22, 22, (900, 700), 60)
+                shot(b, f"{pre}hand-{shape.lower()}", (x * .85 + 1.0, 1.25, .75), -62, 32, 26, (900, 700), 60)
+                shot(b, f"{pre}hand-{shape.lower()}-front", (x * .85 + .45, 1.15, 1.5), -8, 22, 22, (900, 700), 60)
 
 
-def glow(b):
+def glow(b, name="alex_hat"):
     """On the material just written: the zigzag's yarn shines faintly, so that it shows on a black hat."""
     m = b.ops[-1]["args"]["material"]
     m["params"]["emissiveFactor"] = [.20, .20, .22]
-    m["textures"]["emissive"] = f"{ART}alex_hat_glow.png"
+    m["textures"]["emissive"] = f"{ART}{name}_glow.png"
 
 
 def materials(b):
@@ -143,12 +144,16 @@ def materials(b):
 
 def kid_materials(b):
     for kid, tops in KIDS.items():
-        for part in ("", *(f"_{q}" for q in dict.fromkeys(tops["hat"] + tops["hair"]) if q != "lenses")):
+        for part in ("", *(f"_{q}" for q in dict.fromkeys(tops["hat"] + tops["hair"] + ("hair_hat",)) if q != "lenses")):
             c.material(b, f"{MATS}rider_{kid}{part}.skmat", f"Rider {kid}{part}", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
             b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{kid}{part}.png", "normal": f"{ART}{kid}{part}_relief.png", "metallicRoughness": f"{ART}{kid}{part}_shine.png"}
             for kind in ("relief", "shine"):
                 b.op("asset.setTextureImport", path=f"{ART}{kid}{part}_{kind}.png", settings={"texture.srgb": "false"})
                 b.ops[-1]["args"].pop("scene", None)
+    for name in ("mel_hat", "dave_hat", "tina_band"):                # in the garage's colours: a script multiplies them
+        c.material(b, f"{MATS}rider_{name}_pale.skmat", f"Rider {name}_pale", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
+        b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{name}_pale.png", "normal": f"{ART}{name}_relief.png", "metallicRoughness": f"{ART}{name}_shine.png"}
+        glow(b, name)
     c.material(b, f"{MATS}rider_tina_lenses.skmat", "Rider tina_lenses", [.050, .030, .075, .86], roughness=.10, metallic=.6)      # sunglasses: the eyes are only just seen
     b.ops[-1]["args"]["material"]["alphaMode"] = "BLEND"
 
@@ -198,6 +203,13 @@ def crew_photos(b, *kids):
         shot(b, f"{kid}-ride-side", (r + 4.6, 1.0, -.1), -90, 3, 27, (1100, 900))
         shot(b, f"{kid}-ride", (r + 2.3, 1.5, 3.1), -37, 12, 31, (1100, 900))
         shot(b, f"{kid}-ride-behind", (r, 1.45, -4.6), 180, 9, 27, (1100, 900))
+        shot(b, f"{kid}-face-side", (x - 1.75, 1.58, .62), 70, 1, 23, (900, 900))
+    b.op("environment.set", property="timeOfDay", value=22.0)
+    b.op("environment.set", property="sunIntensity", value=.25)     # as at night in Tools/course.py
+    b.op("environment.set", property="ambientLight", value=[.25, .3, .5])
+    b.op("environment.set", property="ambientIntensity", value=.35)
+    b.op("component.set", component="EnvironmentComponent", fields={"skyColor": {"x": .02, "y": .03, "z": .08}, "skyLightIntensity": .15})
+    shot(b, "crew-night", (0, 1.0, 6.4), 0, 1, 24, (1900, 900))
 
 
 def scene(b):
@@ -243,39 +255,40 @@ STRIPS = {"ride": ((0, 15, 30, 38, 45, 60), FRONT), "steer_left": ((0, 20, 40, 6
           "throw_right": ((0, 2, 4, 6, 7, 10, 15, 22), LEFT), "throw_left": ((0, 2, 4, 6, 7, 10, 15, 22), LEFT), "kick_left": ((0, 2, 4, 6, 7, 10, 13, 18), LEFT),
           "kick_right": ((0, 2, 4, 6, 7, 10, 13, 18), LEFT), "hit_left": ((0, 3, 6, 10, 14, 18, 26, 42), LEFT), "hit_right": ((0, 3, 6, 10, 14, 18, 26, 42), LEFT),
           "tackle": ((0, 3, 5, 7, 9, 11, 14), SIDE), "land": ((0, 2, 4, 6, 9, 12, 16, 24), SIDE), "fall": ((0, 3, 5, 8, 10, 13, 18, 24, 28, 31, 34, 37, 39, 45), WALK),
-          "run": ((0, 2, 4, 6, 8, 10, 12, 14), SIDE), "idle": ((0, 15, 30, 48, 62, 75), FRONT), "grin": ((0,), FACE), "shout": ((0,), FACE), "copilot": ((0, 20, 40, 60), BACK), "copilot_left": ((0, 20, 40, 60), DUO),
+          "run": ((0, 2, 4, 6, 8, 10, 12, 14), SIDE), "idle": ((0, 15, 30, 48, 62, 75), FRONT), "grin": ((0,), FACE), "shout": ((0,), FACE), "wink": ((0,), FACE), "copilot": ((0, 20, 40, 60), BACK), "copilot_left": ((0, 20, 40, 60), DUO),
           "copilot_right": ((0, 20, 40, 60), DUO), "copilot_crouch": ((0, 20, 40, 60), DUO), "copilot_throw_right": ((0, 2, 4, 6, 7, 10, 15, 22), DUO),
           "copilot_throw_left": ((0, 2, 4, 6, 7, 10, 15, 22), DUO)}
 ENDS = {"tackle": 14, "land": 24, "fall": 45, "hit_left": 42, "hit_right": 42}         # a clip played without a controller begins again
 PILOTS = {"copilot_left": "steer_left", "copilot_right": "steer_right", "copilot_crouch": "crouch"}
 
 
-def strips(b, *names):
+def strips(b, *names, kid="alex"):
     """Not saved: each clip played on the Classic sled (or on the snow), the hands led by IK; Captures/riders/clip-<name>/ has its frames."""
     c.SCENE = NAME
     only(b)
+    pre = "" if kid == "alex" else kid + "-"
     low, before = (0, c.SNOW_Y, c.SLED_Z), None
     for name in names or STRIPS:
         n = "Clip_" + name
         if name in ON_FOOT:
             b.op("entity.create", name=n, position="0,0,0")
-            rider(b, n + "_Rider", n, (0, 0, 0), "alex", name)
+            rider(b, n + "_Rider", n, (0, 0, 0), kid, name)
         else:
             sleds.place(b, n, sleds.SHAPES["Classic"], 0)
             pilot = PILOTS.get(name, "ride") if name.startswith("copilot") else name
-            rider(b, n + "_Pilot", n, low, "alex", pilot)
+            rider(b, n + "_Pilot", n, low, kid, pilot)
             hold(b, n, f"{n}/{n}_Pilot", "Classic")
             turned = {"steer_left": LOCK, "steer_right": -LOCK}.get(pilot, 0)
             for part in sleds.SHAPES["Classic"]:
                 if part in sleds.TURNING:
                     b.op("entity.transform", entity=f"{n}/{part}", rotation=steered(turned))
             if name.startswith("copilot"):
-                rider(b, n + "_Copilot", n, low, "stand_in", name, "hair")
+                rider(b, n + "_Copilot", n, low, *(("stand_in", name, "hair") if kid == "alex" else (kid, name)))
         if before:
             b.op("entity.setEnabled", entity=before, enabled=False)
         before = n
         frames, (at, yaw, pitch, fov) = STRIPS[name]
-        b.op("scene.capture", at=",".join(str(2 * f + 1 - 2 * (f == ENDS.get(name))) for f in frames), view=c.v(*at), yaw=yaw, pitch=pitch, fov=fov, ui=False, width=620, height=700, out=f"Captures/riders/clip-{name}")
+        b.op("scene.capture", at=",".join(str(2 * f + 1 - 2 * (f == ENDS.get(name))) for f in frames), view=c.v(*at), yaw=yaw, pitch=pitch, fov=fov, ui=False, width=620, height=700, out=f"Captures/riders/{pre}clip-{name}")
 
 
 LOCK = 31.5
@@ -292,9 +305,15 @@ def state(name, loop):
     return {"name": name, "motion": name, "loop": loop}
 
 
-def game_controller(b, copilot):
+def on_sled(shape):
+    """The riding clip with the hands closed on that sled's steering, and the pilot's controller that starts from it."""
+    end = "" if shape == "Classic" else "_" + shape.lower()
+    return "ride" + end, "rider_pilot" + end
+
+
+def game_controller(b, copilot, shape="Classic"):
     """For the game: `steer` (-1 right to 1 left, what the wheel is turned by) and `crouch` (-1 up and back on the brake, 1 low) blend the riding; triggers play the rest."""
-    on = "copilot" if copilot else "ride"
+    on, name = ("copilot", "rider_copilot") if copilot else on_sled(shape)
     clip = lambda n: {"type": "clip", "clip": n}
     sides = ("copilot_left", "copilot_right", "copilot_crouch", "copilot") if copilot else ("steer_left", "steer_right", "crouch", "brake")
     riding = {"type": "blend2d", "parameterX": "steer", "parameterY": "crouch",
@@ -306,8 +325,8 @@ def game_controller(b, copilot):
     moves += [go(None, "tackle", "tackle", .05), then("tackle", "land", .03), then("land", "riding"), go(None, "land", "land", .05), go(None, "fall", "fall", .05), then("fall", "on_foot", .1), go(None, "ride", "ride")]
     moves = [m for m in moves if m["to"] != "ride"] + [go(None, "riding", "ride")]
     foot = {"type": "blend1d", "parameter": "pace", "children": [{"threshold": 0.0, "motion": clip("idle")}, {"threshold": 4.2, "motion": clip("run")}]}
-    controller(b, "rider_copilot" if copilot else "rider_pilot", {
-        "name": "rider_copilot" if copilot else "rider_pilot", "defaultState": "riding",
+    controller(b, name, {
+        "name": name, "defaultState": "riding",
         "parameters": [{"name": n, "type": "FLOAT"} for n in ("steer", "crouch", "pace")],
         "states": [state("riding", True), state("on_foot", True)] + [state(n, False) for n in (*acts, "tackle", "land", "fall")],
         "motions": {"riding": riding, "on_foot": foot}, "transitions": moves})
@@ -356,23 +375,23 @@ def show(b):
     b.op("environment.set", property="timeOfDay", value=11.0)
 
 
-def tries(b):
-    """Not saved: the game's controllers, with parameters set by their defaults: half a turn left with half a crouch, and a throw over a turn."""
+def tries(b, *kids):
+    """Not saved: Alex, or the named kids in turns with the next one behind, on the game's controllers, with parameters set by their defaults: half a turn left with half a crouch, and a throw over a turn."""
     c.SCENE = NAME
     only(b)
     low = (0, c.SNOW_Y, c.SLED_Z)
-    for i, (steer, crouch) in enumerate(((.5, .5), (-1, 0), (0, -1), (1, 1))):
-        n = f"Try_{i}"
-        sleds.place(b, n, sleds.SHAPES["Classic"], 0)
-        rider(b, n + "_Pilot", n, low, "alex", "ride")
-        rider(b, n + "_Copilot", n, low, "stand_in", "copilot", "hair")
-        hold(b, n, f"{n}/{n}_Pilot", "Classic")
-        for part in sleds.SHAPES["Classic"]:
+    for i, (steer, crouch) in enumerate(((.5, .5), (-1, 0), (0, -1), (1, 1)) + (((1, 0),) if kids else ())):
+        n, shape = f"Try_{i}", list(sleds.SHAPES)[i] if kids else "Classic"                # the kids: each time on another sled
+        sleds.place(b, n, sleds.SHAPES[shape], 0)
+        rider(b, n + "_Pilot", n, low, kids[i % len(kids)] if kids else "alex", on_sled(shape)[0])
+        rider(b, n + "_Copilot", n, low, *((kids[(i + 1) % len(kids)], "copilot") if kids else ("stand_in", "copilot", "hair")))
+        hold(b, n, f"{n}/{n}_Pilot", shape)
+        for part in sleds.SHAPES[shape]:
             if part in sleds.TURNING:
                 b.op("entity.transform", entity=f"{n}/{part}", rotation=steered(LOCK * steer))
         for who, copilot in (("Pilot", False), ("Copilot", True)):
             k = len(b.ops)
-            clips = game_controller(b, copilot)
+            clips = game_controller(b, copilot, shape)
             q = b.ops.pop(k)["args"]["controller"]
             for p in q["parameters"]:
                 p["default"] = {"steer": float(steer), "crouch": float(crouch)}.get(p["name"], 0.0)
@@ -384,32 +403,34 @@ def tries(b):
             b.op("animation.setController", entity=f"{n}/{n}_{who}", controller=path)
         if i:
             b.op("entity.setEnabled", entity=f"Try_{i - 1}", enabled=False)
-        shot(b, f"try-{i}", DUO[0], *DUO[1:], (900, 900))
+        shot(b, f"try-{kids[i % len(kids)]}-{i}" if kids else f"try-{i}", DUO[0], *DUO[1:], (900, 900))
 
 
 # ---- The hat in the garage's colours -------------------------------------------------------------------------------------------------------
-def hats(b):
+def hats(b, kid="alex"):
     """Not saved: the pale hat in each colour of the garage (GtLooks.kts), and the hat as it is."""
     c.SCENE = NAME
     only(b)
+    part, pre = "band" if kid == "tina" else "hat", "" if kid == "alex" else kid + "-"
+    maps = f"{kid}_{part}"
     colors = ((1, .78, .17), (.18, .44, .85), (.86, .2, .18), (.2, .7, .3), (.95, .96, .98), (.08, .09, .11), (.55, .59, .63), None)
     for i, q in enumerate(colors):
         n = f"Hat_{i}"
         x = (i % 4 - 1.5) * .62
-        rider(b, n, "", (x, -.72 * (i // 4), .6 * (i // 4)), "alex", "stand")
+        rider(b, n, "", (x, -.72 * (i // 4), .6 * (i // 4)), kid, "stand")
         if q:
             path = f"{MATS}tmp_hat_{i}.skmat"
             c.material(b, path, n, [*q, 1], roughness=1.0, metallic=1.0)
-            b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}alex_hat_pale.png", "normal": f"{ART}alex_hat_relief.png", "metallicRoughness": f"{ART}alex_hat_shine.png"}
-            glow(b)
-            b.op("material.assign", entity=f"{n}/{n}_hat", kind="link", path=path)
-    shot(b, "hats", (0, 1.62, 4.6), 0, 3, 20, (2000, 1100))
+            b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{maps}_pale.png", "normal": f"{ART}{maps}_relief.png", "metallicRoughness": f"{ART}{maps}_shine.png"}
+            glow(b, maps)
+            b.op("material.assign", entity=f"{n}/{n}_{part}", kind="link", path=path)
+    shot(b, pre + "hats", (0, 1.62, 4.6), 0, 3, 20, (2000, 1100))
     b.op("environment.set", property="timeOfDay", value=22.0)
     b.op("environment.set", property="sunIntensity", value=.25)     # as at night in Tools/course.py
     b.op("environment.set", property="ambientLight", value=[.25, .3, .5])
     b.op("environment.set", property="ambientIntensity", value=.35)
     b.op("component.set", component="EnvironmentComponent", fields={"skyColor": {"x": .02, "y": .03, "z": .08}, "skyLightIntensity": .15})
-    shot(b, "hats-night", (0, 1.62, 4.6), 0, 3, 20, (2000, 1100))
+    shot(b, pre + "hats-night", (0, 1.62, 4.6), 0, 3, 20, (2000, 1100))
 
 
 def ages(b, first):
@@ -473,7 +494,38 @@ def race(b, name):
     b.op("scene.capture", at=",".join(str(f) for f in range(160, 560, 40)), ui=True, width=1920, height=1080, out=f"Captures/riders/race-{name}")
 
 
+CAST = {"Player": "mel", "Racer_1": "tina", "Racer_2": "dave", "Racer_3": "alex", "Racer_4": "mel", "Racer_5": "tina"}
+
+
+def shape_of(gt):
+    """The sled a GT of the game has: Classic, or the rival's own."""
+    return c.RIVAL_SLED.get(gt, "Classic")
+
+
+def seat(b, gt, kid, top="hat"):
+    """A finished rider in place of the boxes, hands on that sled's own steering."""
+    for old in ("Rider", "Helmet"):
+        b.op("entity.transform", entity=f"{gt}/{old}", scale="0.001,0.001,0.001")
+    shape = shape_of(gt)
+    rider(b, f"{gt}_Rider", gt, (0, c.SNOW_Y, c.SLED_Z), kid, on_sled(shape)[0], top)
+    hold(b, gt, f"{gt}/{gt}_Rider", shape)
+
+
+def crew_race(b, name):
+    """Not saved: the crew on all six GTs of a real race, five sleds among them."""
+    c.SCENE = name
+    for gt, kid in CAST.items():
+        seat(b, gt, kid)
+    with open(f"Scenes/{name}.scene", encoding="utf-8") as f:
+        at = {e["name"]: next(k for k in e["components"] if k["type"].endswith("Transform"))["translation"] for e in json.load(f)["children"] if e["name"] in CAST}
+    for gt in ("Player", "Racer_1", "Racer_2"):
+        p = at[gt]
+        for i, (dx, dz) in enumerate(((2.3, -4.1), (-1.9, 2.8))):
+            b.op("scene.capture", frames=40, view=c.v(p["x"] + dx, p["y"] + 1.4, p["z"] + dz), lookAt=f"{gt}/Steer", fov=42, ui=False, width=1300, height=950, out=f"Captures/riders/crew-start-{name}-{gt}-{i}")
+    b.op("scene.capture", at=",".join(str(f) for f in range(200, 500, 60)), ui=True, width=1920, height=1080, out=f"Captures/riders/crew-race-{name}")
+
+
 if __name__ == "__main__":
     b = c.Batch()
-    {"materials": lambda b: (setattr(c, "SCENE", NAME), materials(b)), "show": show, "tries": tries, "hats": hats, "controllers": lambda b: [game_controller(b, k) for k in (False, True)], "ages": lambda b: ages(b, sys.argv[3]), "strips": lambda b: strips(b, *sys.argv[3:]), "crew": crew, "crew_photos": lambda b: crew_photos(b, *sys.argv[3:]), "scene": scene, "photos": photos, "steerings": steerings, "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
+    {"materials": lambda b: (setattr(c, "SCENE", NAME), materials(b)), "show": show, "tries": lambda b: tries(b, *sys.argv[3:]), "hats": lambda b: hats(b, *sys.argv[3:]), "controllers": lambda b: [game_controller(b, True)] + [game_controller(b, False, k) for k in sleds.SHAPES], "ages": lambda b: ages(b, sys.argv[3]), "strips": lambda b: strips(b, *[n for n in sys.argv[3:] if n not in KIDS], kid=next((n for n in sys.argv[3:] if n in KIDS), "alex")), "crew": crew, "crew_photos": lambda b: crew_photos(b, *sys.argv[3:]), "scene": scene, "photos": photos, "steerings": lambda b: steerings(b, *sys.argv[3:]), "crew_race": lambda b: crew_race(b, sys.argv[3]), "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
     b.write(sys.argv[2])

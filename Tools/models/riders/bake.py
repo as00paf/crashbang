@@ -11,7 +11,7 @@ from mathutils.bvhtree import BVHTree
 import shape as s
 
 
-def lay_out(objects, share):
+def lay_out(objects, share, margin=.002):
     """Texture coordinates: every part flattened, sized by its share, packed into one square."""
     for ob in objects:
         s.alone(ob)
@@ -31,7 +31,7 @@ def lay_out(objects, share):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(margin=.002, rotate=True, scale=True)
+    bpy.ops.uv.pack_islands(margin=margin, rotate=True, scale=True)
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -51,7 +51,7 @@ def openness(ob, tree):
     return out
 
 
-def texels(ob, light, size):
+def texels(ob, light, size, over=3.0):
     """Every texel of the part: where in the picture, where on the light mesh, its normal and tangent, its light, and how the place changes a texel on."""
     me = ob.data
     me.calc_loop_triangles()
@@ -75,7 +75,7 @@ def texels(ob, light, size):
         w2 = ((b[0] - a[0]) * (gy - a[1]) - (b[1] - a[1]) * (gx - a[0])) / area
         w0 = 1 - w1 - w2
         long = max(np.linalg.norm(b - a), np.linalg.norm(c - b), np.linalg.norm(a - c))
-        pad = 3.0 * long / abs(area)                                # three texels over the edge
+        pad = over * long / abs(area)                               # so many texels over the edge
         ok = (w0 > -pad) & (w1 > -pad) & (w2 > -pad)
         w = np.stack([w0[ok], w1[ok], w2[ok]], -1)
         dx = ((c[1] - a[1]) * (co[v[1]] - co[v[0]]) - (b[1] - a[1]) * (co[v[2]] - co[v[0]])) / area
@@ -104,7 +104,23 @@ def halve(p):
     return p.reshape(h // 2, 2, w // 2, 2, c).mean((1, 3))
 
 
-def bake(objects, shapes, paints, looks, folder, name, size=2048, dark=.42, mirrored=(), lit=(), reach=.014):
+def spread(p, full, steps):
+    """Grows the colours past the islands' edges, so that no neighbour's colour shows at a seam, also from afar."""
+    n = int(len(full) ** .5)
+    p, full = p.reshape(n, n, 3).copy(), full.reshape(n, n).copy()
+    for _ in range(steps):
+        total, many = np.zeros_like(p), np.zeros((n, n), np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            on = np.roll(full, (dy, dx), (0, 1))
+            total += np.roll(p, (dy, dx), (0, 1)) * on[..., None]
+            many += on
+        new = ~full & (many > 0)
+        p[new] = total[new] / many[new][:, None]
+        full |= new
+    return p.reshape(-1, 3)
+
+
+def bake(objects, shapes, paints, looks, folder, name, size=2048, dark=.42, mirrored=(), lit=(), reach=.014, bleed=0):
     """looks: {file: (colours, how often halved)}. Writes <file>.png for each, and <name>_relief.png and <name>_shine.png (green rough, blue metal)."""
     verts, tris = [], []
     for ob in objects:
@@ -116,7 +132,7 @@ def bake(objects, shapes, paints, looks, folder, name, size=2048, dark=.42, mirr
     relief, shine, full = np.full((size * size, 3), (.5, .5, 1), np.float32), np.full((size * size, 3), (1, .7, 0), np.float32), np.zeros(size * size, bool)
     unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
     for ob in objects:
-        every, f = texels(ob, openness(ob, tree), size), shapes.get(ob.name)
+        every, f = texels(ob, openness(ob, tree), size, .8 if bleed else 3.0), shapes.get(ob.name)
         for part in np.array_split(every, max(1, len(every) // 250000)):
             at = part[:, 0].astype(np.int64) * size + part[:, 1].astype(np.int64)
             P, N, T, L, dx, dy = (part[:, i:j].astype(np.float64) for i, j in ((3, 6), (6, 9), (9, 12), (12, 13), (13, 16), (16, 19)))
@@ -153,10 +169,14 @@ def bake(objects, shapes, paints, looks, folder, name, size=2048, dark=.42, mirr
     for file, (_, times) in looks.items():
         p = colour[file]
         p[~full] = p[full].mean(0)
+        if bleed:
+            p = spread(p, full, bleed)
         p = p.reshape(size, size, 3)
         for _ in range(times):
             p = halve(p)
         save(f"{folder}{file}.png", p)
+    if bleed:
+        relief, shine = spread(relief, full, bleed), spread(shine, full, bleed)
     save(f"{folder}{name}_relief.png", relief.reshape(size, size, 3), True)
     save(f"{folder}{name}_shine.png", halve(shine.reshape(size, size, 3)), True)
     print(f"{name}: {size} px, {100 * full.mean():.0f} % of the texture used")

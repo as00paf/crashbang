@@ -15,8 +15,11 @@ TEAL, ORANGE, DARK = rgb("1FC3CB"), rgb("FF7A2A"), rgb("43434B")
 LOOK = al.ALEX | dict(main=TEAL, second=ORANGE, third=ORANGE, dark=DARK, skin=rgb("C47E4E"), lips=rgb("A85C48"), hair=rgb("3A241B"), felt=rgb("EFE3CC"), cap=rgb("E9DDC4"), side=rgb("7A5038"), neck=rgb("6C5AA8"),
                       goggles=(rgb("1E8E9C"), rgb("BFE6EA"), rgb("1E8E9C"), rgb("C8324A"), rgb("FFB030")))
 LOOK["boot"] = LOOK | dict(main=rgb("5A5A62"), dark=rgb("2E2E34"), white=ORANGE)
-PALE = LOOK | dict(cap=rgb("FFFFFF"), side=rgb("9A9A9A"), felt=rgb("FFFFFF"))
-FACE = al.ALEX_FACE | dict(eye=(.0195, .0175, .06, .04), smile=10.0, nose=.95, brow=(1.5820, .0200, .0092), iris=("20120B", "4C2C1A", "74472A"), lash=.0022, blush=1.2, hairline=1.650, bigger=.16, brows=(.0045, .0060),
+PALE = LOOK | dict(main=rgb("C8C8C8"), cap=rgb("FFFFFF"), side=rgb("9A9A9A"), felt=rgb("FFFFFF"))
+# An open grin with his teeth.
+REST = {"Jaw": ((-7, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, .0045)), "LeftMouth": ((0, 0, 0), (-.011, -.006, .011)), "RightMouth": ((0, 0, 0), (.011, -.006, .011))}
+GLOW = LOOK | dict(cap=rgb("000000"), side=rgb("9A9A9A"), felt=rgb("FFFFFF"), main=rgb("000000"))
+FACE = al.ALEX_FACE | dict(eye=(.0195, .0175, .06, .04), smile=10.0, nose=.95, brow=(1.5820, .0200, .0092), cheek=.053, taper=-.02, tip=(0, .004), bridge=.8, tail=.85, teeth=(1.4490, .0118, .0450, 4.0), rest=REST, iris=("20120B", "4C2C1A", "74472A"), lash=.0022, blush=1.2, hairline=1.650, bigger=.16, brows=(.0045, .0060),
                            narrow=-.10, thin=.12, chin=.22, jaw=.055, up=.0110)
 SLOPE, POINT = .46, 1.096
 SUIT = dict(chest=1.03, waist=1.02, hips=1.0, arm=1.0, leg=1.0, belly=1.03, puff=1, slope=SLOPE, point=POINT, lines=(.030, -.026), bands=(.262, .545), knee=(.430, .560), pockets=((.085, 1.035, .150, .960),),
@@ -68,7 +71,9 @@ def paint_collar(p, n, k):
 
 
 # ---- Short hair, combed up in front ------------------------------------------------------------------------------------------------------------------
-HEM = w.both_ways([(0, 1.660), (.35, 1.655), (.62, 1.640), (.85, 1.618), (1.15, 1.590), (1.42, 1.560), (1.75, 1.560), (1.95, 1.520), (2.4, 1.480), (np.pi, 1.472)])
+HEM = w.both_ways([(0, 1.660), (.35, 1.655), (.62, 1.640), (.85, 1.618), (1.15, 1.590), (1.42, 1.560), (1.75, 1.560), (1.95, 1.520), (2.4, 1.430), (np.pi, 1.415)])
+
+UNDER = [q for q in HEM if q[0] < -.8] + [(-.74, 1.622), (-.45, 1.610), (-.15, 1.600), (.12, 1.592), (.27, 1.592), (.38, 1.610), (.62, 1.628)] + [q for q in HEM if q[0] > .8]
 
 
 def crop(p, hat=False):
@@ -76,16 +81,17 @@ def crop(p, hat=False):
     out = w.skull(p, .003 if hat else .008, 0 if hat else .016)
     if not hat:
         out = s.blend(.03, out, s.rope(p, [((-.060, -.092, 1.688), .026), ((.010, -.108, 1.702), .034), ((.072, -.084, 1.688), .026)]))
-    else:
-        out = s.blend(.02, out, s.rope(p, [((-.050, -.126, 1.655), .014), ((0, -.142, 1.640), .013), ((.035, -.140, 1.620), .007)]))
-    out = out + w.strands(turn, z, .0085, .0006, 1.8 * inside(1.62 - z, .03))
-    hem = w.below(turn, z, HEM) - (.050 * np.exp(-((turn - .1) / .35) ** 2) if hat else 0) + .006 * np.sin(turn * 17)
+    out = s.blend(.03, out, s.stack(p, [(1.400, .070, .001, .078, .010), (1.435, .082, .001, .090, .010), (1.47, .098, .001, .112, .010), (1.52, .118, .01, .140, .012), (1.56, .124, .02, .147, .014)], 2))       # down the neck
+    out = out + w.strands(turn, z, .0025 if hat else .0085, .0006, 1.8 * inside(1.62 - z, .03))
+    if hat:                                                         # a fringe combed to one side shows under the cap
+        out = out - .0085 * np.exp(-((turn - .05) / .6) ** 4) * inside(1.66 - z, .01) + .0012 * np.cos((turn * .14 - .55 * (z - 1.6)) * 900) * inside(np.abs(turn) - .7, .05)
+    hem = w.below(turn, z, UNDER if hat else HEM) + (0 if hat else .003) * np.sin(turn * 17)
     out = -s.blend(.008, -out, -hem)
     return np.maximum(out, al.in_hat(p)[..., 2] - 1.632) if hat else out
 
 
 # ---- The cap: a soft crown of cream and brown, flaps over the ears, fleece at every edge ---------------------------------------------------------------------
-CAP = w.both_ways([(0, 1.640), (.50, 1.636), (.72, 1.612), (.88, 1.560), (.98, 1.470), (1.12, 1.418), (1.38, 1.402), (1.62, 1.420), (1.86, 1.480), (2.15, 1.505), (np.pi, 1.500)])
+CAP = w.both_ways([(0, 1.632), (.50, 1.628), (.72, 1.606), (.88, 1.560), (.98, 1.470), (1.12, 1.418), (1.38, 1.402), (1.62, 1.412), (1.86, 1.418), (2.15, 1.414), (np.pi, 1.412)])
 
 
 def cap_body(p):
@@ -130,7 +136,7 @@ def on_cap(p):
 
 
 PARTS = al.PARTS | {
-    "suit": (w.suit(**SUIT), (-.72, -.22, .22), (.72, .22, 1.36), .0055, 3700, False, None, paint_suit, al.move_suit, 1.0),
+    "suit": (w.suit(**SUIT), (-.72, -.22, .22), (.72, .22, 1.36), .0055, 3560, False, None, paint_suit, al.move_suit, 1.0),
     "collar": (w.collar((1.366, 1.396), (.100, .128), .095), (-.16, -.16, 1.24), (.16, .18, 1.43), .0045, 420, False, None, paint_collar, w.move_collar, .8),
     "gaiter": (*al.PARTS["gaiter"][:7], lambda p, n, k: start(p, k["neck"], .8), *al.PARTS["gaiter"][8:]),
     "glove": (*al.PARTS["glove"][:7], paint_glove, *al.PARTS["glove"][8:]),
@@ -139,10 +145,10 @@ PARTS = al.PARTS | {
 del PARTS["hood"]
 ON_HEAD = {
     "hair": (crop, (-.19, -.20, 1.42), (.19, .20, 1.80), .0050, 1300, w.paint_hair, 1024),
-    "hair_hat": (lambda p: crop(p, True), (-.19, -.20, 1.42), (.19, .20, 1.72), .0050, 400, w.paint_hair, 512),
-    "hat": (cap, (-.20, -.21, 1.36), (.20, .22, 1.80), .0045, 1300, paint_cap, 1024),
-    "goggles": (w.goggles(on_cap, GOGGLES), (-.21, -.25, 1.56), (.21, .25, 1.80), .0040, 700, w.paint_goggles(GOGGLES), 1024),
+    "hair_hat": (lambda p: crop(p, True), (-.19, -.20, 1.42), (.19, .20, 1.72), .0045, 560, w.paint_hair, 512),
+    "hat": (cap, (-.20, -.21, 1.36), (.20, .22, 1.80), .0045, 1060, paint_cap, 1024),
+    "goggles": (w.goggles(on_cap, GOGGLES), (-.21, -.25, 1.56), (.21, .25, 1.80), .0040, 520, w.paint_goggles(GOGGLES), 1024),
 }
 
 if __name__ == "__main__":
-    al.build("dave", {"dave": (LOOK, 0)}, PARTS, ON_HEAD, {"hat": {"dave_hat_pale": (PALE, 0)}}, frame=None, glass=None, face=FACE)
+    al.build("dave", {"dave": (LOOK, 0)}, PARTS, ON_HEAD, {"hat": {"dave_hat_pale": (PALE, 0), "dave_hat_glow": (GLOW, 1)}}, frame=None, glass=None, face=FACE)

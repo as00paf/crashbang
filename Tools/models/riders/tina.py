@@ -15,7 +15,9 @@ LILAC, PINK, TEAL, WHITE = rgb("B184E6"), rgb("F79AD6"), rgb("40D3C4"), rgb("F6F
 LOOK = al.ALEX | dict(main=LILAC, second=TEAL, third=PINK, white=WHITE, dark=rgb("8A5CC4"), skin=rgb("CF8A5C"), lips=rgb("B9594F"), hair=rgb("3E261E"), glasses=rgb("C45AC8"), felt=rgb("F4EEF8"))
 LOOK["boot"] = LOOK | dict(main=rgb("EDEAF2"), dark=rgb("C9C4D4"), white=TEAL)
 PALE = LOOK | dict(main=rgb("FFFFFF"), third=rgb("B8B8B8"), second=rgb("8E8E8E"))
-FACE = al.ALEX_FACE | dict(eye=(.0190, .0165, .14, .06), smile=7.0, nose=.76, brow=(1.5830, .0270, .0062), iris=("24140C", "5E3820", "8A5632"), lash=.0034, flick=.0045, blush=1.2, hairline=1.662, burns=False,
+REST = {"Jaw": ((1.6, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, -.0016)), "LeftMouth": ((0, 0, 0), (-.009, -.003, .009)), "RightMouth": ((0, 0, 0), (.006, -.003, .0065))}
+GLOW = LOOK | dict(main=rgb("000000"), white=rgb("FFFFFF"), second=rgb("5A5A5A"))
+FACE = al.ALEX_FACE | dict(eye=(.0190, .0165, .14, .06), smile=7.0, nose=.76, brow=(1.5830, .0270, .0062), tip=(.002, .006), bridge=.8, cheek=.046, taper=.08, teeth=(1.4490, .0100, .0435, 3.0), rest=REST, iris=("24140C", "5E3820", "8A5632"), lash=.0034, flick=.0045, blush=1.2, hairline=1.662, burns=False,
                            bigger=.18, brows=(.0060, .0085), narrow=.12, thin=-.12, chin=0, jaw=-.10, up=.0100)
 SLOPE, POINT = .52, 1.082
 SUIT = dict(chest=.95, waist=.88, hips=.98, arm=.95, leg=.90, belly=.94, puff=.85, slope=SLOPE, point=POINT, lines=(.052, .024, -.022), bands=(.255, .290, .395), knee=(.395, .535), pockets=((.075, 1.030, .120, .965),),
@@ -59,8 +61,14 @@ def paint_collar(p, n, k):
 
 
 # ---- Long waves, parted on her left, tucked behind her right ear --------------------------------------------------------------------------------------
-HEM = [(-np.pi, 1.358), (-2.3, 1.358), (-1.98, 1.372), (-1.86, 1.470), (-1.78, 1.555), (-1.50, 1.585), (-1.10, 1.590), (-.75, 1.618), (-.30, 1.638), (.12, 1.655), (.34, 1.664), (.52, 1.640), (.78, 1.598), (.98, 1.560),
+HEM = [(-np.pi, 1.358), (-2.3, 1.358), (-2.20, 1.372), (-2.10, 1.470), (-1.96, 1.550), (-1.62, 1.592), (-1.10, 1.590), (-.75, 1.618), (-.30, 1.638), (.12, 1.655), (.34, 1.664), (.52, 1.640), (.78, 1.598), (.98, 1.560),
        (1.10, 1.480), (1.14, 1.376), (1.50, 1.356), (2.3, 1.358), (np.pi, 1.358)]
+
+
+def wavy(p, turn, low):
+    """Loose waves: each lock bends at a height, a length and a depth of its own."""
+    calm, slow = s.noise(p * (1, 1, .35), .055), s.noise(p[..., [1, 0, 2]] + .3, .09)
+    return low * (.0125 + .0065 * slow) * np.sin(p[..., 2] * (64 + 9 * np.sin(turn * 1.3)) + 2.4 * calm + 1.5 * np.sin(turn * 2) + turn) + low * .0060 * calm
 
 
 def waves(p, hat=False):
@@ -68,7 +76,7 @@ def waves(p, hat=False):
     low = np.clip((1.60 - z) / .10, 0, 1)
     sides = s.stack(p, [(1.330, .150, .106, .150, .016), (1.390, .172, .128, .174, .020), (1.455, .174, .132, .180, .022), (1.530, .160, .134, .172, .020), (1.600, .143, .136, .152, .014)], 2)
     out = s.blend(.05, w.skull(p, .003 if hat else .018, .004 if hat else .026), sides)
-    out = out - low * (.0140 * np.sin(z * 78 + 1.6 * np.sin(turn * 2) + turn * 1.2)) - (0 if hat else .010) * np.exp(-((turn - .75) / .45) ** 2 - ((z - 1.665) / .035) ** 2)
+    out = out - wavy(p, turn, low) - (0 if hat else .010) * np.exp(-((turn - .75) / .45) ** 2 - ((z - 1.665) / .035) ** 2)
     swing = 1.5 * inside(np.abs(turn) - 1.2, .2) * inside(1.60 - z, .02) * np.where(turn < .34, -1, 1)
     out = out + w.strands(turn + low * .10 * np.sin(z * 78), z, .0075, .0007, swing)
     out = out + .008 * near((turn - .34) * .14, .006) * inside(1.66 - z, .01) * inside(p[..., 1] + .01, .02)              # the parting
@@ -98,14 +106,14 @@ def paint_headband(p, n, k):
 
 
 PARTS = al.PARTS | {
-    "suit": (w.suit(**SUIT), (-.72, -.22, .22), (.72, .22, 1.36), .0055, 3400, False, None, paint_suit, al.move_suit, 1.0),
+    "suit": (w.suit(**SUIT), (-.72, -.22, .22), (.72, .22, 1.36), .0055, 3420, False, None, paint_suit, al.move_suit, 1.0),
     "collar": (w.collar((1.372, 1.402), (.098, .124), .085), (-.16, -.16, 1.24), (.16, .18, 1.43), .0045, 420, False, None, paint_collar, w.move_collar, .8),
     "glove": (*al.PARTS["glove"][:7], paint_glove, *al.PARTS["glove"][8:]),
     "boot": (*al.PARTS["boot"][:7], lambda p, n, k: al.paint_boot(p, n, k["boot"]), *al.PARTS["boot"][8:]),
 }
 del PARTS["hood"]
 ON_HEAD = {
-    "hair": (waves, (-.22, -.21, 1.32), (.22, .24, 1.79), .0050, 1500, w.paint_hair, 1024),
+    "hair": (waves, (-.22, -.21, 1.32), (.22, .24, 1.79), .0050, 1420, w.paint_hair, 1024),
     "hair_hat": (lambda p: waves(p, True), (-.22, -.21, 1.32), (.22, .24, 1.72), .0050, 1100, w.paint_hair, 1024),
     "band": (headband, (-.20, -.20, 1.52), (.20, .22, 1.75), .0050, 330, paint_headband, 512),
 }
@@ -123,4 +131,4 @@ al.rim = shades_rim
 HOOPS = (w.earrings(), lambda p, n, k: start(p, rgb("E8E4DC"), .22)[:2] + (np.ones(len(p)),), lambda v: {"Head": 1.0}, 1.0)
 
 if __name__ == "__main__":
-    al.build("tina", {"tina": (LOOK, 0)}, PARTS, ON_HEAD, {"band": {"tina_band_pale": (PALE, 0)}}, face=FACE, extra=(HOOPS,))
+    al.build("tina", {"tina": (LOOK, 0)}, PARTS, ON_HEAD, {"band": {"tina_band_pale": (PALE, 0), "tina_band_glow": (GLOW, 1)}}, face=FACE, extra=(HOOPS,))

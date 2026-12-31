@@ -213,23 +213,27 @@ def paint_goggles(at=1.650):
 
 
 # ---- Earrings and other glasses -------------------------------------------------------------------------------------------------------------
-def earrings(at=(.137, .004, 1.478), r=.0135, thick=.0024):
+def earrings(at=(.137, .000, 1.476), r=.0165, thick=.0026, sides=(-1,), turned=50):
+    """Hoops; turned: degrees from hanging along the head to facing forward."""
+    co, si = math.cos(math.radians(turned)), math.sin(math.radians(turned))
+
     def make():
         v, f = [], []
-        for m in (1, -1):
+        for m in sides:
             k = len(v)
             for i in range(12):
                 a = 2 * math.pi * i / 12
                 for j in range(4):
                     b = math.pi / 2 * j + math.pi / 4
                     w = r + thick * math.cos(b)
-                    v.append((m * (at[0] + thick * math.sin(b)), at[1] + w * math.sin(a), at[2] + w * math.cos(a)))
+                    u, d = thick * math.sin(b), w * math.sin(a)
+                    v.append((m * (at[0] + u * co + d * si), at[1] + d * co - u * si, at[2] + w * math.cos(a)))
             for i in range(12):
                 for j in range(4):
                     q = (k + 4 * i + j, k + 4 * ((i + 1) % 12) + j, k + 4 * ((i + 1) % 12) + (j + 1) % 4, k + 4 * i + (j + 1) % 4)
                     f.append(q if m < 0 else q[::-1])
         ob = al.made_of("earrings", v, f)
-        if not s.outward(ob.data):
+        if not s.outward(ob.data):                                  # which way is out
             ob.data.flip_normals()
         return ob
     return make

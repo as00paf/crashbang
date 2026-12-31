@@ -26,6 +26,7 @@ def rgb(h):
     return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 
 
+ONLY = os.environ.get("ONLY", "").split()                           # "x hat hair_hat": head and collar, and these parts on it
 QUICK = "QUICK" in os.environ                                       # a small texture, to look at while working
 ALEX = dict(main=rgb("FF3A92"), second=rgb("1CB0F0"), third=rgb("FFDC28"), dark=rgb("2B2B30"), white=rgb("F4F4F4"), skin=rgb("C08253"), lips=rgb("AC664E"),
             hair=rgb("54392C"), glasses=rgb("E3202B"), band=rgb("D9468F"), zig=rgb("FFC4DC"), felt=rgb("F1EADB"))
@@ -382,9 +383,11 @@ LIP = 1.4465                                                        # where the 
 
 
 # What a kid's face changes: the open eye (upper and lower bow, how much each edge slants), how far the corners of the mouth rise, the nose's size, brows (height over the eye, slant, half
-# as thick), the iris (dark ring, colour, lower half) and its size, lashes (half as wide, and a flick at the outer corner), warm cheeks, the hairline's height, sideburns; and how young() moves the points.
+# as thick), the iris (dark ring, colour, lower half) and its size, lashes (half as wide, and a flick at the outer corner), warm cheeks, the hairline's height, sideburns; how young() moves the points,
+# where the tip of the nose goes (forward, up), how thick its bridge is, the cheeks, how much the chin narrows,
+# how thin the brows end, teeth for a mouth open at rest (middle, half height, how far forward, curve), and rest: the face it has when no clip moves it, as turns and moves of the face bones (clips.py).
 ALEX_FACE = dict(eye=(.0185, .0170, .13, .05), smile=4.2, nose=1.0, brow=(1.5745, .0290, .0078), iris=("2E190E", "80502C", "A9713F"), size=1.0, lash=.0024, flick=0, blush=1.0, hairline=1.648, burns=True,
-                 bigger=.13, brows=(.0015, .0085), narrow=.15, thin=.10, chin=.16, jaw=0, up=.0125)
+                 bigger=.13, brows=(.0015, .0085), narrow=.15, thin=.10, chin=.16, jaw=0, up=.0125, tip=(0, 0), bridge=1.0, cheek=.044, taper=0, tail=.62, teeth=None, rest={})
 F = dict(ALEX_FACE)                                                 # the face being built
 
 
@@ -403,16 +406,16 @@ def opening(q):
 def head(p):
     q = both(p)
     skull = s.ball(p, (0, .012, 1.582), (.126, .143, .124))
-    face = s.blend(.03, s.ball(p, (0, -.020, 1.500), (.1170, .1130, .1150)), s.ball(q, (.064, -.072, 1.470), .044), s.ball(p, (0, -.094, 1.412), (.036, .024, .021)))
+    face = s.blend(.03, s.ball(p, (0, -.020, 1.500), (.1170, .1130, .1150)), s.ball(q, (.064, -.072, 1.470), F["cheek"]), s.ball(p, (0, -.094, 1.412), (.036, .024, .021)))
     out = s.blend(.06, skull, face)
     out = s.blend(.022, out, s.rope(q, [((.026, -.120, 1.574), .010), ((.076, -.098, 1.583), .011)]))
     out = s.carve(.022, out, s.ball(q, (.056, -.140, 1.538), (.034, .020, .021)))
     lids = np.maximum(s.ball(q, EYE, BALL + .0036), -opening(q))
     out = s.blend(.009, out, lids)
-    k = F["nose"]
-    out = s.blend(.022, out, s.rope(p, [((0, -.122, 1.546), .009 * k), ((0, -.136 + .02 * (1 - k), 1.508), .013 * k)]), s.ball(p, (0, -.1400 + .02 * (1 - k), 1.4920), (.0205 * k, .0190 * k, .0175 * k)))
-    out = s.blend(.010, out, s.ball(q, (.0195 * k, -.1275, 1.4865), (.0135 * k, .0145 * k, .0118 * k)))
-    out = s.carve(.005, out, s.ball(q, (.0095 * k, -.1385 + .02 * (1 - k), 1.4920 - .0155 * k), (.0055 * k, .0065 * k, .0040 * k)))
+    k, (ny, nz), br = F["nose"], F["tip"], F["bridge"]
+    out = s.blend(.022, out, s.rope(p, [((0, -.122, 1.546), .009 * k * br), ((0, -.136 + .02 * (1 - k), 1.508 + nz), .013 * k * br)]), s.ball(p, (0, -.1400 + .02 * (1 - k) - ny, 1.4920 + nz), (.0205 * k, .0190 * k, .0175 * k)))
+    out = s.blend(.010, out, s.ball(q, (.0195 * k, -.1275, 1.4865 + .8 * nz), (.0135 * k, .0145 * k, .0118 * k)))
+    out = s.carve(.005, out, s.ball(q, (.0095 * k, -.1385 + .02 * (1 - k) - .6 * ny, 1.4920 - .0155 * k + nz), (.0055 * k, .0065 * k, .0040 * k)))
     up = s.rope(q, [((0, -.1290, 1.4522), .0060), ((.011, -.1284, 1.4540), .0062), ((.026, -.1225, 1.4545), .0048), ((.037, -.1140, 1.4545), .0028)])
     low = s.rope(q, [((0, -.1285, 1.4400), .0072), ((.015, -.1262, 1.4412), .0066), ((.029, -.1200, 1.4460), .0042), ((.037, -.1140, 1.4515), .0026)])
     out = s.blend(.011, out, up, low)
@@ -443,7 +446,7 @@ def paint_head(p, n, k):
     o = over(o, k["lips"] * .45, (np.abs(z - lip_line(a)) < .0009) & (a < .042) & (y < -.09))
     t = np.clip((a - .022) / .070, 0, 1)                            # brows: thick, low at the nose
     brow = F["brow"][0] + F["brow"][1] * t ** .8 - .0150 * t ** 3
-    o = over(o, k["hair"] * .62, (np.abs(z - brow) < F["brow"][2] * (1 - .62 * t ** 2)) & (a > .022) & (a < .092) & (y < -.05), .85)
+    o = over(o, k["hair"] * .62, (np.abs(z - brow) < F["brow"][2] * (1 - F["tail"] * t ** 2)) & (a > .022) & (a < .092) & (y < -.05), .85)
     hairline = F["hairline"] - .30 * np.clip(y + .085, 0, .035) - .95 * np.clip(y - .03, 0, .15)
     o = over(o, k["hair"] * .60 + k["skin"] * .14, z > hairline, .9)
     burn = F["burns"] * inside(.100 - a, .004) * inside(np.abs(y + .022 - .4 * (z - 1.56)) - .020, .005) * np.clip((z - 1.512) / .06, 0, 1) ** .7 * .85      # cut short before the ears
@@ -474,6 +477,23 @@ def teeth(p):
     arc = lambda z, r, deep: np.maximum(np.abs(np.hypot(q[..., 0] / 1.02, (p[..., 1] + .078)) - deep) - .0035, np.abs(p[..., 2] - z) - r)
     up, low = arc(1.4500, .0095, .0390), arc(1.4320, .0050, .0365)
     return np.where(p[..., 1] > -.080, 9, np.minimum(up, low))
+
+
+def teeth_open():
+    """The upper row for a mouth that is open at rest: one clean band, seen from the front and from below."""
+    z, r, deep, curve = F["teeth"]
+    v, f, n = [], [], 14
+    for i in range(n + 1):
+        a = math.radians(-68 + 136 * i / n)
+        x, y, up = math.sin(a), math.cos(a), curve * (1.2 * deep * math.sin(a)) ** 2
+        v += [(1.2 * deep * x, -.078 - deep * y, z + up + r), (1.2 * deep * x, -.078 - deep * y, z + up - r), (1.2 * (deep - .007) * x, -.078 - (deep - .007) * y, z + up - r)]
+    for i in range(n):
+        a = 3 * i
+        f += [(a, a + 1, a + 4, a + 3), (a + 1, a + 2, a + 5, a + 4)]
+    ob = made_of("teeth", v, f)
+    if ob.data.polygons[n].normal.y > 0:
+        ob.data.flip_normals()
+    return ob
 
 
 def tongue(p):
@@ -693,7 +713,7 @@ PARTS = {
 }
 MOUTH = {
     "mouth": (mouth, (-.06, -.13, 1.41), (.06, -.02, 1.485), .004, 100, lambda p, n, k: start(p, rgb("4A1518"), .5), lambda v: {"Jaw" if v.z < 1.444 else "Head": 1.0}, .7),
-    "teeth": (teeth, (-.05, -.13, 1.42), (.05, -.07, 1.475), .0022, 150, paint_teeth, lambda v: {"Jaw" if v.z < 1.4388 else "Head": 1.0}, 1.2),
+    "teeth": (teeth, (-.05, -.13, 1.42), (.05, -.07, 1.475), .0022, 150, paint_teeth, lambda v: {"Jaw" if v.z < 1.4388 and not F["teeth"] else "Head": 1.0}, 1.2),
     "tongue": (tongue, (-.04, -.13, 1.41), (.04, -.05, 1.45), .004, 50, lambda p, n, k: start(p, rgb("C4545C"), .35), lambda v: {"Jaw": 1.0}, .8),
 }
 ON_HEAD = {
@@ -851,12 +871,31 @@ def young(v):
     k = near_front * (1 - step(1.405, 1.487, z)) * step(1.320, 1.385, z)       # what is under the nose moves up, the chin most
     a *= 1 + F["chin"] * k * (1 - step(1.415, 1.440, z))
     a *= 1 + F["jaw"] * step(.03, .09, a) * step(1.380, 1.430, z) * (1 - step(1.470, 1.540, z))
+    a *= 1 - F["taper"] * near_front * step(1.480, 1.405, z) * step(1.340, 1.385, z)
     return Vector((m * a, y + .006 * k, z + F["up"] * k))
+
+
+def settle(ob, arm):
+    """Gives the face its resting look: the points go where the face bones would take them, the bones stay."""
+    go = {}
+    for n, (turn, move) in F["rest"].items():
+        rest = arm.data.bones[n].matrix_local
+        x, y, z = (Matrix.Rotation(math.radians(d), 4, c) for d, c in zip(turn, "XYZ"))
+        go[n] = rest @ Matrix.Translation(move) @ z @ y @ x @ rest.inverted()
+    names = {g.index: g.name for g in ob.vertex_groups}
+    for v in ob.data.vertices:
+        off = Vector()
+        for g in v.groups:
+            if names[g.group] in go:
+                off += g.weight * (go[names[g.group]] @ v.co - v.co)
+        v.co += off
 
 
 def build(name, looks, parts=PARTS, on_head=ON_HEAD, head_looks={}, frame=glasses, glass=lenses, face=ALEX_FACE, light={"boot": boot_light}, extra=()):
     """Makes a kid: Assets/Models/Riders/<name>.glb and what hangs on the head, <name>_<part>.glb, with their textures. looks: {file: (colours, how often halved)}; head_looks:
     more of them for a part on the head; frame, glass: the glasses, or None; light: another shape for the light mesh; extra: (function making a part, colours, bones, share)."""
+    if ONLY:                                                        # only the head, to look at while working
+        parts, on_head = {n: q for n, q in parts.items() if n in ("head", "eyes", "collar", "gaiter")}, {n: q for n, q in on_head.items() if n in ONLY}
     F.clear()
     F.update(face)
     colours_of = next(iter(looks.values()))[0]
@@ -866,11 +905,13 @@ def build(name, looks, parts=PARTS, on_head=ON_HEAD, head_looks={}, frame=glasse
     made, shapes, paints, share, bones, below = [], {}, {}, {}, {}, {}
     for n, (f, low, high, grid, triangles, mirror, keep, colours, move, part) in parts.items():
         ob = s.mesh(n, light.get(n, f), low, high, grid, triangles, mirror, even=n != "suit", keep=keep)
+        if name != "alex" and n in ("head", "suit"):
+            s.unfold(ob, f)
         made.append(ob)
         shapes[n], paints[n], share[n], bones[n] = f, colours, part, move
     below = part_lips(bpy.data.objects["head"])
     for n, (f, low, high, grid, triangles, colours, move, part) in MOUTH.items():
-        ob = s.mesh(n, f, low, high, grid, triangles)
+        ob = teeth_open() if n == "teeth" and F["teeth"] else s.mesh(n, f, low, high, grid, triangles)
         if n == "mouth":
             ob.data.flip_normals()                                  # a cave: seen from within
         made.append(ob)
@@ -887,13 +928,14 @@ def build(name, looks, parts=PARTS, on_head=ON_HEAD, head_looks={}, frame=glasse
     for ob in made:
         only_triangles(ob)
         print(f"{ob.name}: {count(ob)} triangles")
-    bake.lay_out(made, share)
-    bake.bake(made, shapes, paints, looks, ART, name, 1024 if QUICK else 2048, mirrored=("glove", "boot"), lit=tuple(MOUTH))
+    margin, bleed = (.002, 0) if name == "alex" else (.004, 12)     # Alex stays as he was seen
+    bake.lay_out(made, share, margin)
+    bake.bake(made, shapes, paints, looks, ART, name, 1024 if QUICK else 2048, mirrored=("glove", "boot"), lit=tuple(MOUTH), bleed=bleed)
     larger = Matrix.Scale(BIG, 4)
     for n, (f, low, high, grid, triangles, colours, size) in on_head.items():
         ob = s.mesh(n, f, low, high, grid, triangles, even=n == "hat")
-        bake.lay_out([ob], {n: 1.0})
-        bake.bake([ob], {n: f}, {n: colours}, {f"{name}_{n}": (colours_of, 0)} | head_looks.get(n, {}), ART, f"{name}_{n}", size // (2 if QUICK and name != "alex" else 1), .5)
+        bake.lay_out([ob], {n: 1.0}, margin)
+        bake.bake([ob], {n: f}, {n: colours}, {f"{name}_{n}": (colours_of, 0)} | head_looks.get(n, {}), ART, f"{name}_{n}", size // (2 if QUICK and name != "alex" else 1), .5, bleed=bleed)
         ob.data.transform(larger @ Matrix.Translation(-HEAD))
         print(f"{n}: {count(ob)} triangles")
         export(f"{OUT}{name}_{n}.glb", [ob])
@@ -916,6 +958,8 @@ def build(name, looks, parts=PARTS, on_head=ON_HEAD, head_looks={}, frame=glasse
                 if FACE == "young" and ob.name not in ("glasses", "earrings"):
                     v.co = young(v.co)
                 v.co = v.co.lerp(grow @ v.co, step(1.33, 1.40, v.co.z))
+            if F["rest"] and ob.name in ("head", *MOUTH):
+                settle(ob, arm)
     s.alone(made[0])
     for ob in made:
         ob.select_set(True)

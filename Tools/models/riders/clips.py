@@ -284,6 +284,8 @@ def everything():
     out["idle"] = dict(length=90, keys=IDLE, loop=True, more=alive(90, .15, 24, 62), free=on_foot)
     for name, look in (("stand", CALM), ("grin", GRIN), ("shout", SHOUT)):       # held, for pictures and for a layer that changes the face
         out[name] = dict(length=1, keys=[(0, STAND | look)], loop=True, free=on_foot)
+    wink = HAPPY | {"RightLidUp": ((-37, 0, 0), (0, 0, 0)), "RightLidLow": ((14, 0, 0), (0, 0, 0)), "RightBrow": ((0, -4, 0), (0, 0, -.006)), "LeftBrow": ((0, -7, 0), (0, 0, .007))}
+    out["wink"] = dict(length=1, keys=[(0, STAND | wink)], loop=True, free=on_foot)          # Mel's right eye; any kid can
     seat = {"back": BEHIND, "with": "ride"}
     out["copilot"] = seat | dict(length=60, keys=[(0, COPILOT)], loop=True, more=alive(60, 1, 21))
     for side, m in SIDES.items():

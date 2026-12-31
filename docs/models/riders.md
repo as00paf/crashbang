@@ -7,24 +7,33 @@ Test scenes: `Test_Model_Rider` (the model), `Test_Model_Clips` (press Play: the
 red; the garage colours the hat too; boots after classic pac boots. **By the lead**: every clip is made by us in Blender; the engine's running and fall are only to look at. The engine's IK and import gaps are ANI-88.
 **Garage**: the *Jacket* row goes; the choice of the kid takes its place (`skate-gamedev` wires it).
 
-**CB-37, step 1: Mel, Tina and Dave are block-outs** (true shape and colours, half-size textures), waiting for the lead's look; do not wire them yet. Scene `Test_Model_Crew`; pictures `docs/testing/CB-37.md`.
+**CB-37: Mel, Tina and Dave are finished too** (faces, full-size textures, all clips and steerings, night, a race of six). Scene `Test_Model_Crew`; pictures and frame time `docs/testing/CB-37.md`. Nothing of them is wired in the game.
 
 ## Mel, Tina, Dave (CB-37)
 
-Same skeleton, bone names, clips, controllers, gloves, boots and expressions as Alex. `wear.py` has what they share (suit cut by numbers, collars, long hair, knitted hat, goggles), `mel.py`, `tina.py`, `dave.py` what is their own; `alex.py` builds
-all of them (`build`), and Alex's own files stay byte for byte the same. One kid: `bash Tools/models/build.sh rider mel` (`QUICK=1` with `WSLENV=QUICK` while working).
+Same skeleton, bone names, clips, controllers, grips, gloves, boots and expressions as Alex: **the game only picks a name**. For a `<kid>` of `alex`, `mel`, `tina`, `dave`:
 
-| | Body `<kid>.glb` | On the head in a race | Race total | Bare head |
-|---|---|---|---|---|
-| Mel | 10,568 | `mel_hat` 900, `mel_hair_hat` 1,000, `mel_goggles` 700 | 13,168 | `mel_hair` 1,500 |
-| Tina | 11,002 | `tina_hair` 1,500, `tina_band` 330, `tina_lenses` 36 | 12,868 | without the band |
-| Dave | 10,732 | `dave_hat` 1,300, `dave_hair_hat` 400, `dave_goggles` 700 | 13,132 | `dave_hair` 1,300 |
+- Body: `Assets/Models/Riders/<kid>.glb`, material `rider_<kid>`. Place, clips, controller, IK chains and targets as for Alex ("On the sled").
+- On the head: one child entity a part, `<kid>_<part>.glb` with material `rider_<kid>_<part>`, hung as Alex's (socket `head`, offset (0, -0.17, -0.02), scale 1). Which parts, and their triangles:
 
-**Alex has 12,738: each must still lose 130 to 430 triangles** (step 2). Each head part hangs as Alex's do (socket `head`, offset (0, -0.17, -0.02)), material `rider_<kid>_<part>`. The pale textures for the garage's colours exist
-(`mel_hat_pale`, `dave_hat_pale`, `tina_band_pale`), their materials not yet.
+| | Body | In a race | Race total | Bare head | Under a helmet or another hat |
+|---|---|---|---|---|---|
+| Alex | 11,222 | `hat` 900, `hair_hat` 580, `lenses` 36 | **12,738** | `hair`, `lenses` | `hair_hat`, `lenses` |
+| Mel | 10,344 | `hat` 900, `hair_hat` 850, `goggles` 520 | **12,614** | `hair` 1,500 | `hair_hat` |
+| Tina | 10,844 | `hair` 1,420, `band` 330, `lenses` 36 | **12,630** | `hair`, `lenses` | `hair_hat` 1,100, `lenses` |
+| Dave | 10,435 | `hat` 1,060, `hair_hat` 560, `goggles` 520 | **12,575** | `hair` 1,300 | `hair_hat` |
 
-**Assumed, to be confirmed**: Tina has no hat on the sheet, so she wears a knitted headband over her whole hair in a race (it takes the garage's colour; `tina_hair_hat` is there for helmets and other hats). Goggles are a part of their own
-and keep their colours. All three wear Alex's pac boots in their own colours, not the sneakers of the sheet.
+- **Two names differ**: Alex's glass uses `rider_lenses` (not `rider_alex_lenses`); Tina's uses `rider_tina_lenses` (dark, `BLEND`). Neither may cast a shadow (`RenderComponent.castShadow` false).
+- **The garage's colours**: give `mel_hat`, `dave_hat` or `tina_band` the material `rider_mel_hat_pale`, `rider_dave_hat_pale` or `rider_tina_band_pale` and set its `ScriptMaterial.color`, as with Alex's hat; the plain material has
+  the kid's own colours. Goggles, hair, sunglasses and suit keep theirs. On black the pattern of Mel's and Dave's hats is only faint.
+- **Resting faces**: Mel's lopsided smile, Tina's smile and Dave's open grin are built into the mesh; the clips' faces add to them, so a clip shows them all in character.
+- **`wink`**: a new held face clip (right eye), made for Mel, works on all. Like `grin` and `shout` it is a whole pose: over a riding clip it needs a layer with a mask of the face bones (not tried).
+- Tina's ear and hoop show on her right side only; the hair covers the left.
+
+**Confirmed by the lead**: Tina's knitted headband (the sheet has no hat for her), Alex's pac boots in each kid's colours, goggles as a part of their own with their own colours.
+
+**How they are built**: `wear.py` has what they share (suit cut by numbers, collars, long hair, knitted hat, goggles), `mel.py`, `tina.py`, `dave.py` what is their own (face numbers, resting face, colours, hair); `alex.py` builds all of them
+(`build`), and Alex's own files stay byte for byte the same (rebuilt and compared). One kid: `bash Tools/models/build.sh rider mel` (`QUICK=1` with `WSLENV=QUICK` while working).
 
 ## One skeleton, one set of clips, ten kids
 
@@ -87,7 +96,7 @@ Four materials a rider in a race: body, hat, curls, glass. Far riders may animat
 | `copilot` | 2.0 | yes | sitting behind, hands on the pilot's sides | with `ride` |
 | `copilot_left`, `copilot_right`, `copilot_crouch` | 2.0 | yes | leaning with the pilot | same length as the pilot's, so the hands stay on the pilot when both blend by the same numbers |
 | `copilot_throw_left`, `copilot_throw_right` | 0.87 | no | a snowball by the copilot | leaves at 0.23 s, beside the pilot's head; the other hand holds the pilot |
-| `stand`, `grin`, `shout` | held | yes | pictures, faces | |
+| `stand`, `grin`, `shout`, `wink` | held | yes | pictures, faces | |
 
 - **They stay in place**: the engine plays no sideways or forward move of the hips, only up and down. The script moves the rider, as `Brawl.kts` does now, **without** its own tumble, bob and lean
   (`rotateX`, `- 0.25 * down`, the stride): these are in the clips. The arc of a fall and a leap stays the script's.
@@ -96,7 +105,8 @@ Four materials a rider in a race: body, hat, curls, glass. Far riders may animat
 - **Controllers, ready to use**: `rider_pilot.controller.json` and `rider_copilot.controller.json`. Numbers `steer` (1 left to -1 right, the drawn turn of the wheel) and `crouch` (as `gt.crouch`) blend the riding;
   `pace` (metres a second) goes from `idle` to `run`. Triggers `throw_left`, `throw_right`, `kick_left`, `kick_right`, `hit_left`, `hit_right`, `tackle` (then `land`), `land`, `fall` (then on foot), `ride` (back on a seat).
   Tried with a script on a copy of the project (`ScriptAnimator.setFloat`, `setTrigger`): each state starts and goes on as named, also a throw and a kick in a full turn (the body straightens for that time, the hand keeps
-  the wheel). The pilot's controller starts from the Classic's `ride`; for another sled put its own `ride_*` in its place.
+  the wheel). **One pilot's controller a steering**: `rider_pilot` (Classic), `rider_pilot_rocket`, `_shark`, `_retro`, `_comet`: the same but for the riding clip they start from (CB-37). A rider needs the clips its controller names
+  (`animation.apply` for each: that `ride_*` and all the others), or `animation.setController` refuses it. When the Garage changes the steering, clip and controller change with it. The copilot's is one for all.
 - A clip played with no controller begins again at its end, even with `loop` false.
 - Between 0 and 4.2 m/s the feet slide (idle and run are mixed). If slow walking matters, ask for a `walk`.
 - A copilot's throw follows the pilot's straight riding: in a full turn the holding hand is a few centimetres off for its 0.87 s.
@@ -133,7 +143,8 @@ Materials `rider_alex`, `rider_alex_hat`, `_hat_pale`, `_hair`, `_hair_hat`, `ri
     python3 Tools/models/riders/scene.py photos .work/p.jsonl && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/scene.py strips .work/p.jsonl kick_left && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/scene.py steerings .work/p.jsonl && skate batch . .work/p.jsonl --dry-run
-    python3 Tools/models/riders/scene.py crew .work/s.jsonl && skate batch . .work/s.jsonl            # Test_Model_Crew; crew_photos [kid...] its pictures
+    python3 Tools/models/riders/scene.py crew .work/s.jsonl && skate batch . .work/s.jsonl            # Test_Model_Crew; crew_photos [kid...] its pictures; steerings, strips, hats and tries (the game's controllers) take a kid's name too
+    python3 Tools/models/riders/scene.py crew_race .work/p.jsonl Bluebird && skate batch . .work/p.jsonl --dry-run      # six riders on the five sleds
 
     python3 Tools/models/riders/scene.py race .work/p.jsonl CrashBang && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/race_time.py <empty folder under /mnt/c>        # frame time, on copies of the project

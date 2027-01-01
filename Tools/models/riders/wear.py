@@ -277,9 +277,22 @@ def lock(path, r, kid=None):
     return [(outside(a, z, o, kid), max(r * (1 - .80 * (i / (n - 1)) ** 1.5), .0035)) for i, (a, z, o) in enumerate(q)]
 
 
-def tousled(locks, hem, grow=.006, high=.010, cut=None, kid=None):
-    """Hair of locks over a thin cap that ends at the hem; cut: nothing above this (the hat's rule)."""
-    made = [lock(path, r, kid) for path, r in locks]
+def bent(points, n=9):
+    """A soft curve through (place, radius) points."""
+    q = np.array([(*at, r) for at, r in points], float)
+    t, k = np.arange(len(q)), np.linspace(0, len(q) - 1, n)
+    q = np.stack([np.polyval(np.polyfit(t, q[:, i], 3), k) for i in range(4)], -1)
+    return [(tuple(v[:3]), max(v[3], .004)) for v in q]
+
+
+def rounded(p):
+    """A cut for tousled: the locks that meet on the crown make no point there."""
+    return s.ball(np.stack([p[..., 0], p[..., 1], np.maximum(p[..., 2], 1.600)], -1), (0, .018, 1.600), (.200, .215, .140))
+
+
+def tousled(locks, hem, grow=.006, high=.010, cut=None, kid=None, free=()):
+    """Hair of locks over a thin cap that ends at the hem; cut: nothing above this (the hat's rule); free: locks that stand off the head, as points for shape.rope."""
+    made = [lock(path, r, kid) for path, r in locks] + [bent(q) for q in free]
 
     def f(p):
         turn, z = way_round(p), p[..., 2]
@@ -306,6 +319,14 @@ def ringlets(front, rows, r=.0285, kid=None, seed=3):
             at = way * wide + (0, .018, z + rng.uniform(-.006, .006))
             made.append((at, rng.uniform(.84, 1.16), way * .8 + (0, 0, .6)))
     return made
+
+
+# ---- Colours run into one another, as in tie-dyed cloth -------------------------------------------------------------------------------------
+def dyed(p, colours, size=.055, sharp=5.0):
+    """A colour for each point: blots of `colours` about `size` wide that flow into one another."""
+    q = p + .35 * size * np.stack([s.noise(p[:, [1, 2, 0]] + 1.7, size * .6), s.noise(p[:, [2, 0, 1]] + .9, size * .6), s.noise(p + .4, size * .6)], -1)
+    k = np.stack([np.exp(sharp * s.noise(q + np.array((.37, -.53, .71)) * (i + 1), size)) for i in range(len(colours))], -1)
+    return (k / k.sum(-1, keepdims=True)) @ np.array(colours)
 
 
 # ---- Goggles, pushed up on the hat ---------------------------------------------------------------------------------------------------------

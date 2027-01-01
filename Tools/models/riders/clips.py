@@ -256,6 +256,7 @@ FALL = [
 # ---- The copilot --------------------------------------------------------------------------------------------------------------------------
 FLOOR = both("Foot", foot((.475, .70, .185), (.36, -1, 0), knee=(.95, .1, 1.1)))
 WAIST = both("Hand", hand((.240, .455, .80), (-.25, -.9, -.25), (-.92, .15, -.2), (.9, .95, .5)))
+BROAD = both("Hand", hand((.291, .495, .80), (-.25, -.9, -.25), (-.92, .15, -.2), (1.0, .95, .5)))               # the same behind Phil (CB-41)
 COPILOT = {"up": .602, "Hips": (0, 0, 0)} | spine(15, neck=(-4, 0, 0), head=(-8, 0, 0)) | SHOULDERS | WAIST | fingers("Left", (40, 45), (10, 15)) | fingers("Right", (40, 45), (10, 15)) | FLOOR | HAPPY
 
 
@@ -300,6 +301,16 @@ SELECT["coco"] = STAND | APART() | spine(-3, 5, -4, (0, -4, -2), (2, -5, 4)) | {
     expression(2, .001, ((.006, -.003, .007), (.003, -.002, .003)), (0, 3), (.008, .002), low=(.14, .14))
 
 
+# Marc, Ben and Phil (CB-41): Marc and Phil lean on a sled on its end, Marc waves and winks, Phil holds a mug; Ben has a sketchbook under his arm and a wheel in his right hand.
+SELECT["marc"] = STAND | LEANING | spine(-3, 6, 4, (0, -4, 4), (1, 3, 6)) | {"LeftHand": hand((.490, -.230, 1.330), (.22, -.10, 1), (-.10, -1, -.05), (.75, .25, .70))} | fingers("Left", (-8, 2), (4, 14)) | \
+    expression(3, .001, ((.006, -.003, .008), (.004, -.002, .004)), (5, 0), (-.006, .008), (1, .04), (1, .06))
+SELECT["phil"] = STAND | LEANING | spine(-4, 4, 3, (0, -3, 3), (3, 2, 4)) | {"RightHand": hand((-.500, -.165, 1.005), (-.30, -.78, -.60), (.25, .55, -.80), (-.95, .50, .95)),
+                "LeftHand": hand((.400, -.300, 1.115), (-.35, -.90, .10), (-.90, .35, 0), (.75, .30, .60))} | fingers("Left", *FIST) | expression(2, .001, ((.004, -.002, .004),) * 2, rise=(.006, .006), low=(.06, .06))
+SELECT["ben"] = STAND | APART(-1) | spine(-2, 3, -3, (0, 3, -2), (1, 6, 3)) | {"LeftHand": hand((.205, -.265, 1.000), (-.85, -.10, .45), (.05, 1, .15), (.62, .15, .80)),
+               "RightHand": hand((-.375, -.070, .840), (-.02, -.12, -1), (0, 1, -.12), (-.9, .7, 1.0))} | fingers("Left", (22, 26), (0, 0)) | fingers("Right", *FIST) | \
+    expression(mouth=((.006, -.003, .006), (0, 0, .001)), rise=(.005, .001), low=(.06, .06))
+
+
 def everything():
     """{name: how to play it}; free: the hands that let go of the steering, and from which frame to which (None: all the time)."""
     out = {("ride" if n == "classic" else f"ride_{n}"): dict(length=60, keys=[(0, RIDE | hold("Left", n) | hold("Right", n))], loop=True, more=alive(60, 1, 38)) for n in ps.GRIPS}
@@ -329,14 +340,21 @@ def everything():
         out["face_" + name] = dict(length=1, keys=[(0, STAND | look)], loop=True, free=on_foot)
     for name, q in SELECT.items():
         out["select_" + name] = dict(length=1, keys=[(0, q)], loop=True, free=on_foot)
-    seat = {"back": BEHIND, "with": "ride"}
-    out["copilot"] = seat | dict(length=60, keys=[(0, COPILOT)], loop=True, more=alive(60, 1, 21))
+    for end, waist in (("", WAIST), ("_broad", BROAD)):
+        out |= behind(end, waist)
+    return out
+
+
+def behind(end, waist):
+    """The copilot's clips; end, waist: their names' ending and where the hands lie on the pilot."""
+    out, seat, base = {}, {"back": BEHIND, "with": "ride", "waist": waist}, COPILOT | waist
+    out["copilot" + end] = seat | dict(length=60, keys=[(0, base)], loop=True, more=alive(60, 1, 21))
     for side, m in SIDES.items():
-        out[f"copilot_{side}"] = seat | dict(length=60, keys=[(0, COPILOT | copilot(LOCK * m))], loop=True, more=alive(60, 1, 21), **{"with": f"steer_{side}"})
-    out["copilot_crouch"] = seat | dict(length=60, keys=[(0, COPILOT | copilot(0, 26))], loop=True, more=alive(60, .7, 24), **{"with": "crouch"})
-    right = throw(COPILOT, .78, 1.05)
-    out["copilot_throw_right"] = seat | dict(length=26, keys=right, holds=("Left",))
-    out["copilot_throw_left"] = seat | dict(length=26, keys=[(f, ps.mirrored(q)) for f, q in right], holds=("Right",))
+        out[f"copilot_{side}{end}"] = seat | dict(length=60, keys=[(0, base | copilot(LOCK * m))], loop=True, more=alive(60, 1, 21), **{"with": f"steer_{side}"})
+    out["copilot_crouch" + end] = seat | dict(length=60, keys=[(0, base | copilot(0, 26))], loop=True, more=alive(60, .7, 24), **{"with": "crouch"})
+    right = throw(base, .78, 1.05)
+    out["copilot_throw_right" + end] = seat | dict(length=26, keys=right, holds=("Left",))
+    out["copilot_throw_left" + end] = seat | dict(length=26, keys=[(f, ps.mirrored(q)) for f, q in right], holds=("Right",))
     return out
 
 
@@ -402,7 +420,7 @@ def main():
         backs[name] = []
         if "with" in clip:                                          # the hands stay on the pilot's sides
             pilot, first = backs[clip["with"]], backs["ride"][0]
-            hands, held = {n: v for n, v in WAIST.items()}, clip.get("holds", ("Left", "Right"))
+            hands, held = {n: v for n, v in clip["waist"].items()}, clip.get("holds", ("Left", "Right"))
             keys = [(f, dict(q)) for f, q in k["keys"]]
             k["keys"] = keys
             k["lead"] = lambda f, m=pilot, h=held, z=first: {n: [m[f % len(m)] @ z.inverted() @ v[1], (m[f % len(m)] @ z.inverted()).to_3x3() @ v[2], (m[f % len(m)] @ z.inverted()).to_3x3() @ v[3], v[4]]
@@ -419,4 +437,5 @@ def main():
         print(f"clip {name}: {clip['length'] / 30:.2f} s{', loops' if clip.get('loop') else ''}, {os.path.getsize(OUT + name + '.skanim') // 1024} KB")
 
 
-main()
+if __name__ == "__main__":
+    main()

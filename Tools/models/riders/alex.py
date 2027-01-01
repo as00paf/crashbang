@@ -124,7 +124,7 @@ def over(state, colour, where, rough=None, metal=None):
 
 
 def start(p, colour, rough=CLOTH):
-    return np.tile(colour, (len(p), 1)), np.full(len(p), rough), np.zeros(len(p))
+    return (colour if np.ndim(colour) == 2 else np.tile(colour, (len(p), 1))), np.full(len(p), rough), np.zeros(len(p))
 
 
 def paint_suit(p, n, k):
@@ -211,16 +211,23 @@ def paint_gaiter(p, n, k):
 FINGERS = ((-.036, .836, .0168), (-.0122, .850, .0176), (.0122, .845, .0174), (.0350, .822, .0160))
 
 
-def glove(p):
+def glove(p, bare=False):
+    """bare: a hand without its glove, in a knitted cuff; the same outline, so that one light mesh does for both."""
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     hand = s.box(p, (.722, 0, 1.248), (.050, .049, .026), .024)
     cuff = s.rope(p, [((.622, 0, 1.25), .066), ((.668, 0, 1.25), .060), ((.688, 0, 1.25), .042)])
     ang = np.arctan2(z - 1.25, y)
     cuff = cuff + .0020 * np.abs(sin(ang * 13)) * near(x - .690, .014) + seam(x - .645, ang * .06, .002)
     strap = np.abs(x - .668) - .010
-    cuff = cuff - .0032 * inside(strap, .0012)
+    cuff = cuff - .0032 * inside(strap, .0012) * (not bare)
     out = s.blend(.03, hand, cuff)
     back = inside(1.252 - z, .004)
+    if bare:                                                        # knuckles, and nails
+        for fy, end, r in FINGERS:
+            out = s.blend(.010, out, s.rope(p, [((.75, fy, 1.249), r), ((end, fy * 1.04, 1.247), r * .9)]))
+            nail = np.maximum(np.abs(y - fy * 1.04) - r * .55, np.abs(x - end) - .0085)
+            out = out + .0010 * near(nail, .0012) * back + .0008 * near(x - .800, .003) * back
+        return s.blend(.016, out, s.rope(p, [((.69, -.032, 1.243), .021), ((.735, -.068, 1.232), .0185), ((.774, -.089, 1.224), .016)]))
     out = out + (.0030 * near(np.abs(y) - .012, .003) + .0030 * near(y, .003)) * back * inside(np.abs(x - .735) - .02, .006)                 # ribs on the back
     for fy, end, r in FINGERS:
         out = s.blend(.007, out, s.rope(p, [((.75, fy, 1.249), r), ((end, fy * 1.04, 1.247), r * .9)]) + .0016 * near(x - .800, .003) + .0016 * near(x - .758, .003))

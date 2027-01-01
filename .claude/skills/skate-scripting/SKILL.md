@@ -32,10 +32,15 @@ ctx.reloadCount says how many times it happened. In the `.kts` file, the script 
 | This entity, its transform | `ctx.entity`, `ctx.entity.transform.position` (mutable, world space) |
 | Other entities | `ctx.scene.find("Name")`, `ctx.scene.findAll("Coin")`, `ctx.scene.destroy(e)` |
 | A component of an entity | `e.getComponent(ScriptRigidBody::class)` (also `ScriptVehicle`, `ScriptAudioSource`, `ScriptUiText`, `ScriptWorldText`, `ScriptMaterial`, `ScriptHealth`, `ScriptAi`, `ScriptNavAgent`); null when it has none. Lua and TypeScript ask by name, without `Script`: `e.getComponent("Material")` |
+| Another model or material | `ScriptRenderer` (Lua, TypeScript: `"Renderer"`): `setModel("Assets/Models/SledGold.glb")`, `setMaterial("Assets/Materials/Gold.skmat")` (null: the model's own materials). One entity shows every look; no hidden part per look. Files load in the background (`loading`), a bad path logs an error and keeps the old look. Write full paths in quotes, or the export does not pack the file |
 | The chase camera | `ScriptFollowCamera` on the camera object: `yawOffset = 180f` looks back (0 puts it back), `speedFov` and `speedFovAt` widen the view with the speed of the target's body (a target moved by position widens nothing), `currentFov` reads the widened view, `fov` sets the view and keeps the player's own choice in proportion, `lookAhead` turns into corners, `maxTrail` limits how far it falls behind, `shake(0.5f)` |
 | A particle effect | `ScriptParticleEmitter`: `burst(30)`, `play()`, `stop()`. One emitter serves every variant: set `startColor`, `endColor`, `startSize`, `endSize`, `speedMin`, `speedMax`, `endSpeedScale`, `lifetimeMin`, `lifetimeMax`, `gravity`, `lit` (true: lit by the scene), `litBrightness` (2: lit powder stands out on sunlit snow) or `emissionRate` first. Colors, sizes, `lit` and `litBrightness` also change the live particles, speeds and lifetimes only new ones |
 | The weather | `ctx.scene.clouds?.transitionTo("CLOUDY", 20f)` eases the clouds to a preset (`CLEAR_DAY`, `CLOUDY`, `FOGGY`, `SUNSET`) in 20 seconds, `applyPreset` at once; null when the scene root has no Cloud Layer |
 | Player input | `ctx.input.action("game.move_x")` (-1 to 1), `ctx.input.isActionDown`, `ctx.input.wasActionPressed`; local multiplayer (one gamepad each, keyboard single-player only): `ctx.input.player(1).action(...)`, `.isConnected`, `ctx.input.playerCount` |
+| A prop that breaks | `ctx.events.on("physics.fractured") { e -> val b = e as ScriptBreak }`, once per prop with a Destructible: `b.target`, `b.attacker` (null when nobody is known), `b.point`, `b.impulse`, `b.surface`. `ScriptDestructible.broken` (Lua, TypeScript: `"Destructible"`) reads one prop at any time. Do not test `visible` for it |
+| Where a hand, a head or a child entity is | `ctx.entity.getComponent<ScriptAnimator>()?.bonePosition("RIGHT_HAND")` (a humanoid name, or the bone's name in the model; null without it) and `boneOrientation`; `entity.transform.worldPosition` and `worldOrientation` for any entity, also one on a bone. Copies, in the world; `transform.position` is relative to the parent |
+| What a character is doing | `ScriptCharacter` (Lua, TypeScript: `"Character"`): `traversal` (`NONE`, `VAULT`, `HANG`...), `posture` (`STAND`, `CROUCH`, `CRAWL`, `SLIDE`, `BALANCE`), `swim` (`NONE`, `TREAD`...), `grounded`. Each change is told once: `ctx.events.on("character.traversal") { e -> val c = e as Map<*, *> }` with `c["character"]`, `c["from"]`, `c["to"]`; also `character.posture`, `character.swim`, and `character.grounded` (with `grounded`) |
+| Why a move did not start | `ctx.events.on("character.move_refused")` with `character`, `move` (`GRAB`, `VAULT`...) and `reason`: `TOO_HIGH`, `TOO_FAR`, `TOO_CLOSE`, `ANGLE`, `TOO_DEEP`, `TOO_NARROW`, `TOO_SLOW`, `NO_LANDING`, `NO_HEADROOM`, `BLOCKED`, `OUT_OF_REACH` |
 | Physics queries | `ctx.physics.raycastHit(from, to)`, `ctx.physics.overlapBox(center, halfExtents)` (see `skate-physics`) |
 | Talk to other scripts | `ctx.events.emit("score.changed", 10)`, `ctx.events.on("score.changed") { payload -> }` |
 | Time | `ctx.time.elapsed`, `ctx.time.deltaTime` |
@@ -43,7 +48,8 @@ ctx.reloadCount says how many times it happened. In the `.kts` file, the script 
 | Skills, stats, quests | `ctx.skills.unlock("dash")`, `ctx.stats.get("mana")`, `ctx.quests.start("orbs")` (below) |
 | Achievements | `ctx.achievements.report("stars")`, `ctx.achievements.progress("stars")`, `ctx.achievements.goal("stars")` (below) |
 | Saves | `ctx.saves.save("slot1")`, `ctx.saves.load("slot1")`, `ctx.saves.exists("slot1")` |
-| Change scene | `ctx.scene.load("Level2")` (the scene must be in the project); `ctx.scene.name` is the running one |
+| Change scene | `ctx.scene.load("Level2")` (the scene must be in the project); it is always entered as saved, even the running one, so values that must survive go in `ctx.saves.data`; `ctx.scene.name` is the running one |
+| Load prefabs ahead (loading screen, behind a menu) | `ctx.scene.preload(listOf("Assets/Prefabs/RiderA.prefab")) { ctx.scene.load("Level1") }` in `onCreate`: spawning them later does not stop the game. It returns `progress` (0 to 1), `ready` and `failures`. Sounds, UI images and scripts of a prefab are not loaded ahead; a scene change cancels what is still loading, so change scene in the callback. Loaded prefabs stay loaded in the next scene |
 | Online play, leaderboards | `ctx.net` (host, join, shared state, messages), `ctx.leaderboards` (submit, top): see `skate-online` |
 | Replays, highlight videos | `ctx.replay` (open, export, cancel; below) |
 | Inspector values | `ctx.properties["speed"]` (a string; declare it, below) |
@@ -110,8 +116,8 @@ a string key (`skate-game-ui`). Write the script file directly or with `script.s
 
 - **Find once, use often**: look entities up in `onCreate` when they never change; `ctx.scene.find` walks the
   scene.
-- **Moving things**: set `transform.position` for kinematic or non-physics objects; for a Rigid Body set
-  `linearVelocity` (or `teleport`) in `onFixedUpdate`, never its position, or physics fights you.
+- **Moving things**: set `transform.position` for objects without a Rigid Body; for one with a Rigid Body,
+  `Kinematic` ones too, set `linearVelocity` (or `teleport`) in `onFixedUpdate`: its position is overwritten.
 - **Fixed steps**: a frame can have several `onFixedUpdate` calls or none, so read `wasActionPressed` in
   `onUpdate` and keep the result in a top-level `var` for the next fixed step.
 - **Timers**: count `dt` down in a top-level `var`, or compare against `ctx.time.elapsed`.

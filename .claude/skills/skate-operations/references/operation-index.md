@@ -27,6 +27,7 @@
 | `asset.reimport` | file | skate-project | Imports a model, texture or font again from its source file: deletes its import cache entry, so the next use or export cooks it again, and reloads it where it is loaded |
 | `asset.replaceWithEngine` | edit | skate-project | Overwrites project copies of engine defaults with the engine's version |
 | `asset.saveConfigFile` | edit | skate-project | Writes a JSON data file (config, item, damage types, AI profile, fracture data), as its inspector's Apply does |
+| `asset.saveSurface` | edit | skate-project | Creates a ground surface (Assets/Data/Surfaces/<id>.sksurface), or changes the given fields of the project's file with that id |
 | `asset.searchStores` | query | skate-project | Searches the stores of the editor's Asset Store window: polyhaven (Poly Haven: models, texture sets), ambientcg (ambientCG: texture sets), kenney (Kenney: model packs), quaternius (Quaternius: model packs), simready (NVIDIA SimReady: models), fontsource (Fontsource: fonts) |
 | `asset.setFontImport` | edit | skate-project | Writes a font's import settings into its .meta sidecar and reimports it |
 | `asset.setModelImport` | edit | skate-project | Writes a model's import settings into its .meta sidecar and reimports it |
@@ -133,7 +134,7 @@
 | `project.setLanguages` | edit | skate-project | Languages the exported game offers (supportedLanguages) and the one it starts in |
 | `project.setLod` | edit | skate-project | Terrain and water LOD overrides; a missing value follows the graphics quality |
 | `project.setMetadata` | edit | skate-project | Name, version and description of the project |
-| `project.setMsaaSamples` | edit | skate-project | Anti-aliasing samples (0 = window default, 1, 2, 4, 8) |
+| `project.setMsaaSamples` | edit | skate-project | Anti-aliasing samples of the 3D scene; without 'samples' they follow the graphics quality |
 | `project.setNetConfig` | edit | skate-project, skate-online | Multiplayer settings: tick rate, snapshots, interpolation, players, owner limits, net actions |
 | `project.setOnlineSettings` | edit | skate-project, skate-online | Skate online service: service URL, game id, leaderboards and the leaderboard backend; refused with its problems when not usable |
 | `project.setPauseMenuEntryShown` | edit | skate-project, skate-game-ui | Shows or hides a built-in pause menu row (game.settings.json) |
@@ -170,7 +171,7 @@
 | `scene.create` | file | skate-scenes | Creates a scene file in the project's scenes folder, adds it to the project's scene list and opens it |
 | `scene.delete` | file | skate-scenes | Deletes an open scene, its file and its entry in the project's scene list (not the last open scene) |
 | `scene.dropToSurface` | edit | skate-scenes | Moves each object straight down (or up, when sunk in) until its bottom rests on the first renderable, box collider or terrain under it, keeping its rotation; one undo step |
-| `scene.duplicateAsTest` | file | skate-scenes | Saves an open scene and copies its file as <name>_Test, listed in the project and flagged as a test scene (exports leave it out); returns the copy's file |
+| `scene.duplicateAsTest` | file | skate-scenes | Saves an open scene and copies its file as <name>_Test, listed in the project and flagged as a test scene (exports leave it out), and opens the copy: later calls edit it under the returned scene name |
 | `scene.entities` | query | skate-scenes | A scene's entity tree with each entity's path and component types |
 | `scene.list` | query | skate-scenes | The project's scenes with their files and root entity counts |
 | `scene.record` | file, needs display | skate-scenes, skate-testing | Records a video of a scene copy, rendered offline at a fixed step (the same on any machine; no audio): a numbered PNG sequence, a contact sheet of frames spread over the clip (the MCP tool returns it as an image) and, with ffmpeg on the PATH, an H.264 mp4; without ffmpeg the frames and the sheet are kept and the result says why there is no mp4 |

@@ -13,7 +13,7 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `currency` | `val currency: ScriptCurrency` | The player's wallet: balance, add, spend, canAfford, onChanged. |
 | `entity` | `val entity: ScriptEntity` | The entity this script is attached to. |
 | `events` | `val events: ScriptEvents` | String-keyed event bus shared by all scripts. |
-| `game` | `val game: ScriptGame` | The game's saved player settings, pause and quitting: masterVolume, frameRate, fullscreen, language, paused, quit. |
+| `game` | `val game: ScriptGame` | The game's saved player settings, pause and quitting: masterVolume, musicVolume, effectsVolume, uiVolume, frameRate, fullscreen, language, paused, quit. |
 | `input` | `val input: ScriptInput` | Keyboard, mouse and named-action input. |
 | `leaderboards` | `val leaderboards: ScriptLeaderboards` | Online leaderboards (local board when offline): submit, top, aroundMe, setName; isOnline, name. |
 | `log` | `val log: ScriptLog` | Writes to the editor console (Engine tab). |
@@ -109,6 +109,8 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 
 | Member | Signature | Description |
 |--------|-----------|-------------|
+| `boneOrientation` | `fun boneOrientation(bone: String): Quaternionfc?` | The rotation of a bone in the world as a quaternion, like bonePosition. |
+| `bonePosition` | `fun bonePosition(bone: String): Vector3f?` | Where a bone is in the world, in the pose of the last frame (a copy): its name in the model, or a humanoid name such as HEAD or LEFT_HAND; null when the model has no such bone or no skeleton yet. |
 | `getBool` | `fun getBool(name: String): Boolean` | Value of a bool parameter; false when unset or without a controller. |
 | `getFloat` | `fun getFloat(name: String): Float` | Value of a float parameter; 0 when unset or without a controller. |
 | `hasController` | `val hasController: Boolean` | True once the Animator runs an animation controller, so parameters have an effect. |
@@ -122,10 +124,13 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 
 | Member | Signature | Description |
 |--------|-----------|-------------|
+| `fadeTo` | `fun fadeTo(target: Float, seconds: Float): Unit` | Moves volume evenly to target (0 to 1) in seconds; setting volume ends it. |
 | `isPlaying` | `val isPlaying: Boolean` | True while the clip plays (false when stopped or paused). |
 | `loops` | `var loops: Boolean` | True to restart the clip when it ends. |
 | `pause` | `fun pause(): Unit` | Pauses playback; play() resumes it. |
+| `pitch` | `var pitch: Float` | Speed and pitch: 1 as the file, 2 an octave up and twice as fast; clamped to [0.1, 4]. |
 | `play` | `fun play(): Unit` | Plays the clip from the start, or resumes it when paused. |
+| `position` | `var position: Float` | Seconds into the clip; set it to jump, or before play() to start there. |
 | `stop` | `fun stop(): Unit` | Stops playback and rewinds to the start. |
 | `volume` | `var volume: Float` | Playback volume, clamped to [0, 1]. |
 
@@ -137,6 +142,25 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `device` | `val device: String` | keyboard (the mouse too) or gamepad. |
 | `name` | `val name: String` | Its name for the player, in the current language. |
 | `scale` | `val scale: Float` | What it gives the action: 1, or -1 for the opposite direction. |
+
+## `ScriptBreak`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `attacker` | `val attacker: ScriptEntity?` | Who fired the shot or set off the blast, or the object the prop hit; null when nobody is known. |
+| `impulse` | `val impulse: Float` | Strength of the impact that broke it, in newton-seconds; 0 for damage. |
+| `point` | `val point: Vector3f` | World-space point of the hit that broke it. |
+| `surface` | `val surface: String` | The surface of its Destructible (wood, glass, ...). |
+| `target` | `val target: ScriptEntity` | The prop that broke (event physics.fractured); it may have left the scene, or stay hidden with its remains. |
+
+## `ScriptCharacter`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `grounded` | `val grounded: Boolean` | True on the ground, on foot or riding; false in the air, in a traversal move and while swimming. The event character.grounded tells when it changes. |
+| `posture` | `val posture: String` | STAND, CROUCH, CRAWL, SLIDE or BALANCE on foot, else STAND. The event character.posture tells when it changes. |
+| `swim` | `val swim: String` | NONE out of the water, else TREAD, SURFACE_SWIM, DIVE, UNDER_IDLE, UNDER_SWIM, SURFACING or DIVE_IN. The event character.swim tells when it changes. |
+| `traversal` | `val traversal: String` | The traversal move: NONE, VAULT, GRAB, HANG, SHIMMY, CLIMB_UP, DROP, STEP_UP, WALL_CLIMB, LADDER, WALL_RUN, POLE, BARS, SWING, WALL_RUN_SIDE or JUMP_BACK. The event character.traversal tells when it changes. |
 
 ## `ScriptClouds`
 
@@ -204,6 +228,12 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `onChanged` | `fun onChanged(handler: (currency: String, old: Long, new: Long) -> Unit): Unit` | Calls the handler with the currency, its old and new balance, before a script update; removed with the script. |
 | `spend` | `fun spend(id: String, amount: Long): Boolean` | Takes an amount of a currency; false, with no change, when the balance is short. |
 
+## `ScriptDestructible`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `broken` | `val broken: Boolean` | True once the prop broke, in this run or in the save it was loaded from. The event physics.fractured tells when. |
+
 ## `ScriptEntity`
 
 | Member | Signature | Description |
@@ -250,14 +280,17 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 
 | Member | Signature | Description |
 |--------|-----------|-------------|
+| `effectsVolume` | `var effectsVolume: Float` | As musicVolume, for the Sound Effects bus: its sources and the engine's own sounds (steps, landings). |
 | `frameRate` | `var frameRate: String` | The player's frame rate limit, one of frameRates (the pause menu's row); applied now and saved. |
 | `frameRates` | `val frameRates: List<String>` | The values frameRate takes: project, 30, 60, 120, 144, uncapped. |
 | `fullscreen` | `var fullscreen: Boolean` | Fullscreen (true) or window (false), saved; an exported game switches now, editor Play only keeps it. |
 | `language` | `val language: String` | Language of the game's UI text, e.g. en or fr. |
 | `masterVolume` | `var masterVolume: Float` | Volume of everything the game plays, 0 to 1 (the pause menu's slider); clamped, NaN ignored, saved. |
+| `musicVolume` | `var musicVolume: Float` | The player's volume of the Music bus, 0 to 1 on top of the project's mix; clamped, NaN ignored, saved. |
 | `paused` | `var paused: Boolean` | Freezes (true) or resumes (false) the game; scripts then get events, not onUpdate. Never freezes online. |
 | `quit` | `fun quit(): Boolean` | Quits after this frame like the pause menu's Quit (game closes, Play stops); false when unavailable. |
 | `setLanguage` | `fun setLanguage(language: String): Boolean` | Switches the UI text to a language (en, fr, pt-BR) now and for the next runs; false for a bad code. |
+| `uiVolume` | `var uiVolume: Float` | As musicVolume, for the UI bus. |
 
 ## `ScriptHealth`
 
@@ -483,6 +516,15 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `raycast` | `fun raycast(from: Vector3f, to: Vector3f): Float?` | Distance to the closest hit along from->to, or null. |
 | `raycastHit` | `fun raycastHit(from: Vector3f, to: Vector3f): ScriptRaycastHit?` | Closest hit along from->to (entity, point, normal, distance), or null. |
 
+## `ScriptPreload`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `cancelled` | `val cancelled: Boolean` | True when the scene changed first: it never gets ready. |
+| `failures` | `val failures: List<String>` | What could not be loaded: its path and why. |
+| `progress` | `val progress: Float` | How much is loaded, 0 to 1; never falls. |
+| `ready` | `val ready: Boolean` | True once everything is loaded, except failures. |
+
 ## `ScriptQuestReward`
 
 | Member | Signature | Description |
@@ -547,6 +589,16 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `normal` | `val normal: Vector3f` | World-space surface normal at the hit. |
 | `point` | `val point: Vector3f` | World-space hit position. |
 
+## `ScriptRenderer`
+
+| Member | Signature | Description |
+|--------|-----------|-------------|
+| `loading` | `val loading: Boolean` | True until what was asked for is shown or has failed. |
+| `material` | `val material: String?` | Asset path of the .skmat shown now; null when the material comes from no file. |
+| `model` | `val model: String?` | Asset path of the model shown now; null without one. |
+| `setMaterial` | `fun setMaterial(path: String?): Unit` | Shows a .skmat on every part, read as for setModel; null shows the model's own materials. Changes together with a model asked for meanwhile. |
+| `setModel` | `fun setModel(path: String): Unit` | Shows another model (asset path, GUID or engine: reference), read in the background; the old look stays until it is ready, and for good when the file cannot be used (logged). |
+
 ## `ScriptReplay`
 
 | Member | Signature | Description |
@@ -610,8 +662,9 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | `destroy` | `fun destroy(entity: ScriptEntity): Boolean` | Removes the entity and its children at the end of this frame's script update; false when not in the scene. |
 | `find` | `fun find(name: String): ScriptEntity?` | First entity with the given name, or null. |
 | `findAll` | `fun findAll(name: String): List<ScriptEntity>` | All entities with the given name. |
-| `load` | `fun load(sceneName: String): Boolean` | Switches to the open scene with that name once this frame is done; false when no open scene has it. |
+| `load` | `fun load(sceneName: String): Boolean` | Enters the scene with that name as saved once this frame is done, even the running one; false when there is none. Values that must survive go in ctx.saves.data. |
 | `name` | `val name: String` | Name of the running scene. |
+| `preload` | `fun preload(prefabs: List<String>, onReady: (ScriptPreload) -> Unit): ScriptPreload` | Loads prefabs in the background so that spawning them later does not stop the game; the callback runs once they are loaded. Returns the progress. |
 | `restart` | `fun restart(): Boolean` | Restarts the scene as the pause menu's Restart does, once this frame is done; false when unavailable. |
 | `spawn` | `fun spawn(prefab: String, position: Vector3f?, parent: ScriptEntity?): ScriptEntity?` | Creates a prefab (project asset path, or engine id such as "crate") at a world position, under an optional parent; null (warned) when it cannot. |
 | `spawnPrimitive` | `fun spawnPrimitive(shape: String, position: Vector3f?, parent: ScriptEntity?, body: String): ScriptEntity?` | Creates a cube, sphere, cylinder or plane with a collider and a static, dynamic or no body; null (warned) for an unknown shape. |
@@ -698,10 +751,12 @@ Scripts reach the engine through `ctx` (`ScriptContext`).
 | Member | Signature | Description |
 |--------|-----------|-------------|
 | `orientation` | `val orientation: Quaternionfc` | The rotation as a quaternion (x, y, z, w): a copy, read it again after a change. |
-| `position` | `val position: Vector3f` | World position, mutable and backed by the entity's transform. |
+| `position` | `val position: Vector3f` | Position relative to the parent (the world without one), mutable and backed by the entity's transform. |
 | `rotation` | `val rotation: Vector3f` | Euler XYZ angles in degrees, live: rotation.y += 90 * dt turns the entity. |
 | `scale` | `val scale: Vector3f` | Scale per axis. |
 | `setOrientation` | `fun setOrientation(orientation: Quaternionfc): Unit` | Sets the rotation from a quaternion (normalized); rotation then shows its Euler angles. |
+| `worldOrientation` | `val worldOrientation: Quaternionfc` | The rotation in the world as a quaternion (x, y, z, w), a copy. |
+| `worldPosition` | `val worldPosition: Vector3f` | Where the entity is in the world, through all its parents (a copy); on a bone, where the bone was in the last frame, moved along with the character since. |
 
 ## `ScriptUiButton`
 

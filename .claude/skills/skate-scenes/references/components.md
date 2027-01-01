@@ -491,6 +491,7 @@ default shown.
 | `duckUnderCeilings` | Boolean | `true` | Lowers and levels the camera under a low bar or in a tunnel so the target stays in view. Needs Spring Arm Collision. |
 | `duckHeadroom` | Float | `0.4` | The camera starts to duck when the ceiling is closer than this above the point it looks at, in metres. |
 | `duckSharpness` | Float | `12` | How fast the camera ducks under a low ceiling and rises again after it. Higher values move faster; 0 moves at once. |
+| `bodyAimSharpness` | Float | `6` | How fast the camera moves its aim to the middle of the body when the target hangs from a ledge or swings on a bar, and back after it. Higher values move faster; 0 moves at once. |
 | `maxTrail` | Float | `0` | Farthest the camera falls behind its place as the target speeds up, in metres. 0 means no limit. |
 | `speedFov` | Float | `0` | Degrees the field of view widens by at Full Speed. A field of view set by the player widens in proportion. 0 turns this off. |
 | `speedFovAt` | Float | `55` | Speed of the target's physics body, in m/s, at which Speed FOV is reached. 55 m/s is 200 km/h. A target moved without physics widens nothing. |
@@ -507,6 +508,7 @@ default shown.
 | `fastMultiplier` | Float | `4` | Speed multiplier while Shift (gamepad LB) is held. 1 or more. |
 | `lookSensitivity` | Float | `0.1` | Degrees turned per mouse pixel while the right mouse button is held. |
 | `stickLookSpeed` | Float | `120` | Degrees turned per second with the gamepad's right stick pushed all the way. |
+| `groundClearance` | Float | `2` | Height in metres the camera keeps above the terrain while it flies. Water does not stop it. 0 lets it fly through the ground. |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"FreeFlyCameraComponent"` |  |
 
@@ -529,8 +531,8 @@ default shown.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `skinMaterial` | String | `""` | Name of the body material that is skin, as in the model file (e.g. Ch06_body for the James skater). Skin Tint and tattoos change this material. Empty: no change. |
-| `skinTint` | Vector4f | `(1, 1, 1, 1)` | Colour multiplied into the skin material (skin tone). White keeps the model's own colour. |
+| `skinMaterial` | String | `""` | Name of the body material to colour, as in the model file: the skin (Ch06_body for the James skater) or the accent (jimbo_accent for Jimbo). Skin Tint and tattoos change this material. Empty: no change. |
+| `skinTint` | Vector4f | `(1, 1, 1, 1)` | Colour multiplied into the skin material (skin tone); white keeps the model's own colour. A material whose name ends in _accent takes this colour as it is. |
 | `tattoos` | List<String> | `[]` | Tattoo files (*.tattoo.json), each an image placed on the skin material's texture (or on the material it names). A later tattoo is drawn over an earlier one. Changes show at once, in Play too. |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"AppearanceComponent"` |  |
@@ -648,6 +650,7 @@ default shown.
 |-------|------|---------|-------------|
 | `walkSpeed` | Float | `2.5` | Walking speed in m/s. |
 | `runSpeed` | Float | `8` | Running speed in m/s, with sprint held or the stick pushed past the run threshold. |
+| `fitStride` | Boolean | `true` | Makes the steps of the walk and run clips quicker and longer, so that a planted foot stays where it is at Walk Speed and Run Speed. Turn it off to play the clips as they were made. |
 | `acceleration` | Float | `32` | How fast the character reaches its walk or run speed, in m/s per second. |
 | `deceleration` | Float | `28` | How fast the character brakes on the ground when the stick is released or eased, in m/s per second. Lower values slide further. |
 | `rotationSpeed` | Float | `10` | How fast the character turns toward where it moves (higher turns faster). |
@@ -663,10 +666,11 @@ default shown.
 | `crouchSpeedScale` | Float | `0.5` | Share (0 to 1) of the walk and run speeds while crouched. Only a Character Body crouches (crouch action). |
 | `runNoise` | Float | `6` | How far AIs hear each running stride, in metres. 0: silent. |
 | `landNoise` | Float | `8` | How far AIs hear a landing, in metres. 0: silent. |
-| `lookStickSensitivity` | Float | `2` | Degrees the camera turns per frame at full look-stick deflection. |
+| `lookStickSensitivity` | Float | `2` | Degrees the camera turns in 1/60 of a second at full look-stick deflection: 2 is 120 degrees per second, at any frame rate. |
 | `lookMouseSensitivity` | Float | `0.1` | Degrees the camera turns per unit of mouse motion while the cursor is captured. |
 | `postureTuning` | PostureTuning |  | Crouch held crouches; crouch pressed while running slides; crouched under a low ceiling crawls. |
 | `landingTuning` | LandingTuning |  | How a high fall lands: a roll that keeps the momentum when moving, a hard landing when standing still. |
+| `pushOffTuning` | PushOffTuning |  | How a jump looks as it leaves the ground. The body leaves at once whatever the values. |
 | `animations` | Map<String, String> |  | Animation clip or controller request for each state (Idle, Walk, Run, Take-off, Air). |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"LocomotionComponent"` |  |
@@ -692,9 +696,10 @@ default shown.
 | `walkCameraHeight` | Float | `1.4` | Height of the follow camera's look-at point while walking, in meters. |
 | `rideCameraDistance` | Float | `6` | Follow camera distance behind the character while mounted, in meters. |
 | `rideCameraHeight` | Float | `1` | Height of the follow camera's look-at point while mounted, in meters. |
-| `carrySocket` | String | `"rightHand"` | Skeleton socket the mount is held at after a recall (R / gamepad Y), such as rightHand. Without a skeleton or that socket, the mount is held at the character's right side. |
-| `carryOffset` | Vector3f | `(0, 0, 0)` | Offset in meters of the carried mount from the carry socket, in the socket's frame. |
+| `carrySocket` | String | `"rightHand"` | Skeleton socket the mount is held at after a recall (R / gamepad Y). In leftHand or rightHand it hangs at that side, held by its edge; a skater uses the left hand when regular and the right hand when goofy, whichever of the two is set here. |
+| `carryOffset` | Vector3f | `(0, 0, 0)` | Offset in meters of the carried mount: in a hand, in the mount's own frame; on another socket, in the socket's frame. |
 | `carryRotation` | Vector3f | `(0, 0, 0)` | Rotation of the carried mount on the carry socket, in degrees (X, Y, Z). |
+| `handling` | MountHandling |  | How the mount is held, called to the hand and thrown down. |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"MountRiderComponent"` |  |
 
@@ -766,14 +771,14 @@ default shown.
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `input` | InputTuning |  | Stick dead zone and the stick push threshold while riding. |
-| `push` | PushTuning |  | How fast pushing accelerates and the speed it reaches. |
-| `ride` | RideTuning |  | Idle speed, rolling drag, braking and turn rates while rolling. |
+| `push` | PushTuning |  | How much speed one push gives, and when in the push it does. |
+| `ride` | RideTuning |  | Idle speed, rolling and air resistance, braking and turn rates while rolling. |
 | `air` | AirTuning |  | Ollie impulse, air control and the landing rules that decide a bail. |
 | `grind` | GrindTuning |  | Speeds to lock onto and stay on a grindable edge, and the longest grind. |
 | `manual` | ManualTuning |  | Speed to start a manual and how the balance drifts and is corrected. |
 | `bail` | BailTuning |  | Time on the ground after a fall and the drag while falling. |
 | `tricks` | TrickTuning |  | Air time of each board trick, body spins and named grinds. |
-| `preferredStance` | PreferredStance | `REGULAR` | Foot forward on the board; decides which way a spin is frontside. |
+| `preferredStance` | PreferredStance | `REGULAR` | Foot forward on the board; decides which way a spin is frontside, and the hand that carries the board: left when regular, right when goofy. |
 | `spotCamera` | SpotCameraTuning |  | The camera that films this skater from the nearest spot of each park zone. |
 | `lookPreview` | LookPreviewTuning |  | The shot of the skater and the board behind the pause menu's Customize screen. |
 | `prediction` | PredictionTuning |  | Mass, gravity and ground height of the skater stepped without physics in network play. |
@@ -787,7 +792,7 @@ default shown.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `schemeId` | String | `""` | Control scheme id for this skater's tricks (flick_it, feet, buttons). Empty uses the scheme picked in the pause menu. |
+| `schemeId` | String | `""` | Control scheme id for this skater's tricks (flick_it, feet, buttons). Empty plays Flick-it, like EA Skate. |
 | `controlsPath` | String | `"engine:Data/skater.character.json"` | Character config whose controls section sets each control scheme's trick and flick thresholds. By default the skater config: edit the project's copy (Assets/Data/skater.character.json) in the Properties window. Read when the game starts. |
 | `enabled` | Boolean | `true` |  |
 | `name` | String | `"SkateTrickInputComponent"` |  |
@@ -893,13 +898,15 @@ default shown.
 | `autoVault` | Boolean | `true` | Running into a vaultable box vaults without pressing jump. |
 | `autoVaultSpeed` | Float | `5` | Speed in m/s from which running into a box vaults on its own. Slower, press jump to vault. |
 | `bands` | TraversalBands |  | What counts as a step, a vault or a ledge ahead: heights, depths, contact distances and tolerances. |
-| `vaultTuning` | VaultTuning |  | How the vault moves the body: duration, foot clearance over the top, speed and the body checked along the path. |
+| `vaultTuning` | VaultTuning |  | How the vault moves the body: slowest speed, foot clearance over the top and the body checked along the path. |
 | `ledge` | Boolean | `true` | Grab ledges with a jump near them, hang, shimmy sideways, climb up (jump or push toward the wall) and drop (crouch or pull away). |
 | `ledgeTuning` | LedgeTuning |  | How ledge moves move the body: grab and climb durations, hang depth, shimmy speed, stick threshold and the body checked. |
 | `airGrab` | Boolean | `true` | In the air (a jump or a fall), a ledge at hand height ahead is caught without pressing jump. |
-| `regrabDelay` | Float | `0.5` | Seconds after a move ends (a drop or a let-go) before a ledge can be caught in the air again. |
+| `regrabDelay` | Float | `0.5` | Seconds after the character lets go of something before they can catch the same thing again in the air. Anything else can be caught at once. |
+| `pressMemory` | Float | `0.3` | A jump or crouch pressed this many seconds before a move ends (a vault, a climb) works as it ends. |
 | `stepUp` | Boolean | `true` | Walking into a knee-high step steps up onto it (between Step Up Min Height and the sensor's step height). |
 | `wallRun` | Boolean | `true` | A jump at a ledge while running (Wall Run Speed or faster) runs up the wall onto its top instead of grabbing it. |
+| `jumpBack` | JumpBackTuning |  | Jump off a ledge (with the stick away from it), a climbing wall or a ladder (whatever the stick does): away from it, turning round in the air, onto whatever is behind. |
 | `sideWallRun` | SideWallRunTuning |  | In the air beside a wall near parallel to the run, the character runs along it. Jump kicks off, crouch drops. On with Wall Run. |
 | `climb` | Boolean | `true` | Climb walls and ladders that have a Climbable component: jump at them (or walk into a ladder). Stick toward it climbs up, away climbs down, crouch lets go. |
 | `climbTuning` | ClimbTuning |  | How step-ups, wall runs and climbing move the body: heights, speeds, reach, the gap to the wall and how far a clip may bend. |

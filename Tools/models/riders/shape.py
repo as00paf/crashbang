@@ -114,11 +114,11 @@ def unfold(ob, f, rounds=12):
         if not bad:
             break
         if i % 4 == 3:                                              # smoothing did not help: the shortest edge goes
-            edges = {min(q.edges, key=lambda e: e.calc_length()) for q in bad}
+            edges = dict.fromkeys(min(q.edges, key=lambda e: e.calc_length()) for q in bad)
             bmesh.ops.collapse(bm, edges=list(edges), uvs=False)
             bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
             continue
-        for v in {v for q in bad for v in q.verts}:
+        for v in dict.fromkeys(v for q in bad for v in q.verts):        # in a fixed order, or each build is another
             near_ = [e.other_vert(v).co for e in v.link_edges]
             at = np.array([sum(near_, near_[0] * 0) / len(near_)])
             for _ in range(4):

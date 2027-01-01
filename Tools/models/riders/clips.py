@@ -95,11 +95,11 @@ def alive(length, strong=1.0, *blinks, look=HAPPY):
     return more
 
 
-def steer(turned):
+def steer(turned, name="classic"):
     """Into the turn: the wheel turned by so many degrees (above 0: left), the body leans in, the head looks through the turn and stays upright."""
     k = turned / LOCK
     outer = {"RightShoulder": (0, 0, -30 * k)} if k > 0 else {"LeftShoulder": (0, 0, -30 * k)}            # the arm on the outside reaches far
-    return {"Hips": (0, 0, -4 * k)} | spine(33, 13 * k, 24 * k, (-10, 5 * k, -3 * k), (-18, 8 * k, -6 * k)) | outer | hold("Left", turned=turned) | hold("Right", turned=turned)
+    return {"Hips": (0, 0, -4 * k)} | spine(38 if name == "rocket" else 33, 13 * k, 24 * k, (-10, 5 * k, -3 * k), (-18, 8 * k, -6 * k)) | outer | hold("Left", name, turned) | hold("Right", name, turned)
 
 
 # Low behind the wheel (a tuck, or before a jump), and up and back on the brake.
@@ -260,6 +260,29 @@ BROAD = both("Hand", hand((.291, .495, .80), (-.25, -.9, -.25), (-.92, .15, -.2)
 COPILOT = {"up": .602, "Hips": (0, 0, 0)} | spine(15, neck=(-4, 0, 0), head=(-8, 0, 0)) | SHOULDERS | WAIST | fingers("Left", (40, 45), (10, 15)) | fingers("Right", (40, 45), (10, 15)) | FLOOR | HAPPY
 
 
+def copilot_kick(side, base):
+    """As the pilot's kick, from the seat behind: the foot comes off the runner, hits at frame 7 and goes back; both hands stay on the pilot."""
+    knee = lambda x, z: (x, .955 - .90, z)
+    out = [
+        (0, base),
+        (4, spine(20, -3, -2, (-6, 10, 2), (-12, 18, 2)) | {"Hips": (0, 0, 2), "LeftShoulder": (0, 0, 22), "LeftFoot": foot((.42, .69, .47), (.15, -.9, .25), (-.35, .2, 1), knee(.66, .95))} | EFFORT),
+        (7, spine(21, -6, -4, (-6, 14, 3), (-13, 26, 4)) | {"up": .606, "Hips": (0, 0, 4), "LeftShoulder": (0, 0, 32), "LeftFoot": foot((.715, .805, .525), (-.05, -.75, .60), (-1, 0, .10), knee(.44, 1.10))} | SHOUT),
+        (9, {"LeftFoot": foot((.700, .800, .515), (-.05, -.75, .60), (-1, 0, .10), knee(.44, 1.10))}),
+        (13, spine(18, -3, -1, (-4, 6, 2), (-9, 8, 2)) | {"Hips": (0, 0, 2), "LeftShoulder": (0, 0, 20), "LeftFoot": foot((.49, .690, .40), (.25, -.95, .05), (-.25, .1, 1), knee(.80, 1.0))} | GRIN),
+        (18, {n: base[n] for n in base if n not in CALM}),
+        (24, HAPPY)]
+    return out if side == "left" else [(f, ps.mirrored(q)) for f, q in out]
+
+
+def copilot_hit(side, base):
+    """Kicked from that side, with the pilot's hit_<side>: both are thrown over together, the copilot a little later and further, and rock until it is calm."""
+    m = -SIDES[side]
+    rock = lambda k, lean=0: {"Hips": (0, 0, -5 * k * m)} | spine(15 + 7 * abs(k) + lean, 16 * k * m, -5 * k * m, (-4, 0, 9 * k * m), (-8 + 5 * abs(k), -8 * k * m, 18 * k * m))
+    limb = foot((.52, .66, .40), (.45, -1, .20), (-.25, .1, 1), (.90, .05, 1.1))
+    off = {"LeftFoot": limb} if m < 0 else ps.mirrored({"LeftFoot": limb})
+    return [(0, base), (4, rock(1, 3) | off | {"up": .608} | SHOCK), (11, rock(-.62) | {"up": .594} | FLOOR | EFFORT), (19, rock(.38)), (27, rock(-.2) | OUCH), (35, rock(.08)), (42, base)]
+
+
 def copilot(turned=0, lean=0):
     """Leans with the pilot, and looks past the pilot's head."""
     k = turned / LOCK
@@ -318,6 +341,13 @@ def everything():
         out[f"steer_{side}"] = dict(length=60, keys=[(0, RIDE | steer(LOCK * m))], loop=True, more=alive(60, 1, 38))
     out["crouch"] = dict(length=60, keys=[(0, RIDE | CROUCH)], loop=True, more=alive(60, .7, 41, look=LOW_LOOK))
     out["brake"] = dict(length=60, keys=[(0, RIDE | BRAKE)], loop=True, more=alive(60, 1.6, 38, look=BRAKE_LOOK))
+    for n in ps.GRIPS:                                              # the other steerings: fingers and hands closed on that bar (CB-39)
+        if n != "classic":
+            grips = hold("Left", n) | hold("Right", n)
+            for side, m in SIDES.items():
+                out[f"steer_{side}_{n}"] = dict(length=60, keys=[(0, RIDE | steer(LOCK * m, n))], loop=True, more=alive(60, 1, 38))
+            out[f"crouch_{n}"] = dict(length=60, keys=[(0, RIDE | CROUCH | grips)], loop=True, more=alive(60, .7, 41, look=LOW_LOOK))
+            out[f"brake_{n}"] = dict(length=60, keys=[(0, RIDE | BRAKE | grips | (spine(23, neck=(-8, 0, 0), head=(-10, 0, 0)) if n == "rocket" else {}))], loop=True, more=alive(60, 1.6, 38, look=BRAKE_LOOK))
     right = throw(RIDE, .16, 1.00)
     out["throw_right"] = dict(length=26, keys=right, free={"Right": (1, 21)})
     out["throw_left"] = dict(length=26, keys=[(f, ps.mirrored(q)) for f, q in right], free={"Left": (1, 21)})
@@ -355,6 +385,9 @@ def behind(end, waist):
     right = throw(base, .78, 1.05)
     out["copilot_throw_right" + end] = seat | dict(length=26, keys=right, holds=("Left",))
     out["copilot_throw_left" + end] = seat | dict(length=26, keys=[(f, ps.mirrored(q)) for f, q in right], holds=("Right",))
+    for side in SIDES:
+        out[f"copilot_kick_{side}{end}"] = seat | dict(length=24, keys=copilot_kick(side, base))
+        out[f"copilot_hit_{side}{end}"] = seat | dict(length=42, keys=copilot_hit(side, base), **{"with": f"hit_{side}"})
     return out
 
 
@@ -413,7 +446,7 @@ def main():
     backs = {}                                                      # of each pilot's clip: where the back is, for the copilot's hands
     clips = everything()
     for name, clip in clips.items():
-        if only and name not in only and not (name in ("ride", "steer_left", "steer_right", "crouch") and any(o.startswith("copilot") for o in only)):
+        if only and name not in only and not (name in ("ride", "steer_left", "steer_right", "crouch", "hit_left", "hit_right") and any(o.startswith("copilot") for o in only)):
             continue
         k = {n: clip[n] for n in ("length", "keys", "back", "loop", "more") if n in clip}
         rest = a.data.bones["Spine1"].matrix_local.inverted()

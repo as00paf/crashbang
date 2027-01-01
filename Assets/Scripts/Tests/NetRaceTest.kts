@@ -195,15 +195,15 @@ onUpdate { ctx, dt ->
     }
     if (!looked && t > 3f) {
         looked = true
-        val kids = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco")
+        val kids = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco", "Marc", "Ben", "Phil")
         val wrong = gts.withIndex().filter { (i, g) ->
             val id = ((crews(ctx)[i] as List<*>)[0] as Number).toInt()
             fun child(n: String) = ctx.scene.findAll(n).firstOrNull { it.parent?.id == g.id }
             fun worn(n: String) = child("Rider")?.children?.firstOrNull { it.name == n }
             fun color(e: ScriptEntity?) = e?.getComponent(ScriptMaterial::class)?.color
-            val hats = listOf(if (id % 7 == 2) "Band" else "Hat", "Viking_HornL", "Crown_Band")          // Tina has a headband
+            val hats = listOf(mapOf("Tina" to "Band", "Marc" to "Muffs")[kids[(id + 6) % 10]] ?: "Hat", "Viking_HornL", "Crown_Band")          // NetLobbyTest.kts dressed them
             val kid = (ctx.net.player(id)?.data?.get("looks") as? Map<*, *>)?.get("kid")
-            kid != id % 7 || kids.any { (worn(it) != null) != (it == kids[id % 7]) } ||
+            kid != (id + 6) % 10 || kids.any { (worn(it) != null) != (it == kids[(id + 6) % 10]) } ||
                 hats.withIndex().any { (h, n) -> worn(n)?.active != (h == id % 3) } || listOf(hats[0], "Helmet").any { color(worn(it)) == null || color(worn(it)) == color(child("Body")) } ||
                 listOf("Body", "Rocket_Seat", "Shark_Seat", "Retro_Seat", "Comet_Seat").withIndex().any { (s, n) -> child(n)?.active != (s == 1 + id % 4) } ||
                 listOf("Steer", "Rocket_Steer", "Shark_Steer", "Retro_Steer", "Comet_Steer").withIndex().any { (s, n) -> child(n)?.active != (s == (id + 2) % 5) } ||

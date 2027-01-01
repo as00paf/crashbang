@@ -9,7 +9,8 @@
             "loop": true,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "on_foot",
@@ -18,25 +19,28 @@
             "loop": true,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "copilot_throw_left",
-            "motion": "copilot_throw_left",
+            "motion": "throw_left",
             "speed": 1.6,
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "copilot_throw_right",
-            "motion": "copilot_throw_right",
+            "motion": "throw_right",
             "speed": 1.6,
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "tackle",
@@ -45,7 +49,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "land",
@@ -54,7 +59,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "fall",
@@ -63,7 +69,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         }
     ],
     "transitions": [
@@ -205,48 +212,107 @@
     ],
     "motions": {
         "riding": {
-            "type": "blend2d",
-            "parameterX": "steer",
-            "parameterY": "crouch",
+            "type": "blend1d",
+            "parameter": "broad",
             "children": [
                 {
-                    "x": 0.0,
-                    "y": 0.0,
+                    "threshold": 0.0,
                     "motion": {
-                        "type": "clip",
-                        "clip": "copilot"
+                        "type": "blend2d",
+                        "parameterX": "steer",
+                        "parameterY": "crouch",
+                        "children": [
+                            {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot"
+                                }
+                            },
+                            {
+                                "x": 1.0,
+                                "y": 0.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot_left"
+                                }
+                            },
+                            {
+                                "x": -1.0,
+                                "y": 0.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot_right"
+                                }
+                            },
+                            {
+                                "x": 0.0,
+                                "y": 1.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot_crouch"
+                                }
+                            },
+                            {
+                                "x": 0.0,
+                                "y": -1.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot"
+                                }
+                            }
+                        ]
                     }
                 },
                 {
-                    "x": 1.0,
-                    "y": 0.0,
+                    "threshold": 1.0,
                     "motion": {
-                        "type": "clip",
-                        "clip": "copilot_left"
-                    }
-                },
-                {
-                    "x": -1.0,
-                    "y": 0.0,
-                    "motion": {
-                        "type": "clip",
-                        "clip": "copilot_right"
-                    }
-                },
-                {
-                    "x": 0.0,
-                    "y": 1.0,
-                    "motion": {
-                        "type": "clip",
-                        "clip": "copilot_crouch"
-                    }
-                },
-                {
-                    "x": 0.0,
-                    "y": -1.0,
-                    "motion": {
-                        "type": "clip",
-                        "clip": "copilot"
+                        "type": "blend2d",
+                        "parameterX": "steer",
+                        "parameterY": "crouch",
+                        "children": [
+                            {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot_broad"
+                                }
+                            },
+                            {
+                                "x": 1.0,
+                                "y": 0.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot_left_broad"
+                                }
+                            },
+                            {
+                                "x": -1.0,
+                                "y": 0.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot_right_broad"
+                                }
+                            },
+                            {
+                                "x": 0.0,
+                                "y": 1.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot_crouch_broad"
+                                }
+                            },
+                            {
+                                "x": 0.0,
+                                "y": -1.0,
+                                "motion": {
+                                    "type": "clip",
+                                    "clip": "copilot_broad"
+                                }
+                            }
+                        ]
                     }
                 }
             ]
@@ -270,6 +336,46 @@
                     }
                 }
             ]
+        },
+        "throw_left": {
+            "type": "blend1d",
+            "parameter": "broad",
+            "children": [
+                {
+                    "threshold": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_throw_left"
+                    }
+                },
+                {
+                    "threshold": 1.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_throw_left_broad"
+                    }
+                }
+            ]
+        },
+        "throw_right": {
+            "type": "blend1d",
+            "parameter": "broad",
+            "children": [
+                {
+                    "threshold": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_throw_right"
+                    }
+                },
+                {
+                    "threshold": 1.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_throw_right_broad"
+                    }
+                }
+            ]
         }
     },
     "poses": {},
@@ -290,10 +396,16 @@
             "name": "pace",
             "type": "FLOAT",
             "default": 0.0
+        },
+        {
+            "name": "broad",
+            "type": "FLOAT",
+            "default": 0.0
         }
     ],
     "layout": {},
     "clips": [],
     "tilts": [],
-    "layers": []
+    "layers": [],
+    "turnAround": null
 }

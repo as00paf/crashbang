@@ -4,7 +4,7 @@
 #   bash Tools/test_scenes.sh flags      flags every Scenes/Test_*.scene (one made by hand)
 #   bash Tools/test_scenes.sh menu [type]   Test_Board, Test_NetLobby (copies of Title); type: what NetLobbyTest puts in
 #                                        the code box (127.0.0.1, or "code": the last host's code)
-#   bash Tools/test_scenes.sh nav        Test_Garage, Test_Sleds and Test_GarageMix (copies of Title that start on the Garage page) and Test_Menus (of Bluebird: its pause menu, results and online standings)
+#   bash Tools/test_scenes.sh nav        Test_Garage, Test_Sleds, Test_GarageMix and Test_Kids (copies of Title that start on the Garage page) and Test_Menus (of Bluebird: its pause menu, results and online standings)
 #   bash Tools/test_scenes.sh looks      Test_Looks (a copy of Title with its own profile)
 #   bash Tools/test_scenes.sh rebind     Test_Rebind (a copy of Title) and Test_RebindJump (of Test_Jump), for Tools/rebind_test.sh
 #   bash Tools/test_scenes.sh standing   Test_NetStanding, Test_Standing, Test_StandingDuo, Test_Slope (copies of LastStanding)
@@ -72,7 +72,7 @@ menu)
   script Test_NetLobby NetLobbyTest
   props Test_NetLobby NetLobbyTest "{\"type\":\"${2:-127.0.0.1}\"}" ;;
 nav)
-  for t in "Test_Garage menu_test" "Test_Sleds sleds_test" "Test_GarageMix mix_test"; do
+  for t in "Test_Garage menu_test" "Test_Sleds sleds_test" "Test_GarageMix mix_test" "Test_Kids kids_test"; do
     read -r scene slot <<< "$t"
     copy Title "$scene"
     props "$scene" Canvas "{\"slot\":\"$slot\",\"startPage\":\"Garage\"}"
@@ -82,6 +82,7 @@ nav)
   script Test_Garage NavTest
   script Test_Sleds SledsTest
   script Test_GarageMix GarageMixTest
+  script Test_Kids KidsTest
   copy Bluebird Test_Menus
   props Test_Menus Canvas '{"titleScene":"Test_Board","resultsDelay":"0.5"}'
   props Test_Menus Canvas/BoardPanel '{"mountain":"bluebird","source":"fake"}'

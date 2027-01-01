@@ -2,7 +2,7 @@
 // the steering. Where the hands really are a script cannot see: Tools/riders_test.py measures them on this same ride. The player steers itself; the script has the rest done.
 // The entity ShotCamera rides along beside whoever moves (`shows`), for the pictures (docs/testing/CB-16.md).
 // Then they ride on over the finish: who crosses it cheers, and with the results the first three go on and the others sit.
-// The scene is entered twice (ctx.saves.data["test.riders"]): a GT still has one rider.
+// The scene is entered twice (ctx.saves.data["test.riders"]): a GT still has one rider. The second time the player is Marc, and the rivals Ben, Phil, Alex, Mel and Tina.
 // TEST Riders: PASS, or FAIL lines.
 // @param seconds: Float = 30.0
 // @param mostSeconds: Float = 100.0
@@ -17,7 +17,8 @@ val fails = ArrayList<String>()
 val seen = HashMap<String, LinkedHashSet<String>>()          // racer -> the states its pilot was in
 val feet = HashMap<String, Vector3f>()
 var step = 0
-val kids = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco")
+val kids = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco", "Marc", "Ben", "Phil")
+val me = 7
 val racers = listOf("Player") + (1..5).map { "Racer_$it" }
 val over = HashMap<String, Float>()                          // who is over the line, since when
 val cheered = HashSet<String>()
@@ -30,14 +31,14 @@ fun state(ctx: ScriptContext, n: String) = rider(ctx, n)?.getComponent(ScriptAni
 // The player's kid, then each rival another one; what they wear; no sunglasses in a race.
 fun cast(ctx: ScriptContext) {
     val who = racers.map { n -> kids.filter { child(rider(ctx, n), it) != null } }
-    if (who != kids.take(6).map { listOf(it) }) fails.add("who rides: $who")
+    if (who != (0..5).map { listOf(kids[(me + it) % kids.size]) }) fails.add("who rides: $who")
     for (n in racers) {
         val on = ctx.scene.find(n)?.children?.map { it.name }?.filter { it == "Rider" || it == "Gunner" }
         if (on != listOf("Rider")) fails.add("$n carries $on")
         val r = rider(ctx, n)
         val kid = kids.firstOrNull { child(r, it) != null }
         val shows = r?.children?.filter { it.active }?.map { it.name }?.toSet()?.minus(setOf(kid, "HandL", "HandR")) ?: setOf<String?>()
-        val want = when (kid) { "Alex" -> setOf("Hat", "HairHat", "Lenses"); "Tina" -> setOf("Hair", "Band"); "Fred" -> setOf("Hat", "HairHat"); else -> setOf("Hat", "HairHat", "Goggles") }
+        val want = when (kid) { "Alex" -> setOf("Hat", "HairHat", "Lenses"); "Tina" -> setOf("Hair", "Band"); "Marc" -> setOf("Hair", "Muffs"); "Ben" -> setOf("Hat", "HairHat", "Phones"); "Fred", "Coco", "Phil" -> setOf("Hat", "HairHat"); else -> setOf("Hat", "HairHat", "Goggles") }
         if (shows != want) fails.add("$n ($kid) wears $shows, not $want")
     }
 }
@@ -107,7 +108,7 @@ fun show(ctx: ScriptContext) {
 
 onUpdate { ctx, dt ->
     if (ctx.saves.data["test.riders"] != true) {
-        if (++frames == 5) { ctx.saves.data["test.riders"] = true; ctx.log.info("RidersTest: again"); ctx.scene.restart() }
+        if (++frames == 5) { ctx.saves.data["test.riders"] = true; ctx.saves.data["looks"] = mapOf("kid" to me); ctx.log.info("RidersTest: again"); ctx.scene.restart() }
         return@onUpdate
     }
     if (!marked) child(ctx.scene.find("Racer_5"), "Rider")?.let {

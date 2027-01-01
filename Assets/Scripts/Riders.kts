@@ -2,9 +2,9 @@
 // A rider is a kid, a prefab of Tools/riders.py put under the GT when the scene opens: Rider (the pilot) and, in a duo, Gunner behind them. A NEW KID is a new name in
 // `kidNames` and its two prefabs in `kidPrefabs`, a kid.<name> in the strings and a run of Tools/riders.py.
 // - Who: the player's and their gunner's from ctx.saves.data["looks"], online from what each player sent ("looks" in their player data): kid, helmet (the colour of
-//   what is on their head; 0 is the GT's paint), hat, gear (in the GT's paint). The rivals take the kids in turn, those the player left first, each with a hat colour of
+//   what is on their head; 0 is the GT's paint), hat, gear (in the GT's paint). The rivals take the kids in turn, from another one on each mountain, never the player's, each with a hat colour of
 //   their own; a copilot on this computer is the next kid. Online, who never chose a kid is one by their player id. The catalogue of these rows for the Garage goes into ctx.saves.data["looks.catalog"], as GtLooks.kts does for the sled's.
-// - The clips are played by the kid's controller (kid_pilot, kid_copilot): numbers steer (1 left to -1 right), crouch, pace, grip (which steering they hold); moves by name.
+// - The clips are played by the kid's controller (kid_pilot, kid_copilot): numbers steer (1 left to -1 right), crouch, pace, grip (which steering they hold), for a copilot broad (1 behind a broad pilot, `broadKids`); moves by name.
 //   They stay in place: this script moves the rider when they leap onto a GT, fall and run.
 // - The hands hold GripL and GripR, the nearest ones: those of the GT the rider hangs under. In a steal the steering goes to the other GT with its grips (Brawl.kts).
 // - The front ski, its strut and the steering turn together (CB-15) about the steering axis, which leans 40 degrees back; the parts are modelled about it.
@@ -25,7 +25,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-val kidNames = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco")                          // saves keep the index: new ones go at the end
+val kidNames = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco", "Marc", "Ben", "Phil")    // saves keep the index: new ones go at the end
 // Pilot and copilot of each kid, written out in full: an export packs only the files whose whole path it finds in a script or a scene.
 val kidPrefabs = listOf(
     listOf("Assets/Prefabs/Riders/alex.prefab", "Assets/Prefabs/Riders/alex_copilot.prefab"),
@@ -34,7 +34,12 @@ val kidPrefabs = listOf(
     listOf("Assets/Prefabs/Riders/dave.prefab", "Assets/Prefabs/Riders/dave_copilot.prefab"),
     listOf("Assets/Prefabs/Riders/gab.prefab", "Assets/Prefabs/Riders/gab_copilot.prefab"),
     listOf("Assets/Prefabs/Riders/fred.prefab", "Assets/Prefabs/Riders/fred_copilot.prefab"),
-    listOf("Assets/Prefabs/Riders/coco.prefab", "Assets/Prefabs/Riders/coco_copilot.prefab"))
+    listOf("Assets/Prefabs/Riders/coco.prefab", "Assets/Prefabs/Riders/coco_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/marc.prefab", "Assets/Prefabs/Riders/marc_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/ben.prefab", "Assets/Prefabs/Riders/ben_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/phil.prefab", "Assets/Prefabs/Riders/phil_copilot.prefab"))
+val broadKids = setOf("Phil")                                                 // a copilot holds them with the hands further apart: the number `broad` of kid_copilot
+val mountains = listOf("Bluebird", "Greyrock", "Yellowpine", "Frostbite", "CrashBang", "LastStanding")          // each has other rivals
 val hatNames = listOf("Helmet", "Own", "Viking", "Crown", "None")             // saves keep the index: new ones go at the end
 val hatStars = listOf(0, 0, 3, 8, 0)
 val gearNames = listOf("None", "Scarf", "Pack", "Cape")
@@ -47,10 +52,11 @@ val colors = listOf(
     Vector4f(0.55f, 0.59f, 0.63f, 1f), Vector4f(0.5f, 0.36f, 0.82f, 1f))
 val rivalHats = listOf(1, 2, 3, 4, 7, 0, 6, 5)                      // the rivals' hat colours in turn, the player's left out
 // What shows with each hat (hatNames) and each gear. The hair is flat under what covers it; the crown stands on
-// it too with a kid whose full hair is too high for it (crowned). Tina has no hat of her own but a headband over her full hair.
-val worn = listOf(setOf("Helmet", "HairHat"), setOf("Hat", "HairHat", "Goggles"), setOf("Helmet", "HairHat", "Viking_HornL", "Viking_HornR"), setOf("HairHat", "Crown_Band", "Crown_Gem"), setOf("Hair"))
-val banded = setOf("Hair", "Band")
-val highHair = setOf("Alex", "Coco")
+// it too with a kid whose full hair is too high for it (crowned). Tina and Marc have no hat of their own but a headband and ear muffs over their full hair.
+val worn = listOf(setOf("Helmet", "HairHat"), setOf("Hat", "HairHat", "Goggles", "Phones"), setOf("Helmet", "HairHat", "Viking_HornL", "Viking_HornR"), setOf("HairHat", "Crown_Band", "Crown_Gem"), setOf("Hair"))
+val banded = setOf("Hair", "Band", "Muffs")
+val highHair = setOf("Alex", "Coco", "Marc")
+val bareNape = setOf("Phil")                  // their hair for under a hat leaves the nape bare: full hair under a helmet
 val crowned = setOf("Hair", "Crown_Band", "Crown_Gem")
 val geared = listOf(setOf(), setOf("Scarf_Ring", "Scarf_Tail"), setOf("Pack_Bag", "Pack_Roll"), setOf("Cape_Cloth"))
 val steerings = listOf("Classic", "Rocket", "Shark", "Retro", "Comet")        // the number `grip` of the controller; the GT's Grips say which
@@ -133,10 +139,11 @@ fun looksOf(ctx: ScriptContext, gt: ScriptEntity): List<Map<*, *>?> {
     val second = option(me, "trim", colors.size)                                              // the gunner's hat
     if (gt.name.startsWith("Racer_")) {
         val kid = option(me, "kid", kidNames.size)
-        val others = (1 until kidNames.size).map { (kid + it + (if (duo) 1 else 0)) % kidNames.size }.map { if (it == kid) (kid + 1) % kidNames.size else it }
+        val others = ((if (duo) 2 else 1) until kidNames.size).map { (kid + it) % kidNames.size }
         val hats = rivalHats.filter { it != head(me) && !(duo && it == second) }
         val n = number(gt) - 1
-        return listOf(mapOf("kid" to others[n % others.size], "helmet" to 1 + hats[n % hats.size]))
+        val first = 5 * mountains.indexOf(ctx.scene.name).coerceAtLeast(0)                    // five rivals a race: the next mountain goes on with the next five
+        return listOf(mapOf("kid" to others[(first + n) % others.size], "helmet" to 1 + hats[n % hats.size]))
     }
     // A second player on this computer has no looks of their own: the next kid, in the colour of the runners.
     return if (duo && gt.name == "Player") listOf(me, mapOf("kid" to (option(me, "kid", kidNames.size) + 1) % kidNames.size, "paint" to paint(me), "helmet" to 1 + second)) else listOf(me)
@@ -146,13 +153,14 @@ fun dress(ctx: ScriptContext, k: Kid, looks: Map<*, *>?, ghost: Boolean) {
     val hat = hatNames[option(looks, "hat", hatNames.size)]
     val parts = k.body.children.map { it.name }
     val glasses = if (ghost || ("Glasses" in parts && !posing)) setOf() else setOf("Glasses", "Lenses")
-    val shows = (if (hat == "Own" && "Band" in parts) banded else if (hat == "Crown" && kidNames[k.kid] !in highHair) crowned else worn[hatNames.indexOf(hat)]) + geared[option(looks, "gear", gearNames.size)] + glasses
+    val shows = (if (hat == "Own" && "Hat" !in parts) banded else if (hat == "Crown" && kidNames[k.kid] !in highHair) crowned else worn[hatNames.indexOf(hat)]) + geared[option(looks, "gear", gearNames.size)] + glasses
+    val fullHair = "Helmet" in shows && kidNames[k.kid] in bareNape
     val coat = colors[paint(looks)]
     for (p in k.body.children) {
-        p.active = p.name in shows
+        p.active = if (fullHair && p.name.startsWith("Hair")) p.name == "Hair" else p.name in shows
         val m = p.getComponent(ScriptMaterial::class) ?: continue
         if (ghost) glow(m)
-        else if (p.name == "Hat" || p.name == "Band" || p.name == "Helmet") m.color = colors[head(looks)]
+        else if (p.name == "Hat" || p.name == "Band" || p.name == "Muffs" || p.name == "Helmet") m.color = colors[head(looks)]
         else if (p.name.startsWith("Scarf_") || p.name == "Pack_Bag" || p.name == "Cape_Cloth") m.color = coat
     }
     if (ghost) k.body.getComponent(ScriptMaterial::class)?.let { glow(it) }
@@ -380,6 +388,7 @@ onUpdate { ctx, dt ->
         for (k in c.kids) {
             k.anim?.setFloat("steer", -c.steer)
             k.anim?.setFloat("crouch", c.crouch)
+            if (k.gunner) k.anim?.setFloat("broad", if (c.pilot?.let { kidNames[it.kid] } in broadKids) 1f else 0f)
             k.asked?.let { ask(k, it) }
         }
     }

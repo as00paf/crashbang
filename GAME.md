@@ -1097,10 +1097,10 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
 - **`Riders.kts`** (one entity `Riders` a scene) draws every rider: it spawns the kid's prefab under each GT, dresses it, plays its moves from the game's events, and carries it through leaps, falls and runs.
   `Brawl.kts` has the rules only, `GtLooks.kts` the sled only.
 - **A new kid**: the modeler's files (names in the head of `Tools/riders.py`), the name in `KIDS` there and at the end of `kidNames` (and its prefabs in `kidPrefabs`, paths in full: an export leaves out a file whose path is built by a script) in `Riders.kts`, `kid.<name>` in both strings files, then
-  `python3 Tools/riders.py kids .work/k.jsonl && skate batch . .work/k.jsonl`. No scene names a kid. The rivals take the kids in turn, those the player left first.
+  `python3 Tools/riders.py kids .work/k.jsonl && skate batch . .work/k.jsonl`. No scene names a kid. The rivals take the kids in turn.
 - **Controllers**: `kid_pilot` and `kid_copilot` are the modeler's with `grip` (whose bar is held: the riding clip with those fingers) and throws and kicks played 1.6 times as fast. `Tools/riders.py kids` makes them.
 - **The grips** hang under each GT in `Grips` (`GripL`, `GripR`, and an empty child with the steering's name). They are a sled part: at a steal they change GT with the steering, and the hands follow.
-- **The hands** reach the grips by the engine's IK alone (since batch 106 in the same frame; the script kept the grips a frame ahead before): at most 2.5 cm off in a race, mostly under 1 cm: `python3 Tools/riders_test.py`.
+- **The hands** reach the grips by the engine's IK alone (since batch 106 in the same frame; the script kept the grips a frame ahead before): mostly under 1 cm off. In a quick turn of the steering up to 4 cm, both hands the opposite way: the IK still sees the turn a script gives the bar a frame late (reported): `python3 Tools/riders_test.py`.
 - **The snowball leaves 0.14 s after the press** (`windUp` in `Snowballs.kts`), when the arm is there. The hand is the one on the side of the throw.
 - **Tuck and brake** show almost the whole clip (`lean`): half of it did not read from the race camera.
 - **Garage**: *Kid* takes the place of *Jacket*. *Hat colour* colours the hat, helmet or horned helmet; *Hat* is Helmet, Their own (default), Viking, Crown, None. Saved as `kid` in `looks`, sent online with the rest.
@@ -1119,6 +1119,11 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
   **Tina's sunglasses** show where she poses (Title and Garage, `posing`), never in a race.
 - **The crown** stands on the full hair; on Alex and Coco, whose hair is too high (`highHair`), on the curls for under a hat, with a wider crown (`FITS` in `Tools/riders.py`). Gab, Fred and Coco have a larger helmet, their locks came through it. CB-39 remodels all of it.
 - **What six kids cost**: 0.2 ms a usual frame, but the race stands still 3.2 s at its start instead of 1.2 (their textures are read when they are spawned; nothing can load a prefab ahead), and the engine's hitch every half second grows from 15 to 24 ms. Both reported.
+- **CB-42: Marc, Ben and Phil, all ten.** Marc's ear muffs (over his full hair) stand for a hat and take the hat colour; Ben's headphones go with his own hat only, as goggles do. Phil's hair for under a hat leaves his nape bare, so he keeps
+  his full hair under a helmet (`bareNape`). Marc has the wide crown on flat hair, all three the larger helmet, Phil a scarf that goes over his own and a pack and cape that stand off his back (`FITS`).
+- **A copilot behind Phil** holds him with the hands 5 cm further apart on each side: the number `broad` of `kid_copilot` blends to the modeler's clips of `rider_copilot_broad` (`broadKids`). A number rather than a second controller, since a script cannot change a controller.
+- **Rivals** start at another kid on each mountain (`mountains`), or a player would only ever meet the five after their own. **Assumption**; the same mountain and kid always give the same five.
+- **Tests**: scenario `kids` (`Test_Kids`: all ten picked with the row *Kid*, every hat and gear, the copilot); `riders` has Marc and Ben do every move.
 - **The cheer**: a pilot who crosses the line cheers for 5 s (`cheerSeconds`); with the results the first three by total time (`podium` of `race.finished`) go on until the scene is left. In Last One Standing only the winner cheers. It is a state of
   `kid_pilot` that any other move leaves. **Assumption**: there is no podium scene, so "podium" is this. A copilot has no such clip and sits.
 - **Not checked**: by a person, in motion; a weaker PC; fingers on the other four bars in steering, tuck and brake (those clips are made for the Classic's wheel).

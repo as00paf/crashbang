@@ -8,7 +8,7 @@ import sys
 
 RACERS = ["Player"] + [f"Racer_{i}" for i in range(1, 6)]
 STOPS = {"at the start": 420, "after the steal": 1130, "after a fall": 2000}          # GO is at frame 180
-NEAR = 0.03
+NEAR = 0.05                                          # the IK sees the bar as it was turned a frame ago: up to 4 cm in a quick turn (reported to the engine), 0 when it is still
 
 
 def main():

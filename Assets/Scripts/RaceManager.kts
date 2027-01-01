@@ -210,7 +210,7 @@ onUpdate { ctx, dt ->
                     return@onUpdate
                 }
                 countdownLeft = (go - ctx.net.time).toFloat()
-            } else countdownLeft -= dt
+            } else countdownLeft -= kotlin.math.min(dt, 0.1f)          // the first frames count the opening of the scene: the countdown is whole all the same (CB-44)
             val n = kotlin.math.ceil(countdownLeft.toDouble()).toInt()
             if (n < lastCount && n > 0) { lastCount = n; ctx.events.emit("race.countdown", n) }
             if (countdownLeft <= 0f) {

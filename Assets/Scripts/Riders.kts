@@ -15,7 +15,9 @@
 // - The cape and the scarf's end lift with the speed (`clothLift` degrees at `clothSpeed` m/s); the pilot's cape hangs still with a copilot behind.
 // - Tina's sunglasses are for posing: on the Title and in the Garage, never in a race.
 // - In Time Trial the ghost has a rider too, in one pale light.
-// Events in: looks.changed, net.playerChanged, net.playerLeft, racer.gone, gt.crouch (Map racer/amount), gt.on_foot, gt.seated (Map racer/at), gt.steal, gt.stolen, gt.kicked
+// - The Title loads every kid ahead (CB-44), so a race that puts six of them on their GTs does not stand still. Whoever leaves the Title asks `ahead.ask` and
+//   leaves when this script and GtLooks.kts have answered `ahead.loaded`: a scene change stops what is still loading.
+// Events out: ahead.loaded (the Title only). Events in: ahead.ask, looks.changed, net.playerChanged, net.playerLeft, racer.gone, gt.crouch (Map racer/amount), gt.on_foot, gt.seated (Map racer/at), gt.steal, gt.stolen, gt.kicked
 //   (Map target/attacker), brawl.result (a kick that missed), snowball.windup (Map racer/side), snowball.thrown (another player's: Map thrower/by/ball), avalanche.caught,
 //   race.racer_finished, standing.out (Map racer), race.finished (Map podium/outcome).
 // @param leapSeconds: Float = 0.45
@@ -343,12 +345,24 @@ fun lean(amount: Float) = if (amount > 0f) 0.6f + 0.4f * amount else (2f * amoun
 
 // ---- The scene -------------------------------------------------------------------------------------------------------------------------
 
+// In the Title, behind its pages. `asked`: somebody waits to leave.
+var ahead: ScriptPreload? = null
+var asked = false
+fun loadAhead(ctx: ScriptContext) {
+    ctx.events.on("ahead.ask") { _ -> if (ahead?.ready != false) ctx.events.emit("ahead.loaded", "riders") else asked = true }
+    ahead = ctx.scene.preload(kidPrefabs.map { it[0] } + kidPrefabs.map { it[1] }) { done ->
+        if (done.failures.isEmpty()) ctx.log.info("Riders: all ${kidNames.size} kids are loaded ahead") else ctx.log.warn("Riders: could not load ahead ${done.failures}")
+        if (asked) ctx.events.emit("ahead.loaded", "riders")
+    }
+}
+
 onCreate { ctx ->
     val sleds = (ctx.saves.data["looks.catalog"] as? Map<*, *>) ?: mapOf<String, Any?>()
     ctx.saves.data["looks.catalog"] = HashMap<Any?, Any?>(sleds).also {
         it.putAll(mapOf("kid" to kidNames, "helmet" to listOf("Match") + colorNames, "hat" to hatNames, "hat.stars" to hatStars, "gear" to gearNames, "gear.stars" to gearStars))
     }
     posing = ctx.scene.find("GarageCanvas") != null
+    if (posing) loadAhead(ctx)
     val trial = ctx.saves.data["mode"] == "timetrial" && !ctx.net.isOnline
     val online = ctx.net.isOnline && ctx.scene.find("Net_1") != null
     val names = if (online) ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*> ?: listOf<Any?>()).indices.map { "Net_${it + 1}" }

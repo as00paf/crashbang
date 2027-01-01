@@ -14,16 +14,17 @@
 // when the page closes; a pause menu shown by a script does not refresh its rows, so this script writes the Language
 // label, and the volume row is this script's (ctx.game.masterVolume) in place of the engine's slider.
 // Music and Effects (CB-17) are kept in the profile as "volume.music" and "volume.effects", 0 to 1: Music.kts, and every script that plays a sound, multiply by them.
-// A scene opens `leaveTime` after its button, while the music fades out.
+// A scene opens `leaveTime` after its button, while the music fades out, and once Riders.kts and GtLooks.kts have loaded every rider and sled (CB-44): who is that fast reads "Loading" (at most `loadTime`).
 // Mountains: Bluebird Bowl opens once the tutorial is finished or skipped, every other one once the one before it was
 // finished in the top 3 of a race (Progress.kts). Loads the save slot `slot` at start (progress, unlocks, looks, ghosts).
 // Sets ctx.saves.data["mode"] ("solo", "timetrial", "doubles" or "standing") for the race scenes.
 // Starts on the Lobby when an online race brought the players back, on Online when it was lost ("net.notice").
 // Events in: ui.clicked, menu.show (Map page[, focus]), game.pause_requested (Android back). Events out: board.open, looks.changed (the profile was loaded),
-// title.page (Map page/focus), music.leave (seconds), menu.locked (Doubles without two gamepads).
+// title.page (Map page/focus), music.leave (seconds), ahead.ask (answered by ahead.loaded), menu.locked (Doubles without two gamepads).
 // @param slot: String = profile
 // @param turnSpeed: Float = 20.0
 // @param leaveTime: Float = 0.4
+// @param loadTime: Float = 20.0
 // @param startPage: String = Main
 
 // page -> (its panel, its first button)
@@ -45,6 +46,7 @@ var shownLanguage = ""
 var optionsIn = 0            // frames until the engine menu shows: it must be active for a frame first
 var goTo = ""                // the scene to open once the music is out
 var goIn = 0f
+val missing = hashSetOf("riders", "sleds")          // what a race needs that is not loaded yet
 var keyboardWasOpen = false  // the on-screen keyboard's B closes the keyboard, not the page
 
 val mountains = listOf(
@@ -117,6 +119,7 @@ fun go(ctx: ScriptContext, scene: String) {
     goTo = scene
     goIn = ctx.properties["leaveTime"]?.toFloatOrNull() ?: 0.4f
     ctx.events.emit("music.leave", goIn)
+    ctx.events.emit("ahead.ask", null)
 }
 
 fun showVolume(ctx: ScriptContext) {
@@ -263,6 +266,7 @@ onCreate { ctx ->
     ctx.events.on("game.pause_requested") { r ->       // Android back; Esc and B come through ui.cancel
         if ((r as? Map<*, *>)?.get("source") == "back" || r.toString().contains("source=back")) back(ctx)
     }
+    ctx.events.on("ahead.loaded") { who -> missing.remove(who.toString()) }
     ctx.events.on("ui.clicked") { click ->
         if (goTo.isNotEmpty()) return@on
         when ((click as ScriptUiClick).entity.name) {
@@ -318,7 +322,8 @@ onCreate { ctx ->
 onUpdate { ctx, dt ->
     if (goTo.isNotEmpty()) {
         goIn -= dt
-        if (goIn <= 0f) ctx.scene.load(goTo)
+        if (goIn <= 0f && (missing.isEmpty() || -goIn > (ctx.properties["loadTime"]?.toFloatOrNull() ?: 20f))) ctx.scene.load(goTo)
+        else if (goIn <= 0f) text(ctx, "MessageText")?.let { it.key = "menu.loading"; it.args = listOf(); it.visible = true }
         return@onUpdate
     }
     if (page == "Garage") return@onUpdate                    // Garage.kts turns the GT and goes back

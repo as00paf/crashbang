@@ -6,7 +6,8 @@
 // sled with the same part (the Rocket's skis are the Classic's), which is the one the Garage offers.
 // Online (CB-6), on a GT of the pool (Net_1..n): the looks its pilot sent ("looks" in their player data), or, for a
 // player who never opened the Garage, a paint of the GT's own so the pack can be told apart.
-// Events in: net.playerChanged, net.playerLeft, looks.changed (re-apply: the Garage changed ctx.saves.data["looks"], or Title loaded them).
+// The Title loads every part ahead (`sledFiles`, CB-44), as Riders.kts does the kids.
+// Events out: ahead.loaded (the Title only). Events in: ahead.ask, net.playerChanged, net.playerLeft, looks.changed (re-apply: the Garage changed ctx.saves.data["looks"], or Title loaded them).
 
 val colorNames = listOf("Yellow", "Blue", "Red", "Green", "White", "Black", "Grey", "Purple")         // saves keep the index: new ones go at the end
 val colors = listOf(
@@ -27,6 +28,19 @@ val slots = mapOf(
     "frame" to listOf(listOf("Frame"), listOf("Rocket_Frame"), listOf("Frame"), listOf("Frame"), listOf("Comet_Frame")))
 val paintParts = listOf("Body", "Rocket_Seat", "Shark_Seat", "Retro_Seat", "Comet_Seat", "Comet_Pads", "Rocket_Nose", "Shark_Fin")
 val trimParts = slots.getValue("skis").flatten().distinct() + listOf("Rocket_Steer", "Comet_Steer")
+// Every file the sleds are made of, the rivals' colours too: what a race shows.
+val sledFiles = listOf(
+    "Assets/Models/GT/brake.glb", "Assets/Models/GT/comet_grips.glb", "Assets/Models/GT/comet_pads.glb", "Assets/Models/GT/comet_runner.glb", "Assets/Models/GT/comet_runner_r.glb",
+    "Assets/Models/GT/comet_seat.glb", "Assets/Models/GT/comet_ski.glb", "Assets/Models/GT/comet_steer.glb", "Assets/Models/GT/frame.glb", "Assets/Models/GT/retro_bar.glb",
+    "Assets/Models/GT/retro_pads.glb", "Assets/Models/GT/retro_runner.glb", "Assets/Models/GT/retro_seat.glb", "Assets/Models/GT/retro_ski.glb", "Assets/Models/GT/retro_steer.glb",
+    "Assets/Models/GT/rocket_nose.glb", "Assets/Models/GT/rocket_seat.glb", "Assets/Models/GT/rocket_steer.glb", "Assets/Models/GT/rocket_trim.glb", "Assets/Models/GT/runner.glb",
+    "Assets/Models/GT/seat.glb", "Assets/Models/GT/shark_fin.glb", "Assets/Models/GT/shark_nose.glb", "Assets/Models/GT/shark_seat.glb", "Assets/Models/GT/shark_steer.glb",
+    "Assets/Models/GT/ski.glb", "Assets/Models/GT/steer.glb", "Assets/Models/GT/strut.glb", "Assets/Materials/gt_dark.skmat", "Assets/Materials/gt_detail.skmat",
+    "Assets/Materials/gt_grip.skmat", "Assets/Materials/gt_leaf.skmat", "Assets/Materials/gt_metal.skmat", "Assets/Materials/gt_shell.skmat", "Assets/Materials/gt_ski.skmat",
+    "Assets/Materials/gt_ski_gloss.skmat", "Assets/Materials/gt_soft.skmat", "Assets/Materials/gt_tubes.skmat", "Assets/Materials/gt_tubes_white.skmat", "Assets/Materials/gt_wheel.skmat",
+    "Assets/Materials/seat_player.skmat", "Assets/Materials/seat_net.skmat", "Assets/Materials/seat_racer_1.skmat", "Assets/Materials/shell_racer_1.skmat", "Assets/Materials/seat_racer_2.skmat",
+    "Assets/Materials/leaf_racer_3.skmat", "Assets/Materials/shell_racer_3.skmat", "Assets/Materials/seat_racer_4.skmat", "Assets/Materials/shell_racer_4.skmat", "Assets/Materials/seat_racer_5.skmat",
+    "Assets/Materials/ghost.skmat")
 // Where GripL and GripR go on each steering, in the order of shapeNames: place, then turn in degrees, from the point the steering turns about. Printed by Tools/riders.py grips.
 val grips = listOf(
     listOf(floatArrayOf(0.353f, 0.3284f, -0.3539f, 140f, -90f, 0f), floatArrayOf(-0.353f, 0.3284f, -0.3539f, 140f, 90f, 0f)),
@@ -92,7 +106,19 @@ fun apply(ctx: ScriptContext) {
     assemble(ctx, gt, looks)
 }
 
+// In the Title, behind its pages. `asked`: somebody waits to leave.
+var ahead: ScriptPreload? = null
+var asked = false
+fun loadAhead(ctx: ScriptContext) {
+    ctx.events.on("ahead.ask") { _ -> if (ahead?.ready != false) ctx.events.emit("ahead.loaded", "sleds") else asked = true }
+    ahead = ctx.scene.preload(sledFiles) { done ->
+        if (done.failures.isEmpty()) ctx.log.info("GtLooks: every part is loaded ahead") else ctx.log.warn("GtLooks: could not load ahead ${done.failures}")
+        if (asked) ctx.events.emit("ahead.loaded", "sleds")
+    }
+}
+
 onCreate { ctx ->
+    if (ctx.scene.find("GarageCanvas") != null) loadAhead(ctx)
     val slotOptions = slots.flatMap { (key, sleds) ->
         val same = sleds.map { sleds.indexOf(it) }                          // a part needs the stars of its sled, the first that has it
         listOf(key to shapeNames.mapIndexed { i, n -> if (sleds[i].isEmpty()) "None" else n }, "$key.stars" to same.map { shapeStars[it] }, "$key.as" to same)

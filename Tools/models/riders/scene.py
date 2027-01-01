@@ -16,15 +16,15 @@ import shapes_scene as sleds
 CLIPS = "Assets/Animations/Riders/"
 NAME, MODELS, MATS, ART = "Test_Model_Rider", "Assets/Models/Riders/", "Assets/Materials/", "Assets/Textures/Riders/"
 SEATS = {"ride": .375, "copilot": .955}                             # how far behind the sled models' zero the hips of the clips are (standing: 0)
-LOOKS = ("calm", "grin", "shout", "wink")                           # the new heads' faces (CB-37)
-ON_FOOT = (*(f"face_{q}" for q in (*LOOKS, "half")), "fall", "run", "idle", "stand", "grin", "shout", "wink")
+LOOKS = ("calm", "grin", "shout", "wink")                           # the held faces face_* in the pictures (CB-37)
+ON_FOOT = (*(f"face_{q}" for q in (*LOOKS, "half")), *(f"select_{q}" for q in ("alex", "mel", "tina", "dave")), "fall", "run", "idle", "stand", "grin", "shout", "wink")
 SOCKET = (0, -.17, -.02)                                         # from the engine's "head" socket back to the head bone, measured
 AT = {"Solo": -2.2, "Duo": 0.0, "Stand": 4.4, "Faces": 8.0}
 FACES = ("stand", "grin", "shout")
 
 
 # The kids after Alex (CB-37): what hangs on the head with a hat, and with bare hair: (part, material).
-KIDS = {"mel": {"hat": ("hat", "hair_hat", "goggles"), "hair": ("hair",)}, "tina": {"hat": ("hair", "band", "lenses"), "hair": ("hair", "lenses")}, "dave": {"hat": ("hat", "hair_hat", "goggles"), "hair": ("hair",)}}
+KIDS = {"mel": {"hat": ("hat", "hair_hat", "goggles"), "hair": ("hair",)}, "tina": {"hat": ("hair", "band"), "hair": ("hair",), "shades": ("hair", "band", "glasses", "lenses")}, "dave": {"hat": ("hat", "hair_hat", "goggles"), "hair": ("hair",)}}
 
 
 def rider(b, name, parent, at, look, clip, top="hat"):
@@ -145,7 +145,7 @@ def materials(b):
 
 def kid_materials(b):
     for kid, tops in KIDS.items():
-        for part in ("", *(f"_{q}" for q in dict.fromkeys(tops["hat"] + tops["hair"] + ("hair_hat",)) if q != "lenses")):
+        for part in ("", *(f"_{q}" for q in dict.fromkeys(tops["hat"] + tops["hair"] + ("hair_hat",)) if q not in ("lenses", "glasses"))):
             c.material(b, f"{MATS}rider_{kid}{part}.skmat", f"Rider {kid}{part}", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
             b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{kid}{part}.png", "normal": f"{ART}{kid}{part}_relief.png", "metallicRoughness": f"{ART}{kid}{part}_shine.png"}
             for kind in ("relief", "shine"):
@@ -155,8 +155,9 @@ def kid_materials(b):
         c.material(b, f"{MATS}rider_{name}_pale.skmat", f"Rider {name}_pale", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
         b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}{name}_pale.png", "normal": f"{ART}{name}_relief.png", "metallicRoughness": f"{ART}{name}_shine.png"}
         glow(b, name)
-    c.material(b, f"{MATS}rider_tina_lenses.skmat", "Rider tina_lenses", [.050, .030, .075, .86], roughness=.10, metallic=.6)      # sunglasses: the eyes are only just seen
+    c.material(b, f"{MATS}rider_tina_lenses.skmat", "Rider tina_lenses", [.085, .035, .120, .70], roughness=.10, metallic=.6)      # sunglasses: the eyes are only just seen
     b.ops[-1]["args"]["material"]["alphaMode"] = "BLEND"
+    c.material(b, f"{MATS}rider_tina_glasses.skmat", "Rider tina_glasses", [.60, .17, .60, 1], roughness=.28, metallic=0.0)
 
 
 CREW = "Test_Model_Crew"
@@ -210,69 +211,44 @@ def crew_photos(b, *kids):
 
 
 HEADS = "Test_Model_Faces"
-ROWS = {"alex": ("alex", ()), "alex-glasses": ("alex", ("glasses", "lenses")), "mel": ("mel", ())}
-
-
-def head(b, name, parent, x, kid, clip, on):
-    """A bare new head with a held face; on: what hangs on it, (model, material)."""
-    path = c.prim(b, "CUBE", name, "1,1,1", parent=parent, collider=False, body="NONE")
-    b.op("entity.transform", entity=path, position=c.v(x, 0, 0), rotation="0,0,0", scale="1,1,1")
-    b.op("material.setModel", entity=path, model=f"{MODELS}head_{kid}.glb")
-    b.op("material.assign", entity=path, kind="link", path=f"{MATS}head_{kid}.skmat")
-    b.op("animation.apply", entity=path, animation=f"{CLIPS}{clip}.skanim", skipMissingBones=True)      # there is no body yet
-    b.op("component.set", entity=path, component="Animator", fields={"isPlaying": True})
-    for model, material in on:
-        p = c.prim(b, "CUBE", f"{name}_{model}", "1,1,1", parent=path, collider=False, body="NONE")
-        b.op("entity.transform", entity=p, position="0,0,0", rotation="0,0,0", scale="1,1,1")
-        b.op("material.setModel", entity=p, model=f"{MODELS}{model}.glb")
-        b.op("material.assign", entity=p, kind="link", path=f"{MATS}{material}.skmat")
-        b.op("component.add", entity=p, type="BoneAttachment")
-        b.op("component.set", entity=p, component="BoneAttachment", fields={"socket": "head", "offset": dict(zip("xyz", SOCKET))})
-        if material == "rider_lenses":
-            b.op("component.set", entity=p, component="RenderComponent", fields={"castShadow": False})
+ROWS = ("alex", "mel", "tina", "dave")
+STANDS = {"mel": -2.6, "alex": -1.0, "tina": .95, "dave": 2.85}        # where they stand in the group of the character select
 
 
 def heads(b):
-    """The scene Test_Model_Faces (CB-37): the new heads, bare, each with its four faces in a row; at the end both with the hats they have."""
+    """The scene Test_Model_Faces (CB-37): each kid with its own hair and its four faces in a row; behind them the four in the poses of the character select."""
     c.SCENE = HEADS
     if os.path.exists(f"Scenes/{HEADS}.scene"):
         with open(f"Scenes/{HEADS}.scene", encoding="utf-8") as f:
             for e in json.load(f)["children"]:
-                if e["name"] in ("Floor", "dressed", "select", *ROWS):
+                if e["name"] in ("Floor", "alex-glasses", "dressed", "select", *ROWS):
                     b.op("entity.delete", entity=e["name"])
     else:
         b.op("scene.create", name=HEADS)
-    for kid in ("alex", "mel"):
-        c.material(b, f"{MATS}head_{kid}.skmat", f"Head {kid}", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
-        b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{ART}head_{kid}.png", "normal": f"{ART}head_{kid}_relief.png", "metallicRoughness": f"{ART}head_{kid}_shine.png"}
-        for kind in ("relief", "shine"):
-            b.op("asset.setTextureImport", path=f"{ART}head_{kid}_{kind}.png", settings={"texture.srgb": "false"})
-            b.ops[-1]["args"].pop("scene", None)
-    c.material(b, f"{MATS}head_glasses.skmat", "Head glasses", [.62, .012, .035, 1], roughness=.30, metallic=0.0)
     c.prim(b, "CUBE", "Floor", "40,0.5,40", pos=c.v(0, -0.5, 0), mat=c.SNOW)
-    worn = {"glasses": ("head_alex_glasses", "head_glasses"), "lenses": ("head_alex_lenses", "rider_lenses")}
-    for i, (row, (kid, parts)) in enumerate(ROWS.items()):
-        b.op("entity.create", name=row, position=c.v(0, 0, -6 * i))
+    for i, kid in enumerate(ROWS):
+        b.op("entity.create", name=kid, position=c.v(0, 0, -6 * i))
         for j, q in enumerate(LOOKS):
-            head(b, f"{row}_{q}", row, 1.2 * (j - 1.5), kid, f"face_{q}", [worn[p] for p in parts])
-    b.op("entity.create", name="dressed", position=c.v(0, 0, -18))
-    head(b, "dressed_alex", "dressed", -.6, "alex", "face_calm", [worn["glasses"], worn["lenses"], ("alex_hat", "rider_alex_hat"), ("alex_hair_hat", "rider_alex_hair_hat")])
-    head(b, "dressed_mel", "dressed", .6, "mel", "face_wink", [(f"mel_{q}", f"rider_mel_{q}") for q in ("hat", "hair_hat", "goggles")])
-    b.op("entity.create", name="select", position=c.v(0, 0, -24))   # with suit, hair and hat, as they stand on the character select
-    for kid, x, top in (("alex", .9, [worn["glasses"], worn["lenses"], ("alex_hair", "rider_alex_hair")]), ("mel", -.9, [(f"mel_{q}", f"rider_mel_{q}") for q in ("hat", "hair_hat", "goggles")])):
-        head(b, f"select_{kid}", "select", x, kid, f"select_{kid}", top)
-        path = c.prim(b, "CUBE", f"select_{kid}_body", "1,1,1", parent="select", collider=False, body="NONE")
-        b.op("entity.transform", entity=path, position=c.v(x, 0, 0), rotation="0,0,0", scale="1,1,1")
-        b.op("material.setModel", entity=path, model=f"{MODELS}body_{kid}.glb")
-        b.op("material.assign", entity=path, kind="link", path=f"{MATS}rider_{kid}.skmat")
-        b.op("animation.apply", entity=path, animation=f"{CLIPS}select_{kid}.skanim", skipMissingBones=True)
-        b.op("component.set", entity=path, component="Animator", fields={"isPlaying": True})
-    sleds.place(b, "Sled", sleds.SHAPES["Classic"], 0)                 # Mel's hand lies on its wheel
+            rider(b, f"{kid}_{q}", kid, (1.2 * (j - 1.5), 0, 0), kid, f"face_{q}", "hair")
+    b.op("entity.create", name="select", position=c.v(0, 0, -24))
+    for kid, x in STANDS.items():
+        rider(b, f"select_{kid}", "select", (x, 0, 0), kid, f"select_{kid}", {"alex": "hair", "tina": "shades"}.get(kid, "hat"))
+    sleds.place(b, "Sled", sleds.SHAPES["Classic"], 0)               # Mel's hand lies on its wheel
     b.op("entity.reparent", entity="Sled", parent="select")
-    b.op("entity.transform", entity="select/Sled", position=c.v(-.9 - .435 - .305, -c.SNOW_Y, .10 - .204), rotation="0,0,0")
+    b.op("entity.transform", entity="select/Sled", position=c.v(STANDS["mel"] - .435 - .305, -c.SNOW_Y, .10 - .204), rotation="0,0,0")
+    for kid in ("tina", "dave"):                                    # theirs stand on end, the seat to the front
+        n = f"Sled_{kid}"
+        sleds.place(b, n, sleds.SHAPES["Classic"], 0)
+        b.op("entity.reparent", entity=n, parent="select")
+        b.op("entity.transform", entity=f"select/{n}", position=c.v(STANDS[kid] + UPRIGHT_AT[0], UPRIGHT_AT[1], UPRIGHT_AT[2]), rotation=euler(UPRIGHT_TURN))
     b.op("entity.transform", entity="Camera", position=c.v(0, 1.65, 4.5), rotation=c.v(1, 0, 0))
     b.op("environment.applyPreset", preset="CLEAR_DAY")
     b.op("environment.set", property="timeOfDay", value=13.0)
+
+
+_t = math.radians(8)                                                # how far the sled on its end leans back
+UPRIGHT_TURN = [[-1, 0, 0], [0, math.sin(_t), math.cos(_t)], [0, math.cos(_t), -math.sin(_t)]]
+UPRIGHT_AT = (-.93, .58, .20)
 
 
 def night(b):
@@ -284,34 +260,32 @@ def night(b):
 
 
 def heads_photos(b, *rows):
-    """Not saved: Captures/riders/face-<row>-<look>-<view>/, and -small as big as in a race. The heads turn, the camera and the sun stay."""
+    """Not saved: Captures/riders/face-<kid>-<look>-<view>/, and -small as big as in a race; select-...: the four of the character select. Rows: kids, select, night. The heads turn, the camera and the sun stay."""
     c.SCENE = HEADS
-    everyone = (*ROWS, "dressed", "select")
+    everyone = (*ROWS, "select")
+    alone = lambda row: [b.op("entity.setEnabled", entity=other, enabled=other == row) for other in everyone]
     if not rows or "select" in rows:
-        for other in everyone:
-            b.op("entity.setEnabled", entity=other, enabled=other == "select")
-        for kid, x in (("alex", .9), ("mel", -.9)):
-            shot(b, f"select-{kid}", (x - .22 * (kid == "mel"), .95, -24 + 5.2), 0, 0, 23, (1300, 1500))
+        alone("select")
+        shot(b, "select-all", (-.35, 1.0, -24 + 10.2), 0, 0, 14.8, (2600, 900))
+        for kid, x in STANDS.items():
+            shot(b, f"select-{kid}", (x - .22 * (kid != "alex"), .95, -24 + 5.2), 0, 0, 23, (1100, 1300))
             shot(b, f"select-{kid}-face", (x, 1.60, -24 + 3.0), 0, 0, 17, (800, 880))
             shot(b, f"select-{kid}-three", (x + 1.7, 1.62, -24 + 2.5), -34, 0, 17, (800, 880))
     for view, turn in (("front", 0), ("three", -35), ("side", -90)):
-        for i, row in enumerate((*ROWS, "dressed")):
-            if rows and row not in rows:
+        for i, kid in enumerate(ROWS):
+            if rows and kid not in rows:
                 continue
-            names = ("alex", "mel") if row == "dressed" else LOOKS
-            for j, q in enumerate(names):
-                b.op("entity.transform", entity=f"{row}/{row}_{q}", rotation=c.v(0, turn, 0))
-            for other in everyone:
-                b.op("entity.setEnabled", entity=other, enabled=other == row)
-            for j, q in enumerate(names):
-                shot(b, f"face-{row}-{q}-{view}", (1.2 * (j - (len(names) - 1) / 2), 1.59 + .05 * (row == "dressed"), -6 * i + 2.6), 0, 0, 12 + 3 * (row == "dressed"), (900, 960))
-            if row != "dressed":
-                shot(b, f"face-{row}-small-{view}", (0, 1.62, -6 * i + 5), 0, 0, 60, (1920, 1080))
+            for q in LOOKS:
+                b.op("entity.transform", entity=f"{kid}/{kid}_{q}", rotation=c.v(0, turn, 0))
+            alone(kid)
+            for j, q in enumerate(LOOKS):
+                shot(b, f"face-{kid}-{q}-{view}", (1.2 * (j - 1.5), 1.62, -6 * i + 2.6), 0, 0, 14, (900, 960))
+            shot(b, f"face-{kid}-small-{view}", (0, 1.62, -6 * i + 5), 0, 0, 60, (1920, 1080))
     if not rows or "night" in rows:
-        for other in everyone:
-            b.op("entity.setEnabled", entity=other, enabled=other == "select")
+        alone("select")
         night(b)
-        for kid, x in (("alex", .9), ("mel", -.9)):
+        shot(b, "select-all-night", (-.35, 1.0, -24 + 10.2), 0, 0, 14.8, (2600, 900))
+        for kid, x in STANDS.items():
             shot(b, f"select-{kid}-night", (x, 1.60, -24 + 3.0), 0, 0, 17, (800, 880))
 
 
@@ -358,7 +332,7 @@ STRIPS = {"ride": ((0, 15, 30, 38, 45, 60), FRONT), "steer_left": ((0, 20, 40, 6
           "throw_right": ((0, 2, 4, 6, 7, 10, 15, 22), LEFT), "throw_left": ((0, 2, 4, 6, 7, 10, 15, 22), LEFT), "kick_left": ((0, 2, 4, 6, 7, 10, 13, 18), LEFT),
           "kick_right": ((0, 2, 4, 6, 7, 10, 13, 18), LEFT), "hit_left": ((0, 3, 6, 10, 14, 18, 26, 42), LEFT), "hit_right": ((0, 3, 6, 10, 14, 18, 26, 42), LEFT),
           "tackle": ((0, 3, 5, 7, 9, 11, 14), SIDE), "land": ((0, 2, 4, 6, 9, 12, 16, 24), SIDE), "fall": ((0, 3, 5, 8, 10, 13, 18, 24, 28, 31, 34, 37, 39, 45), WALK),
-          "run": ((0, 2, 4, 6, 8, 10, 12, 14), SIDE), "idle": ((0, 15, 30, 48, 62, 75), FRONT), "grin": ((0,), FACE), "shout": ((0,), FACE), "wink": ((0,), FACE), "copilot": ((0, 20, 40, 60), BACK), "copilot_left": ((0, 20, 40, 60), DUO),
+          "run": ((0, 2, 4, 6, 8, 10, 12, 14), SIDE), "idle": ((0, 15, 30, 48, 62, 75), FRONT), "grin": ((0,), FACE), "shout": ((0,), FACE), "wink": ((0,), FACE), "cheer": ((0, 4, 8, 12, 15, 19, 23, 27), LEFT), "copilot": ((0, 20, 40, 60), BACK), "copilot_left": ((0, 20, 40, 60), DUO),
           "copilot_right": ((0, 20, 40, 60), DUO), "copilot_crouch": ((0, 20, 40, 60), DUO), "copilot_throw_right": ((0, 2, 4, 6, 7, 10, 15, 22), DUO),
           "copilot_throw_left": ((0, 2, 4, 6, 7, 10, 15, 22), DUO)}
 ENDS = {"tackle": 14, "land": 24, "fall": 45, "hit_left": 42, "hit_right": 42}         # a clip played without a controller begins again
@@ -581,9 +555,8 @@ def photos(b):
 def race(b, name):
     """Not saved: Alex on the player's GT and the stand-in on two rivals, in a real race scene."""
     c.SCENE = name
+    b.op("entity.setEnabled", entity="Riders", enabled=False)
     for gt, look, top in (("Player", "alex", "hat"), ("Racer_1", "stand_in", "hair"), ("Racer_2", "stand_in", "hair")):
-        for old in ("Rider", "Helmet"):                             # the boxes of today
-            b.op("entity.transform", entity=f"{gt}/{old}", scale="0.001,0.001,0.001")
         rider(b, f"{gt}_Rider", gt, (0, c.SNOW_Y, c.SLED_Z), look, "ride", top)
     with open(f"Scenes/{name}.scene", encoding="utf-8") as f:
         p = next(e for e in json.load(f)["children"] if e["name"] == "Player")["components"]
@@ -602,9 +575,7 @@ def shape_of(gt):
 
 
 def seat(b, gt, kid, top="hat"):
-    """A finished rider in place of the boxes, hands on that sled's own steering."""
-    for old in ("Rider", "Helmet"):
-        b.op("entity.transform", entity=f"{gt}/{old}", scale="0.001,0.001,0.001")
+    """A finished rider on a GT, hands on that sled's own steering."""
     shape = shape_of(gt)
     rider(b, f"{gt}_Rider", gt, (0, c.SNOW_Y, c.SLED_Z), kid, on_sled(shape)[0], top)
     hold(b, gt, f"{gt}/{gt}_Rider", shape)
@@ -613,6 +584,7 @@ def seat(b, gt, kid, top="hat"):
 def crew_race(b, name):
     """Not saved: the crew on all six GTs of a real race, five sleds among them."""
     c.SCENE = name
+    b.op("entity.setEnabled", entity="Riders", enabled=False)       # the game's own riders (Riders.kts) stay away
     for gt, kid in CAST.items():
         seat(b, gt, kid)
     with open(f"Scenes/{name}.scene", encoding="utf-8") as f:
@@ -626,5 +598,5 @@ def crew_race(b, name):
 
 if __name__ == "__main__":
     b = c.Batch()
-    {"materials": lambda b: (setattr(c, "SCENE", NAME), materials(b)), "show": show, "tries": lambda b: tries(b, *sys.argv[3:]), "hats": lambda b: hats(b, *sys.argv[3:]), "controllers": lambda b: [game_controller(b, True)] + [game_controller(b, False, k) for k in sleds.SHAPES], "ages": lambda b: ages(b, sys.argv[3]), "strips": lambda b: strips(b, *[n for n in sys.argv[3:] if n not in KIDS], kid=next((n for n in sys.argv[3:] if n in KIDS), "alex")), "crew": crew, "heads": heads, "heads_photos": lambda b: heads_photos(b, *sys.argv[3:]), "crew_photos": lambda b: crew_photos(b, *sys.argv[3:]), "scene": scene, "photos": photos, "steerings": lambda b: steerings(b, *sys.argv[3:]), "crew_race": lambda b: crew_race(b, sys.argv[3]), "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
+    {"materials": lambda b: (setattr(c, "SCENE", NAME), materials(b)), "show": show, "tries": lambda b: tries(b, *sys.argv[3:]), "hats": lambda b: hats(b, *sys.argv[3:]), "controllers": lambda b: [game_controller(b, True)] + [game_controller(b, False, k) for k in sleds.SHAPES], "ages": lambda b: ages(b, sys.argv[3]), "strips": lambda b: strips(b, *[n for n in sys.argv[3:] if n not in ("alex", *KIDS)], kid=next((n for n in sys.argv[3:] if n in KIDS), "alex")), "crew": crew, "heads": heads, "heads_photos": lambda b: heads_photos(b, *sys.argv[3:]), "crew_photos": lambda b: crew_photos(b, *sys.argv[3:]), "scene": scene, "photos": photos, "steerings": lambda b: steerings(b, *sys.argv[3:]), "crew_race": lambda b: crew_race(b, sys.argv[3]), "race": lambda b: race(b, sys.argv[3])}[sys.argv[1]](b)
     b.write(sys.argv[2])

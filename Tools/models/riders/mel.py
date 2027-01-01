@@ -16,11 +16,7 @@ LOOK = al.ALEX | dict(main=RED, second=WHITE, third=WHITE, dark=rgb("33302F"), s
                       goggles=(rgb("8D9098"), rgb("F2F0EC"), rgb("6E7078"), rgb("6A3A22"), rgb("F0A040")))
 LOOK["boot"] = LOOK | dict(main=rgb("DE2A2C"), dark=rgb("B32022"))
 PALE = LOOK | dict(main=rgb("8E8E8E"), second=rgb("FFFFFF"))
-# A lopsided smile: her left corner goes up and out. The lips press together a little, so that they stay shut when a clip smiles.
-REST = {"Jaw": ((1.6, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, -.0016)), "LeftMouth": ((0, 0, 0), (-.011, -.004, .0125)), "RightMouth": ((0, 0, 0), (.004, -.002, .0035)), "LeftBrow": ((0, -7, 0), (0, 0, .005))}
 GLOW = LOOK | dict(main=rgb("FFFFFF"), second=rgb("000000"))
-FACE = al.ALEX_FACE | dict(eye=(.0215, .0180, .10, .06), smile=7.0, nose=.60, brow=(1.5790, .0250, .0058), tip=(.004, .0125), bridge=.62, cheek=.053, taper=.20, teeth=(1.4490, .0100, .0435, 3.0), rest=REST, iris=("1C100B", "4A2B1B", "7A4A2C"), size=1.14, lash=.0034, flick=.0040, blush=1.7, hairline=1.655, burns=False,
-                           bigger=.24, brows=(.0040, .0085), narrow=.16, thin=.18, chin=-.04, jaw=.02, up=.0040)
 SUIT = dict(chest=.90, waist=.90, hips=.95, arm=.80, leg=.86, belly=.94, puff=.30, slope=.42, point=1.098, lines=(), bands=(.572,), knee=None, badges=((.092, 1.205, .022),), buckle=True)
 ROUND = (.235, .262)                                                # the badge on her right sleeve: its middle from the body's, height is the arm's
 
@@ -58,7 +54,7 @@ def paint_glove(p, n, k):
 
 
 # ---- The bob: a fringe swept from her left, the sides to the chin, turned in at the tips ----------------------------------------------------------------
-HEM = [(-np.pi, 1.380), (-2.2, 1.378), (-1.45, 1.366), (-1.12, 1.374), (-1.00, 1.470), (-.90, 1.545), (-.72, 1.588), (-.30, 1.603), (.12, 1.616), (.40, 1.634), (.62, 1.622), (.86, 1.575), (1.00, 1.480), (1.12, 1.374),
+HEM = [(-np.pi, 1.380), (-2.2, 1.378), (-1.45, 1.366), (-1.12, 1.374), (-1.00, 1.470), (-.90, 1.535), (-.72, 1.575), (-.30, 1.584), (.12, 1.589), (.40, 1.600), (.62, 1.592), (.86, 1.555), (1.00, 1.480), (1.12, 1.374),
        (1.45, 1.366), (2.2, 1.378), (np.pi, 1.380)]
 
 
@@ -69,10 +65,12 @@ def bob(p, hat=False):
     out = out + w.strands(turn, z, .0060, .0007, 1.1 * inside(np.abs(turn - .1) - .75, .12) * inside(1.57 - z, .02))
     hem = w.below(turn, z, HEM) + .0070 * np.sin(turn * 17 + 1.5 * np.sin(turn * 3)) * inside(np.abs(np.abs(turn) - 2.1) - 1.0, .1)
     out = w.neck_free(p, -s.blend(.020, -out, -hem))
-    return np.maximum(out, al.in_hat(p)[..., 2] - 1.622) if hat else out
+    return np.maximum(out, al.in_hat(p + LOW)[..., 2] - 1.622) if hat else out
 
 
-hat = w.beanie(True, .064)
+LOW = (0, .004, .015)                                               # her hat sits lower than Alex's, and further forward
+lower = lambda f: lambda p, *more: f(p + LOW, *more)
+hat = lower(w.beanie(True, .064))
 
 
 def under(p):
@@ -98,9 +96,9 @@ del PARTS["hood"], PARTS["gaiter"]
 ON_HEAD = {
     "hair": (bob, (-.19, -.19, 1.34), (.19, .20, 1.76), .0050, 1500, w.paint_hair, 1024),
     "hair_hat": (lambda p: bob(p, True), (-.19, -.19, 1.34), (.19, .20, 1.72), .0050, 850, w.paint_hair, 1024),
-    "hat": (hat, (-.22, -.23, 1.50), (.22, .29, 1.98), .0055, 900, paint_hat, 1024),
-    "goggles": (w.goggles(under), (-.22, -.27, 1.56), (.22, .27, 1.80), .0040, 520, w.paint_goggles(), 1024),
+    "hat": (hat, (-.22, -.23, 1.50), (.22, .29, 1.98), .0055, 900, lower(paint_hat), 1024),
+    "goggles": (lower(w.goggles(under)), (-.22, -.27, 1.56), (.22, .27, 1.80), .0040, 520, lower(w.paint_goggles()), 1024),
 }
 
 if __name__ == "__main__":
-    al.build("mel", {"mel": (LOOK, 0)}, PARTS, ON_HEAD, {"hat": {"mel_hat_pale": (PALE, 0), "mel_hat_glow": (GLOW, 1)}}, frame=None, glass=None, face=FACE)
+    al.build("mel", {"mel": (LOOK, 0)}, PARTS, ON_HEAD, {"hat": {"mel_hat_pale": (PALE, 0), "mel_hat_glow": (GLOW, 1)}})

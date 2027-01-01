@@ -80,6 +80,7 @@ def mesh(name, f, low, high, step=0.006, triangles=None, mirror=False, even=True
                 g.add([v], float(1 - w), "REPLACE")
             thin.vertex_group, thin.vertex_group_factor = "thin", 30.0
         bpy.ops.object.modifier_apply(modifier="thin")
+        ob.data.validate()                                          # thinning can leave a face twice
         ob.vertex_groups.clear()
     if not outward(ob.data):
         ob.data.flip_normals()

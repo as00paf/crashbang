@@ -27,7 +27,9 @@ _LEFT = {
     "ToeBase": ("Foot", (0.10, -0.11, 0.035), (0.105, -0.19, 0.035)),
 }
 # The face, as placed on the head before it is made bigger (BIG): what the expressions move. The mouth's halves part, the lids turn about the eye.
-HEAD, BIG = Vector((0, 0, 1.37)), 1.22
+HEAD, BIG = Vector((0, 0, 1.37)), 1.28
+SINK = Vector((0, 0, .018))                                         # and it sits this much lower: a short neck
+FAR = BIG / 1.22                                                   # the moves of the face bones were measured on a head 1.22 times as big
 _FACE = {
     "Jaw": ((0, -0.01, 1.49), (0, -0.10, 1.41)),
     "LipUp": ((0, -0.10, 1.452), (0, -0.13, 1.452)),
@@ -48,7 +50,7 @@ def bones():
         for n, (p, h, t) in _LEFT.items():
             z = (0, 0, -1) if n in ARMS else (0, 0, 1) if n in ("Foot", "ToeBase") else (0, -1, 0)
             out[side + n] = (p if p in _MID else side + p, Vector((h[0] * m, *h[1:])), Vector((t[0] * m, *t[1:])), Vector(z))
-    grow = lambda q: HEAD + (Vector(q) - HEAD) * BIG
+    grow = lambda q: HEAD - SINK + (Vector(q) - HEAD) * BIG
     face = dict(_FACE)
     for n, (h, t) in _FACE_LEFT.items():
         face |= {"Left" + n: (h, t), "Right" + n: ((-h[0], *h[1:]), (-t[0], *t[1:]))}
@@ -70,3 +72,14 @@ def armature(name="Rider", prefix=""):
             b.parent = arm.data.edit_bones[prefix + parent]
     bpy.ops.object.mode_set(mode="OBJECT")
     return arm
+
+
+def expression(jaw=0, lip=0, mouth=((0, 0, 0), (0, 0, 0)), tilt=(0, 0), rise=(0, 0), up=(0, 0), low=(0, 0)):
+    """A face, as {bone: (turn, move)}. jaw: degrees open; lip: the upper lip up; of the left and the right side: the mouth's corner out, forward, up; the brow's tilt (above 0: the inner end down)
+    and rise; how shut the upper and the lower lid are (both 1: they meet; learned in heads.py)."""
+    out = {"Jaw": ((-jaw, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, lip * FAR))}
+    for i, (side, m) in enumerate((("Left", 1), ("Right", -1))):
+        x, y, z = (q * FAR for q in mouth[i])
+        out |= {side + "Mouth": ((0, 0, 0), (-x * m, y, z)), side + "Brow": ((0, tilt[i] * m, 0), (0, 0, rise[i] * FAR)),
+                side + "LidUp": ((-40 * up[i], 0, 0), (0, .016 * up[i] * FAR, 0)), side + "LidLow": ((45 * low[i], 0, 0), (0, .014 * low[i] * FAR, .008 * low[i] * FAR))}
+    return out

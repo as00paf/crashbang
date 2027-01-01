@@ -16,11 +16,7 @@ LOOK = al.ALEX | dict(main=TEAL, second=ORANGE, third=ORANGE, dark=DARK, skin=rg
                       goggles=(rgb("1E8E9C"), rgb("BFE6EA"), rgb("1E8E9C"), rgb("C8324A"), rgb("FFB030")))
 LOOK["boot"] = LOOK | dict(main=rgb("5A5A62"), dark=rgb("2E2E34"), white=ORANGE)
 PALE = LOOK | dict(main=rgb("C8C8C8"), cap=rgb("FFFFFF"), side=rgb("9A9A9A"), felt=rgb("FFFFFF"))
-# An open grin with his teeth.
-REST = {"Jaw": ((-7, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, .0045)), "LeftMouth": ((0, 0, 0), (-.011, -.006, .011)), "RightMouth": ((0, 0, 0), (.011, -.006, .011))}
 GLOW = LOOK | dict(cap=rgb("000000"), side=rgb("9A9A9A"), felt=rgb("FFFFFF"), main=rgb("000000"))
-FACE = al.ALEX_FACE | dict(eye=(.0195, .0175, .06, .04), smile=10.0, nose=.95, brow=(1.5820, .0200, .0092), cheek=.053, taper=-.02, tip=(0, .004), bridge=.8, tail=.85, teeth=(1.4490, .0118, .0450, 4.0), rest=REST, iris=("20120B", "4C2C1A", "74472A"), lash=.0022, blush=1.2, hairline=1.650, bigger=.16, brows=(.0045, .0060),
-                           narrow=-.10, thin=.12, chin=.22, jaw=.055, up=.0110)
 SLOPE, POINT = .46, 1.096
 SUIT = dict(chest=1.03, waist=1.02, hips=1.0, arm=1.0, leg=1.0, belly=1.03, puff=1, slope=SLOPE, point=POINT, lines=(.030, -.026), bands=(.262, .545), knee=(.430, .560), pockets=((.085, 1.035, .150, .960),),
             slashes=((.095, .868, .145, .770),), badges=((.075, 1.200, .019), (-.075, 1.200, .019)), front="placket")
@@ -95,7 +91,7 @@ CAP = w.both_ways([(0, 1.632), (.50, 1.628), (.72, 1.606), (.88, 1.560), (.98, 1
 
 
 def cap_body(p):
-    sides = s.stack(p, [(1.380, .134, .120, .130, .012), (1.440, .146, .134, .146, .012), (1.520, .152, .146, .160, .014), (1.600, .151, .157, .168, .014), (1.640, .145, .155, .162, .014)], 2)
+    sides = s.stack(p, [(1.380, .134, .120, .130, .012), (1.440, .150, .134, .146, .012), (1.520, .156, .146, .160, .014), (1.600, .154, .157, .168, .014), (1.640, .145, .155, .162, .014)], 2)
     return s.blend(.04, s.ball(p, (0, .014, 1.606), (.151, .167, .138)), sides)
 
 
@@ -151,4 +147,4 @@ ON_HEAD = {
 }
 
 if __name__ == "__main__":
-    al.build("dave", {"dave": (LOOK, 0)}, PARTS, ON_HEAD, {"hat": {"dave_hat_pale": (PALE, 0), "dave_hat_glow": (GLOW, 1)}}, frame=None, glass=None, face=FACE)
+    al.build("dave", {"dave": (LOOK, 0)}, PARTS, ON_HEAD, {"hat": {"dave_hat_pale": (PALE, 0), "dave_hat_glow": (GLOW, 1)}})

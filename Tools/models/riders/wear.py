@@ -9,6 +9,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import alex as al
+import face as fc
 import shape as s
 
 sin, cos, near, seam, inside, over, start, rgb = np.sin, np.cos, s.near, s.seam, s.inside, al.over, al.start, al.rgb
@@ -213,12 +214,14 @@ def paint_goggles(at=1.650):
 
 
 # ---- Earrings and other glasses -------------------------------------------------------------------------------------------------------------
-def earrings(at=(.137, .000, 1.476), r=.0165, thick=.0026, sides=(-1,), turned=50):
+def earrings(r=.0165, thick=.0026, sides=(-1,), turned=50):
     """Hoops; turned: degrees from hanging along the head to facing forward."""
     co, si = math.cos(math.radians(turned)), math.sin(math.radians(turned))
 
-    def make():
+    def make(head):
         v, f = [], []
+        p = head["p"][fc.CACHE["ear"] & (head["p"][:, 0] > 0)]
+        at = p[np.argmin(p[:, 2])] + (.0015, -.002, .004 - r)        # through the lobe
         for m in sides:
             k = len(v)
             for i in range(12):

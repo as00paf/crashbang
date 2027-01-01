@@ -8,6 +8,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+import heads
 import shape as s
 
 
@@ -129,10 +130,10 @@ def spread(p, full, steps):
     return p.reshape(-1, 3)
 
 
-def bake(objects, shapes, paints, looks, folder, name, size=2048, dark=.42, mirrored=(), lit=(), reach=.014, bleed=0):
-    """looks: {file: (colours, how often halved)}. Writes <file>.png for each, and <name>_relief.png and <name>_shine.png (green rough, blue metal)."""
+def bake(objects, shapes, paints, looks, folder, name, size=2048, dark=.42, mirrored=(), reach=.014, bleed=0, head=None):
+    """looks: {file: (colours, how often halved)}; head: a made head (heads.py), {file: its colours}. Writes <file>.png for each, and <name>_relief.png and <name>_shine.png (green rough, blue metal)."""
     verts, tris = [], []
-    for ob in objects:
+    for ob in [*objects, *(head[0]["made"] if head else ())]:
         k = len(verts)
         verts += [tuple(v.co) for v in ob.data.vertices]
         tris += [tuple(i + k for i in f.vertices) for f in ob.data.polygons]
@@ -148,8 +149,6 @@ def bake(objects, shapes, paints, looks, folder, name, size=2048, dark=.42, mirr
             N = unit(N)
             side = np.where(P[:, :1] < 0, -1.0, 1.0) if ob.name in mirrored else np.ones((len(P), 1))
             flip = np.concatenate([side, np.ones((len(P), 2))], -1)
-            if ob.name in lit:                                      # inside the mouth: not as dark as it would be shut
-                L = np.ones_like(L)
             hit, detail, hollow = P * flip, N, np.ones(len(P))
             if f:
                 go = N * flip
@@ -175,6 +174,13 @@ def bake(objects, shapes, paints, looks, folder, name, size=2048, dark=.42, mirr
                 colour[file][at] = np.clip(sums * shade, 0, 1)
             shine[at] = np.stack([np.ones(len(P)), np.clip(rough, .05, 1), metal], -1)
             full[at] = True
+    if head:
+        verts, tris = [], []
+        for ob in head[0]["made"]:                                  # by itself: its open mouth would have the chin in the collar
+            k = len(verts)
+            verts += [tuple(v.co) for v in ob.data.vertices]
+            tris += [tuple(i + k for i in f.vertices) for f in ob.data.polygons]
+        heads.paint(*head, BVHTree.FromPolygons(verts, tris), size, colour, relief, shine, full)
     for file, (_, times) in looks.items():
         p = colour[file]
         p[~full] = p[full].mean(0)

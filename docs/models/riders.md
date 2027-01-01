@@ -1,13 +1,13 @@
 # Riders (CB-33): plan and hand-over
 
-**State: Alex is finished with all clips (step 3, parts A and B). Waits for the human's look; nothing is wired in the game.** Pictures and frame time: `docs/testing/CB-33.md`.
+**State: Alex rides in the game (CB-16). Alex, Mel, Tina and Dave have the new head (CB-37, step 3), which waits for the human's look.** Pictures `docs/testing/CB-37.md`, frame time `docs/testing/CB-33.md`.
 Test scenes: `Test_Model_Rider` (the model), `Test_Model_Clips` (press Play: the clips follow one another). Everything below was tried in the engine unless it says otherwise.
 
-**Decided by the human**: the bigger head (22 %) for all; the hat in a race, curls for a bare head; each kid keeps the colours of their suit, the garage colours helmet, hat and gear; Alex's glasses are
+**Decided by the human**: the bigger head (28 % now) for all; the hat in a race, curls for a bare head; each kid keeps the colours of their suit, the garage colours helmet, hat and gear; Alex's glasses are
 red; the garage colours the hat too; boots after classic pac boots. **By the lead**: every clip is made by us in Blender; the engine's running and fall are only to look at. The engine's IK and import gaps are ANI-88.
 **Garage**: the *Jacket* row goes; the choice of the kid takes its place (`skate-gamedev` wires it).
 
-**CB-37: Mel, Tina and Dave are finished too** (faces, full-size textures, all clips and steerings, night, a race of six). Scene `Test_Model_Crew`; pictures and frame time `docs/testing/CB-37.md`. Nothing of them is wired in the game.
+**CB-37: Mel, Tina and Dave are finished too** (faces, full-size textures, all clips and steerings, night, a race of six). Scene `Test_Model_Crew`; pictures and frame time `docs/testing/CB-37.md`. Mel, Tina and Dave are not wired in the game.
 
 ## Mel, Tina, Dave (CB-37)
 
@@ -18,43 +18,46 @@ Same skeleton, bone names, clips, controllers, grips, gloves, boots and expressi
 
 | | Body | In a race | Race total | Bare head | Under a helmet or another hat |
 |---|---|---|---|---|---|
-| Alex | 11,222 | `hat` 900, `hair_hat` 580, `lenses` 36 | **12,738** | `hair`, `lenses` | `hair_hat`, `lenses` |
-| Mel | 10,344 | `hat` 900, `hair_hat` 850, `goggles` 520 | **12,614** | `hair` 1,500 | `hair_hat` |
-| Tina | 10,844 | `hair` 1,420, `band` 330, `lenses` 36 | **12,630** | `hair`, `lenses` | `hair_hat` 1,100, `lenses` |
-| Dave | 10,435 | `hat` 1,060, `hair_hat` 560, `goggles` 520 | **12,575** | `hair` 1,300 | `hair_hat` |
+| Alex | 14,083 | `hat` 900, `hair_hat` 580, `lenses` 44 | **15,594** | `hair` 2,300, `lenses` | `hair_hat`, `lenses` |
+| Mel | 13,186 | `hat` 900, `hair_hat` 850, `goggles` 520 | **15,450** | `hair` 1,500 | `hair_hat` |
+| Tina | 13,300 | `hair` 1,420, `band` 330 | **15,047** | `hair` | `hair_hat` 1,100 |
+| Dave | 13,352 | `hat` 1,060, `hair_hat` 560, `goggles` 520 | **15,492** | `hair` 1,300 | `hair_hat` |
 
-- **Two names differ**: Alex's glass uses `rider_lenses` (not `rider_alex_lenses`); Tina's uses `rider_tina_lenses` (dark, `BLEND`). Neither may cast a shadow (`RenderComponent.castShadow` false).
+  Tina's sunglasses are an extra now: `glasses` 500 (frame) and `lenses` 44, hung like the rest; without them her eyes show.
+
+- **Materials of the glasses**: Alex's glass uses `rider_lenses` (not `rider_alex_lenses`); Tina's uses `rider_tina_lenses` (dark, `BLEND`), her frame `rider_tina_glasses` (a plain colour). No glass may cast a shadow (`RenderComponent.castShadow` false).
 - **The garage's colours**: give `mel_hat`, `dave_hat` or `tina_band` the material `rider_mel_hat_pale`, `rider_dave_hat_pale` or `rider_tina_band_pale` and set its `ScriptMaterial.color`, as with Alex's hat; the plain material has
   the kid's own colours. Goggles, hair, sunglasses and suit keep theirs. On black the pattern of Mel's and Dave's hats is only faint.
-- **Resting faces**: Mel's lopsided smile, Tina's smile and Dave's open grin are built into the mesh; the clips' faces add to them, so a clip shows them all in character.
+- **Resting faces**: a hint of Mel's lopsided smile, Tina's calm smile and heavier lids, and Dave's open grin are built into the mesh (`rest` in `face.py`); the clips' faces add to them, so a clip shows them all in character.
 - **`wink`**: a new held face clip (right eye), made for Mel, works on all. Like `grin` and `shout` it is a whole pose: over a riding clip it needs a layer with a mask of the face bones (not tried).
-- Tina's ear and hoop show on her right side only; the hair covers the left.
+- Tina's hoop shows on her right side only; the hair covers the left ear.
 
 **Confirmed by the lead**: Tina's knitted headband (the sheet has no hat for her), Alex's pac boots in each kid's colours, goggles as a part of their own with their own colours.
 
 **How they are built**: `wear.py` has what they share (suit cut by numbers, collars, long hair, knitted hat, goggles), `mel.py`, `tina.py`, `dave.py` what is their own (face numbers, resting face, colours, hair); `alex.py` builds all of them
-(`build`), and Alex's own files stay byte for byte the same (rebuilt and compared). One kid: `bash Tools/models/build.sh rider mel` (`QUICK=1` with `WSLENV=QUICK` while working).
+(`build`). One kid: `bash Tools/models/build.sh rider mel` (`QUICK=1` with `WSLENV=QUICK` while working).
 
-## New heads (CB-37, faces step 1): waiting for the human
+## The head (CB-37, step 3: on all four kids)
 
-**Not wired, nothing to do for `skate-gamedev` yet.** They will replace the head in each kid's `.glb`; names of files, bones and materials of the kids stay.
+**In place of the old head, in the same files**: `<kid>.glb`, `rider_<kid>`, the parts on the head, bones and clips keep their names and places (socket `head`, offset (0, -0.17, -0.02), scale 1). Nothing to wire again for Alex.
 
+- **What changed for the game**:
+  - The head is 28 % bigger than first modelled (it was 22 %) and sits 18 mm lower (`BIG`, `SINK` in `rig.py`). The parts of `Assets/Models/Riders` are made to it. **The game's own parts on the head** (helmet, horns, crown in `Tools/riders.py`): tried on Alex's prefab with the numbers of today (picture 15). The knitted hat, the helmet and the scarf fit; the helmet sits high, over the
+    brows. **The crown sinks into his hair, which is higher now**: curls cover its lower half and the top of the hair stands out of it. Proposal: show it over `HairHat` instead of `Hair`, or make it wider and higher. The cape and the packs were not tried.
+  - New clip **`cheer`** (1 s, loops): the right fist pumps, the left hand stays on the wheel; `ikCurves` free the right arm. It is in no controller yet: for the finish line or the podium it needs a state of its own in `kid_pilot`. There is no cheer for a copilot.
+  - New held poses `select_tina`, `select_dave` beside `select_alex`, `select_mel`, for a character select; where the sleds stand: `UPRIGHT_AT`, `UPRIGHT_TURN` in `scene.py`.
+  - **Faces and blinks of all clips are made again**: both lids close now, the brows and the mouth corners move less. Bodies, hands, lengths and names are the same.
 - **Source:** MakeHuman's base mesh and shapes, <https://github.com/makehumancommunity/makehuman>, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`, files `makehuman/data/3dobjs/base.obj` and `makehuman/data/targets/**`.
   **Licence CC0 1.0 Universal**, read in `LICENSE.md` section C, `LICENSE.ASSETS.md` and the header of `base.obj` ("explicitly released as CC0 in september 2020"; Data Collection AB, Joel Palmius, Jonas Hauquier).
   No code of theirs is used. `head_base.py` cuts out the head into `head_base.npz`, which is committed; the download is not needed to build.
 - **The look to reach** is the human's character select (`character-select.jpg`), not the model sheet.
 - **`face.py`: a kid is a row of numbers** (`KID`, `KIDS`) and colours (`LOOKS`). The base gives the topology and the expressions, not the shape: its skin is laid onto a soft form of a few balls (`form`: skull, face, cheeks, chin,
-  nose), its lids onto a round opening just outside the eyeball with nine hand-laid loops round it, its lips onto a drawn smile line; the rest follows smoothly. The next kid = new numbers for form, eye, mouth, ear, neck, iris, lash and brow.
-  Lash line, brows, lips, blush and the iris are painted, not modelled.
-- **`heads.py`** (`bash Tools/models/build.sh heads alex mel`): thins the head but keeps lids and lips whole, learns the weights of the face bones from the base's own expressions, paints, and fits Alex's glasses to his face.
-- **Skeleton:** the same 40 bones. `head_<kid>.glb` holds the head and neck only, so the engine drops the bones without skin: apply clips with `skipMissingBones`. The final kids have their whole body.
-- **Files:** `Assets/Models/Riders/head_alex.glb`, `head_alex_glasses.glb`, `head_alex_lenses.glb`, `head_mel.glb`; `Assets/Textures/Riders/head_*` (1024 px); materials `head_alex`, `head_mel`, `head_glasses`. Glasses hang on the socket `head` like the hats.
-- **Triangles:** head with neck, eyes, teeth and tongue: Alex 5,570, Mel 5,562 (the old head 2,630); glasses 1,060 + 44.
-- **Clips:** held faces `face_calm`, `face_grin`, `face_shout`, `face_wink`, `face_half` (lids half shut); `select_alex`, `select_mel`: held poses of the character select (Mel's hand on a Classic sled's wheel).
-  **Both lids shut an eye now**: the upper turns -40 degrees with 16 mm forward, the lower 45 degrees with 14 mm forward and 8 mm up (`UPPER`, `LOWER` in `heads.py`, `expression` in `clips.py`). The blinks and faces in all other clips
-  move the upper lid only and are tuned for the old heads: they must be made again when the kids get these heads.
-- **Only for the test scene:** `body_alex.glb`, `body_mel.glb` (`build.sh bodies alex mel`): today's kids without their old heads. Do not use them in the game.
-- `mel.py` does not give the same bytes twice (nor did it before this step); Alex does.
+  nose), its lids onto a round opening just outside the eyeball with nine hand-laid loops round it, its lips onto a drawn smile line; the rest follows smoothly. The next kid = new numbers for form, eye, mouth, teeth, ear, neck, iris, lash,
+  brow, resting face and glasses. Lash line, brows, lips, blush and the iris are painted, not modelled.
+- **`heads.py`**: `make` thins the head but keeps lids, lips and the chin's outline whole and learns the weights of the face bones from the base's own expressions; `paint` draws it into the body's texture; `finish` puts it at rest;
+  `glasses` fits a frame to the face. `alex.build` joins it with the body: one mesh, one texture of 2048 px, one draw call as before.
+- **`rig.expression`** is the one way to make a face: degrees the jaw opens, the upper lip, and for each side the mouth's corner, the brow and how shut each lid is (both 1: the eye is shut).
+- **Gone**: the files of the first step (`head_alex`, `head_mel`, `head_alex_glasses`, `head_alex_lenses`, `body_alex`, `body_mel` with their textures and materials), `bodies.py`, and the old head in `alex.py`.
 
 ## One skeleton, one set of clips, ten kids
 
@@ -73,7 +76,6 @@ Same skeleton, bone names, clips, controllers, grips, gloves, boots and expressi
 - **Expressions** (tested: calm, grin, shout, as held clips): 10 bones in the face: jaw, upper lip, two mouth corners, two brows, four lids. **Cost**: the 10 bones and about 400 triangles (mouth, teeth, tongue, a
   finer mouth and eyes); no extra material or draw call. Each clip carries its own face (a shout in a throw, a wince in a kick taken, blinking in the loops). Another face over a clip needs a layer
   with a mask of the face bones: not tried; `grin` and `shout` are there for it.
-- **Alex's face is younger since part B**: larger eyes, softer brows, smaller lips, a shorter chin. **To get the first face back**: `FACE = "first"` in `alex.py`, then `bash Tools/models/build.sh riders`; nothing else changes.
 
 ## Triangles
 
@@ -83,7 +85,7 @@ Same skeleton, bone names, clips, controllers, grips, gloves, boots and expressi
 | Gloves, boots with their rings | 4,160 | 3,680 |
 | Head with mouth and teeth, eyes, glasses with glass | 3,730 | 3,208 |
 | Hat with the curls under it, or the bare head's curls | 2,999 or 2,599 | 1,480 or 2,300 |
-| **Rider with hat** (body `alex` 11,222 + hat, curls, glass) | **17,963** | **12,738** |
+| **Rider with hat**, with the head of that time (today's numbers: the table above) | **17,963** | **12,738** |
 
 Tested in step 2 with twelve block-out riders of 18,000 triangles, each on a Classic sled and with IK on both hands, 1920 x 1080 in the played game on this PC: 120 frames a second on average (the game's limit), 88 in
 the slowest 1 % against 94 without riders. An empty snow floor, not a race; a weaker PC is not tested. The finished riders in a real race: `docs/testing/CB-33.md` (six of them, against today's boxes).

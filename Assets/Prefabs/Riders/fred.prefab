@@ -3,7 +3,7 @@
     "id": "fred",
     "template": {
         "name": "fred",
-        "guid": "1b400b66b5174576a14461ac13c4dde2",
+        "guid": "a9cb1f103fa04c1db593f0d262081864",
         "isDead": false,
         "isEnabled": true,
         "isVisible": true,
@@ -75,16 +75,80 @@
                         "path": "5bb4e8072f5648b8af3fcc4b2c0393f9"
                     },
                     {
+                        "name": "steer_left_rocket",
+                        "path": "2dc3df95225d41e79d205cf368249da6"
+                    },
+                    {
+                        "name": "steer_left_shark",
+                        "path": "d2dd5568ab2741b1b8b3e501e3d73cb5"
+                    },
+                    {
+                        "name": "steer_left_retro",
+                        "path": "3715b96a9bae43668c9fb0046552fdc9"
+                    },
+                    {
+                        "name": "steer_left_comet",
+                        "path": "bd13e224915f4bf59719dc481212eb2f"
+                    },
+                    {
                         "name": "steer_right",
                         "path": "bf166515880549dfaae0ff108b3c51be"
+                    },
+                    {
+                        "name": "steer_right_rocket",
+                        "path": "7b2b50eab6924f97aea37ff2f49e5556"
+                    },
+                    {
+                        "name": "steer_right_shark",
+                        "path": "4871766a18c94c26bce817db4119f776"
+                    },
+                    {
+                        "name": "steer_right_retro",
+                        "path": "31cd8fb25f154ddc842f733d09dc07e3"
+                    },
+                    {
+                        "name": "steer_right_comet",
+                        "path": "3471ed4dc2624c389a0b397e33be27ec"
                     },
                     {
                         "name": "crouch",
                         "path": "e4033b3498204fe8a787ad9a640d82e6"
                     },
                     {
+                        "name": "crouch_rocket",
+                        "path": "512b84d46bef48ceb085bd267747d03a"
+                    },
+                    {
+                        "name": "crouch_shark",
+                        "path": "c1787c5d29f44a6681d7affd5878f37f"
+                    },
+                    {
+                        "name": "crouch_retro",
+                        "path": "e1c9d54923344c30bfe9762f86f300d7"
+                    },
+                    {
+                        "name": "crouch_comet",
+                        "path": "5cf15f4fa29742108b7191ce0adab571"
+                    },
+                    {
                         "name": "brake",
                         "path": "ff7594ddfc684bb4accf42aff2d95b1f"
+                    },
+                    {
+                        "name": "brake_rocket",
+                        "path": "9868a035f817454e959714486bb5c4cf"
+                    },
+                    {
+                        "name": "brake_shark",
+                        "path": "b15d68f1e86a4c698d42343865ebe532"
+                    },
+                    {
+                        "name": "brake_retro",
+                        "path": "a1b2a3b7e090451b844c703710b33541"
+                    },
+                    {
+                        "name": "brake_comet",
+                        "path": "ea0566e991fa4335b434433be1da18d5"
                     },
                     {
                         "name": "throw_left",
@@ -219,7 +283,7 @@
         "children": [
             {
                 "name": "Fred",
-                "guid": "c7f08200e9e54221a45992688ad2aa44",
+                "guid": "22b638df25e2451ea451adf6a79de24c",
                 "isDead": false,
                 "isEnabled": true,
                 "isVisible": true,
@@ -251,7 +315,7 @@
             },
             {
                 "name": "Hat",
-                "guid": "800f7b714f034c44bd69754ecfe73da7",
+                "guid": "e4e88d9421c1412c937c2a81af714a2f",
                 "isDead": false,
                 "isEnabled": true,
                 "isVisible": true,
@@ -319,7 +383,7 @@
             },
             {
                 "name": "HairHat",
-                "guid": "0b123a3c3f0e4a7c82c521338ae0bb1f",
+                "guid": "f90a8bfc20e3451188830950daacd4ec",
                 "isDead": false,
                 "isEnabled": true,
                 "isVisible": true,
@@ -386,8 +450,76 @@
                 "children": []
             },
             {
+                "name": "HairHelmet",
+                "guid": "81d9ff2297c64610b1b1b027015f3936",
+                "isDead": false,
+                "isEnabled": false,
+                "isVisible": true,
+                "isLocked": false,
+                "tag": "",
+                "components": [
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                        "enabled": true,
+                        "name": "Transform",
+                        "translation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                        "enabled": true,
+                        "name": "RenderComponent",
+                        "model": {
+                            "path": "bd82d5aa269a4069a3d74b28e5a0f51a"
+                        },
+                        "material": null,
+                        "textureScale": 1.0,
+                        "renderMode": "MESH",
+                        "castShadow": true,
+                        "receiveShadow": true,
+                        "materialPath": "605a5ad365f044e18fb4b5c54257ba0f",
+                        "receiveTrails": false
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                        "enabled": true,
+                        "name": "BoneAttachment",
+                        "socket": "head",
+                        "offset": {
+                            "x": 0.0,
+                            "y": -0.17,
+                            "z": -0.02
+                        },
+                        "rotationDeg": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                ],
+                "children": []
+            },
+            {
                 "name": "Hair",
-                "guid": "0be1d9e28f83451caab3a40850e418ec",
+                "guid": "5d7e4b6e662a49be91f81cfb72f28acf",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,
@@ -455,7 +587,7 @@
             },
             {
                 "name": "Helmet",
-                "guid": "d7f2f1727a984707a90604511597dca3",
+                "guid": "4cffc62098894e6793ad79b538784122",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,
@@ -468,13 +600,13 @@
                         "name": "Transform",
                         "translation": {
                             "x": 0.0,
-                            "y": 1.0,
+                            "y": 0.0,
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.305,
-                            "y": 0.235,
-                            "z": 0.335
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         },
                         "rotation": {
                             "x": 0.0,
@@ -487,14 +619,14 @@
                         "enabled": true,
                         "name": "RenderComponent",
                         "model": {
-                            "path": "engine:Models/sphere.obj"
+                            "path": "572abc875d6c401abf5d93ae6e4a70df"
                         },
                         "material": null,
                         "textureScale": 1.0,
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "4500dc28645a4d6ab8f63ecec8955816",
+                        "materialPath": "5300604aa66a443e822ee6b3a17ef1c9",
                         "receiveTrails": false
                     },
                     {
@@ -504,26 +636,26 @@
                         "socket": "head",
                         "offset": {
                             "x": 0.0,
-                            "y": 0.135,
-                            "z": -0.035
+                            "y": -0.17,
+                            "z": -0.02
                         },
                         "rotationDeg": {
-                            "x": -6.0,
+                            "x": 0.0,
                             "y": 0.0,
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.305,
-                            "y": 0.235,
-                            "z": 0.335
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         }
                     }
                 ],
                 "children": []
             },
             {
-                "name": "Viking_HornL",
-                "guid": "640688b5170541ce9913b6952db70932",
+                "name": "Horns",
+                "guid": "ff0fd56a1dde4d61a6bbde8deeb5bbec",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,
@@ -536,13 +668,13 @@
                         "name": "Transform",
                         "translation": {
                             "x": 0.0,
-                            "y": 1.0,
+                            "y": 0.0,
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.045,
-                            "y": 0.1,
-                            "z": 0.045
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         },
                         "rotation": {
                             "x": 0.0,
@@ -555,150 +687,14 @@
                         "enabled": true,
                         "name": "RenderComponent",
                         "model": {
-                            "path": "engine:Models/cylinder.obj"
+                            "path": "a3206bdd8cd247aca6cf6c34e0d7f0c7"
                         },
                         "material": null,
                         "textureScale": 1.0,
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "380394d75410472ba05ac5b5a31e8d17",
-                        "receiveTrails": false
-                    },
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
-                        "enabled": true,
-                        "name": "BoneAttachment",
-                        "socket": "head",
-                        "offset": {
-                            "x": 0.3,
-                            "y": 0.23,
-                            "z": -0.04
-                        },
-                        "rotationDeg": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": -45.0
-                        },
-                        "scale": {
-                            "x": 0.045,
-                            "y": 0.1,
-                            "z": 0.045
-                        }
-                    }
-                ],
-                "children": []
-            },
-            {
-                "name": "Viking_HornR",
-                "guid": "474491901f644412bcb33e7feb956fb5",
-                "isDead": false,
-                "isEnabled": false,
-                "isVisible": true,
-                "isLocked": false,
-                "tag": "",
-                "components": [
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                        "enabled": true,
-                        "name": "Transform",
-                        "translation": {
-                            "x": 0.0,
-                            "y": 1.0,
-                            "z": 0.0
-                        },
-                        "scale": {
-                            "x": 0.045,
-                            "y": 0.1,
-                            "z": 0.045
-                        },
-                        "rotation": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0
-                        }
-                    },
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
-                        "enabled": true,
-                        "name": "RenderComponent",
-                        "model": {
-                            "path": "engine:Models/cylinder.obj"
-                        },
-                        "material": null,
-                        "textureScale": 1.0,
-                        "renderMode": "MESH",
-                        "castShadow": true,
-                        "receiveShadow": true,
-                        "materialPath": "380394d75410472ba05ac5b5a31e8d17",
-                        "receiveTrails": false
-                    },
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
-                        "enabled": true,
-                        "name": "BoneAttachment",
-                        "socket": "head",
-                        "offset": {
-                            "x": -0.3,
-                            "y": 0.23,
-                            "z": -0.04
-                        },
-                        "rotationDeg": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 45.0
-                        },
-                        "scale": {
-                            "x": 0.045,
-                            "y": 0.1,
-                            "z": 0.045
-                        }
-                    }
-                ],
-                "children": []
-            },
-            {
-                "name": "Crown_Band",
-                "guid": "c4adc36f354b46cfad938265cb63ff2a",
-                "isDead": false,
-                "isEnabled": false,
-                "isVisible": true,
-                "isLocked": false,
-                "tag": "",
-                "components": [
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                        "enabled": true,
-                        "name": "Transform",
-                        "translation": {
-                            "x": 0.0,
-                            "y": 1.0,
-                            "z": 0.0
-                        },
-                        "scale": {
-                            "x": 0.17,
-                            "y": 0.05,
-                            "z": 0.17
-                        },
-                        "rotation": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0
-                        }
-                    },
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
-                        "enabled": true,
-                        "name": "RenderComponent",
-                        "model": {
-                            "path": "engine:Models/cylinder.obj"
-                        },
-                        "material": null,
-                        "textureScale": 1.0,
-                        "renderMode": "MESH",
-                        "castShadow": true,
-                        "receiveShadow": true,
-                        "materialPath": "c8981f34932a4b69866c4d7c91f60bc9",
+                        "materialPath": "589de64185244e90a929a8321994d61b",
                         "receiveTrails": false
                     },
                     {
@@ -708,8 +704,8 @@
                         "socket": "head",
                         "offset": {
                             "x": 0.0,
-                            "y": 0.27,
-                            "z": -0.03
+                            "y": -0.17,
+                            "z": -0.02
                         },
                         "rotationDeg": {
                             "x": 0.0,
@@ -717,17 +713,17 @@
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.17,
-                            "y": 0.05,
-                            "z": 0.17
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         }
                     }
                 ],
                 "children": []
             },
             {
-                "name": "Crown_Gem",
-                "guid": "2cf7ae2c657a4943a64ed4b4dac5f118",
+                "name": "Crown",
+                "guid": "32f8bac68d5844a1a77c74e1ae01f616",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,
@@ -740,13 +736,13 @@
                         "name": "Transform",
                         "translation": {
                             "x": 0.0,
-                            "y": 1.0,
+                            "y": 0.0,
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.045,
-                            "y": 0.045,
-                            "z": 0.045
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         },
                         "rotation": {
                             "x": 0.0,
@@ -759,14 +755,14 @@
                         "enabled": true,
                         "name": "RenderComponent",
                         "model": {
-                            "path": "engine:Models/sphere.obj"
+                            "path": "804395a0e0e041eb90877fa0172fcdbc"
                         },
                         "material": null,
                         "textureScale": 1.0,
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "380394d75410472ba05ac5b5a31e8d17",
+                        "materialPath": "0239a0b1dfe54a89b218d8a556674848",
                         "receiveTrails": false
                     },
                     {
@@ -776,8 +772,8 @@
                         "socket": "head",
                         "offset": {
                             "x": 0.0,
-                            "y": 0.29,
-                            "z": 0.14
+                            "y": -0.17,
+                            "z": -0.02
                         },
                         "rotationDeg": {
                             "x": 0.0,
@@ -785,17 +781,17 @@
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.045,
-                            "y": 0.045,
-                            "z": 0.045
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         }
                     }
                 ],
                 "children": []
             },
             {
-                "name": "Scarf_Ring",
-                "guid": "67498dec1f79447b9a66d824b6d06c21",
+                "name": "CrownCap",
+                "guid": "46f882bcff5847898c4531335b360f2f",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,
@@ -808,13 +804,13 @@
                         "name": "Transform",
                         "translation": {
                             "x": 0.0,
-                            "y": 1.0,
+                            "y": 0.0,
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.155,
-                            "y": 0.05,
-                            "z": 0.155
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         },
                         "rotation": {
                             "x": 0.0,
@@ -827,14 +823,82 @@
                         "enabled": true,
                         "name": "RenderComponent",
                         "model": {
-                            "path": "engine:Models/cylinder.obj"
+                            "path": "7734c7f41c0e4c1fa1a4e462d4b168dd"
                         },
                         "material": null,
                         "textureScale": 1.0,
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "4500dc28645a4d6ab8f63ecec8955816",
+                        "materialPath": "69873308f5c14182b54b198f3cd52e94",
+                        "receiveTrails": false
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
+                        "enabled": true,
+                        "name": "BoneAttachment",
+                        "socket": "head",
+                        "offset": {
+                            "x": 0.0,
+                            "y": -0.17,
+                            "z": -0.02
+                        },
+                        "rotationDeg": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                ],
+                "children": []
+            },
+            {
+                "name": "Scarf",
+                "guid": "66c10693f0364dca9bb93f99d21b37b9",
+                "isDead": false,
+                "isEnabled": false,
+                "isVisible": true,
+                "isLocked": false,
+                "tag": "",
+                "components": [
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                        "enabled": true,
+                        "name": "Transform",
+                        "translation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        },
+                        "rotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    },
+                    {
+                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                        "enabled": true,
+                        "name": "RenderComponent",
+                        "model": {
+                            "path": "68f01c8ee20540da8654ae335449b66b"
+                        },
+                        "material": null,
+                        "textureScale": 1.0,
+                        "renderMode": "MESH",
+                        "castShadow": true,
+                        "receiveShadow": true,
+                        "materialPath": "1f130f526b4647e3873a046530f32766",
                         "receiveTrails": false
                     },
                     {
@@ -844,7 +908,7 @@
                         "socket": "neck",
                         "offset": {
                             "x": 0.0,
-                            "y": -0.01,
+                            "y": -0.03,
                             "z": 0.0
                         },
                         "rotationDeg": {
@@ -853,17 +917,65 @@
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.155,
-                            "y": 0.05,
-                            "z": 0.155
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         }
                     }
                 ],
-                "children": []
+                "children": [
+                    {
+                        "name": "ScarfEnd",
+                        "guid": "f7ebb80c165347d38925512c04b98810",
+                        "isDead": false,
+                        "isEnabled": true,
+                        "isVisible": true,
+                        "isLocked": false,
+                        "tag": "",
+                        "components": [
+                            {
+                                "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                "enabled": true,
+                                "name": "Transform",
+                                "translation": {
+                                    "x": 0.035,
+                                    "y": 0.065,
+                                    "z": -0.115
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                }
+                            },
+                            {
+                                "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                "enabled": true,
+                                "name": "RenderComponent",
+                                "model": {
+                                    "path": "e21c2fc8f9f3441b9e67e94be845741a"
+                                },
+                                "material": null,
+                                "textureScale": 1.0,
+                                "renderMode": "MESH",
+                                "castShadow": true,
+                                "receiveShadow": true,
+                                "materialPath": "1288e57f93fb4242bdf17ec5df3213f6",
+                                "receiveTrails": false
+                            }
+                        ],
+                        "children": []
+                    }
+                ]
             },
             {
-                "name": "Scarf_Tail",
-                "guid": "7295dc60f1f44c7a8a76571e048b2962",
+                "name": "Pack",
+                "guid": "7dc6c607dc4a411f97098ba37589689f",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,
@@ -876,13 +988,13 @@
                         "name": "Transform",
                         "translation": {
                             "x": 0.0,
-                            "y": 1.0,
+                            "y": 0.0,
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.05,
-                            "y": 0.16,
-                            "z": 0.014
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         },
                         "rotation": {
                             "x": 0.0,
@@ -895,14 +1007,14 @@
                         "enabled": true,
                         "name": "RenderComponent",
                         "model": {
-                            "path": "engine:Models/cube.obj"
+                            "path": "6624e9ab7d7645799f90832a1dd18152"
                         },
                         "material": null,
                         "textureScale": 1.0,
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "4500dc28645a4d6ab8f63ecec8955816",
+                        "materialPath": "7f0bbdd07eaf427f94c3c9c09af1d5c1",
                         "receiveTrails": false
                     },
                     {
@@ -911,27 +1023,27 @@
                         "name": "BoneAttachment",
                         "socket": "torso",
                         "offset": {
-                            "x": 0.09,
-                            "y": 0.06,
-                            "z": -0.215
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
                         },
                         "rotationDeg": {
-                            "x": 10.0,
+                            "x": 0.0,
                             "y": 0.0,
-                            "z": 6.0
+                            "z": 0.0
                         },
                         "scale": {
-                            "x": 0.05,
-                            "y": 0.16,
-                            "z": 0.014
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         }
                     }
                 ],
                 "children": []
             },
             {
-                "name": "Pack_Bag",
-                "guid": "e0f06d6354544d11988fe9e12dc53221",
+                "name": "CapeClasp",
+                "guid": "34834c53829c421aba6337a8e09595d3",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,
@@ -944,13 +1056,13 @@
                         "name": "Transform",
                         "translation": {
                             "x": 0.0,
-                            "y": 1.0,
+                            "y": 0.0,
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.17,
-                            "y": 0.19,
-                            "z": 0.085
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
                         },
                         "rotation": {
                             "x": 0.0,
@@ -963,14 +1075,14 @@
                         "enabled": true,
                         "name": "RenderComponent",
                         "model": {
-                            "path": "engine:Models/cube.obj"
+                            "path": "bc4555b1ce344c14af5829aaa2f96562"
                         },
                         "material": null,
                         "textureScale": 1.0,
                         "renderMode": "MESH",
                         "castShadow": true,
                         "receiveShadow": true,
-                        "materialPath": "4500dc28645a4d6ab8f63ecec8955816",
+                        "materialPath": "3d8aa252cb394266aee73b1a248672b0",
                         "receiveTrails": false
                     },
                     {
@@ -980,8 +1092,8 @@
                         "socket": "torso",
                         "offset": {
                             "x": 0.0,
-                            "y": 0.1,
-                            "z": -0.25
+                            "y": 0.0,
+                            "z": 0.0
                         },
                         "rotationDeg": {
                             "x": 0.0,
@@ -989,153 +1101,65 @@
                             "z": 0.0
                         },
                         "scale": {
-                            "x": 0.17,
-                            "y": 0.19,
-                            "z": 0.085
-                        }
-                    }
-                ],
-                "children": []
-            },
-            {
-                "name": "Pack_Roll",
-                "guid": "9c21fc050cdd4caa98c6d1430a0e3e52",
-                "isDead": false,
-                "isEnabled": false,
-                "isVisible": true,
-                "isLocked": false,
-                "tag": "",
-                "components": [
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                        "enabled": true,
-                        "name": "Transform",
-                        "translation": {
-                            "x": 0.0,
+                            "x": 1.0,
                             "y": 1.0,
-                            "z": 0.0
-                        },
-                        "scale": {
-                            "x": 0.065,
-                            "y": 0.14,
-                            "z": 0.065
-                        },
-                        "rotation": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0
-                        }
-                    },
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
-                        "enabled": true,
-                        "name": "RenderComponent",
-                        "model": {
-                            "path": "engine:Models/cylinder.obj"
-                        },
-                        "material": null,
-                        "textureScale": 1.0,
-                        "renderMode": "MESH",
-                        "castShadow": true,
-                        "receiveShadow": true,
-                        "materialPath": "380394d75410472ba05ac5b5a31e8d17",
-                        "receiveTrails": false
-                    },
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
-                        "enabled": true,
-                        "name": "BoneAttachment",
-                        "socket": "torso",
-                        "offset": {
-                            "x": 0.0,
-                            "y": 0.34,
-                            "z": -0.25
-                        },
-                        "rotationDeg": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 90.0
-                        },
-                        "scale": {
-                            "x": 0.065,
-                            "y": 0.14,
-                            "z": 0.065
+                            "z": 1.0
                         }
                     }
                 ],
-                "children": []
-            },
-            {
-                "name": "Cape_Cloth",
-                "guid": "edaa6120d5ab4d7f9e0776b7107ad9cc",
-                "isDead": false,
-                "isEnabled": false,
-                "isVisible": true,
-                "isLocked": false,
-                "tag": "",
-                "components": [
+                "children": [
                     {
-                        "type": "com.pafoid.skate.engine.ecs.components.Transform",
-                        "enabled": true,
-                        "name": "Transform",
-                        "translation": {
-                            "x": 0.0,
-                            "y": 1.0,
-                            "z": 0.0
-                        },
-                        "scale": {
-                            "x": 0.23,
-                            "y": 0.33,
-                            "z": 0.012
-                        },
-                        "rotation": {
-                            "x": 0.0,
-                            "y": 0.0,
-                            "z": 0.0
-                        }
-                    },
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
-                        "enabled": true,
-                        "name": "RenderComponent",
-                        "model": {
-                            "path": "engine:Models/cube.obj"
-                        },
-                        "material": null,
-                        "textureScale": 1.0,
-                        "renderMode": "MESH",
-                        "castShadow": true,
-                        "receiveShadow": true,
-                        "materialPath": "4500dc28645a4d6ab8f63ecec8955816",
-                        "receiveTrails": false
-                    },
-                    {
-                        "type": "com.pafoid.skate.engine.ecs.components.BoneAttachment",
-                        "enabled": true,
-                        "name": "BoneAttachment",
-                        "socket": "torso",
-                        "offset": {
-                            "x": 0.0,
-                            "y": -0.05,
-                            "z": -0.27
-                        },
-                        "rotationDeg": {
-                            "x": 14.0,
-                            "y": 0.0,
-                            "z": 0.0
-                        },
-                        "scale": {
-                            "x": 0.23,
-                            "y": 0.33,
-                            "z": 0.012
-                        }
+                        "name": "Cape",
+                        "guid": "0d5aed48f56247e2924e34b4371e2daf",
+                        "isDead": false,
+                        "isEnabled": true,
+                        "isVisible": true,
+                        "isLocked": false,
+                        "tag": "",
+                        "components": [
+                            {
+                                "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                                "enabled": true,
+                                "name": "Transform",
+                                "translation": {
+                                    "x": 0.0,
+                                    "y": 0.28,
+                                    "z": -0.1
+                                },
+                                "scale": {
+                                    "x": 1.0,
+                                    "y": 1.0,
+                                    "z": 1.0
+                                },
+                                "rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                }
+                            },
+                            {
+                                "type": "com.pafoid.skate.engine.ecs.components.RenderComponent",
+                                "enabled": true,
+                                "name": "RenderComponent",
+                                "model": {
+                                    "path": "f4da24c370004c2f97c4e821011930e0"
+                                },
+                                "material": null,
+                                "textureScale": 1.0,
+                                "renderMode": "MESH",
+                                "castShadow": true,
+                                "receiveShadow": true,
+                                "materialPath": "6f7a6e0d3ddd4788babd877caaf46160",
+                                "receiveTrails": false
+                            }
+                        ],
+                        "children": []
                     }
-                ],
-                "children": []
+                ]
             },
             {
                 "name": "HandL",
-                "guid": "58764a170d394c7688ba56e4d6bc4dd1",
+                "guid": "dac047d13ba847e2b3a0fe33ed4955e5",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,
@@ -1230,7 +1254,7 @@
             },
             {
                 "name": "HandR",
-                "guid": "1c7c16ae1e39464d8fe2793251e48adc",
+                "guid": "5e8023bfefcf49f5a3772dbba09156f9",
                 "isDead": false,
                 "isEnabled": false,
                 "isVisible": true,

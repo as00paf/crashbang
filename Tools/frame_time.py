@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The frame time of a race now against an older commit (CB-16). It works on two copies of the project outside the repo, so nothing here changes.
-  python3 Tools/frame_time.py <empty folder under /mnt/c> <commit> [rides]
+  python3 Tools/frame_time.py <empty folder under /mnt/c> <commit> [rides] [gear]          gear: all six riders in horns or crown with scarf, pack or cape (CB-45)
 Bluebird Bowl in a real window of 1920 x 1200, vsync off, the player steering itself: the frames of the first 32 s, the two games in turns. A picture of each ride at 20 s.
 Also how long the start stands still: the first frame, in which the scripts put the riders there. Builds on the same PC disturb all of it: compare the calmest ride too."""
 import json
@@ -50,6 +50,17 @@ def main():
             f.write(re.sub(r'"vsync": true', '"vsync": false', re.sub(r'"fullscreen": true', '"fullscreen": false', text)))
         with open(os.path.join(folder, "Assets/Scripts/FrameProbe.kts"), "w", encoding="utf-8") as f:
             f.write(PROBE)
+        if "gear" in sys.argv:
+            riders = os.path.join(folder, "Assets/Scripts/Riders.kts")
+            with open(riders, encoding="utf-8") as f:
+                text = f.read()
+            for old, new in (('"helmet" to 1 + hats[n % hats.size]', '"helmet" to 1 + hats[n % hats.size], "hat" to 2 + n % 2, "gear" to 1 + n % 3'),
+                             ('fun mine(ctx: ScriptContext) = ctx.saves.data["looks"] as? Map<*, *>', 'fun mine(ctx: ScriptContext): Map<*, *>? = mapOf("hat" to 2, "gear" to 2)')):
+                if old not in text:
+                    sys.exit(f"{name}: Riders.kts has changed, no {old}")
+                text = text.replace(old, new)
+            with open(riders, "w", encoding="utf-8") as f:
+                f.write(text)
         ops = [("script.editProperties", {"entity": "Player", "properties": {"autosteer": "true"}}), ("entity.create", {"name": "FrameProbe"}),
                ("component.add", {"entity": "FrameProbe", "type": "ScriptComponent"}), ("script.setPath", {"entity": "FrameProbe", "path": "Assets/Scripts/FrameProbe.kts"})]
         with open(os.path.join(folder, "ops.jsonl"), "w", encoding="utf-8") as f:

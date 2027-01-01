@@ -5,7 +5,7 @@
 val kids = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco", "Marc", "Ben", "Phil")
 val own = mapOf("Alex" to setOf("Hat", "HairHat"), "Tina" to setOf("Hair", "Band"), "Marc" to setOf("Hair", "Muffs"), "Ben" to setOf("Hat", "HairHat", "Phones"),
     "Fred" to setOf("Hat", "HairHat"), "Coco" to setOf("Hat", "HairHat"), "Phil" to setOf("Hat", "HairHat"))
-val gear = listOf(setOf(), setOf("Scarf_Ring", "Scarf_Tail"), setOf("Pack_Bag", "Pack_Roll"), setOf("Cape_Cloth"))
+val gear = listOf(setOf(), setOf("Scarf"), setOf("Pack"), setOf("CapeClasp"))
 val picked = ArrayList<String>()
 val fails = ArrayList<String>()
 var look = -1
@@ -17,9 +17,8 @@ fun who(e: ScriptEntity?) = kids.firstOrNull { k -> e?.children?.any { it.name =
 
 // What kid shows with hat h (Helmet, Own, Viking, Crown, None) and gear g.
 fun want(kid: String, h: Int, g: Int): Set<String> {
-    val under = if (kid == "Phil") "Hair" else "HairHat"
-    val crowned = if (kid in setOf("Alex", "Coco", "Marc")) "HairHat" else "Hair"
-    val head = listOf(setOf("Helmet", under), own[kid] ?: setOf("Hat", "HairHat", "Goggles"), setOf("Helmet", under, "Viking_HornL", "Viking_HornR"), setOf(crowned, "Crown_Band", "Crown_Gem"), setOf("Hair"))[h]
+    val under = if (kid in setOf("Tina", "Fred", "Coco", "Ben")) "HairHelmet" else "HairHat"
+    val head = listOf(setOf("Helmet", under), own[kid] ?: setOf("Hat", "HairHat", "Goggles"), setOf("Helmet", under, "Horns"), setOf("HairHat", "Crown", "CrownCap"), setOf("Hair"))[h]
     return head + gear[g] + (if (kid == "Alex") setOf("Lenses") else if (kid == "Tina") setOf("Glasses", "Lenses") else setOf())
 }
 

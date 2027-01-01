@@ -35,7 +35,7 @@ fun check(ctx: ScriptContext, what: String, swapped: Boolean) {
     if (part(ctx, "Ski", rocket?.parent)?.active == true) fails.add("$what: the mixed sled has two front skis")
     val steers = part(ctx, "Rocket_Steer", if (swapped) racer else player)?.transform?.position
     if (steers == null || steers.z !in 0.5f..0.55f) fails.add("$what: the rocket's yoke stands at $steers")
-    for ((n, of) in listOf("Rider" to player, "Gunner" to player, "Viking_HornL" to part(ctx, "Rider", player), "Hat" to part(ctx, "Gunner", player))) if (part(ctx, n, of)?.active != true) fails.add("$what: the player lost $n")
+    for ((n, of) in listOf("Rider" to player, "Gunner" to player, "Horns" to part(ctx, "Rider", player), "Hat" to part(ctx, "Gunner", player))) if (part(ctx, n, of)?.active != true) fails.add("$what: the player lost $n")
     val body = theirs?.getComponent(ScriptMaterial::class)?.color
     if (swapped && (body == null || body.x < 0.8f || body.y > 0.3f)) fails.add("$what: the rocket should stay red: $body")
 }

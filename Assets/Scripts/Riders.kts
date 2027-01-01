@@ -11,6 +11,8 @@
 // - On foot (CB-10, gt.on_foot): they fall, lie, stand up and run (clip fall, 1.5 s, then run by their speed), and leap on again.
 // - Over the finish line the pilot cheers for a few seconds, and the first three (race.finished, `podium`) go on; in Last One Standing only the winner does.
 //   There is no such clip for a copilot.
+// - In a duo the copilot throws and kicks (it is their button, GtController.kts), and a kick at them rocks both.
+// - The cape and the scarf's end lift with the speed (`clothLift` degrees at `clothSpeed` m/s); the pilot's cape hangs still with a copilot behind.
 // - Tina's sunglasses are for posing: on the Title and in the Garage, never in a race.
 // - In Time Trial the ghost has a rider too, in one pale light.
 // Events in: looks.changed, net.playerChanged, net.playerLeft, racer.gone, gt.crouch (Map racer/amount), gt.on_foot, gt.seated (Map racer/at), gt.steal, gt.stolen, gt.kicked
@@ -18,6 +20,8 @@
 //   race.racer_finished, standing.out (Map racer), race.finished (Map podium/outcome).
 // @param leapSeconds: Float = 0.45
 // @param cheerSeconds: Float = 5.0
+// @param clothSpeed: Float = 25.0
+// @param clothLift: Float = 25.0
 
 import org.joml.Quaternionf
 import kotlin.math.abs
@@ -51,14 +55,13 @@ val colors = listOf(
     Vector4f(0.2f, 0.7f, 0.3f, 1f), Vector4f(0.95f, 0.96f, 0.98f, 1f), Vector4f(0.08f, 0.09f, 0.11f, 1f),
     Vector4f(0.55f, 0.59f, 0.63f, 1f), Vector4f(0.5f, 0.36f, 0.82f, 1f))
 val rivalHats = listOf(1, 2, 3, 4, 7, 0, 6, 5)                      // the rivals' hat colours in turn, the player's left out
-// What shows with each hat (hatNames) and each gear. The hair is flat under what covers it; the crown stands on
-// it too with a kid whose full hair is too high for it (crowned). Tina and Marc have no hat of their own but a headband and ear muffs over their full hair.
-val worn = listOf(setOf("Helmet", "HairHat"), setOf("Hat", "HairHat", "Goggles", "Phones"), setOf("Helmet", "HairHat", "Viking_HornL", "Viking_HornR"), setOf("HairHat", "Crown_Band", "Crown_Gem"), setOf("Hair"))
+// What shows with each hat (hatNames) and each gear. The hair is flat under what covers it, flatter still under the helmet for a kid who has HairHelmet. Tina and Marc
+// have no hat of their own but a headband and ear muffs over their full hair. What hangs on a piece (the scarf's end, the cape on its clasp) is its child and shows with it.
+val worn = listOf(setOf("Helmet", "HairHelmet"), setOf("Hat", "HairHat", "Goggles", "Phones"), setOf("Helmet", "Horns", "HairHelmet"), setOf("HairHat", "Crown", "CrownCap"), setOf("Hair"))
 val banded = setOf("Hair", "Band", "Muffs")
-val highHair = setOf("Alex", "Coco", "Marc")
-val bareNape = setOf("Phil")                  // their hair for under a hat leaves the nape bare: full hair under a helmet
-val crowned = setOf("Hair", "Crown_Band", "Crown_Gem")
-val geared = listOf(setOf(), setOf("Scarf_Ring", "Scarf_Tail"), setOf("Pack_Bag", "Pack_Roll"), setOf("Cape_Cloth"))
+val geared = listOf(setOf(), setOf("Scarf"), setOf("Pack"), setOf("CapeClasp"))
+val hatColoured = setOf("Hat", "Band", "Muffs", "Helmet", "CrownCap")
+val coatColoured = setOf("Scarf", "ScarfEnd", "Pack", "Cape")
 val steerings = listOf("Classic", "Rocket", "Shark", "Retro", "Comet")        // the number `grip` of the controller; the GT's Grips say which
 
 // Where the hips of the clips sit on every GT, from its middle; on foot the clips stand at their entity.
@@ -68,6 +71,7 @@ val gunnerSeat = Vector3f(0f, -0.495f, -0.845f)
 class Kid(val body: ScriptEntity, val kid: Int, val gunner: Boolean) {
     val anim = body.getComponent(ScriptAnimator::class)
     var asked: String? = null            // a move the animator was not ready for
+    val cloth = body.children.flatMap { it.children }.filter { it.name == "Cape" || it.name == "ScarfEnd" }            // hangs on a hinge: turned about its x it lifts backwards
     val seat get() = if (gunner) gunnerSeat else pilotSeat
 }
 class Later(val at: Float, val crew: Crew, val move: String)
@@ -91,6 +95,8 @@ class Crew(val racer: ScriptEntity) {
     var facing = 180f
     var t = 0f
     var pace = 0f
+    val last = Vector3f()                // where the GT was, for the wind in cape and scarf
+    var wind = 0f                        // m/s, smoothed
     var cheerTo = -1f                    // until when they cheer (`now`)
     var cheerAsked = 0f
 }
@@ -153,15 +159,16 @@ fun dress(ctx: ScriptContext, k: Kid, looks: Map<*, *>?, ghost: Boolean) {
     val hat = hatNames[option(looks, "hat", hatNames.size)]
     val parts = k.body.children.map { it.name }
     val glasses = if (ghost || ("Glasses" in parts && !posing)) setOf() else setOf("Glasses", "Lenses")
-    val shows = (if (hat == "Own" && "Hat" !in parts) banded else if (hat == "Crown" && kidNames[k.kid] !in highHair) crowned else worn[hatNames.indexOf(hat)]) + geared[option(looks, "gear", gearNames.size)] + glasses
-    val fullHair = "Helmet" in shows && kidNames[k.kid] in bareNape
+    val shows = (if (hat == "Own" && "Hat" !in parts) banded else worn[hatNames.indexOf(hat)]).map { if (it == "HairHelmet" && it !in parts) "HairHat" else it } +
+        geared[option(looks, "gear", gearNames.size)] + glasses
+    val hatColour = colors[head(looks)]
     val coat = colors[paint(looks)]
     for (p in k.body.children) {
-        p.active = if (fullHair && p.name.startsWith("Hair")) p.name == "Hair" else p.name in shows
-        val m = p.getComponent(ScriptMaterial::class) ?: continue
-        if (ghost) glow(m)
-        else if (p.name == "Hat" || p.name == "Band" || p.name == "Muffs" || p.name == "Helmet") m.color = colors[head(looks)]
-        else if (p.name.startsWith("Scarf_") || p.name == "Pack_Bag" || p.name == "Cape_Cloth") m.color = coat
+        p.active = p.name in shows
+        for (e in listOf(p) + p.children) {
+            val m = e.getComponent(ScriptMaterial::class) ?: continue
+            if (ghost) glow(m) else if (e.name in hatColoured) m.color = hatColour else if (e.name in coatColoured) m.color = coat
+        }
     }
     if (ghost) k.body.getComponent(ScriptMaterial::class)?.let { glow(it) }
 }
@@ -193,13 +200,13 @@ fun crew(ctx: ScriptContext, c: Crew) {
 // A move that is being played is not asked for again: the controller would keep it for later.
 fun ask(k: Kid, move: String) {
     val a = k.anim ?: return
-    if (k.gunner && (move == "cheer" || move.startsWith("kick") || move.startsWith("hit"))) return               // the pilot's only
-    if (a.state == (if (move == "ride") "riding" else if (k.gunner && move.startsWith("throw")) "copilot_$move" else move)) return
+    if (k.gunner && move == "cheer") return               // the pilot's only
+    if (a.state == (if (move == "ride") "riding" else if (k.gunner && move.substringBefore('_') in setOf("throw", "kick", "hit")) "copilot_$move" else move)) return
     k.asked = if (a.setTrigger(move)) null else move
 }
 fun ask(c: Crew, move: String) = c.kids.forEach { ask(it, move) }
-// Only a rider who sits throws, kicks and is kicked.
-fun act(c: Crew, move: String) { if (!c.afoot) { val k = if (move.startsWith("throw")) c.gunner ?: c.pilot else c.pilot; k?.let { ask(it, move) } } }
+// Only a rider who sits throws, kicks and is kicked. In a duo the copilot throws and kicks; a kick at them rocks both, together.
+fun act(c: Crew, move: String) { if (!c.afoot) { if (move.startsWith("hit")) ask(c, move) else (c.gunner ?: c.pilot)?.let { ask(it, move) } } }
 
 // Which side of a GT a way (world) goes.
 fun side(gt: ScriptEntity, x: Float, z: Float): String {
@@ -283,6 +290,20 @@ fun drawLeap(ctx: ScriptContext, c: Crew, from: Vector3f, dt: Float) {
         r.body.transform.setOrientation(Quaternionf())
     }
     if (k >= 1f) c.leapFrom = null
+}
+
+// The cape and the scarf's end in the wind of the ride: hanging when they stand still, lifted at speed, with a small wave. The pilot's cape hangs still in front of a copilot, or it would go into them.
+fun drawCloth(ctx: ScriptContext, c: Crew, i: Int, dt: Float) {
+    if (dt <= 0f) return
+    val moved = (c.last.distance(c.racer.transform.position) / dt).let { if (it > 60f) c.wind else it }          // put somewhere else
+    c.last.set(c.racer.transform.position)
+    c.wind += ((if (c.afoot) c.pace else moved) - c.wind) * minOf(4f * dt, 1f)
+    val k = (c.wind / (ctx.properties["clothSpeed"]?.toFloatOrNull() ?: 25f)).coerceIn(0f, 1f)
+    val most = ctx.properties["clothLift"]?.toFloatOrNull() ?: 25f
+    for (r in c.kids) for (e in r.cloth) {
+        val still = e.name == "Cape" && !r.gunner && c.gunner != null && !c.afoot
+        e.transform.rotation.set(if (still) 0f else k * (most + 3.5f * sin(now * 9f + i * 1.7f + (if (e.name == "Cape") 0f else 1f))), 0f, 0f)
+    }
 }
 
 // ---- The steering ----------------------------------------------------------------------------------------------------------------------
@@ -380,7 +401,8 @@ onUpdate { ctx, dt ->
     frame++
     if (frame < 4 || (regrip > 0 && --regrip == 0)) crews.forEach { hold(it) }
     later.filter { it.at <= now }.forEach { later.remove(it); act(it.crew, it.move) }
-    for (c in crews) {
+    for ((i, c) in crews.withIndex()) {
+        drawCloth(ctx, c, i, dt)
         drawSteering(ctx, c, dt)
         cheer(c)
         if (c.afoot) drawWalk(c, dt) else c.leapFrom?.let { drawLeap(ctx, c, it, dt) }

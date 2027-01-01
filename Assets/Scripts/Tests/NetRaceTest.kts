@@ -201,7 +201,7 @@ onUpdate { ctx, dt ->
             fun child(n: String) = ctx.scene.findAll(n).firstOrNull { it.parent?.id == g.id }
             fun worn(n: String) = child("Rider")?.children?.firstOrNull { it.name == n }
             fun color(e: ScriptEntity?) = e?.getComponent(ScriptMaterial::class)?.color
-            val hats = listOf(mapOf("Tina" to "Band", "Marc" to "Muffs")[kids[(id + 6) % 10]] ?: "Hat", "Viking_HornL", "Crown_Band")          // NetLobbyTest.kts dressed them
+            val hats = listOf(mapOf("Tina" to "Band", "Marc" to "Muffs")[kids[(id + 6) % 10]] ?: "Hat", "Horns", "Crown")          // NetLobbyTest.kts dressed them
             val kid = (ctx.net.player(id)?.data?.get("looks") as? Map<*, *>)?.get("kid")
             kid != (id + 6) % 10 || kids.any { (worn(it) != null) != (it == kids[(id + 6) % 10]) } ||
                 hats.withIndex().any { (h, n) -> worn(n)?.active != (h == id % 3) } || listOf(hats[0], "Helmet").any { color(worn(it)) == null || color(worn(it)) == color(child("Body")) } ||

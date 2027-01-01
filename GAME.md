@@ -1126,7 +1126,20 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
 - **Tests**: scenario `kids` (`Test_Kids`: all ten picked with the row *Kid*, every hat and gear, the copilot); `riders` has Marc and Ben do every move.
 - **The cheer**: a pilot who crosses the line cheers for 5 s (`cheerSeconds`); with the results the first three by total time (`podium` of `race.finished`) go on until the scene is left. In Last One Standing only the winner cheers. It is a state of
   `kid_pilot` that any other move leaves. **Assumption**: there is no podium scene, so "podium" is this. A copilot has no such clip and sits.
-- **Not checked**: by a person, in motion; a weaker PC; fingers on the other four bars in steering, tuck and brake (those clips are made for the Classic's wheel).
+- **Not checked**: by a person, in motion; a weaker PC.
+
+### CB-45: the gear is real models (2027-01-01)
+
+Replaces what is said above of simple shapes, `highHair`, `bareNape`, `FITS`, the pilot's fingers and the copilot's missing kicks.
+
+- **Pieces**: the modeler's table (`PIECES` in `Tools/models/riders/scene.py`) is put into every kid's two prefabs by `Tools/riders.py kids` (`GEAR`: the names there). Head pieces are one file for all, body pieces one a kid; no fitting here any more.
+- **Hair**: under the helmet `HairHelmet` for the kids who have that file (Tina, Fred, Coco, Ben), else `HairHat`; under the crown `HairHat` for all. The crown's cap takes the hat colour.
+- **Cape and scarf end** are children of the clasp and the scarf; `drawCloth` in `Riders.kts` turns them about their hinge: 25 degrees (`clothLift`) at 25 m/s (`clothSpeed`), a small wave, measured from how far the GT moved, so it works for rivals and online too.
+  The pilot's cape stays at 0 with a copilot behind; the copilot's own cape moves.
+- **Kicks in a duo** are the copilot's, as the button is; the pilot rides on. A kick at a duo starts both `hit` clips in the same frame. `kid_copilot` blends kicks and hits by `broad` behind Phil, as the throws.
+- **Fingers**: all five riding clips of `kid_pilot` (straight, left, right, low, braking) are chosen by `grip`.
+- **Assumption**: rivals wear no gear, as before; the player's stands out and is earned with stars.
+- **Tests**: `kids` (what shows), `doubles` (`TEST CrewKicks`, the still cape), `riders` (the cape lifts at speed). `Tools/frame_time.py <folder> <commit> <rides> gear` dresses all six.
 
 ## CB-17: music and sounds (2026-12-31)
 

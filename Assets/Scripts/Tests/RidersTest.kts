@@ -2,7 +2,7 @@
 // the steering. Where the hands really are a script cannot see: Tools/riders_test.py measures them on this same ride. The player steers itself; the script has the rest done.
 // The entity ShotCamera rides along beside whoever moves (`shows`), for the pictures (docs/testing/CB-16.md).
 // Then they ride on over the finish: who crosses it cheers, and with the results the first three go on and the others sit.
-// The scene is entered twice (ctx.saves.data["test.riders"]): a GT still has one rider. The second time the player is Marc, and the rivals Ben, Phil, Alex, Mel and Tina.
+// The scene is entered twice (ctx.saves.data["test.riders"]): a GT still has one rider. The second time the player is Marc in a cape, which lifts at speed (CB-45), and the rivals Ben, Phil, Alex, Mel and Tina.
 // TEST Riders: PASS, or FAIL lines.
 // @param seconds: Float = 30.0
 // @param mostSeconds: Float = 100.0
@@ -38,7 +38,8 @@ fun cast(ctx: ScriptContext) {
         val r = rider(ctx, n)
         val kid = kids.firstOrNull { child(r, it) != null }
         val shows = r?.children?.filter { it.active }?.map { it.name }?.toSet()?.minus(setOf(kid, "HandL", "HandR")) ?: setOf<String?>()
-        val want = when (kid) { "Alex" -> setOf("Hat", "HairHat", "Lenses"); "Tina" -> setOf("Hair", "Band"); "Marc" -> setOf("Hair", "Muffs"); "Ben" -> setOf("Hat", "HairHat", "Phones"); "Fred", "Coco", "Phil" -> setOf("Hat", "HairHat"); else -> setOf("Hat", "HairHat", "Goggles") }
+        var want = when (kid) { "Alex" -> setOf("Hat", "HairHat", "Lenses"); "Tina" -> setOf("Hair", "Band"); "Marc" -> setOf("Hair", "Muffs"); "Ben" -> setOf("Hat", "HairHat", "Phones"); "Fred", "Coco", "Phil" -> setOf("Hat", "HairHat"); else -> setOf("Hat", "HairHat", "Goggles") }
+        if (n == "Player") want = want + "CapeClasp"
         if (shows != want) fails.add("$n ($kid) wears $shows, not $want")
     }
 }
@@ -57,6 +58,7 @@ val acts = listOf(
     Act(2f) { cast(it) },
     Act(3f) { holds(it, mapOf("Player" to "Classic", "Racer_1" to "Shark", "Racer_2" to "Retro", "Racer_3" to "Comet", "Racer_4" to "Rocket", "Racer_5" to "Classic")) },
     Act(4f) { it.events.emit("snowball.throw", mapOf("thrower" to "Player")) },
+    Act(5f) { c -> child(child(rider(c, "Player"), "CapeClasp"), "Cape")?.transform?.rotation?.x.let { if (it == null || it !in 8f..30f) fails.add("the cape at speed: $it degrees") else c.log.info("RidersTest: cape $it degrees") } },
     Act(5.5f) { it.events.emit("snowball.windup", mapOf("racer" to "Player", "side" to "left")) },
     Act(6f) { alone(it) },
     Act(6.9f) { beside(it) },
@@ -108,7 +110,7 @@ fun show(ctx: ScriptContext) {
 
 onUpdate { ctx, dt ->
     if (ctx.saves.data["test.riders"] != true) {
-        if (++frames == 5) { ctx.saves.data["test.riders"] = true; ctx.saves.data["looks"] = mapOf("kid" to me); ctx.log.info("RidersTest: again"); ctx.scene.restart() }
+        if (++frames == 5) { ctx.saves.data["test.riders"] = true; ctx.saves.data["looks"] = mapOf("kid" to me, "gear" to 3); ctx.log.info("RidersTest: again"); ctx.scene.restart() }
         return@onUpdate
     }
     if (!marked) child(ctx.scene.find("Racer_5"), "Rider")?.let {

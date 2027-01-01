@@ -43,6 +43,46 @@
             "mirrorBy": ""
         },
         {
+            "name": "copilot_kick_left",
+            "motion": "kick_left",
+            "speed": 1.6,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false,
+            "mirrorBy": ""
+        },
+        {
+            "name": "copilot_kick_right",
+            "motion": "kick_right",
+            "speed": 1.6,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false,
+            "mirrorBy": ""
+        },
+        {
+            "name": "copilot_hit_left",
+            "motion": "hit_left",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false,
+            "mirrorBy": ""
+        },
+        {
+            "name": "copilot_hit_right",
+            "motion": "hit_right",
+            "speed": 1.0,
+            "loop": false,
+            "events": [],
+            "ik": {},
+            "pinRoot": false,
+            "mirrorBy": ""
+        },
+        {
             "name": "tackle",
             "motion": "tackle",
             "speed": 1.0,
@@ -105,6 +145,66 @@
             "exceptFrom": []
         },
         {
+            "from": null,
+            "to": "copilot_kick_left",
+            "conditions": [
+                {
+                    "parameter": "kick_left",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.08,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
+            "from": null,
+            "to": "copilot_kick_right",
+            "conditions": [
+                {
+                    "parameter": "kick_right",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.08,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
+            "from": null,
+            "to": "copilot_hit_left",
+            "conditions": [
+                {
+                    "parameter": "hit_left",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.08,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
+            "from": null,
+            "to": "copilot_hit_right",
+            "conditions": [
+                {
+                    "parameter": "hit_right",
+                    "op": "TRIGGER",
+                    "threshold": 0.0
+                }
+            ],
+            "duration": 0.08,
+            "hasExitTime": false,
+            "exitTime": 1.0,
+            "exceptFrom": []
+        },
+        {
             "from": "copilot_throw_left",
             "to": "riding",
             "conditions": [],
@@ -115,6 +215,42 @@
         },
         {
             "from": "copilot_throw_right",
+            "to": "riding",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": "copilot_kick_left",
+            "to": "riding",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": "copilot_kick_right",
+            "to": "riding",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": "copilot_hit_left",
+            "to": "riding",
+            "conditions": [],
+            "duration": 0.12,
+            "hasExitTime": true,
+            "exitTime": 0.95,
+            "exceptFrom": []
+        },
+        {
+            "from": "copilot_hit_right",
             "to": "riding",
             "conditions": [],
             "duration": 0.12,
@@ -373,6 +509,86 @@
                     "motion": {
                         "type": "clip",
                         "clip": "copilot_throw_right_broad"
+                    }
+                }
+            ]
+        },
+        "kick_left": {
+            "type": "blend1d",
+            "parameter": "broad",
+            "children": [
+                {
+                    "threshold": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_kick_left"
+                    }
+                },
+                {
+                    "threshold": 1.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_kick_left_broad"
+                    }
+                }
+            ]
+        },
+        "kick_right": {
+            "type": "blend1d",
+            "parameter": "broad",
+            "children": [
+                {
+                    "threshold": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_kick_right"
+                    }
+                },
+                {
+                    "threshold": 1.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_kick_right_broad"
+                    }
+                }
+            ]
+        },
+        "hit_left": {
+            "type": "blend1d",
+            "parameter": "broad",
+            "children": [
+                {
+                    "threshold": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_hit_left"
+                    }
+                },
+                {
+                    "threshold": 1.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_hit_left_broad"
+                    }
+                }
+            ]
+        },
+        "hit_right": {
+            "type": "blend1d",
+            "parameter": "broad",
+            "children": [
+                {
+                    "threshold": 0.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_hit_right"
+                    }
+                },
+                {
+                    "threshold": 1.0,
+                    "motion": {
+                        "type": "clip",
+                        "clip": "copilot_hit_right_broad"
                     }
                 }
             ]

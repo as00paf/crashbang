@@ -148,7 +148,8 @@ def play(arm, length, keys, back=0.0, loop=False, more=None, lead=None, watch=No
             if n == "up" or n in LIMBS:
                 continue
             v = smooth(f, frames, [np.ravel(q[n]) for _, q in whole], period) if n in full else np.zeros(3)
-            v = v + np.array(plus.get(n, (0, 0, 0)) if len(v) == 3 else (*plus.get(n, (0, 0, 0)), 0, 0, 0))
+            add = np.ravel(plus.get(n, (0, 0, 0)))                  # a turn, or a turn and a move
+            v = v + np.resize(np.concatenate([add, np.zeros(3)]), len(v))
             x, y, z = (Matrix.Rotation(math.radians(d), 3, a) for d, a in zip(v, "XYZ"))
             B[n].rotation_quaternion = (z @ y @ x).to_quaternion()
             if len(v) == 6:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Frame time of a race with six finished riders against today's box riders (CB-33). It works on two copies of the project outside the repo, so nothing here changes.
+"""Frame time of a race with six finished riders against today's box riders (CB-33; since CB-37 with Mel, Tina, Dave and Alex on the five sleds). It works on two copies of the project outside the repo, so nothing here changes.
   python3 Tools/models/riders/race_time.py <empty folder under /mnt/c> [rides]
-Bluebird Bowl in a real window of 1920 x 1200, vsync off, the player steering itself: the frames of the first 32 s of the race, the two games in turns.
+Bluebird Bowl in a real window of 1920 x 1200, vsync off, the player steering itself: the frames of the first 32 s of the race, the two games in turns, each ride once the PC is quiet, or after WAIT minutes (20).
 Each of the six riders has materials and textures of their own, the hands' IK and the game's controller."""
 import json
 import os
@@ -10,12 +10,14 @@ import shutil
 import statistics
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import scene as s
 
 SCENE, SECONDS = "Bluebird", 45
+GAMES = ("box", "kids", "alex")                                                       # today's box riders, the crew, six times Alex
 PROBE = """// Times the frames of the first 32 s of the race.
 var last = 0L
 var t = 0f
@@ -47,38 +49,52 @@ def run_ops(folder, b):
     skate("batch", ".", "ops.jsonl", cwd=folder)
 
 
-def six(b, folder):
-    """Six riders in place of the boxes, each with files of their own."""
+def busy(samples=3):
+    """How busy the PC is, in percent: the busiest of a few samples of two seconds."""
+    p = subprocess.run(["powershell.exe", "-NoProfile", "-Command", f"(Get-Counter '\\Processor(_Total)\\% Processor Time' -SampleInterval 2 -MaxSamples {samples}).CounterSamples.CookedValue | % {{[int]$_}}"], capture_output=True, text=True)
+    return max(int(q) for q in p.stdout.split())
+
+
+def wait_quiet(limit=20, minutes=float(os.environ.get("WAIT", 20))):
+    """Waits until nothing else keeps the PC busy; other work doubles the times."""
+    end = time.time() + minutes * 60
+    while (now := busy()) > limit and time.time() < end:
+        time.sleep(5)
+    return now
+
+
+def six(b, folder, only=None):
+    """Six riders in place of the boxes, each with files of their own; `only`: all six the same kid."""
     art = os.path.join(folder, s.ART)
-    for i, gt in enumerate(("Player", *(f"Racer_{k}" for k in range(1, 6)))):
-        look, hat = ("alex", "hat") if i % 2 == 0 else ("stand_in", "hair")
-        parts = {"": "alex", f"_{hat}": f"alex_{hat}"} | ({"_hair_hat": "alex_hair_hat"} if hat == "hat" else {})
-        for old in ("Rider", "Helmet"):
-            b.op("entity.transform", entity=f"{gt}/{old}", scale="0.001,0.001,0.001")
-        s.rider(b, f"{gt}_Rider", gt, (0, s.c.SNOW_Y, s.c.SLED_Z), look, "ride", hat)
-        for part, maps in parts.items():
-            for new, old in ((f"k{i}{part}.png", f"{look}{part}.png"), (f"k{i}{part}_relief.png", f"{maps}_relief.png"), (f"k{i}{part}_shine.png", f"{maps}_shine.png")):
-                shutil.copyfile(art + old, art + new)
+    for i, (gt, kid) in enumerate(s.CAST.items()):
+        kid = only or kid
+        s.seat(b, gt, kid)
+        parts = [""] + [f"_{q}" for q in (s.KIDS[kid]["hat"] if kid in s.KIDS else ("hat", "hair_hat")) if q != "lenses"]
+        for part in parts:
+            for end in ("", "_relief", "_shine"):
+                shutil.copyfile(f"{art}{kid}{part}{end}.png", f"{art}k{i}{part}{end}.png")
             path = f"{s.MATS}k{i}{part}.skmat"
             s.c.material(b, path, f"k{i}{part}", [1, 1, 1, 1], roughness=1.0, metallic=1.0)
             b.ops[-1]["args"]["material"]["textures"] = {"baseColor": f"{s.ART}k{i}{part}.png", "normal": f"{s.ART}k{i}{part}_relief.png", "metallicRoughness": f"{s.ART}k{i}{part}_shine.png"}
             b.op("material.assign", entity=f"{gt}/{gt}_Rider" + (f"/{gt}_Rider{part}" if part else ""), kind="link", path=path)
-        s.hold(b, gt, f"{gt}/{gt}_Rider", "Classic")
         n = len(b.ops)
-        clips = s.game_controller(b, False)
+        clips = s.game_controller(b, False, s.shape_of(gt))
         del b.ops[n:]
         for m in clips[1:]:
             b.op("animation.apply", entity=f"{gt}/{gt}_Rider", animation=f"{s.CLIPS}{m}.skanim")
-        b.op("animation.setController", entity=f"{gt}/{gt}_Rider", controller=f"{s.CLIPS}rider_pilot.controller.json")
+        b.op("animation.setController", entity=f"{gt}/{gt}_Rider", controller=f"{s.CLIPS}{s.on_sled(s.shape_of(gt))[1]}.controller.json")
 
 
 def main():
     root, rides = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 5
-    if os.path.exists(root) and os.listdir(root):
-        sys.exit(f"{root} is not empty")
+    for name in os.listdir(root):
+        if not os.path.exists(os.path.join(root, name, "ops.jsonl")):
+            sys.exit(f"{root} is not empty")
     s.c.SCENE = SCENE
-    for name in ("box", "kids"):
+    for name in GAMES:
         folder = os.path.join(root, name)
+        if os.path.exists(folder):                                                   # from an earlier run
+            continue
         shutil.copytree(".", folder, ignore=shutil.ignore_patterns(".git", ".work", ".skate", "Captures", "Builds", "docs", "tmp_*"))
         project = os.path.join(folder, "CrashBang.skateproject")
         with open(project, encoding="utf-8") as f:
@@ -92,13 +108,14 @@ def main():
         b.op("entity.create", name="FrameProbe")
         b.op("component.add", entity="FrameProbe", type="ScriptComponent")
         b.op("script.setPath", entity="FrameProbe", path="Assets/Scripts/FrameProbe.kts")
-        if name == "kids":
-            six(b, folder)
+        if name != "box":
+            six(b, folder, "alex" if name == "alex" else None)
         run_ops(folder, b)
-    got = {"box": [], "kids": []}
+    got = {name: [] for name in GAMES}
     for ride in range(rides):
-        for name in (("box", "kids") if ride % 2 == 0 else ("kids", "box")):
+        for name in GAMES[ride % 3:] + GAMES[:ride % 3]:
             folder = os.path.join(root, name)
+            before = wait_quiet()
             out = subprocess.run(["skate", "op", "project.play", ".", "--scene", SCENE, "--seconds", str(SECONDS), "--width", "1920", "--height", "1200", "--shotAt", "20", "--out", f"play-{ride}"],
                                  capture_output=True, text=True, cwd=folder)
             text = out.stdout + out.stderr
@@ -108,11 +125,12 @@ def main():
                         with open(os.path.join(d, f), encoding="utf-8", errors="replace") as h:
                             text += h.read()
             m = re.search(r"FRAMES n=(\d+) median=([\d.]+) slow=([\d.]+) long=(\d+)", text)
-            print(ride + 1, name, m.groups() if m else text[-1500:], flush=True)
+            print(ride + 1, name, f"busy {before} % before, {busy()} % after", m.groups() if m else text[-1500:], flush=True)
             if m:
                 got[name].append([float(q) for q in m.groups()])
     for name, q in got.items():
         if q:
+            print(name, "quietest ride: median %.2f ms, slowest 1 in 100 %.2f ms" % (min(r[1] for r in q), min(r[2] for r in q)))        # other work on the PC only ever adds time
             print(name, "middle ride: median %.2f ms, slowest 1 in 100 %.2f ms, frames over 16.7 ms %d" % (statistics.median(r[1] for r in q), statistics.median(r[2] for r in q), sum(r[3] for r in q)))
 
 

@@ -80,6 +80,7 @@ def mesh(name, f, low, high, step=0.006, triangles=None, mirror=False, even=True
                 g.add([v], float(1 - w), "REPLACE")
             thin.vertex_group, thin.vertex_group_factor = "thin", 30.0
         bpy.ops.object.modifier_apply(modifier="thin")
+        ob.data.validate()                                          # thinning can leave a face twice
         ob.vertex_groups.clear()
     if not outward(ob.data):
         ob.data.flip_normals()
@@ -93,6 +94,40 @@ def mesh(name, f, low, high, step=0.006, triangles=None, mirror=False, even=True
         ob.data = both
     ob.data.shade_smooth()
     return ob
+
+
+def unfold(ob, f, rounds=12):
+    """Thinning can fold a small face over its neighbour, which shows as a dark scratch: such faces are smoothed out and put back on the shape, or closed."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+
+    def folded():
+        bm.normal_update()
+        faces = [q for q in bm.faces if q.calc_area() > 1e-10]
+        way = slope(f, np.array([q.calc_center_median() for q in faces]))
+        turned = (np.array([q.normal for q in faces]) * way).sum(-1) < .1
+        sharp = [min((q.normal.dot(o.normal) for e in q.edges for o in e.link_faces if o is not q), default=1) < -.5 for q in faces]
+        return [q for q, a, b in zip(faces, turned, sharp) if a and b]
+    first = len(folded())
+    for i in range(rounds):
+        bad = folded()
+        if not bad:
+            break
+        if i % 4 == 3:                                              # smoothing did not help: the shortest edge goes
+            edges = {min(q.edges, key=lambda e: e.calc_length()) for q in bad}
+            bmesh.ops.collapse(bm, edges=list(edges), uvs=False)
+            bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+            continue
+        for v in {v for q in bad for v in q.verts}:
+            near_ = [e.other_vert(v).co for e in v.link_edges]
+            at = np.array([sum(near_, near_[0] * 0) / len(near_)])
+            for _ in range(4):
+                at = at - f(at)[:, None] * slope(f, at)
+            v.co = at[0]
+    print(f"{ob.name}: {first} faces folded over, {len(folded())} left")
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.shade_smooth()
 
 
 def surface(name, f, low, high, step):

@@ -20,32 +20,26 @@ LOCK = 31.5                                                         # the game's
 ROUND, TWICE = 2 * math.pi, 4 * math.pi
 
 # ---- Faces ---------------------------------------------------------------------------------------------------------------------------------
-# The face bones look forward: their x is the world's -x, their z is up.
-STILL = ((0, 0, 0), (0, 0, 0))
 
 
-def face(jaw=0, lip=0, mouth=(0, 0, 0), brow=(0, 0), lids=(0, 0)):
-    """Degrees the jaw opens, metres the upper lip rises, metres a mouth corner goes (inward, forward, up), a brow's (tilt, rise), degrees the lids open."""
-    out = {"Jaw": ((-jaw, 0, 0), (0, 0, 0)), "LipUp": ((0, 0, 0), (0, 0, lip))}
-    for side, m in (("Left", 1), ("Right", -1)):
-        out |= {side + "Mouth": ((0, 0, 0), (mouth[0] * m, mouth[1], mouth[2])), side + "Brow": ((0, brow[0] * m, 0), (0, 0, brow[1])),
-                side + "LidUp": ((lids[0], 0, 0), (0, 0, 0)), side + "LidLow": ((lids[1], 0, 0), (0, 0, 0))}
-    return out
+def face(jaw=0, lip=0, mouth=(0, 0, 0), tilt=0, rise=0, up=0, low=0):
+    """rig.expression, both sides alike. A kid's own face at rest (face.py) is added to it, so these stay well below what a mouth can do."""
+    return rig.expression(jaw, lip, (mouth, mouth), (tilt, tilt), (rise, rise), (up, up), (low, low))
 
 
 CALM = face()
-HAPPY = face(1, .001, (-.008, -.004, .007), (-7, .005), (1, 2))
-GRIN = face(5, .0045, (-.013, -.007, .012), (-9, .010), (0, 5))
-SHOUT = face(25, .006, (.003, 0, -.004), (13, -.005), (4, 0))
-EFFORT = face(7, .005, (-.008, -.003, -.003), (14, -.007), (-5, 6))
-SHOCK = face(20, .003, (.006, 0, -.003), (-14, .014), (5, -4))
-OUCH = face(9, .005, (-.010, -.003, -.004), (16, -.006), (-36, 14))
+HAPPY = face(1, .001, (.004, -.002, .006), 0, .004, 0, .10)
+GRIN = face(8, .005, (.011, -.006, .013), 0, .008, 0, .22)
+SHOUT = face(21, .004, (-.007, -.001, -.004), 9, -.003)
+EFFORT = face(5, .006, (.007, -.003, -.002), 13, -.005, .16, .30)
+SHOCK = face(17, .002, (-.006, 0, -.003), -11, .011)
+OUCH = face(7, .006, (.008, -.003, -.003), 14, -.005, 1, 1)
 
 
-def blink(f, *when):
-    """The lids shut for a moment."""
-    k = sum(max(0, 1 - abs(f - w) / 2.5) for w in when)
-    return {side + "LidUp": (-37 * k, 0, 0) for side in ("Left", "Right")}
+def blink(f, look, *when):
+    """Both lids shut for a moment, from where look has them: what has to be added."""
+    k, shut = sum(max(0, 1 - abs(f - w) / 2.5) for w in when), face(up=1, low=1)
+    return {n: tuple(tuple(k * (a - b) for a, b in zip(p, q)) for p, q in zip(shut[n], look[n])) for n in shut if "Lid" in n}
 
 
 # ---- Hands and feet ------------------------------------------------------------------------------------------------------------------------
@@ -91,13 +85,13 @@ SHOULDERS = {"LeftShoulder": (0, 0, 12), "RightShoulder": (0, 0, -12)}
 RIDE = {"up": .556, "Hips": (0, 0, 0)} | spine(26, neck=(-8, 0, 0), head=(-14, 0, 0)) | SHOULDERS | hold("Left") | hold("Right") | PEDAL | HAPPY
 
 
-def alive(length, strong=1.0, *blinks):
+def alive(length, strong=1.0, *blinks, look=HAPPY):
     """Breath and the snow under the sled: small moves that go round in `length` frames."""
     def more(f):
         t = f / length
         breath, bump = math.sin(ROUND * t), math.sin(TWICE * t + .6) + .5 * math.sin(ROUND * 3 * t)
         return {"up": .0035 * strong * bump, "Spine": (.7 * strong * bump, 0, .5 * strong * math.sin(ROUND * t + 1)), "Spine2": (-1.3 * breath, 0, 0), "Neck": (-.6 * strong * bump, 0, 0),
-                "Head": (.9 * breath + 1.0 * strong * math.sin(TWICE * t - .5), .8 * math.sin(ROUND * t + 2), 0), "LeftShoulder": (0, 0, 1.6 * breath), "RightShoulder": (0, 0, -1.6 * breath)} | blink(f, *blinks)
+                "Head": (.9 * breath + 1.0 * strong * math.sin(TWICE * t - .5), .8 * math.sin(ROUND * t + 2), 0), "LeftShoulder": (0, 0, 1.6 * breath), "RightShoulder": (0, 0, -1.6 * breath)} | blink(f, look, *blinks)
     return more
 
 
@@ -109,8 +103,9 @@ def steer(turned):
 
 
 # Low behind the wheel (a tuck, or before a jump), and up and back on the brake.
-CROUCH = spine(72, neck=(-20, 0, 0), head=(-42, 0, 0)) | {"up": .545, "LeftShoulder": (0, 0, 8), "RightShoulder": (0, 0, -8)} | face(0, 0, (0, 0, 0), (9, -.004), (-6, 3))
-BRAKE = spine(17, neck=(-5, 0, 0), head=(-7, 0, 0)) | {"up": .580, "LeftShoulder": (0, 0, 24), "RightShoulder": (0, 0, -24)} | face(4, .004, (-.006, -.002, -.002), (-8, .008), (2, 0))
+LOW_LOOK, BRAKE_LOOK = face(0, 0, (.002, -.001, 0), 9, -.004, .18, .22), face(4, .005, (.006, -.002, -.001), -7, .008)
+CROUCH = spine(72, neck=(-20, 0, 0), head=(-42, 0, 0)) | {"up": .545, "LeftShoulder": (0, 0, 8), "RightShoulder": (0, 0, -8)} | LOW_LOOK
+BRAKE = spine(17, neck=(-5, 0, 0), head=(-7, 0, 0)) | {"up": .580, "LeftShoulder": (0, 0, 24), "RightShoulder": (0, 0, -24)} | BRAKE_LOOK
 
 
 def throw(base, back, high):
@@ -125,6 +120,15 @@ def throw(base, back, high):
         (10, spine(lean + 12, 7, 27, (-10, -14, 0), (-14, -10, 0)) | r((.17, -.42, -.05), (.30, -.75, -.60), (.25, -.55, -.75), (-.45, -.05, .10))),
         (15, spine(lean + 5, 2, 10, (-8, -5, 0), (-14, -4, 0)) | r((-.17, -.30, -.10), (.05, -.85, -.55), (.55, -.3, -.6), (-.55, .10, .05)) | fingers("Right", *LOOSE) | {"RightShoulder": (0, 0, -12)} | HAPPY),
         (22, {n: base[n] for n in base if n not in CALM} | HAPPY)]
+
+
+def cheer():
+    """One fist up and pumping, the other hand on the wheel; goes round."""
+    s = Vector((-.17, .16, 1.00))
+    up = lambda at, along: {"RightHand": hand(s + Vector(at), along, (.15, -1, .1), s + Vector((-.60, .05, .10)))}
+    base = RIDE | spine(18, 3, -4, (-6, -2, 0), (-20, -4, 2)) | {"up": .566, "RightShoulder": (0, 0, -34)} | fingers("Right", *FIST) | face(15, .006, (.006, -.004, .008), 0, .010, 0, .24)
+    high, low = up((-.15, -.09, .46), (.05, -.10, 1)) | {"up": .572}, up((-.26, -.12, .33), (.10, -.20, 1)) | {"up": .558} | spine(23, 2, -2, (-6, -2, 0), (-19, -2, -2))
+    return [(0, base | high), (8, base | low), (15, base | high), (23, base | low)]
 
 
 def kick(side):
@@ -222,7 +226,7 @@ def run():
             a, b = (k + 1) / 2, 1 - (k + 1) / 2
             mix = lambda front, rear: Vector(front) * a + Vector(rear) * b
             q |= arm(side, mix((.185, -.33, 1.19), (.325, .10, .985)) + Vector((.05, 0, -.03)) * (1 - k * k), mix((-.25, -.6, .75), (.10, -.72, -.65)), (-1, .1, -.1), mix((.55, .45, .75), (.50, 1.0, 1.35)))
-        q |= fingers("Left", (60, 70), (20, 30)) | fingers("Right", (60, 70), (20, 30)) | face(9 + 3 * bounce, .003, (-.003, 0, 0), (4, .002), (2, 0))
+        q |= fingers("Left", (60, 70), (20, 30)) | fingers("Right", (60, 70), (20, 30)) | face(9 + 3 * bounce, .003, (.003, 0, .002), 3, .002, 0, .10)
         out.append((f, q))
     return out
 
@@ -261,16 +265,41 @@ def copilot(turned=0, lean=0):
     return {"Hips": (0, 0, -4 * k)} | spine(20 + lean, 9 * k, 15 * k, (-4, 6 * k, -4 * k), (-8 - lean * .5, 10 * k, -9 * k))
 
 
+expression = rig.expression
+FACES = {"calm": expression(mouth=((.010, -.005, .014), (.001, 0, .001)), tilt=(0, 3), rise=(.007, -.004), up=(.28, .34)),                       # a confident half smile
+         "grin": GRIN,
+         "shout": SHOUT,
+         "wink": expression(0, 0, ((.004, -.003, .006), (.009, -.005, .015)), (0, 5), (.007, -.008), (.06, 1), (0, 1)), "half": expression(up=(.5, .5), low=(.2, .2))}
+
+# As on the character select: Alex with his arms crossed; Mel with a hand on her hip, the other on her sled, a foot before the other.
+CROSSED = {"LeftHand": hand((-.075, -.250, 1.115), (-.93, .22, .22), (.05, 1, -.1), (.50, -.10, .75)), "RightHand": hand((.085, -.205, 1.075), (.95, .10, .25), (0, 1, -.1), (-.50, -.10, .75))} | \
+    fingers("Left", (14, 14), (0, 0)) | fingers("Right", (20, 20), (0, 0))
+SELECT = {"alex": STAND | CROSSED | {"up": .765, "Hips": (0, 0, 2)} | spine(-3, 0, 0, (0, -5, -2), (3, -9, -4)) | {"LeftShoulder": (0, 0, -6), "RightShoulder": (0, 0, 6)} |
+          both("Foot", foot((.15, 0, .115), (.45, -1, 0), knee=(.35, -2, .5))) | FACES["calm"],
+          "mel": STAND | {"up": .755, "Hips": (0, 0, 5)} | spine(-2, -9, 5, (0, 2, -1), (2, 3, -3)) | {"LeftHand": hand((.245, -.03, .865), (-.75, -.45, -.45), (-.6, .3, .7), (.95, .35, 1.05)),
+          "RightHand": hand((-.408, -.062, .700), (-.55, -.80, -.25), (0, .25, -1), (-.8, .5, .95))} | fingers("Left", (30, 40), (10, 10)) | fingers("Right", (50, 62), (15, 20)) |
+          {"LeftFoot": foot((-.050, -.120, .125), (.25, -1, -.12), knee=(.30, -2, .5)), "RightFoot": foot((-.075, .05, .115), (-.30, -1, 0), knee=(-.30, -2, .5))} | FACES["wink"]}
+# Tina and Dave lean with the right forearm on a sled that stands on its end, a foot crossed before the other: her hand is on her hip, his thumb is up.
+LEANING = {"up": .752, "Hips": (0, 0, -3), "RightShoulder": (0, 0, -16), "LeftShoulder": (0, 0, 4)} | fingers("Right", *LOOSE) | \
+    {"RightHand": hand((-.440, -.150, 1.005), (-.35, -.75, -.60), (.25, .55, -.80), (-.85, .55, .95)),
+     "LeftFoot": foot((.085, .04, .115), (.30, -1, 0), knee=(.28, -2, .5)), "RightFoot": foot((.120, -.145, .130), (.30, -1, -.15), knee=(-.10, -2, .5))}
+SELECT["tina"] = STAND | LEANING | spine(-3, 6, 4, (0, -4, 4), (1, 3, 4)) | {"LeftHand": hand((.235, -.05, .865), (-.75, -.45, -.45), (-.6, .3, .7), (.95, .35, 1.05))} | fingers("Left", (30, 40), (10, 10)) | \
+    expression(mouth=((.006, -.003, .006), (.004, -.002, .004)), rise=(.004, .002), up=(.10, .10))
+SELECT["dave"] = STAND | LEANING | spine(-3, 5, 4, (0, -4, 3), (1, 2, 4)) | {"LeftHand": hand((.400, -.270, 1.150), (-.25, -.90, .25), (-.95, .25, 0), (.60, .30, .65))} | fingers("Left", (82, 92), (-25, -10)) | \
+    expression(2, .001, ((.005, -.003, .005),) * 2, rise=(.006, .006), low=(.12, .12))
+
+
 def everything():
     """{name: how to play it}; free: the hands that let go of the steering, and from which frame to which (None: all the time)."""
     out = {("ride" if n == "classic" else f"ride_{n}"): dict(length=60, keys=[(0, RIDE | hold("Left", n) | hold("Right", n))], loop=True, more=alive(60, 1, 38)) for n in ps.GRIPS}
     for side, m in SIDES.items():
         out[f"steer_{side}"] = dict(length=60, keys=[(0, RIDE | steer(LOCK * m))], loop=True, more=alive(60, 1, 38))
-    out["crouch"] = dict(length=60, keys=[(0, RIDE | CROUCH)], loop=True, more=alive(60, .7))
-    out["brake"] = dict(length=60, keys=[(0, RIDE | BRAKE)], loop=True, more=alive(60, 1.6, 38))
+    out["crouch"] = dict(length=60, keys=[(0, RIDE | CROUCH)], loop=True, more=alive(60, .7, 41, look=LOW_LOOK))
+    out["brake"] = dict(length=60, keys=[(0, RIDE | BRAKE)], loop=True, more=alive(60, 1.6, 38, look=BRAKE_LOOK))
     right = throw(RIDE, .16, 1.00)
     out["throw_right"] = dict(length=26, keys=right, free={"Right": (1, 21)})
     out["throw_left"] = dict(length=26, keys=[(f, ps.mirrored(q)) for f, q in right], free={"Left": (1, 21)})
+    out["cheer"] = dict(length=30, keys=cheer(), loop=True, free={"Right": (None, None)})
     for side in SIDES:
         out[f"kick_{side}"] = dict(length=24, keys=kick(side))
         out[f"hit_{side}"] = dict(length=42, keys=hit(side))
@@ -281,14 +310,19 @@ def everything():
     on_foot = {"Left": (None, None), "Right": (None, None)}
     out["fall"] = dict(length=45, keys=FALL, free=on_foot)
     out["run"] = dict(length=RUN, keys=run(), loop=True, free=on_foot)
-    out["idle"] = dict(length=90, keys=IDLE, loop=True, more=alive(90, .15, 24, 62), free=on_foot)
+    out["idle"] = dict(length=90, keys=IDLE, loop=True, more=alive(90, .15, 24, 62, look=CALM), free=on_foot)
     for name, look in (("stand", CALM), ("grin", GRIN), ("shout", SHOUT)):       # held, for pictures and for a layer that changes the face
         out[name] = dict(length=1, keys=[(0, STAND | look)], loop=True, free=on_foot)
+    out["wink"] = dict(length=1, keys=[(0, STAND | FACES["wink"])], loop=True, free=on_foot)          # Mel's right eye; any kid can
+    for name, look in FACES.items():                                # the same, and the calm half smile and sleepy eyes
+        out["face_" + name] = dict(length=1, keys=[(0, STAND | look)], loop=True, free=on_foot)
+    for name, q in SELECT.items():
+        out["select_" + name] = dict(length=1, keys=[(0, q)], loop=True, free=on_foot)
     seat = {"back": BEHIND, "with": "ride"}
     out["copilot"] = seat | dict(length=60, keys=[(0, COPILOT)], loop=True, more=alive(60, 1, 21))
     for side, m in SIDES.items():
         out[f"copilot_{side}"] = seat | dict(length=60, keys=[(0, COPILOT | copilot(LOCK * m))], loop=True, more=alive(60, 1, 21), **{"with": f"steer_{side}"})
-    out["copilot_crouch"] = seat | dict(length=60, keys=[(0, COPILOT | copilot(0, 26))], loop=True, more=alive(60, .7), **{"with": "crouch"})
+    out["copilot_crouch"] = seat | dict(length=60, keys=[(0, COPILOT | copilot(0, 26))], loop=True, more=alive(60, .7, 24), **{"with": "crouch"})
     right = throw(COPILOT, .78, 1.05)
     out["copilot_throw_right"] = seat | dict(length=26, keys=right, holds=("Left",))
     out["copilot_throw_left"] = seat | dict(length=26, keys=[(f, ps.mirrored(q)) for f, q in right], holds=("Right",))

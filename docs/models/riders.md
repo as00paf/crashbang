@@ -1,11 +1,63 @@
 # Riders (CB-33): plan and hand-over
 
-**State: Alex is finished with all clips (step 3, parts A and B). Waits for the human's look; nothing is wired in the game.** Pictures and frame time: `docs/testing/CB-33.md`.
+**State: Alex rides in the game (CB-16). Alex, Mel, Tina and Dave have the new head (CB-37, step 3), which waits for the human's look.** Pictures `docs/testing/CB-37.md`, frame time `docs/testing/CB-33.md`.
 Test scenes: `Test_Model_Rider` (the model), `Test_Model_Clips` (press Play: the clips follow one another). Everything below was tried in the engine unless it says otherwise.
 
-**Decided by the human**: the bigger head (22 %) for all; the hat in a race, curls for a bare head; each kid keeps the colours of their suit, the garage colours helmet, hat and gear; Alex's glasses are
+**Decided by the human**: the bigger head (28 % now) for all; the hat in a race, curls for a bare head; each kid keeps the colours of their suit, the garage colours helmet, hat and gear; Alex's glasses are
 red; the garage colours the hat too; boots after classic pac boots. **By the lead**: every clip is made by us in Blender; the engine's running and fall are only to look at. The engine's IK and import gaps are ANI-88.
 **Garage**: the *Jacket* row goes; the choice of the kid takes its place (`skate-gamedev` wires it).
+
+**CB-37: Mel, Tina and Dave are finished too** (faces, full-size textures, all clips and steerings, night, a race of six). Scene `Test_Model_Crew`; pictures and frame time `docs/testing/CB-37.md`. Mel, Tina and Dave are not wired in the game.
+
+## Mel, Tina, Dave (CB-37)
+
+Same skeleton, bone names, clips, controllers, grips, gloves, boots and expressions as Alex: **the game only picks a name**. For a `<kid>` of `alex`, `mel`, `tina`, `dave`:
+
+- Body: `Assets/Models/Riders/<kid>.glb`, material `rider_<kid>`. Place, clips, controller, IK chains and targets as for Alex ("On the sled").
+- On the head: one child entity a part, `<kid>_<part>.glb` with material `rider_<kid>_<part>`, hung as Alex's (socket `head`, offset (0, -0.17, -0.02), scale 1). Which parts, and their triangles:
+
+| | Body | In a race | Race total | Bare head | Under a helmet or another hat |
+|---|---|---|---|---|---|
+| Alex | 14,083 | `hat` 900, `hair_hat` 580, `lenses` 44 | **15,594** | `hair` 2,300, `lenses` | `hair_hat`, `lenses` |
+| Mel | 13,186 | `hat` 900, `hair_hat` 850, `goggles` 520 | **15,450** | `hair` 1,500 | `hair_hat` |
+| Tina | 13,300 | `hair` 1,420, `band` 330 | **15,047** | `hair` | `hair_hat` 1,100 |
+| Dave | 13,352 | `hat` 1,060, `hair_hat` 560, `goggles` 520 | **15,492** | `hair` 1,300 | `hair_hat` |
+
+  Tina's sunglasses are an extra now: `glasses` 500 (frame) and `lenses` 44, hung like the rest; without them her eyes show.
+
+- **Materials of the glasses**: Alex's glass uses `rider_lenses` (not `rider_alex_lenses`); Tina's uses `rider_tina_lenses` (dark, `BLEND`), her frame `rider_tina_glasses` (a plain colour). No glass may cast a shadow (`RenderComponent.castShadow` false).
+- **The garage's colours**: give `mel_hat`, `dave_hat` or `tina_band` the material `rider_mel_hat_pale`, `rider_dave_hat_pale` or `rider_tina_band_pale` and set its `ScriptMaterial.color`, as with Alex's hat; the plain material has
+  the kid's own colours. Goggles, hair, sunglasses and suit keep theirs. On black the pattern of Mel's and Dave's hats is only faint.
+- **Resting faces**: a hint of Mel's lopsided smile, Tina's calm smile and heavier lids, and Dave's open grin are built into the mesh (`rest` in `face.py`); the clips' faces add to them, so a clip shows them all in character.
+- **`wink`**: a new held face clip (right eye), made for Mel, works on all. Like `grin` and `shout` it is a whole pose: over a riding clip it needs a layer with a mask of the face bones (not tried).
+- Tina's hoop shows on her right side only; the hair covers the left ear.
+
+**Confirmed by the lead**: Tina's knitted headband (the sheet has no hat for her), Alex's pac boots in each kid's colours, goggles as a part of their own with their own colours.
+
+**How they are built**: `wear.py` has what they share (suit cut by numbers, collars, long hair, knitted hat, goggles), `mel.py`, `tina.py`, `dave.py` what is their own (face numbers, resting face, colours, hair); `alex.py` builds all of them
+(`build`). One kid: `bash Tools/models/build.sh rider mel` (`QUICK=1` with `WSLENV=QUICK` while working).
+
+## The head (CB-37, step 3: on all four kids)
+
+**In place of the old head, in the same files**: `<kid>.glb`, `rider_<kid>`, the parts on the head, bones and clips keep their names and places (socket `head`, offset (0, -0.17, -0.02), scale 1). Nothing to wire again for Alex.
+
+- **What changed for the game**:
+  - The head is 28 % bigger than first modelled (it was 22 %) and sits 18 mm lower (`BIG`, `SINK` in `rig.py`). The parts of `Assets/Models/Riders` are made to it. **The game's own parts on the head** (helmet, horns, crown in `Tools/riders.py`): tried on Alex's prefab with the numbers of today (picture 15). The knitted hat, the helmet and the scarf fit; the helmet sits high, over the
+    brows. **The crown sinks into his hair, which is higher now**: curls cover its lower half and the top of the hair stands out of it. Proposal: show it over `HairHat` instead of `Hair`, or make it wider and higher. The cape and the packs were not tried.
+  - New clip **`cheer`** (1 s, loops): the right fist pumps, the left hand stays on the wheel; `ikCurves` free the right arm. It is in no controller yet: for the finish line or the podium it needs a state of its own in `kid_pilot`. There is no cheer for a copilot.
+  - New held poses `select_tina`, `select_dave` beside `select_alex`, `select_mel`, for a character select; where the sleds stand: `UPRIGHT_AT`, `UPRIGHT_TURN` in `scene.py`.
+  - **Faces and blinks of all clips are made again**: both lids close now, the brows and the mouth corners move less. Bodies, hands, lengths and names are the same.
+- **Source:** MakeHuman's base mesh and shapes, <https://github.com/makehumancommunity/makehuman>, commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482`, files `makehuman/data/3dobjs/base.obj` and `makehuman/data/targets/**`.
+  **Licence CC0 1.0 Universal**, read in `LICENSE.md` section C, `LICENSE.ASSETS.md` and the header of `base.obj` ("explicitly released as CC0 in september 2020"; Data Collection AB, Joel Palmius, Jonas Hauquier).
+  No code of theirs is used. `head_base.py` cuts out the head into `head_base.npz`, which is committed; the download is not needed to build.
+- **The look to reach** is the human's character select (`character-select.jpg`), not the model sheet.
+- **`face.py`: a kid is a row of numbers** (`KID`, `KIDS`) and colours (`LOOKS`). The base gives the topology and the expressions, not the shape: its skin is laid onto a soft form of a few balls (`form`: skull, face, cheeks, chin,
+  nose), its lids onto a round opening just outside the eyeball with nine hand-laid loops round it, its lips onto a drawn smile line; the rest follows smoothly. The next kid = new numbers for form, eye, mouth, teeth, ear, neck, iris, lash,
+  brow, resting face and glasses. Lash line, brows, lips, blush and the iris are painted, not modelled.
+- **`heads.py`**: `make` thins the head but keeps lids, lips and the chin's outline whole and learns the weights of the face bones from the base's own expressions; `paint` draws it into the body's texture; `finish` puts it at rest;
+  `glasses` fits a frame to the face. `alex.build` joins it with the body: one mesh, one texture of 2048 px, one draw call as before.
+- **`rig.expression`** is the one way to make a face: degrees the jaw opens, the upper lip, and for each side the mouth's corner, the brow and how shut each lid is (both 1: the eye is shut).
+- **Gone**: the files of the first step (`head_alex`, `head_mel`, `head_alex_glasses`, `head_alex_lenses`, `body_alex`, `body_mel` with their textures and materials), `bodies.py`, and the old head in `alex.py`.
 
 ## One skeleton, one set of clips, ten kids
 
@@ -24,7 +76,6 @@ red; the garage colours the hat too; boots after classic pac boots. **By the lea
 - **Expressions** (tested: calm, grin, shout, as held clips): 10 bones in the face: jaw, upper lip, two mouth corners, two brows, four lids. **Cost**: the 10 bones and about 400 triangles (mouth, teeth, tongue, a
   finer mouth and eyes); no extra material or draw call. Each clip carries its own face (a shout in a throw, a wince in a kick taken, blinking in the loops). Another face over a clip needs a layer
   with a mask of the face bones: not tried; `grin` and `shout` are there for it.
-- **Alex's face is younger since part B**: larger eyes, softer brows, smaller lips, a shorter chin. **To get the first face back**: `FACE = "first"` in `alex.py`, then `bash Tools/models/build.sh riders`; nothing else changes.
 
 ## Triangles
 
@@ -34,7 +85,7 @@ red; the garage colours the hat too; boots after classic pac boots. **By the lea
 | Gloves, boots with their rings | 4,160 | 3,680 |
 | Head with mouth and teeth, eyes, glasses with glass | 3,730 | 3,208 |
 | Hat with the curls under it, or the bare head's curls | 2,999 or 2,599 | 1,480 or 2,300 |
-| **Rider with hat** (body `alex` 11,222 + hat, curls, glass) | **17,963** | **12,738** |
+| **Rider with hat**, with the head of that time (today's numbers: the table above) | **17,963** | **12,738** |
 
 Tested in step 2 with twelve block-out riders of 18,000 triangles, each on a Classic sled and with IK on both hands, 1920 x 1080 in the played game on this PC: 120 frames a second on average (the game's limit), 88 in
 the slowest 1 % against 94 without riders. An empty snow floor, not a race; a weaker PC is not tested. The finished riders in a real race: `docs/testing/CB-33.md` (six of them, against today's boxes).
@@ -68,7 +119,7 @@ Four materials a rider in a race: body, hat, curls, glass. Far riders may animat
 | `copilot` | 2.0 | yes | sitting behind, hands on the pilot's sides | with `ride` |
 | `copilot_left`, `copilot_right`, `copilot_crouch` | 2.0 | yes | leaning with the pilot | same length as the pilot's, so the hands stay on the pilot when both blend by the same numbers |
 | `copilot_throw_left`, `copilot_throw_right` | 0.87 | no | a snowball by the copilot | leaves at 0.23 s, beside the pilot's head; the other hand holds the pilot |
-| `stand`, `grin`, `shout` | held | yes | pictures, faces | |
+| `stand`, `grin`, `shout`, `wink` | held | yes | pictures, faces | |
 
 - **They stay in place**: the engine plays no sideways or forward move of the hips, only up and down. The script moves the rider, as `Brawl.kts` does now, **without** its own tumble, bob and lean
   (`rotateX`, `- 0.25 * down`, the stride): these are in the clips. The arc of a fall and a leap stays the script's.
@@ -77,7 +128,8 @@ Four materials a rider in a race: body, hat, curls, glass. Far riders may animat
 - **Controllers, ready to use**: `rider_pilot.controller.json` and `rider_copilot.controller.json`. Numbers `steer` (1 left to -1 right, the drawn turn of the wheel) and `crouch` (as `gt.crouch`) blend the riding;
   `pace` (metres a second) goes from `idle` to `run`. Triggers `throw_left`, `throw_right`, `kick_left`, `kick_right`, `hit_left`, `hit_right`, `tackle` (then `land`), `land`, `fall` (then on foot), `ride` (back on a seat).
   Tried with a script on a copy of the project (`ScriptAnimator.setFloat`, `setTrigger`): each state starts and goes on as named, also a throw and a kick in a full turn (the body straightens for that time, the hand keeps
-  the wheel). The pilot's controller starts from the Classic's `ride`; for another sled put its own `ride_*` in its place.
+  the wheel). **One pilot's controller a steering**: `rider_pilot` (Classic), `rider_pilot_rocket`, `_shark`, `_retro`, `_comet`: the same but for the riding clip they start from (CB-37). A rider needs the clips its controller names
+  (`animation.apply` for each: that `ride_*` and all the others), or `animation.setController` refuses it. When the Garage changes the steering, clip and controller change with it. The copilot's is one for all.
 - A clip played with no controller begins again at its end, even with `loop` false.
 - Between 0 and 4.2 m/s the feet slide (idle and run are mixed). If slow walking matters, ask for a `walk`.
 - A copilot's throw follows the pilot's straight riding: in a full turn the holding hand is a few centimetres off for its 0.87 s.
@@ -114,6 +166,8 @@ Materials `rider_alex`, `rider_alex_hat`, `_hat_pale`, `_hair`, `_hair_hat`, `ri
     python3 Tools/models/riders/scene.py photos .work/p.jsonl && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/scene.py strips .work/p.jsonl kick_left && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/scene.py steerings .work/p.jsonl && skate batch . .work/p.jsonl --dry-run
+    python3 Tools/models/riders/scene.py crew .work/s.jsonl && skate batch . .work/s.jsonl            # Test_Model_Crew; crew_photos [kid...] its pictures; steerings, strips, hats and tries (the game's controllers) take a kid's name too
+    python3 Tools/models/riders/scene.py crew_race .work/p.jsonl Bluebird && skate batch . .work/p.jsonl --dry-run      # six riders on the five sleds
 
     python3 Tools/models/riders/scene.py race .work/p.jsonl CrashBang && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/race_time.py <empty folder under /mnt/c>        # frame time, on copies of the project

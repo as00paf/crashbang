@@ -22476,6 +22476,252 @@
                     "children": []
                 }
             ]
+        },
+        {
+            "name": "Sounds",
+            "guid": "97ef7b3af4314778baf8446920934c69",
+            "isDead": false,
+            "isEnabled": true,
+            "isVisible": true,
+            "isLocked": false,
+            "tag": "",
+            "components": [
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                    "enabled": true,
+                    "name": "Transform",
+                    "translation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    }
+                },
+                {
+                    "type": "com.pafoid.skate.engine.ecs.components.ScriptComponent",
+                    "enabled": true,
+                    "name": "ScriptComponent",
+                    "path": "80b9d0edf87a4757a7796804b7cba91d",
+                    "properties": {
+                        "menu": "true"
+                    }
+                }
+            ],
+            "children": [
+                {
+                    "name": "menu_move",
+                    "guid": "43d367e9429940f68a6b06ff0c2eb7cd",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.AudioComponent",
+                            "enabled": true,
+                            "name": "AudioComponent",
+                            "soundFilePath": "eb595bd7448043b7857ec56d8d1451de",
+                            "is3D": false,
+                            "loops": false,
+                            "volume": 1.0,
+                            "bus": "UI",
+                            "attenuationModel": "INVERSE_CLAMPED",
+                            "minDistance": 1.0,
+                            "maxDistance": 50.0,
+                            "rolloff": 1.0,
+                            "dopplerFactor": 0.0,
+                            "priority": 200,
+                            "clips": [],
+                            "streamMode": "AUTO",
+                            "playOnAwake": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "menu_choose",
+                    "guid": "a91780889d004fbea32850a745b3209a",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.AudioComponent",
+                            "enabled": true,
+                            "name": "AudioComponent",
+                            "soundFilePath": "d04e01047c05480cb660a41882b5e135",
+                            "is3D": false,
+                            "loops": false,
+                            "volume": 1.0,
+                            "bus": "UI",
+                            "attenuationModel": "INVERSE_CLAMPED",
+                            "minDistance": 1.0,
+                            "maxDistance": 50.0,
+                            "rolloff": 1.0,
+                            "dopplerFactor": 0.0,
+                            "priority": 200,
+                            "clips": [],
+                            "streamMode": "AUTO",
+                            "playOnAwake": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "menu_back",
+                    "guid": "3d48f6a80b314127b3fe45bfa90498f0",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.AudioComponent",
+                            "enabled": true,
+                            "name": "AudioComponent",
+                            "soundFilePath": "127703b41e4c4aec834bbb87bba16bd1",
+                            "is3D": false,
+                            "loops": false,
+                            "volume": 1.0,
+                            "bus": "UI",
+                            "attenuationModel": "INVERSE_CLAMPED",
+                            "minDistance": 1.0,
+                            "maxDistance": 50.0,
+                            "rolloff": 1.0,
+                            "dopplerFactor": 0.0,
+                            "priority": 200,
+                            "clips": [],
+                            "streamMode": "AUTO",
+                            "playOnAwake": false
+                        }
+                    ],
+                    "children": []
+                },
+                {
+                    "name": "menu_locked",
+                    "guid": "c06f214c9d1c4a71be3188ed20647c5b",
+                    "isDead": false,
+                    "isEnabled": true,
+                    "isVisible": true,
+                    "isLocked": false,
+                    "tag": "",
+                    "components": [
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.Transform",
+                            "enabled": true,
+                            "name": "Transform",
+                            "translation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "scale": {
+                                "x": 1.0,
+                                "y": 1.0,
+                                "z": 1.0
+                            },
+                            "rotation": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        },
+                        {
+                            "type": "com.pafoid.skate.engine.ecs.components.AudioComponent",
+                            "enabled": true,
+                            "name": "AudioComponent",
+                            "soundFilePath": "69f3eb47e6434f8482f06e5477f260d7",
+                            "is3D": false,
+                            "loops": false,
+                            "volume": 1.0,
+                            "bus": "UI",
+                            "attenuationModel": "INVERSE_CLAMPED",
+                            "minDistance": 1.0,
+                            "maxDistance": 50.0,
+                            "rolloff": 1.0,
+                            "dopplerFactor": 0.0,
+                            "priority": 200,
+                            "clips": [],
+                            "streamMode": "AUTO",
+                            "playOnAwake": false
+                        }
+                    ],
+                    "children": []
+                }
+            ]
         }
     ],
     "sceneName": "Title"

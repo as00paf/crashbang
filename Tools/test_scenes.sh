@@ -12,6 +12,7 @@
 #   bash Tools/test_scenes.sh race       Test_NetRace (the straight run Bluebird was before its bends, CB-27, whose online GTs ride by
 #                                        themselves; cb.jump still jumps)
 #   bash Tools/test_scenes.sh snow       Test_Snow (a copy of Bluebird: the player steers itself, nobody kicks or steals)
+#   bash Tools/test_scenes.sh sounds     Test_Sounds (a copy of Bluebird: the player steers itself, nobody kicks or steals)
 #   bash Tools/test_scenes.sh riders     Test_Riders (a copy of Bluebird: the player steers itself, RidersTest.kts makes everybody move)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -146,6 +147,12 @@ standing)
   merge LastStanding Test_Slope Avalanche '{"delay":"100000"}'
   merge LastStanding Test_Slope RaceManager '{"offLimit":"100000"}'
   script Test_Slope SlopeProbe; props Test_Slope SlopeProbe '{"metres":"4500","quit":"true"}' ;;
+sounds)
+  copy Bluebird Test_Sounds
+  merge Bluebird Test_Sounds Player '{"autosteer":"true"}'
+  merge Bluebird Test_Sounds Brawl '{"aiStealChance":"0","aiKickChance":"0"}'
+  props Test_Sounds Progress '{"mountain":"bluebird","next":"greyrock","slot":"sounds_test","course":"2"}'
+  script Test_Sounds SoundsTest ;;
 snow)
   copy Bluebird Test_Snow
   merge Bluebird Test_Snow Player '{"autosteer":"true"}'

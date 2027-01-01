@@ -1,0 +1,16 @@
+{
+  "name": "Menus: a blip for the next button, for a press, for Doubles without two gamepads, and for going back",
+  "scene": "Test_Board",
+  "frames": 230,
+  "input": [
+    {"frame": 60, "action": "ui.confirm", "tap": true},
+    {"frame": 90, "action": "ui.down", "tap": true},
+    {"frame": 110, "action": "ui.down", "tap": true},
+    {"frame": 130, "action": "ui.confirm", "tap": true},
+    {"frame": 170, "action": "ui.cancel", "tap": true}
+  ],
+  "expect": {
+    "noErrors": true,
+    "pass": ["TEST MenuSounds: PASS menu_choose", "TEST MenuSounds: PASS menu_move", "TEST MenuSounds: PASS menu_locked", "TEST MenuSounds: PASS menu_back"]
+  }
+}

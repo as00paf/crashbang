@@ -1105,7 +1105,7 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
 - **Tuck and brake** show almost the whole clip (`lean`): half of it did not read from the race camera.
 - **Garage**: *Kid* takes the place of *Jacket*. *Hat colour* colours the hat, helmet or horned helmet; *Hat* is Helmet, Their own (default), Viking, Crown, None. Saved as `kid` in `looks`, sent online with the rest.
   Saves keep the old number of a hat: 0 was the beanie and is now a helmet. An unknown `kid` falls back to Alex, `jacket` in an old save is ignored.
-- **Six Alexes** are told apart by hat colour; no rival has the player's or, in a duo, the copilot's.
+- **Hat colours** tell the riders apart too; no rival has the player's or, in a duo, the copilot's.
 - **Helmet, horns, crown, scarf, pack and cape** are simple shapes on the head and chest, until there are models.
 - **The ghost** has a rider in one pale light. On the Garage's Parts page the rider steps off, as before.
 - **Remaking**: `python3 Tools/riders.py put p.jsonl <Scene>...` for a scene that exists; `Tools/course.py` does it for a new one; `bash Tools/test_scenes.sh riders` makes `Test_Riders`.
@@ -1113,6 +1113,14 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
 - **A scene entered again keeps what a script spawned under its entities the last time** (reported to the engine): `Riders.kts` removes the riders of the last visit first.
 - **Look at the exported game too**: the first build had no riders at all, though every headless run was right (the prefab's path was built by the script). Scenario `riders-window` (`--windowed`) checks it.
 - **Tests**: scenario `riders`, `Tools/riders_test.py` (the hands), `Tools/frame_time.py` (a race against an older commit: figures in `docs/testing/CB-16.md`).
+- **Step 2: Alex, Mel, Tina, Dave, Gab, Fred and Coco** (`kidNames`; saves keep the number). The player picks the kid in the **Garage**: the design plans no character select. Rivals are the next kids after the player's (and after the copilot's in a duo), so
+  six riders are six kids. Online everyone brings their own; who never chose one is the kid of their player number, the same on every screen. Two players may pick the same kid.
+- **On their heads**: *Their own* is the kid's hat with goggles if they have them; for Tina, who has no hat, her headband over her full hair. The headband takes the hat colour. Goggles go with the kid's own hat only.
+  **Tina's sunglasses** show where she poses (Title and Garage, `posing`), never in a race.
+- **The crown** stands on the full hair; on Alex and Coco, whose hair is too high (`highHair`), on the curls for under a hat, with a wider crown (`FITS` in `Tools/riders.py`). Gab, Fred and Coco have a larger helmet, their locks came through it. CB-39 remodels all of it.
+- **What six kids cost**: 0.2 ms a usual frame, but the race stands still 3.2 s at its start instead of 1.2 (their textures are read when they are spawned; nothing can load a prefab ahead), and the engine's hitch every half second grows from 15 to 24 ms. Both reported.
+- **The cheer**: a pilot who crosses the line cheers for 5 s (`cheerSeconds`); with the results the first three by total time (`podium` of `race.finished`) go on until the scene is left. In Last One Standing only the winner cheers. It is a state of
+  `kid_pilot` that any other move leaves. **Assumption**: there is no podium scene, so "podium" is this. A copilot has no such clip and sits.
 - **Not checked**: by a person, in motion; a weaker PC; fingers on the other four bars in steering, tuck and brake (those clips are made for the Classic's wheel).
 
 ## CB-17: music and sounds (2026-12-31)
@@ -1178,3 +1186,5 @@ Step 1: the music and the volumes. Step 2: the sound effects. Every file with it
 12. **The snowball's delay** (CB-16): the ball leaves 0.14 s after the press, so that the arm throws it (recommended), or at once, before the arm has moved?
 13. **The shouts** (CB-17): (a) record two or three children, whose parents agree to a public repo, or yourself pitched up (recommended: about ten short shouts by the same voices), (b) download the CC0 recordings listed in `docs/sounds.md` with a
     free Freesound account, or (c) keep the computed voices?
+14. **The podium** (CB-16): with the results the first three cheer behind the panel, where you hardly see them. (a) Move the camera in front of them before the panel comes (recommended: no new scene), (b) a podium scene after each race, or (c) leave it?
+15. **A character select** (CB-16): keep the kid in the Garage (recommended for now, the design plans no other place), or build the screen of your picture, with the standing poses, before a race?

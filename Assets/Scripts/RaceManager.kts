@@ -4,7 +4,7 @@
 //   race.checkpoint (Map racer/gate/x/y/z), race.gate (Map racer/gate/missed), race.racer_finished (racer),
 //   race.hud (Map time/gate/gates/position/racers, every frame until the result; from the finish on the time is the total),
 //   race.message (string key, player only),
-//   race.finished (Map timeMs/time/position/racers/penalties/penaltySeconds/bonusSeconds/medal, player only,
+//   race.finished (Map timeMs/time/position/racers/penalties/penaltySeconds/bonusSeconds/medal/podium: the names of the first three, player only,
 //   once the other racers finished or maxWait seconds after the player).
 // Time Trial (ctx.saves.data["mode"] == "timetrial"): the player races alone; the other racers are switched off.
 // Online (NetRace.kts): the racers are the match's crews, GO comes at the shared match time "go", this player's own finish
@@ -133,7 +133,7 @@ fun publishResult(ctx: ScriptContext) {
         "timeMs" to millis(total), "time" to formatTime(total),
         "position" to position, "racers" to racers.size, "penalties" to r.missed,
         "penaltySeconds" to penalty, "bonusSeconds" to r.jumps * prop(ctx, "jumpBonus", 0.5f),
-        "medal" to medal))
+        "medal" to medal, "podium" to racers.sortedBy { estimate(ctx, it) }.take(3).map { it.entity.name }))
     ctx.log.info("RaceManager: race finished, player ${formatTime(total)} position $position " +
         "of ${racers.size}, missed gates ${r.missed}, medal $medal")
 }

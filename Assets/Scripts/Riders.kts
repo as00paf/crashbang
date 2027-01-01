@@ -7,7 +7,6 @@
 // - The clips are played by the kid's controller (kid_pilot, kid_copilot): numbers steer (1 left to -1 right), crouch, pace, grip (which steering they hold); moves by name.
 //   They stay in place: this script moves the rider when they leap onto a GT, fall and run.
 // - The hands hold GripL and GripR, the nearest ones: those of the GT the rider hangs under. In a steal the steering goes to the other GT with its grips (Brawl.kts).
-//   The engine's IK reaches for where a target was a frame ago, 0.3 m behind at 20 m/s: the grips are kept one frame of the GT's way ahead (lead).
 // - The front ski, its strut and the steering turn together (CB-15) about the steering axis, which leans 40 degrees back; the parts are modelled about it.
 // - On foot (CB-10, gt.on_foot): they fall, lie, stand up and run (clip fall, 1.5 s, then run by their speed), and leap on again.
 // - Over the finish line the pilot cheers for a few seconds, and the first three (race.finished, `podium`) go on; in Last One Standing only the winner does.
@@ -72,9 +71,6 @@ class Crew(val racer: ScriptEntity) {
     val kids get() = listOfNotNull(pilot, gunner)
     var turning = listOf<ScriptEntity>()             // the parts that turn with the steering
     var turnAll = true
-    var grips: ScriptEntity? = null
-    val gripsAt = Vector3f()             // where they belong
-    var was: Vector3f? = null            // the GT a frame ago
     var steer = 0f
     var yaw: Float? = null
     var crouch = 0f
@@ -289,8 +285,6 @@ fun hold(c: Crew) {
     c.turning = parts.filter { turns(it) }
     c.turnAll = true
     val grips = parts.firstOrNull { it.name == "Grips" }
-    (parts.firstOrNull { it.name == "Strut" } ?: grips?.takeIf { c.grips == null })?.let { c.gripsAt.set(it.transform.position) }
-    c.grips = grips
     val held = grips?.children?.map { steerings.indexOf(it.name) }?.maxOrNull() ?: 0
     c.pilot?.anim?.setFloat("grip", held.coerceAtLeast(0).toFloat())
 }
@@ -317,14 +311,6 @@ fun drawSteering(ctx: ScriptContext, c: Crew, dt: Float) {
 // The event's amount as the clips have it: a tuck (0.5) bends nearly all the way down, braking (-0.5) leans all the way back.
 fun lean(amount: Float) = if (amount > 0f) 0.6f + 0.4f * amount else (2f * amount).coerceAtLeast(-1f)
 
-fun lead(c: Crew) {
-    val p = c.racer.transform.position
-    val way = Vector3f(p).sub(c.was ?: p)
-    c.was = Vector3f(p)
-    if (way.length() > 1.5f) way.set(0f, 0f, 0f)                                      // put somewhere else
-    c.grips?.transform?.position?.set(way.rotate(Quaternionf(c.racer.transform.orientation).conjugate()).add(c.gripsAt))
-}
-
 // ---- The scene -------------------------------------------------------------------------------------------------------------------------
 
 onCreate { ctx ->
@@ -338,8 +324,6 @@ onCreate { ctx ->
     val names = if (online) ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*> ?: listOf<Any?>()).indices.map { "Net_${it + 1}" }
         else listOf("Player") + (if (trial) listOf("Ghost") else (1..9).map { "Racer_$it" })
     for (n in names) ctx.scene.find(n)?.let { crews.add(Crew(it)) }
-    // A scene entered again still has what was spawned under its entities the last time (reported to the engine).
-    for (c in crews) c.racer.children.filter { it.name == "Rider" || it.name == "Gunner" }.forEach { ctx.scene.destroy(it) }
     for (c in crews) crew(ctx, c)
     ctx.log.info("Riders: " + crews.joinToString { c -> "${c.racer.name} ${c.kids.joinToString("+") { kidNames[it.kid] }}" })
 
@@ -390,7 +374,6 @@ onUpdate { ctx, dt ->
     later.filter { it.at <= now }.forEach { later.remove(it); act(it.crew, it.move) }
     for (c in crews) {
         drawSteering(ctx, c, dt)
-        if (dt > 0f) lead(c)
         cheer(c)
         if (c.afoot) drawWalk(c, dt) else c.leapFrom?.let { drawLeap(ctx, c, it, dt) }
         c.crouch += ((if (c.afoot) 0f else c.crouchTo) - c.crouch) * minOf(12f * dt, 1f)

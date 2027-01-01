@@ -1100,7 +1100,7 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
   `python3 Tools/riders.py kids .work/k.jsonl && skate batch . .work/k.jsonl`. No scene names a kid. The rivals take the kids in turn, those the player left first.
 - **Controllers**: `kid_pilot` and `kid_copilot` are the modeler's with `grip` (whose bar is held: the riding clip with those fingers) and throws and kicks played 1.6 times as fast. `Tools/riders.py kids` makes them.
 - **The grips** hang under each GT in `Grips` (`GripL`, `GripR`, and an empty child with the steering's name). They are a sled part: at a steal they change GT with the steering, and the hands follow.
-- **The grips are held one frame ahead** (`lead`): the engine's IK reaches for where the target was a frame ago, which left the hands 0.13 to 0.37 m behind the bar at race speed. Now under 2 cm: `python3 Tools/riders_test.py`.
+- **The hands** reach the grips by the engine's IK alone (since batch 106 in the same frame; the script kept the grips a frame ahead before): at most 2.5 cm off in a race, mostly under 1 cm: `python3 Tools/riders_test.py`.
 - **The snowball leaves 0.14 s after the press** (`windUp` in `Snowballs.kts`), when the arm is there. The hand is the one on the side of the throw.
 - **Tuck and brake** show almost the whole clip (`lean`): half of it did not read from the race camera.
 - **Garage**: *Kid* takes the place of *Jacket*. *Hat colour* colours the hat, helmet or horned helmet; *Hat* is Helmet, Their own (default), Viking, Crown, None. Saved as `kid` in `looks`, sent online with the rest.
@@ -1110,7 +1110,7 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
 - **The ghost** has a rider in one pale light. On the Garage's Parts page the rider steps off, as before.
 - **Remaking**: `python3 Tools/riders.py put p.jsonl <Scene>...` for a scene that exists; `Tools/course.py` does it for a new one; `bash Tools/test_scenes.sh riders` makes `Test_Riders`.
 - **Assumptions**: the copilot on this computer has no looks of their own (the next kid, the hat in the runners' colour); in a duo it is the pilot who kicks and is seen kicked (there are no such copilot clips).
-- **A scene entered again keeps what a script spawned under its entities the last time** (reported to the engine): `Riders.kts` removes the riders of the last visit first.
+- **A scene entered again** no longer keeps what a script spawned in it the last time (fixed in the engine, batch 106). Scenario `riders` enters its scene twice and counts one rider a GT.
 - **Look at the exported game too**: the first build had no riders at all, though every headless run was right (the prefab's path was built by the script). Scenario `riders-window` (`--windowed`) checks it.
 - **Tests**: scenario `riders`, `Tools/riders_test.py` (the hands), `Tools/frame_time.py` (a race against an older commit: figures in `docs/testing/CB-16.md`).
 - **Step 2: Alex, Mel, Tina, Dave, Gab, Fred and Coco** (`kidNames`; saves keep the number). The player picks the kid in the **Garage**: the design plans no character select. Rivals are the next kids after the player's (and after the copilot's in a duo), so

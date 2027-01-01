@@ -2,6 +2,7 @@
 // the steering. Where the hands really are a script cannot see: Tools/riders_test.py measures them on this same ride. The player steers itself; the script has the rest done.
 // The entity ShotCamera rides along beside whoever moves (`shows`), for the pictures (docs/testing/CB-16.md).
 // Then they ride on over the finish: who crosses it cheers, and with the results the first three go on and the others sit.
+// The scene is entered twice (ctx.saves.data["test.riders"]): a GT still has one rider.
 // TEST Riders: PASS, or FAIL lines.
 // @param seconds: Float = 30.0
 // @param mostSeconds: Float = 100.0
@@ -9,6 +10,7 @@
 import org.joml.Quaternionf
 
 var t = -1f
+var frames = 0
 var done = false
 var marked = false              // the marks in the hands are switched on, for Tools/riders_test.py
 val fails = ArrayList<String>()
@@ -30,6 +32,8 @@ fun cast(ctx: ScriptContext) {
     val who = racers.map { n -> kids.filter { child(rider(ctx, n), it) != null } }
     if (who != kids.take(6).map { listOf(it) }) fails.add("who rides: $who")
     for (n in racers) {
+        val on = ctx.scene.find(n)?.children?.map { it.name }?.filter { it == "Rider" || it == "Gunner" }
+        if (on != listOf("Rider")) fails.add("$n carries $on")
         val r = rider(ctx, n)
         val kid = kids.firstOrNull { child(r, it) != null }
         val shows = r?.children?.filter { it.active }?.map { it.name }?.toSet()?.minus(setOf(kid, "HandL", "HandR")) ?: setOf<String?>()
@@ -102,6 +106,10 @@ fun show(ctx: ScriptContext) {
 }
 
 onUpdate { ctx, dt ->
+    if (ctx.saves.data["test.riders"] != true) {
+        if (++frames == 5) { ctx.saves.data["test.riders"] = true; ctx.log.info("RidersTest: again"); ctx.scene.restart() }
+        return@onUpdate
+    }
     if (!marked) child(ctx.scene.find("Racer_5"), "Rider")?.let {
         marked = true
         for (n in listOf("Player") + (1..5).map { i -> "Racer_$i" }) for (h in listOf("HandL", "HandR")) child(child(ctx.scene.find(n), "Rider"), h)?.active = true

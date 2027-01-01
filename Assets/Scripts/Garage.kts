@@ -5,7 +5,7 @@
 // Some sleds, hats and gear need stars (medals: bronze 1, silver 2, gold 3 per mountain), a part those of its sled: a locked one is shown but not kept.
 // Back (Esc, gamepad B) leaves the Parts page, or saves the looks in the slot `slot` and goes back to the first page.
 // Looks: ctx.saves.data["looks"] (option indexes; of a slot: which sled's part), catalogue from GtLooks.kts and Riders.kts (ctx.saves.data["looks.catalog"]).
-// Events in: ui.clicked, ui.focus_changed, title.page. Events out: looks.changed, menu.show.
+// Events in: ui.clicked, ui.focus_changed, title.page. Events out: looks.changed, menu.show, menu.locked.
 // @param slot: String = profile
 // @param turnSpeed: Float = 25.0
 
@@ -133,6 +133,7 @@ onCreate { ctx ->
         ctx.saves.data["looks"] = l
         ctx.events.emit("looks.changed", row)
         refresh(ctx)
+        if (starsFor(ctx, row, l[row] as Int) > starCount) ctx.events.emit("menu.locked", null)        // shown, not kept
     }
 }
 

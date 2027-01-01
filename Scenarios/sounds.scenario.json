@@ -1,0 +1,12 @@
+{
+  "name": "Sounds: what happens in a race makes its sound, the runners only on the snow, nothing more than a few times a second, silence with Effects at 0",
+  "scene": "Test_Sounds",
+  "frames": 1750,
+  "input": [
+    {"frame": 400, "action": "cb.throw", "tap": true},
+    {"frame": 480, "action": "cb.jump", "press": true},
+    {"frame": 530, "action": "cb.jump", "press": false},
+    {"frame": 700, "action": "cb.throw", "tap": true}
+  ],
+  "expect": {"noErrors": true, "pass": ["TEST Sounds"]}
+}

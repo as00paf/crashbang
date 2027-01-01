@@ -1117,7 +1117,7 @@ Step 1: Alex. The models, clips and controllers are the modeler's (`docs/models/
 
 ## CB-17: music and sounds (2026-12-31)
 
-Step 1: the music and the volumes. Step 2, the sound effects, waits for a review: the list is in `docs/testing/CB-17.md`.
+Step 1: the music and the volumes. Step 2: the sound effects. Every file with its source: `docs/sounds.md`.
 
 - **Source**: the five songs were made by the game's owner with **Google Flow Music** (free plan, December 2026); he allowed the loops in this public repo on 2026-12-31. Google claims no ownership; nothing was found that
   forbids or clearly allows commercial use on the free plan. Before the game is **sold**: clear it, or make them again on a paid plan. **Steam** wants AI content declared. The songs as he made them are not in the repo.
@@ -1135,10 +1135,25 @@ Step 1: the music and the volumes. Step 2, the sound effects, waits for a review
 - **The Garage is a page of `Title`** now, on `GarageCanvas`; the scene `Garage` is gone. A scene change stops every sound and a script can start one only from the beginning, so this is what keeps the menu song going (and the Garage opens at once).
   `Test_Garage`, `Test_Sleds` and `Test_GarageMix` are copies of Title with `startPage` `Garage`. `Tools/ui.py title` makes the Garage too. Back lands on the Garage button.
 - **Options**: *Volume* (everything), *Music* and *Effects*, ten percent a press; the last two are `volume.music` and `volume.effects` in the profile, 0 to 1. The engine gives scripts the master volume only, not the buses, so
-  `Music.kts` multiplies its source by the first. **Whoever adds a sound (step 2) multiplies its volume by the second.** The engine's own sounds cannot follow Effects (reported).
+  `Music.kts` multiplies its source by the first and `Sounds.kts` its sources by the second. **Whoever adds a sound adds it to `Sounds.kts`**, or multiplies its volume by `volume.effects` too. The engine's own sounds cannot follow Effects (reported).
 - **Measuring what the game plays**: OpenAL can write to a file instead of the speakers: `ALSOFT_DRIVERS=wave` and an `ALSOFT_CONF` file with `[wave]` `file = ...`, both named in `WSLENV`, before `skate op project.play`.
 - **Leaving from the pause menu is at once**, without a fade: the game is still frozen behind it and no `onUpdate` would count the 0.4 s down (`pause-title` tests it).
 - **Tests**: `menu-mix`, `menu-volume` (windowed), `menu-garage`, `pause-title`, `nav-garage-*`; the exported game in `docs/testing/CB-17.md`.
+
+**The sound effects (step 2)**
+
+- **All made by our own script**, `Tools/sounds.py make` (the same file every time), shouts included: no licence to follow. The plan was CC0 recordings for the shouts, the sled and the snowball. Freesound gives files only to people who log in and
+  keeps robots off its site, BigSoundBank asks that AI tools do not fetch its sounds, OpenGameArt and Kenney refused to be read, and Wikimedia Commons has nothing that fits. What a person could download by hand is listed in `docs/sounds.md`.
+- **Shouts are stand-ins**: a computed voice (a buzz and four moving resonances), two kids, five words each. One file a shout, so each is replaced on its own (`docs/sounds.md` says how).
+- **Signals and menus** sound like an old console (square and triangle waves, 16 steps of volume) and keep to D, G, A and E: the songs are in D, D minor, G minor and A minor, and those notes fit them all.
+- **`Sounds.kts`** (entity `Sounds` in every scene, put there by `Tools/sound_scenes.py`, one child a sound) plays everything. Its table `loud` is the mix: the files are all equally loud, so a number there is how loud the sound is. Its `gap` is the least time between two
+  of a kind, the player's and the rivals' apart. What is further than 60 m from the camera is not played. What belongs to a racer goes along with them.
+- **Runners**: a script cannot change a sound's pitch, so the hiss gets brighter with speed by fading a second, bright loop in over the first. Four loops serve the nearest four rivals, online too: speed, carving and ground come from `Snow.kts` (`snow.riders`).
+- **The engine's own snow sounds are kept out** by the surface zone `Hush` over each run: mode `REPLACE` with the surface `glass_shards`, which has no rolling, sliding or landing sound. They could not follow Effects. Grip, trails and spray are not touched.
+  Silencing the project's copies in `Assets/Sounds/Surfaces` does nothing: the engine plays its own. A faint tyre skid of the engine is left (more than 20 dB under the music).
+- **While the game is paused** nothing can be played, so the pause menu of a race has no blips (reported).
+- **After `Tools/rebuild.sh`** a scene needs `Tools/music_scenes.py put` and `Tools/sound_scenes.py put` again.
+- **Tests**: `sounds` (Test_Sounds) and `menu-sounds`; the levels were measured in what the exported game plays.
 
 ## Questions for the human
 
@@ -1161,3 +1176,5 @@ Step 1: the music and the volumes. Step 2, the sound effects, waits for a review
     painted, runner and dark parts for the garage; ours, no licence), (b) adapt a CC-BY snowmobile (with credit): one shape, a motor snowmobile look, the
     other three still to make, or (c) the human supplies or orders models whose licence allows a public repo.
 12. **The snowball's delay** (CB-16): the ball leaves 0.14 s after the press, so that the arm throws it (recommended), or at once, before the arm has moved?
+13. **The shouts** (CB-17): (a) record two or three children, whose parents agree to a public repo, or yourself pitched up (recommended: about ten short shouts by the same voices), (b) download the CC0 recordings listed in `docs/sounds.md` with a
+    free Freesound account, or (c) keep the computed voices?

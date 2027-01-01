@@ -2,8 +2,9 @@
 // page, five frames later exactly that page's panel shows and its button has the focus; then it logs
 //   TEST Menu: PASS page <page> focus <button>
 // TEST Mix (CB-17): PASS music <n> effects <n>, whenever one of the two changes: the menu song is as loud as that asks, and Options shows it.
+// TEST MenuSounds (CB-17): PASS <kind>, for every blip Sounds.kts plays.
 // The scenarios menu-*.scenario.json press the buttons and list the lines they expect.
-// Events in: title.page.
+// Events in: title.page, sound.played.
 
 val panels = mapOf("Main" to "MainPanel", "Play" to "PlayPanel", "Mountains" to "MountainPanel",
     "Tutorial" to "TutorialPanel", "Board" to "BoardPanel", "Options" to "PauseMenu", "Controls" to "ControlsPanel",
@@ -17,6 +18,7 @@ var mixIn = 0
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
 
 onCreate { ctx ->
+    ctx.events.on("sound.played") { m -> ctx.log.info("TEST MenuSounds: PASS ${(m as Map<*, *>)["kind"]}") }
     ctx.events.on("title.page") { m ->
         val map = m as? Map<*, *> ?: return@on
         page = map["page"].toString()

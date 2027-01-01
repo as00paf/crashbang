@@ -20,7 +20,7 @@
 // Sets ctx.saves.data["mode"] ("solo", "timetrial", "doubles" or "standing") for the race scenes.
 // Starts on the Lobby when an online race brought the players back, on Online when it was lost ("net.notice").
 // Events in: ui.clicked, menu.show (Map page[, focus]), game.pause_requested (Android back). Events out: board.open, looks.changed (the profile was loaded),
-// title.page (Map page/focus), music.leave (seconds).
+// title.page (Map page/focus), music.leave (seconds), menu.locked (Doubles without two gamepads).
 // @param slot: String = profile
 // @param turnSpeed: Float = 20.0
 // @param leaveTime: Float = 0.4
@@ -224,6 +224,7 @@ fun twoPads(ctx: ScriptContext): Boolean {
         it.args = listOf(pads.toString())
         it.visible = true
     }
+    ctx.events.emit("menu.locked", null)
     return false
 }
 

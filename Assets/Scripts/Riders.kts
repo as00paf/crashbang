@@ -26,13 +26,16 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-val kidNames = listOf("Alex", "Mel", "Tina", "Dave")                          // saves keep the index: new ones go at the end
+val kidNames = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco")                          // saves keep the index: new ones go at the end
 // Pilot and copilot of each kid, written out in full: an export packs only the files whose whole path it finds in a script or a scene.
 val kidPrefabs = listOf(
     listOf("Assets/Prefabs/Riders/alex.prefab", "Assets/Prefabs/Riders/alex_copilot.prefab"),
     listOf("Assets/Prefabs/Riders/mel.prefab", "Assets/Prefabs/Riders/mel_copilot.prefab"),
     listOf("Assets/Prefabs/Riders/tina.prefab", "Assets/Prefabs/Riders/tina_copilot.prefab"),
-    listOf("Assets/Prefabs/Riders/dave.prefab", "Assets/Prefabs/Riders/dave_copilot.prefab"))
+    listOf("Assets/Prefabs/Riders/dave.prefab", "Assets/Prefabs/Riders/dave_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/gab.prefab", "Assets/Prefabs/Riders/gab_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/fred.prefab", "Assets/Prefabs/Riders/fred_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/coco.prefab", "Assets/Prefabs/Riders/coco_copilot.prefab"))
 val hatNames = listOf("Helmet", "Own", "Viking", "Crown", "None")             // saves keep the index: new ones go at the end
 val hatStars = listOf(0, 0, 3, 8, 0)
 val gearNames = listOf("None", "Scarf", "Pack", "Cape")
@@ -48,7 +51,7 @@ val rivalHats = listOf(1, 2, 3, 4, 7, 0, 6, 5)                      // the rival
 // it too with a kid whose full hair is too high for it (crowned). Tina has no hat of her own but a headband over her full hair.
 val worn = listOf(setOf("Helmet", "HairHat"), setOf("Hat", "HairHat", "Goggles"), setOf("Helmet", "HairHat", "Viking_HornL", "Viking_HornR"), setOf("HairHat", "Crown_Band", "Crown_Gem"), setOf("Hair"))
 val banded = setOf("Hair", "Band")
-val highHair = setOf("Alex")
+val highHair = setOf("Alex", "Coco")
 val crowned = setOf("Hair", "Crown_Band", "Crown_Gem")
 val geared = listOf(setOf(), setOf("Scarf_Ring", "Scarf_Tail"), setOf("Pack_Bag", "Pack_Roll"), setOf("Cape_Cloth"))
 val steerings = listOf("Classic", "Rocket", "Shark", "Retro", "Comet")        // the number `grip` of the controller; the GT's Grips say which

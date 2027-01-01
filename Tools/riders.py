@@ -15,7 +15,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "models"), os.path.join(HERE, "models/r
 import course as c
 import scene as m
 
-KIDS = ("Alex", "Mel", "Tina", "Dave")
+KIDS = ("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco")
 PARTS = (("hat", "Hat"), ("hair_hat", "HairHat"), ("hair", "Hair"), ("goggles", "Goggles"), ("band", "Band"), ("glasses", "Glasses"), ("lenses", "Lenses"))
 PREFABS = "Assets/Prefabs/Riders/"
 STEERINGS = ("Classic", "Rocket", "Shark", "Retro", "Comet")          # as shapeNames in GtLooks.kts
@@ -36,8 +36,9 @@ GEAR = [
     ("Pack_Roll", "CYLINDER", (.065, .14, .065), "torso", (0, .34, -.25), (0, 0, 90), c.CHROME),
     ("Cape_Cloth", "CUBE", (.23, .33, .012), "torso", (0, -.05, -.27), (14, 0, 0), WHITE),
 ]
-# Another size and place for a kid: Alex's crown stands on his curls for under a hat (Riders.kts, highHair) and goes down to them, or his bare head shows between.
-FITS = {("Alex", "Crown_Band"): ((.22, .055, .235), (0, .205, -.035)), ("Alex", "Crown_Gem"): ((.045, .045, .045), (0, .21, .195))}
+# Another size and place for a kid: the crown of Alex and Coco stands on their curls for under a hat (Riders.kts, highHair) and goes down to them, or the bare head shows between. The helmet of Gab, Fred and Coco is bigger: their locks came through it.
+FITS = {(k, n): q for k in ("Alex", "Coco") for n, q in (("Crown_Band", ((.22, .055, .235), (0, .205, -.035))), ("Crown_Gem", ((.045, .045, .045), (0, .21, .195))))}
+FITS |= {(k, "Helmet"): ((.305, .235, .335), (0, .135, -.035)) for k in ("Gab", "Fred", "Coco")}
 
 
 def controllers(b):

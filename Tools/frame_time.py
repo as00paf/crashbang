@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The frame time of a race now against an older commit (CB-16). It works on two copies of the project outside the repo, so nothing here changes.
   python3 Tools/frame_time.py <empty folder under /mnt/c> <commit> [rides]
-Bluebird Bowl in a real window of 1920 x 1200, vsync off, the player steering itself: the frames of the first 32 s, the two games in turns. A picture of each ride at 20 s."""
+Bluebird Bowl in a real window of 1920 x 1200, vsync off, the player steering itself: the frames of the first 32 s, the two games in turns. A picture of each ride at 20 s.
+Also how long the start stands still: the first frame, in which the scripts put the riders there. Builds on the same PC disturb all of it: compare the calmest ride too."""
 import json
 import os
 import re
@@ -69,12 +70,18 @@ def main():
                         with open(os.path.join(d, f), encoding="utf-8", errors="replace") as h:
                             text += h.read()
             m = re.search(r"FRAMES n=(\d+) median=([\d.]+) slow=([\d.]+) long=(\d+)", text)
-            print(ride + 1, name, m.groups() if m else text[-1500:], flush=True)
+            first = -1.0
+            for d, _, files in os.walk(os.path.join(folder, f"play-{ride}")):
+                if "frame-times.txt" in files:
+                    with open(os.path.join(d, "frame-times.txt")) as h:
+                        first = float(h.readline().split()[-1])
+            print(ride + 1, name, m.groups() if m else text[-1500:], "first frame %.0f ms" % first, flush=True)
             if m:
-                got[name].append([float(q) for q in m.groups()])
+                got[name].append([float(q) for q in m.groups()] + [first])
     for name, q in got.items():
         if q:
             print(name, "middle ride: median %.2f ms, slowest 1 in 100 %.2f ms, frames over 16.7 ms %d" % (statistics.median(r[1] for r in q), statistics.median(r[2] for r in q), sum(r[3] for r in q)))
+            print(name, "calmest ride: median %.2f ms, slowest 1 in 100 %.2f ms, over 16.7 ms %d; first frame %.0f ms (middle %.0f)" % (min(r[1] for r in q), min(r[2] for r in q), min(r[3] for r in q), min(r[4] for r in q), statistics.median(r[4] for r in q)))
 
 
 if __name__ == "__main__":

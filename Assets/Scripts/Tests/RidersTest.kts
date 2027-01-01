@@ -15,7 +15,7 @@ val fails = ArrayList<String>()
 val seen = HashMap<String, LinkedHashSet<String>>()          // racer -> the states its pilot was in
 val feet = HashMap<String, Vector3f>()
 var step = 0
-val kids = listOf("Alex", "Mel", "Tina", "Dave")
+val kids = listOf("Alex", "Mel", "Tina", "Dave", "Gab", "Fred", "Coco")
 val racers = listOf("Player") + (1..5).map { "Racer_$it" }
 val over = HashMap<String, Float>()                          // who is over the line, since when
 val cheered = HashSet<String>()
@@ -28,12 +28,12 @@ fun state(ctx: ScriptContext, n: String) = rider(ctx, n)?.getComponent(ScriptAni
 // The player's kid, then each rival another one; what they wear; no sunglasses in a race.
 fun cast(ctx: ScriptContext) {
     val who = racers.map { n -> kids.filter { child(rider(ctx, n), it) != null } }
-    if (who != listOf("Alex", "Mel", "Tina", "Dave", "Mel", "Tina").map { listOf(it) }) fails.add("who rides: $who")
+    if (who != kids.take(6).map { listOf(it) }) fails.add("who rides: $who")
     for (n in racers) {
         val r = rider(ctx, n)
         val kid = kids.firstOrNull { child(r, it) != null }
         val shows = r?.children?.filter { it.active }?.map { it.name }?.toSet()?.minus(setOf(kid, "HandL", "HandR")) ?: setOf<String?>()
-        val want = when (kid) { "Alex" -> setOf("Hat", "HairHat", "Lenses"); "Tina" -> setOf("Hair", "Band"); else -> setOf("Hat", "HairHat", "Goggles") }
+        val want = when (kid) { "Alex" -> setOf("Hat", "HairHat", "Lenses"); "Tina" -> setOf("Hair", "Band"); "Fred" -> setOf("Hat", "HairHat"); else -> setOf("Hat", "HairHat", "Goggles") }
         if (shows != want) fails.add("$n ($kid) wears $shows, not $want")
     }
 }
@@ -125,7 +125,7 @@ onUpdate { ctx, dt ->
         }
         if (over.size < 4) fails.add("only ${over.keys} finished")
     }
-    if (fails.isEmpty()) ctx.log.info("TEST Riders: PASS every move, the grips change riders, four kids, the cheer; podium $p") else fails.forEach { ctx.log.error("TEST Riders: FAIL $it") }
+    if (fails.isEmpty()) ctx.log.info("TEST Riders: PASS every move, the grips change riders, six kids, the cheer; podium $p") else fails.forEach { ctx.log.error("TEST Riders: FAIL $it") }
 }
 
 fun moves() {

@@ -9,7 +9,8 @@
             "loop": true,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "on_foot",
@@ -18,7 +19,8 @@
             "loop": true,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "throw_left",
@@ -27,7 +29,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "throw_right",
@@ -36,7 +39,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "kick_left",
@@ -45,7 +49,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "kick_right",
@@ -54,7 +59,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "hit_left",
@@ -63,7 +69,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "hit_right",
@@ -72,7 +79,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "tackle",
@@ -81,7 +89,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "land",
@@ -90,7 +99,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         },
         {
             "name": "fall",
@@ -99,7 +109,8 @@
             "loop": false,
             "events": [],
             "ik": {},
-            "pinRoot": false
+            "pinRoot": false,
+            "mirrorBy": ""
         }
     ],
     "transitions": [
@@ -354,7 +365,7 @@
                     "y": 0.0,
                     "motion": {
                         "type": "clip",
-                        "clip": "steer_left"
+                        "clip": "steer_left_retro"
                     }
                 },
                 {
@@ -362,7 +373,7 @@
                     "y": 0.0,
                     "motion": {
                         "type": "clip",
-                        "clip": "steer_right"
+                        "clip": "steer_right_retro"
                     }
                 },
                 {
@@ -370,7 +381,7 @@
                     "y": 1.0,
                     "motion": {
                         "type": "clip",
-                        "clip": "crouch"
+                        "clip": "crouch_retro"
                     }
                 },
                 {
@@ -378,7 +389,7 @@
                     "y": -1.0,
                     "motion": {
                         "type": "clip",
-                        "clip": "brake"
+                        "clip": "brake_retro"
                     }
                 }
             ]
@@ -427,5 +438,6 @@
     "layout": {},
     "clips": [],
     "tilts": [],
-    "layers": []
+    "layers": [],
+    "turnAround": null
 }

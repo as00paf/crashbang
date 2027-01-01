@@ -5,10 +5,11 @@
 #   bash Tools/models/build.sh rider mel [tina...]    only those kids (CB-37, CB-40, CB-41)
 #   bash Tools/models/build.sh props                  what they hold on the character select: wrench, wheels, mug, sketchbook (CB-40, CB-41)
 #   bash Tools/models/build.sh clips                  only the riders' clips (half a minute)
+#   bash Tools/models/build.sh gear [helmet pack...]  what the garage lends to every kid: helmet, horns, crown, scarf, pack, cape (CB-39); after the kids, whose bodies it is laid on
 #   bash Tools/models/build.sh preview [shape]        .work/gt_<shape>.png: a whole sled (classic, rocket, shark, retro, comet)
 # Sources: gt_classic.sculta is the shared sled; gt_shapes.sculta, read after it, has the parts of the next three, gt_comet.sculta those of the fifth. Which part goes on which sled: docs/models/gt_shapes.md.
 # The parts that turn with the steering (ski, strut, steer) are exported about the steering axis: PY and PZ in the source.
-export PYTHONDONTWRITEBYTECODE=1 WSLENV="PYTHONDONTWRITEBYTECODE${WSLENV:+:$WSLENV}"
+export PYTHONDONTWRITEBYTECODE=1 WSLENV="PYTHONDONTWRITEBYTECODE:GEAR${WSLENV:+:$WSLENV}"
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p .work Assets/Models/GT
@@ -19,10 +20,11 @@ all="seat runner frame brake strut ski steer rocket_nose rocket_trim rocket_seat
 blend() {                                                           # a script of the riders, in Blender
   "${BLENDER:-/mnt/c/Program Files/Blender Foundation/Blender 5.2/blender.exe}" --background --factory-startup --python-exit-code 1 --python "Tools/models/riders/$1.py" "${@:2}" \
     > ".work/$1.log" 2>&1 || { cat ".work/$1.log"; exit 1; }
-  grep -E 'triangles|too far|not closed|parted|mirrored|used|clip |turns right' ".work/$1.log"
+  grep -E 'triangles|too far|came through|not closed|parted|mirrored|used|clip |turns right' ".work/$1.log"
 }
-riders() { blend alex; blend clips; for kid in mel tina dave gab fred coco marc ben phil props; do blend $kid; done; }
+riders() { blend alex; blend clips; for kid in mel tina dave gab fred coco marc ben phil props gear; do blend $kid; done; }
 if [[ ${1:-} == clips || ${1:-} == props ]]; then blend $1; exit; fi
+if [[ ${1:-} == gear ]]; then GEAR="${*:2}" blend gear; exit; fi
 if [[ ${1:-} == riders ]]; then riders; exit; fi
 if [[ ${1:-} == rider ]]; then for kid in "${@:2}"; do blend "$kid"; done; exit; fi
 if [[ ${1:-} == preview ]]; then

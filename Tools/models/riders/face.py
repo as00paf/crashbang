@@ -32,14 +32,29 @@ KIDS = {"alex": KID | dict(glasses=dict(lens=(.0520, .0410, .0360), thick=.0058,
                            glasses=dict(lens=(.0545, .0450, .0370), thick=.0088, corner=(.0070, .0100), at=1.5330)),
         "dave": KID | dict(form=FORM | dict(face=((0, -.016, 1.507), (.120, .110, .112)), cheek=((.058, -.063, 1.479), (.051, .047, .046)), chin=((0, -.0820, 1.4200), (.050, .0330, .0290)),
                                             nose=((0, -.1325, 1.4985), (.0195, .0165, .0138)), wing=((.0155, -.1215, 1.4955), (.0102, .0105, .0090))),
-                           eye=(.0530, 1.5360), open=(.0290, .0262), mouth=(1.4630, .0455, .0085), full=.0030, lip=.60, ear=(.64, 1.512, .35), iris=.60, lash=.0046, teeth=(.90, .0320, .0230),
-                           brow=(((.020, .0395), (.038, .0455), (.060, .0470), (.086, .0390)), .0102), rest=dict(jaw=6.5, lip=.0045, mouth=((.010, -.006, .012),) * 2, low=(.14, .14)))}
+                           eye=(.0530, 1.5360), open=(.0290, .0262), mouth=(1.4630, .0455, .0085), full=.0030, lip=.60, ear=(.64, 1.512, .35), iris=.60, lash=.0046, teeth=(.90, .0350, .0260),
+                           brow=(((.020, .0395), (.038, .0455), (.060, .0470), (.086, .0390)), .0102), rest=dict(jaw=6.5, lip=.0045, mouth=((.010, -.006, .012),) * 2, low=(.14, .14))),
+        "gab": KID | dict(form=FORM | dict(face=((0, -.016, 1.509), (.118, .109, .106)), cheek=((.058, -.064, 1.483), (.051, .048, .047)), chin=((0, -.0825, 1.4290), (.040, .0320, .0270)),
+                                           nose=((0, -.1325, 1.4995), (.0145, .0155, .0122)), wing=((.0095, -.1215, 1.4960), (.0083, .0095, .0080))),
+                          eye=(.0520, 1.5380), open=(.0312, .0296), mouth=(1.4660, .0420, .0085), full=.0028, lip=.56, ear=(.86, 1.512, 1.1), neck=.046, iris=.62, lash=.0050, teeth=(.88, .0300, .0220),
+                          brow=(((.021, .0440), (.038, .0520), (.059, .0535), (.083, .0440)), .0080), rest=dict(jaw=8.5, lip=.0035, mouth=((.008, -.005, .012),) * 2, low=(.08, .08))),
+        "fred": KID | dict(form=FORM | dict(face=((0, -.016, 1.507), (.113, .109, .112)), cheek=((.054, -.064, 1.482), (.047, .046, .045)), chin=((0, -.0840, 1.4215), (.042, .0325, .0290)),
+                                            nose=((0, -.1335, 1.4985), (.0172, .0168, .0136)), wing=((.0130, -.1215, 1.4955), (.0092, .0100, .0086))),
+                           open=(.0300, .0262), mouth=(1.4635, .0430, .0080), full=.0030, lip=.56, ear=(.84, 1.512, 1.1), neck=.048, iris=.64, lash=.0050,
+                           brow=(((.020, .0410), (.037, .0495), (.059, .0510), (.085, .0410)), .0098), rest=dict(mouth=((.004, -.002, .005), (.002, -.001, .003)))),
+        "coco": KID | dict(form=FORM | dict(face=((0, -.016, 1.508), (.119, .109, .110)), cheek=((.057, -.064, 1.483), (.051, .047, .046)), chin=((0, -.0840, 1.4230), (.042, .0325, .0290)),
+                                            nose=((0, -.1325, 1.4980), (.0172, .0160, .0132)), wing=((.0135, -.1215, 1.4950), (.0094, .0100, .0086))),
+                           eye=(.0525, 1.5360), open=(.0308, .0268), tilt=.0024, mouth=(1.4630, .0445, .0085), full=.0040, lip=.70, ear=(.66, 1.512, .50), neck=.047, iris=.64, lash=.0070, flick=.0070,
+                           teeth=(.90, .0325, .0235), brow=(((.020, .0395), (.038, .0480), (.060, .0500), (.087, .0400)), .0082), rest=dict(jaw=6.5, lip=.0040, mouth=((.010, -.006, .013), (.008, -.005, .010)), low=(.10, .10)))}
 rgb = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 LOOKS = {"alex": dict(skin=rgb("B4764C"), lips=rgb("96483A"), hair=rgb("33221A"), lip=.60, iris=("1E120A", "5E4222", "B08A48"), blush=.8, rosy=(.10, -.08, -.08)),
          "stand_in": dict(skin=rgb("E8B48E"), lips=rgb("C97F70"), hair=rgb("5A3A24"), lip=.50, iris=("1E120A", "5E4222", "B08A48"), blush=.9, rosy=(.05, -.15, -.16)),
          "mel": dict(skin=rgb("FFB590"), lips=rgb("E07A68"), hair=rgb("3E241A"), lip=.40, iris=("1C100A", "4A2A1A", "8A5630"), blush=1.0, rosy=(.02, -.22, -.24)),
          "tina": dict(skin=rgb("DC9562"), lips=rgb("B9543F"), hair=rgb("2E1D16"), lip=.75, iris=("1A0E08", "4E2E1A", "8E5A30"), blush=.8, rosy=(.05, -.14, -.14)),
-         "dave": dict(skin=rgb("BE7444"), lips=rgb("98503C"), hair=rgb("2A1A13"), lip=.45, iris=("140B07", "3A2213", "6A4020"), blush=.7, rosy=(.08, -.10, -.10))}
+         "dave": dict(skin=rgb("BE7444"), lips=rgb("98503C"), hair=rgb("2A1A13"), lip=.45, iris=("140B07", "3A2213", "6A4020"), blush=.7, rosy=(.08, -.10, -.10)),
+         "gab": dict(skin=rgb("FBB48C"), lips=rgb("D0705C"), hair=rgb("4A2A1A"), lip=.45, iris=("120E0C", "3E3028", "84705A"), blush=1.1, rosy=(.02, -.24, -.25)),
+         "fred": dict(skin=rgb("FFBC96"), lips=rgb("D57C68"), hair=rgb("5E3722"), lip=.42, iris=("0E1C28", "2F6488", "84BEDC"), blush=.9, rosy=(.01, -.20, -.21)),
+         "coco": dict(skin=rgb("D08C5C"), lips=rgb("B04C40"), hair=rgb("4A2A1C"), lip=.75, iris=("180D08", "4A2A18", "8C5A32"), blush=.9, rosy=(.06, -.16, -.15))}
 
 
 def target(name):
@@ -228,7 +243,10 @@ def resting(kid):
         q = part(name)
         new[q] = np.stack([p[q, 0] / np.abs(p[q, 0]).max() * wide * narrow, front(np.zeros(1), np.full(1, z), kid) + back + (p[q, 1] - p[q, 1].min()), p[q, 2]], -1)
         if name == "teeth_up":                                      # the upper ones show in a smile, the lower ones only just in a shout
-            new[q, 2] = z + kid["teeth"][2] - (p[q, 2].max() - p[q, 2]) * kid["teeth"][1] / np.ptp(p[q, 2]) + .8 * (smile(new[q, 0], kid) - smile(0, kid))
+            tall, side = (p[q, 2] - p[q, 2].min()) / np.ptp(p[q, 2]), np.abs(p[q, 0]).max()
+            high = np.array([tall[np.abs(np.abs(p[q, 0]) - x) < .09 * side].max() for x in np.abs(p[q, 0])])       # the gums dip between two teeth: level
+            tall = np.where(tall > .45, .45 + (tall - .45) * .55 / np.maximum(high - .45, .05), tall)
+            new[q, 2] = z + kid["teeth"][2] - (1 - tall) * kid["teeth"][1] + .8 * (smile(new[q, 0], kid) - smile(0, kid))
         else:
             new[q, 2] = z - (.0085 if name == "teeth_low" else .0180) + (p[q, 2] - p[q, 2].max()) * .7
         if name != "tongue":                                        # a row of teeth follows the lips
@@ -290,7 +308,22 @@ def resting(kid):
         v = p[q] - (p[q].min(0) + p[q].max(0)) / 2
         new[q] = eye * (m, 1, 1) + v / np.linalg.norm(v, axis=1, keepdims=True) * R
     CACHE["marks"] = dict(tip=tip, chin=chin)
-    return new, eye, R
+    return even(new), eye, R
+
+
+def even(value):
+    """The middle points of the lips' inner edge and of the lining behind them lie between their neighbours: the base dents them, which shows as a notch over the teeth."""
+    if "mid" not in CACHE:
+        x = np.abs(BASE["v"][:, 0].astype(float))
+        mine = lining(np.arange(len(x)))
+        mine[loop_of(*LIPS_END)] = True
+        steps([0])
+        side = {int(i): [j for j in CACHE["edges"][int(i)] if x[j] > 1e-4 and mine[j]] for i in np.nonzero(mine & (x < 1e-4))[0]}
+        CACHE["mid"] = {i: q for i, q in side.items() if q}
+    out = value.copy()
+    for i, q in CACHE["mid"].items():
+        out[i] = value[q].mean(0)
+    return out
 
 
 EDGE = 10                                                           # so many loops round an eye are laid by hand

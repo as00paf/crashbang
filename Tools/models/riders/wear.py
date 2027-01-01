@@ -1,4 +1,4 @@
-"""What the kids after Alex wear (CB-37), for mel.py, tina.py, dave.py: a suit cut by numbers, stand-up collars, long hair, ski goggles, a knitted hat, earrings. The body, face, gloves,
+"""What the kids after Alex wear (CB-37), for mel.py, tina.py, dave.py, gab.py, fred.py, coco.py: a suit cut by numbers, stand-up collars, long hair, tousled hair and curls, ski goggles, a knitted hat, earrings, sewn-on patches, a tool belt. The body, face, gloves,
 boots and the building are Alex's (alex.py). Places are those of alex.py: T-pose, metres, facing -Y, the head at its first size."""
 import math
 import os
@@ -17,9 +17,9 @@ STEEL = rgb("C9C9CF")
 
 
 # ---- The suit ----------------------------------------------------------------------------------------------------------------------------
-def suit(chest=1, waist=1, hips=1, arm=1, leg=1, belly=1, puff=1, slope=.40, point=1.105, lines=(.036, -.036), bands=al.BANDS, knee=al.KNEE, pockets=(), slashes=(), badges=(), front="zip", buckle=True):
+def suit(chest=1, waist=1, hips=1, arm=1, leg=1, belly=1, puff=1, slope=.40, point=1.105, lines=(.036, -.036), bands=al.BANDS, knee=al.KNEE, pockets=(), slashes=(), badges=(), front="zip", buckle=True, patches=(), pouches=()):
     """The shape of a suit. Girths are times Alex's; puff: how padded and crumpled; slope, point: the V on the chest; lines, bands, knee: where it is sewn; pockets (chest) and slashes (hips):
-    lines (x, z, x, z); front: zip or placket."""
+    lines (x, z, x, z); front: zip or placket; patches: see patch(); pouches on the belt: (way round from the front in radians, half width, half height, how far under the belt)."""
     def f(p):
         x, y, z = p[..., 0], p[..., 1], p[..., 2]
         a, q, ahead = np.abs(x), al.both(p), inside(y + .02, .02)
@@ -67,8 +67,93 @@ def suit(chest=1, waist=1, hips=1, arm=1, leg=1, belly=1, puff=1, slope=.40, poi
             out = out - .0030 * inside(d - .0085) * ahead + .0020 * near(d, .0016) * ahead
         for bx, bz, br in badges:
             out = out - .0035 * inside(np.hypot(x - bx, z - bz) - br, .0012) * ahead * inside(1.0 - z)
+        for q in patches:
+            d, _, _ = patch(p, q)
+            out = out - .0028 * inside(d, .0012) + .0010 * near(d + .0035, .0009)
+        for turn, wide, high, low_ in pouches:
+            out = s.blend(.004, out, pouch(p, turn, wide, high, low_, waist))
         return out
     return f
+
+
+def pouch(p, turn, wide, high, low, waist=1):
+    """A bag with a flap on the belt."""
+    q = p - np.array((sin(turn) * .166 * waist, -cos(turn) * .134 * waist, .905 - low))
+    u, v, z = q[..., 0] * cos(turn) + q[..., 1] * sin(turn), q[..., 0] * sin(turn) - q[..., 1] * cos(turn), q[..., 2]
+    bag = s.box(np.stack([u, v, z], -1), (0, 0, 0), (wide, .019, high), .008)
+    return bag - .0022 * inside(high * .15 - z, .0015) - .0030 * inside(np.hypot(u, z - high * .15) - .0055, .001) + .0012 * s.crease(p, .02)
+
+
+def patch(p, q):
+    """A sewn-on patch q = (where, u, v, half width, half height, degrees, colour, mark[, its colour]); where: "front" (u: x, v: z) or "arm" (the outside of a sleeve, u: x, v: y).
+    The distance to its edge (below 0 on it) and the place on it, -1 to 1 each way."""
+    where, a, b, wide, high, deg = q[:6]
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    u, v = (x - a, z - b) if where == "front" else (x - a, y - b)
+    off = (y > -.01) | (np.abs(x) > .19) | (z > 1.27) if where == "front" else (z < 1.262)
+    co, si = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    u, v = u * co + v * si, v * co - u * si
+    d = np.maximum(np.abs(u) - wide, np.abs(v) - high)
+    corner = np.hypot(np.maximum(np.abs(u) - wide + .006, 0), np.maximum(np.abs(v) - high + .006, 0)) - .006
+    return np.maximum(d, corner) + 9 * off, u / wide, v / high
+
+
+def mark(kind, u, v):
+    """A drawing on a patch: where its colour goes. No writing, nobody's sign."""
+    r, t = np.hypot(u, v), np.arctan2(u, v)
+    if kind == "gear":
+        return (r < .62 + .13 * (cos(t * 8) > 0)) & (r > .25)
+    if kind == "star":
+        return r < .78 * (.62 + .38 * cos(t * 5))
+    if kind == "flash":
+        return (np.abs(u - .28 * np.sign(v) * (1 - np.abs(v)) + .1 * v) < .26 * (1.05 - np.abs(v))) & (np.abs(v) < .9)
+    if kind == "wave":
+        return np.abs(((v - .25 * sin(u * 6)) * 1.6) % 1 - .5) < .22
+    if kind == "peak":
+        return v < .45 - 1.3 * np.abs(u + .1)
+    if kind == "cross":
+        return (np.minimum(np.abs(u), np.abs(v)) < .20) & (r < .8)
+    if kind == "swirl":
+        return (np.abs((r * 1.9 - t / 6.283) % 1 - .5) < .22) & (r < .85)
+    if kind == "blocks":                                            # little squares in a pattern of its own
+        i, j = np.floor((u + 1) * 3.5), np.floor((v + 1) * 2.5)
+        return (((i * 5 + j * 3 + i * j) % 4) < 2) & (((u + 1) * 3.5) % 1 < .78) & (((v + 1) * 2.5) % 1 < .78) & (np.abs(u) < .84) & (np.abs(v) < .78)
+    return np.zeros(np.shape(u), bool)
+
+
+def patched(o, p, patches):
+    """Paints them: a darker sewn edge with pale stitches, and the mark."""
+    for q in patches:
+        d, u, v = patch(p, q)
+        colour, kind = q[6], q[7]
+        o = over(o, colour, d < 0, .7)
+        o = over(o, colour * .55, (d < 0) & (d > -.0024), .8)
+        o = over(o, colour * .6 + .4, (np.abs(d + .0046) < .0008) & (cos((u * q[3] + v * q[4]) * 1500) > 0))
+        o = over(o, q[8] if len(q) > 8 else colour * .42, (d < -.0065) & mark(kind, u * 1.25, v * 1.25))
+    return o
+
+
+def pins(o, p, buttons):
+    """Round enamel buttons: (x, z, radius, colour, mark, its colour)."""
+    x, y, z = p.T
+    for bx, bz, br, colour, kind, other in buttons:
+        r, on = np.hypot(x - bx, z - bz), (y < 0) & (z > 1.0)
+        o = over(o, STEEL, on & (r < br), .3, 1)
+        o = over(o, colour, on & (r < br - .0024), .25, 0)
+        o = over(o, other, on & (r < br - .004) & mark(kind, (x - bx) / br * 1.15, (z - bz) / br * 1.15), .25, 0)
+    return o
+
+
+def pouched(o, p, pouches, k, waist=1):
+    for turn, wide, high, low in pouches:
+        d = pouch(p, turn, wide, high, low, waist)
+        q = p - np.array((sin(turn) * .166 * waist, -cos(turn) * .134 * waist, .905 - low))
+        u, z = q[:, 0] * cos(turn) + q[:, 1] * sin(turn), q[:, 2]
+        on = (d < .0025) & (np.abs(u) < wide + .002) & (q[:, 0] * sin(turn) - q[:, 1] * cos(turn) > -.012)
+        o = over(o, k, on, .6)
+        o = over(o, k * .55, on & (np.abs(z - high * .15) < .0016))
+        o = over(o, STEEL, on & (np.hypot(u, z - high * .15) < .0055), .3, 1)
+    return o
 
 
 def chevron(a, z, slope, point):
@@ -170,6 +255,59 @@ def beanie(fluffy=True, pom=.060):
     return f
 
 
+# ---- Tousled hair: locks lying on the skull; and a mass of curls ------------------------------------------------------------------------------
+def outside(turn, z, off=0.0, kid=None):
+    """The point `off` over the skin of a head at this way round and height."""
+    way, low, high = np.array((sin(turn), -cos(turn), 0.0)), 0.0, .24
+    for _ in range(26):
+        mid = (low + high) / 2
+        q = np.array([way * mid + (0, .014, z)])
+        low, high = (mid, high) if fc.form(q, kid or fc.KID, False)[0] < 0 else (low, mid)
+    return way * (low + off) + (0, .014, z)
+
+
+def lock(path, r, kid=None):
+    """A lock of hair through (way round, height, how far off the skin), thick at its root and pointed: points for shape.rope."""
+    t, n = np.array(path, float), 7
+    k = np.linspace(0, len(t) - 1, n)
+    if len(t) > 2:                                                  # a soft bend
+        q = np.stack([np.polyval(np.polyfit(np.arange(len(t)), t[:, i], min(3, len(t) - 1)), k) for i in range(3)], -1)
+    else:
+        q = np.stack([np.interp(k, np.arange(len(t)), t[:, i]) for i in range(3)], -1)
+    return [(outside(a, z, o, kid), max(r * (1 - .80 * (i / (n - 1)) ** 1.5), .0035)) for i, (a, z, o) in enumerate(q)]
+
+
+def tousled(locks, hem, grow=.006, high=.010, cut=None, kid=None):
+    """Hair of locks over a thin cap that ends at the hem; cut: nothing above this (the hat's rule)."""
+    made = [lock(path, r, kid) for path, r in locks]
+
+    def f(p):
+        turn, z = way_round(p), p[..., 2]
+        base = s.blend(.02, skull(p, grow, high), fc.form(p, kid or fc.KID, False) - grow)      # over the ears the head is wider than the skull
+        base = s.blend(.03, base, s.stack(p, [(1.400, .070, .001, .078, .010), (1.435, .082, .001, .090, .010), (1.47, .098, .001, .112, .010), (1.52, .118, .01, .140, .012), (1.56, .124, .02, .147, .014)], 2))
+        base = -s.blend(.008, -base, -below(turn, z, hem))
+        out = s.blend(.010, base, *[s.rope(p, q) for q in made]) if made else base
+        out = out + strands(turn, z, .0022, .0006, .8)
+        out = neck_free(p, out, .070, 1.46)
+        return np.maximum(out, cut(p)) if cut else out
+    return f
+
+
+def ringlets(front, rows, r=.0285, kid=None, seed=3):
+    """Balls for alex.curls round the sides and the back: rows of (height, how far off the skin's side), from `front` radians round to the back."""
+    made, rng = [], np.random.default_rng(seed)
+    for i, (z, off) in enumerate(rows):
+        n = int((np.pi - front(z)) * 2 * (.13 + off) / (r * 1.42))
+        for j in range(n):
+            a = front(z) + (j + .5 * (i % 2) + rng.uniform(-.15, .15)) / max(n - 1, 1) * 2 * (np.pi - front(z))
+            a = min(a, 2 * np.pi - front(z))
+            way = np.array((sin(a), -cos(a) * .92, .0))
+            wide = .118 + off
+            at = way * wide + (0, .018, z + rng.uniform(-.006, .006))
+            made.append((at, rng.uniform(.84, 1.16), way * .8 + (0, 0, .6)))
+    return made
+
+
 # ---- Goggles, pushed up on the hat ---------------------------------------------------------------------------------------------------------
 def goggles(under, at=1.650, strap=.0125):
     """Ski goggles lying on the shape `under`: a frame bent round it, one wide lens with a notch over the nose, a strap all the way round."""
@@ -214,14 +352,14 @@ def paint_goggles(at=1.650):
 
 
 # ---- Earrings and other glasses -------------------------------------------------------------------------------------------------------------
-def earrings(r=.0165, thick=.0026, sides=(-1,), turned=50):
-    """Hoops; turned: degrees from hanging along the head to facing forward."""
+def earrings(r=.0165, thick=.0026, sides=(-1,), turned=50, off=(0, 0, 0)):
+    """Hoops; turned: degrees from hanging along the head to facing forward; off: away from the lobe, where hair hides it."""
     co, si = math.cos(math.radians(turned)), math.sin(math.radians(turned))
 
     def make(head):
         v, f = [], []
         p = head["p"][fc.CACHE["ear"] & (head["p"][:, 0] > 0)]
-        at = p[np.argmin(p[:, 2])] + (.0015, -.002, .004 - r)        # through the lobe
+        at = p[np.argmin(p[:, 2])] + (.0015 + off[0], off[1] - .002, off[2] + .004 - r)        # through the lobe
         for m in sides:
             k = len(v)
             for i in range(12):

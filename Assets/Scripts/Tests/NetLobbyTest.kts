@@ -16,13 +16,13 @@ fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(Sc
 
 onCreate { ctx -> ctx.events.on("title.page") { m -> page = (m as? Map<*, *>)?.get("page").toString() } }
 
-// Everyone wears something else: NetRaceTest looks for it on every game (player id -> hat 1 to 3, helmet colour, a mixed sled).
+// Everyone wears something else: NetRaceTest looks for it on every game (player id -> the kid, hat 1 to 3, helmet colour, a mixed sled).
 var dressed = false
 fun dress(ctx: ScriptContext) {
     if (dressed || !ctx.net.isOnline || page != "Lobby") return
     dressed = true
     val id = ctx.net.localPlayer.id
-    ctx.net.setPlayerData("looks", mapOf("paint" to id % 7, "kid" to 0, "hat" to 1 + id % 3, "helmet" to 1 + (id + 1) % 7, "gear" to 1 + id % 3, "steering" to (id + 2) % 5, "seat" to 1 + id % 4, "nose" to id % 3, "skis" to 3 + id % 2, "frame" to id % 2))
+    ctx.net.setPlayerData("looks", mapOf("paint" to id % 7, "kid" to id % 4, "hat" to 1 + id % 3, "helmet" to 1 + (id + 1) % 7, "gear" to 1 + id % 3, "steering" to (id + 2) % 5, "seat" to 1 + id % 4, "nose" to id % 3, "skis" to 3 + id % 2, "frame" to id % 2))
 }
 
 var typed = false

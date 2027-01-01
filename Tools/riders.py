@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The kids in the game (CB-16), from the modeler's files (docs/models/riders.md). Run from the project folder.
-  python3 Tools/riders.py kids .work/k.jsonl          && skate batch . .work/k.jsonl    the controllers, and two prefabs a kid: <kid> (pilot) and <kid>_copilot
+  python3 Tools/riders.py kids .work/k.jsonl          && skate batch . .work/k.jsonl    the controllers, and two prefabs a kid: <kid> (pilot) and <kid>_copilot; `kids .work/k.jsonl Mel`: hers only
   python3 Tools/riders.py put .work/p.jsonl <scene>.. && skate batch . .work/p.jsonl    scenes that exist: the box riders go, every GT gets its grips, Riders.kts draws the riders
   python3 Tools/riders.py grips                       the table `grips` of GtLooks.kts
 A NEW KID: its name in KIDS here, in kidNames and kidPrefabs of Riders.kts, kid.<name> in the strings; then `kids`. Nothing in a scene names a kid.
-Its files, <kid> in lower case: Assets/Models/Riders/<kid>.glb, and what the kid has of <kid>_hat, _hair_hat, _hair, _lenses; materials rider_<kid>, _hat_pale (else _hat), _hair_hat, _hair, rider_lenses."""
+Its files, <kid> in lower case: Assets/Models/Riders/<kid>.glb, and what the kid has of <kid>_hat, _hair_hat, _hair, _goggles, _band, _glasses, _lenses (PARTS); materials rider_<kid>, and a part's
+rider_<kid>_<part>_pale (white, the script colours it), else rider_<kid>_<part>, else rider_<part>."""
 import json
 import os
 import sys
@@ -14,7 +15,8 @@ sys.path[:0] = [HERE, os.path.join(HERE, "models"), os.path.join(HERE, "models/r
 import course as c
 import scene as m
 
-KIDS = ("Alex",)
+KIDS = ("Alex", "Mel", "Tina", "Dave")
+PARTS = (("hat", "Hat"), ("hair_hat", "HairHat"), ("hair", "Hair"), ("goggles", "Goggles"), ("band", "Band"), ("glasses", "Glasses"), ("lenses", "Lenses"))
 PREFABS = "Assets/Prefabs/Riders/"
 STEERINGS = ("Classic", "Rocket", "Shark", "Retro", "Comet")          # as shapeNames in GtLooks.kts
 WORKSHOP = "Title"                                                   # where a prefab is put together; nothing stays there
@@ -34,11 +36,13 @@ GEAR = [
     ("Pack_Roll", "CYLINDER", (.065, .14, .065), "torso", (0, .34, -.25), (0, 0, 90), c.CHROME),
     ("Cape_Cloth", "CUBE", (.23, .33, .012), "torso", (0, -.05, -.27), (14, 0, 0), WHITE),
 ]
+# Another size and place for a kid: Alex's crown stands on his curls for under a hat (Riders.kts, highHair) and goes down to them, or his bare head shows between.
+FITS = {("Alex", "Crown_Band"): ((.22, .055, .235), (0, .205, -.035)), ("Alex", "Crown_Gem"): ((.045, .045, .045), (0, .21, .195))}
 
 
 def controllers(b):
     """The modeler's controllers with what the game adds: `grip` (0 to 4, the steering held) picks the riding clip whose fingers fit that bar, throws and kicks are
-    played faster (ACTS), so that the ball and the foot answer the button. Returns the clips each of the two needs."""
+    played faster (ACTS), so that the ball and the foot answer the button, and the pilot cheers (`cheer`, until `ride` or another move). Returns the clips each of the two needs."""
     clips = {}
     for copilot in (False, True):
         sub = c.Batch()
@@ -52,7 +56,9 @@ def controllers(b):
             q["motions"]["riding"]["children"][0]["motion"] = {
                 "type": "blend1d", "parameter": "grip", "children": [{"threshold": float(i), "motion": {"type": "clip", "clip": r}} for i, r in enumerate(rides)]}
             q["parameters"].append({"name": "grip", "type": "FLOAT"})
-            clips[copilot] = [*dict.fromkeys(rides + clips[copilot])]
+            q["states"].append(m.state("cheer", True))
+            q["transitions"].append({"from": None, "to": "cheer", "conditions": [{"parameter": "cheer", "op": "TRIGGER"}], "duration": .15})
+            clips[copilot] = [*dict.fromkeys(rides + clips[copilot] + ["cheer"])]
         path = f"{m.CLIPS}{q['name']}.controller.json"
         b.op("animation.editController" if os.path.exists(path) else "animation.createController", path=path, controller=q)
         b.ops[-1]["args"].pop("scene")
@@ -74,7 +80,7 @@ def kids(b):
     c.material(b, c.CHROME, "Chrome", [.8, .82, .86, 1], roughness=.2)
     c.material(b, c.GOLD, "Gold", [1, .78, .17, 1], roughness=.3)
     clips = controllers(b)
-    for kid in KIDS:
+    for kid in sys.argv[3:] or KIDS:
         k = kid.lower()
         for copilot in (False, True):
             name = k + ("_copilot" if copilot else "")
@@ -90,8 +96,11 @@ def kids(b):
                 b.op("component.add", entity=name, type="IkSetup")
                 b.op("component.set", entity=name, component="IkSetup", fields={"chains": [
                     {"name": s, "boneNames": [s + "Arm", s + "ForeArm", s + "Hand"], "target": "Grip" + s[0], "alignRotation": True} for s in ("Left", "Right")]})
-            for part, entity in (("hat", "Hat"), ("hair_hat", "HairHat"), ("hair", "Hair"), ("lenses", "Lenses")):
-                if not os.path.exists(f"{m.MODELS}{k}_{part}.glb"):
+            b.op("entity.create", name=kid, parent=name)                          # says who it is, for the tests
+            has = [p for p, _ in PARTS if os.path.exists(f"{m.MODELS}{k}_{p}.glb")]
+            off = {"glasses", "hair" if "hat" in has else "hair_hat"} | ({"lenses"} if "glasses" in has else set())      # sunglasses are for posing (Riders.kts)
+            for part, entity in PARTS:
+                if part not in has:
                     continue
                 p = c.prim(b, "CUBE", entity, "1,1,1", parent=name, collider=False, body="NONE")
                 b.op("entity.transform", entity=p, position="0,0,0", rotation="0,0,0", scale="1,1,1")
@@ -99,11 +108,12 @@ def kids(b):
                 mats = [f"{m.MATS}rider_{k}_{part}_pale.skmat", f"{m.MATS}rider_{k}_{part}.skmat", f"{m.MATS}rider_{part}.skmat"]
                 b.op("material.assign", entity=p, kind="link", path=next(q for q in mats if os.path.exists(q)))
                 attach(b, p, "head", m.SOCKET)
-                if part == "lenses":
+                if part in ("lenses", "glasses"):
                     b.op("component.set", entity=p, component="RenderComponent", fields={"castShadow": False})
-                if part == "hair":
+                if part in off:
                     b.op("entity.setEnabled", entity=p, enabled=False)
             for entity, kind, half, socket, at, turn, mat in GEAR:
+                half, at = FITS.get((kid, entity), (half, at))
                 p = c.prim(b, kind, entity, c.v(*half), parent=name, mat=mat, collider=False, body="NONE")
                 attach(b, p, socket, at, turn, half)
                 b.op("entity.setEnabled", entity=p, enabled=False)

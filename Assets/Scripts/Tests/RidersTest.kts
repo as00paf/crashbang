@@ -1,8 +1,10 @@
 // The riders (CB-16) in Test_Riders, a race on Bluebird Bowl with six riders: every move plays when the game does what it is for, and in a steal the grips change riders with
 // the steering. Where the hands really are a script cannot see: Tools/riders_test.py measures them on this same ride. The player steers itself; the script has the rest done.
 // The entity ShotCamera rides along beside whoever moves (`shows`), for the pictures (docs/testing/CB-16.md).
+// Then they ride on over the finish: who crosses it cheers, and with the results the first three go on and the others sit.
 // TEST Riders: PASS, or FAIL lines.
 // @param seconds: Float = 30.0
+// @param mostSeconds: Float = 100.0
 
 import org.joml.Quaternionf
 
@@ -13,6 +15,28 @@ val fails = ArrayList<String>()
 val seen = HashMap<String, LinkedHashSet<String>>()          // racer -> the states its pilot was in
 val feet = HashMap<String, Vector3f>()
 var step = 0
+val kids = listOf("Alex", "Mel", "Tina", "Dave")
+val racers = listOf("Player") + (1..5).map { "Racer_$it" }
+val over = HashMap<String, Float>()                          // who is over the line, since when
+val cheered = HashSet<String>()
+var podium: List<String>? = null
+var movesDone = false
+var podiumAt = 0f
+
+fun rider(ctx: ScriptContext, n: String) = child(ctx.scene.find(n), "Rider")
+fun state(ctx: ScriptContext, n: String) = rider(ctx, n)?.getComponent(ScriptAnimator::class)?.state
+// The player's kid, then each rival another one; what they wear; no sunglasses in a race.
+fun cast(ctx: ScriptContext) {
+    val who = racers.map { n -> kids.filter { child(rider(ctx, n), it) != null } }
+    if (who != listOf("Alex", "Mel", "Tina", "Dave", "Mel", "Tina").map { listOf(it) }) fails.add("who rides: $who")
+    for (n in racers) {
+        val r = rider(ctx, n)
+        val kid = kids.firstOrNull { child(r, it) != null }
+        val shows = r?.children?.filter { it.active }?.map { it.name }?.toSet()?.minus(setOf(kid, "HandL", "HandR")) ?: setOf<String?>()
+        val want = when (kid) { "Alex" -> setOf("Hat", "HairHat", "Lenses"); "Tina" -> setOf("Hair", "Band"); else -> setOf("Hat", "HairHat", "Goggles") }
+        if (shows != want) fails.add("$n ($kid) wears $shows, not $want")
+    }
+}
 
 // What happens when (seconds after GO).
 class Act(val at: Float, val go: (ScriptContext) -> Unit)
@@ -25,6 +49,7 @@ fun beside(ctx: ScriptContext) {          // Racer_1 to the right of the player,
 // The other rivals fall back: a kick and a tackle take the closest one.
 fun alone(ctx: ScriptContext) { for (i in 2..5) ctx.scene.find("Racer_$i")?.getComponent(ScriptRigidBody::class)?.let { it.linearVelocity = Vector3f(it.linearVelocity).mul(0.2f) } }
 val acts = listOf(
+    Act(2f) { cast(it) },
     Act(3f) { holds(it, mapOf("Player" to "Classic", "Racer_1" to "Shark", "Racer_2" to "Retro", "Racer_3" to "Comet", "Racer_4" to "Rocket", "Racer_5" to "Classic")) },
     Act(4f) { it.events.emit("snowball.throw", mapOf("thrower" to "Player")) },
     Act(5.5f) { it.events.emit("snowball.windup", mapOf("racer" to "Player", "side" to "left")) },
@@ -53,6 +78,8 @@ onCreate { ctx ->
         val p = ((m as Map<*, *>)["at"] as List<*>).map { (it as Number).toFloat() }
         feet.getOrPut(m["racer"].toString()) { Vector3f() }.set(p[0], p[1], p[2])
     }
+    ctx.events.on("race.racer_finished") { n -> over[n.toString()] = t }
+    ctx.events.on("race.finished") { m -> podium = ((m as Map<*, *>)["podium"] as? List<*>)?.map { it.toString() } ?: listOf(); podiumAt = t }
     ctx.events.on("gt.seated") { m -> feet.remove((m as Map<*, *>)["racer"].toString()) }
 }
 
@@ -84,12 +111,27 @@ onUpdate { ctx, dt ->
     while (step < acts.size && acts[step].at <= t) acts[step++].go(ctx)
     for (n in listOf("Player", "Racer_1")) child(ctx.scene.find(n), "Rider")?.getComponent(ScriptAnimator::class)?.state?.let { if (seen.getOrPut(n) { LinkedHashSet() }.add(it)) ctx.log.info("RidersTest: $n $it at %.2f".format(t)) }
     show(ctx)
-    if (t < (ctx.properties["seconds"]?.toFloatOrNull() ?: 30f)) return@onUpdate
+    for (n in over.keys) if (state(ctx, n) == "cheer" && cheered.add(n)) ctx.log.info("RidersTest: $n cheers at %.2f".format(t))
+    if (!movesDone && t >= (ctx.properties["seconds"]?.toFloatOrNull() ?: 30f)) { movesDone = true; moves() }
+    if (!movesDone || (t < (ctx.properties["mostSeconds"]?.toFloatOrNull() ?: 100f) && (podium == null || t < podiumAt + 6.5f))) return@onUpdate
     done = true
+    val p = podium
+    if (p == null) fails.add("no results")
+    else {
+        if (p.size != 3) fails.add("the podium: $p")
+        for ((n, at) in over) {
+            if (n !in cheered) fails.add("$n did not cheer over the line (${state(ctx, n)})")
+            if (t - at > 6f && (state(ctx, n) == "cheer") != (n in p)) fails.add("$n is ${state(ctx, n)} with the results, the podium is $p")
+        }
+        if (over.size < 4) fails.add("only ${over.keys} finished")
+    }
+    if (fails.isEmpty()) ctx.log.info("TEST Riders: PASS every move, the grips change riders, four kids, the cheer; podium $p") else fails.forEach { ctx.log.error("TEST Riders: FAIL $it") }
+}
+
+fun moves() {
     val mine = seen["Player"] ?: setOf<String>()
     for (s in listOf("riding", "throw_left", "throw_right", "tackle", "land", "fall", "on_foot")) if (s !in mine) fails.add("the player never did $s: $mine")
     if (mine.none { it.startsWith("kick_") } || mine.none { it.startsWith("hit_") }) fails.add("no kick or no hit: $mine")
     val theirs = seen["Racer_1"] ?: setOf<String>()
     if (theirs.none { it.startsWith("kick_") } || theirs.none { it.startsWith("hit_") } || "fall" !in theirs) fails.add("Racer_1 was not kicked or thrown off: $theirs")
-    if (fails.isEmpty()) ctx.log.info("TEST Riders: PASS every move, the grips change riders") else fails.forEach { ctx.log.error("TEST Riders: FAIL $it") }
 }

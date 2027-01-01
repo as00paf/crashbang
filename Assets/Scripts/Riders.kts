@@ -3,17 +3,22 @@
 // `kidNames` and its two prefabs in `kidPrefabs`, a kid.<name> in the strings and a run of Tools/riders.py.
 // - Who: the player's and their gunner's from ctx.saves.data["looks"], online from what each player sent ("looks" in their player data): kid, helmet (the colour of
 //   what is on their head; 0 is the GT's paint), hat, gear (in the GT's paint). The rivals take the kids in turn, those the player left first, each with a hat colour of
-//   their own. The catalogue of these rows for the Garage goes into ctx.saves.data["looks.catalog"], as GtLooks.kts does for the sled's.
+//   their own; a copilot on this computer is the next kid. Online, who never chose a kid is one by their player id. The catalogue of these rows for the Garage goes into ctx.saves.data["looks.catalog"], as GtLooks.kts does for the sled's.
 // - The clips are played by the kid's controller (kid_pilot, kid_copilot): numbers steer (1 left to -1 right), crouch, pace, grip (which steering they hold); moves by name.
 //   They stay in place: this script moves the rider when they leap onto a GT, fall and run.
 // - The hands hold GripL and GripR, the nearest ones: those of the GT the rider hangs under. In a steal the steering goes to the other GT with its grips (Brawl.kts).
 //   The engine's IK reaches for where a target was a frame ago, 0.3 m behind at 20 m/s: the grips are kept one frame of the GT's way ahead (lead).
 // - The front ski, its strut and the steering turn together (CB-15) about the steering axis, which leans 40 degrees back; the parts are modelled about it.
 // - On foot (CB-10, gt.on_foot): they fall, lie, stand up and run (clip fall, 1.5 s, then run by their speed), and leap on again.
+// - Over the finish line the pilot cheers for a few seconds, and the first three (race.finished, `podium`) go on; in Last One Standing only the winner does.
+//   There is no such clip for a copilot.
+// - Tina's sunglasses are for posing: on the Title and in the Garage, never in a race.
 // - In Time Trial the ghost has a rider too, in one pale light.
 // Events in: looks.changed, net.playerChanged, net.playerLeft, racer.gone, gt.crouch (Map racer/amount), gt.on_foot, gt.seated (Map racer/at), gt.steal, gt.stolen, gt.kicked
-//   (Map target/attacker), brawl.result (a kick that missed), snowball.windup (Map racer/side), snowball.thrown (another player's: Map thrower/by/ball), avalanche.caught.
+//   (Map target/attacker), brawl.result (a kick that missed), snowball.windup (Map racer/side), snowball.thrown (another player's: Map thrower/by/ball), avalanche.caught,
+//   race.racer_finished, standing.out (Map racer), race.finished (Map podium/outcome).
 // @param leapSeconds: Float = 0.45
+// @param cheerSeconds: Float = 5.0
 
 import org.joml.Quaternionf
 import kotlin.math.abs
@@ -21,10 +26,13 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-val kidNames = listOf("Alex")
+val kidNames = listOf("Alex", "Mel", "Tina", "Dave")                          // saves keep the index: new ones go at the end
 // Pilot and copilot of each kid, written out in full: an export packs only the files whose whole path it finds in a script or a scene.
 val kidPrefabs = listOf(
-    listOf("Assets/Prefabs/Riders/alex.prefab", "Assets/Prefabs/Riders/alex_copilot.prefab"))
+    listOf("Assets/Prefabs/Riders/alex.prefab", "Assets/Prefabs/Riders/alex_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/mel.prefab", "Assets/Prefabs/Riders/mel_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/tina.prefab", "Assets/Prefabs/Riders/tina_copilot.prefab"),
+    listOf("Assets/Prefabs/Riders/dave.prefab", "Assets/Prefabs/Riders/dave_copilot.prefab"))
 val hatNames = listOf("Helmet", "Own", "Viking", "Crown", "None")             // saves keep the index: new ones go at the end
 val hatStars = listOf(0, 0, 3, 8, 0)
 val gearNames = listOf("None", "Scarf", "Pack", "Cape")
@@ -36,8 +44,12 @@ val colors = listOf(
     Vector4f(0.2f, 0.7f, 0.3f, 1f), Vector4f(0.95f, 0.96f, 0.98f, 1f), Vector4f(0.08f, 0.09f, 0.11f, 1f),
     Vector4f(0.55f, 0.59f, 0.63f, 1f), Vector4f(0.5f, 0.36f, 0.82f, 1f))
 val rivalHats = listOf(1, 2, 3, 4, 7, 0, 6, 5)                      // the rivals' hat colours in turn, the player's left out
-// What shows with each hat (hatNames) and each gear. The hair is flat under what covers it.
-val worn = listOf(setOf("Helmet", "HairHat"), setOf("Hat", "HairHat"), setOf("Helmet", "HairHat", "Viking_HornL", "Viking_HornR"), setOf("Hair", "Crown_Band", "Crown_Gem"), setOf("Hair"))
+// What shows with each hat (hatNames) and each gear. The hair is flat under what covers it; the crown stands on
+// it too with a kid whose full hair is too high for it (crowned). Tina has no hat of her own but a headband over her full hair.
+val worn = listOf(setOf("Helmet", "HairHat"), setOf("Hat", "HairHat", "Goggles"), setOf("Helmet", "HairHat", "Viking_HornL", "Viking_HornR"), setOf("HairHat", "Crown_Band", "Crown_Gem"), setOf("Hair"))
+val banded = setOf("Hair", "Band")
+val highHair = setOf("Alex")
+val crowned = setOf("Hair", "Crown_Band", "Crown_Gem")
 val geared = listOf(setOf(), setOf("Scarf_Ring", "Scarf_Tail"), setOf("Pack_Bag", "Pack_Roll"), setOf("Cape_Cloth"))
 val steerings = listOf("Classic", "Rocket", "Shark", "Retro", "Comet")        // the number `grip` of the controller; the GT's Grips say which
 
@@ -74,11 +86,16 @@ class Crew(val racer: ScriptEntity) {
     var facing = 180f
     var t = 0f
     var pace = 0f
+    var cheerTo = -1f                    // until when they cheer (`now`)
+    var cheerAsked = 0f
 }
 val crews = ArrayList<Crew>()
 val later = ArrayList<Later>()
 var now = 0f
 var frame = 0
+var posing = false                       // the Title and its Garage
+val podium = HashSet<String>()
+val outs = HashSet<String>()
 var regrip = 0                           // GtLooks.kts and Brawl.kts change the sleds on the same events: looked at a frame later
 
 fun crewOf(name: Any?) = crews.firstOrNull { it.racer.name == name }
@@ -108,8 +125,8 @@ fun head(looks: Map<*, *>?) = option(looks, "helmet", colors.size + 1).let { if 
 // The looks of the riders of a GT: the pilot's, and the gunner's of a duo.
 fun looksOf(ctx: ScriptContext, gt: ScriptEntity): List<Map<*, *>?> {
     players(ctx, gt)?.let { here ->
-        val own = mapOf("paint" to (number(gt) - 1) % colors.size)                            // never opened the Garage
-        return here.take(2).map { it.data["looks"] as? Map<*, *> ?: own }.ifEmpty { listOf(own) }
+        val paint = mapOf("paint" to (number(gt) - 1) % colors.size)                          // never opened the Garage
+        return here.take(2).map { p -> mapOf("kid" to p.id % kidNames.size) + (p.data["looks"] as? Map<*, *> ?: paint) }.ifEmpty { listOf(paint) }
     }
     val me = mine(ctx)
     val mode = ctx.saves.data["mode"]
@@ -117,7 +134,7 @@ fun looksOf(ctx: ScriptContext, gt: ScriptEntity): List<Map<*, *>?> {
     val second = option(me, "trim", colors.size)                                              // the gunner's hat
     if (gt.name.startsWith("Racer_")) {
         val kid = option(me, "kid", kidNames.size)
-        val others = kidNames.indices.filter { it != kid }.ifEmpty { listOf(kid) }
+        val others = (1 until kidNames.size).map { (kid + it + (if (duo) 1 else 0)) % kidNames.size }.map { if (it == kid) (kid + 1) % kidNames.size else it }
         val hats = rivalHats.filter { it != head(me) && !(duo && it == second) }
         val n = number(gt) - 1
         return listOf(mapOf("kid" to others[n % others.size], "helmet" to 1 + hats[n % hats.size]))
@@ -127,13 +144,16 @@ fun looksOf(ctx: ScriptContext, gt: ScriptEntity): List<Map<*, *>?> {
 }
 
 fun dress(ctx: ScriptContext, k: Kid, looks: Map<*, *>?, ghost: Boolean) {
-    val shows = worn[option(looks, "hat", hatNames.size)] + geared[option(looks, "gear", gearNames.size)] + (if (ghost) setOf() else setOf("Lenses"))
+    val hat = hatNames[option(looks, "hat", hatNames.size)]
+    val parts = k.body.children.map { it.name }
+    val glasses = if (ghost || ("Glasses" in parts && !posing)) setOf() else setOf("Glasses", "Lenses")
+    val shows = (if (hat == "Own" && "Band" in parts) banded else if (hat == "Crown" && kidNames[k.kid] !in highHair) crowned else worn[hatNames.indexOf(hat)]) + geared[option(looks, "gear", gearNames.size)] + glasses
     val coat = colors[paint(looks)]
     for (p in k.body.children) {
         p.active = p.name in shows
         val m = p.getComponent(ScriptMaterial::class) ?: continue
         if (ghost) glow(m)
-        else if (p.name == "Hat" || p.name == "Helmet") m.color = colors[head(looks)]
+        else if (p.name == "Hat" || p.name == "Band" || p.name == "Helmet") m.color = colors[head(looks)]
         else if (p.name.startsWith("Scarf_") || p.name == "Pack_Bag" || p.name == "Cape_Cloth") m.color = coat
     }
     if (ghost) k.body.getComponent(ScriptMaterial::class)?.let { glow(it) }
@@ -166,7 +186,7 @@ fun crew(ctx: ScriptContext, c: Crew) {
 // A move that is being played is not asked for again: the controller would keep it for later.
 fun ask(k: Kid, move: String) {
     val a = k.anim ?: return
-    if (k.gunner && (move.startsWith("kick") || move.startsWith("hit"))) return               // the pilot's only
+    if (k.gunner && (move == "cheer" || move.startsWith("kick") || move.startsWith("hit"))) return               // the pilot's only
     if (a.state == (if (move == "ride") "riding" else if (k.gunner && move.startsWith("throw")) "copilot_$move" else move)) return
     k.asked = if (a.setTrigger(move)) null else move
 }
@@ -189,6 +209,17 @@ fun kicked(attacker: Crew?, target: Crew?) {
     if (attacker == null || target == null) return
     act(attacker, "kick_${sideOf(attacker.racer, target.racer)}")
     later.add(Later(now + 0.1f, target, "hit_${sideOf(target.racer, attacker.racer)}"))          // the foot is there
+}
+
+// Over the line (see the top). Any other move comes first, and the cheer goes on after it.
+fun finished(ctx: ScriptContext, c: Crew) { c.cheerTo = now + (ctx.properties["cheerSeconds"]?.toFloatOrNull() ?: 5f) }
+fun cheer(c: Crew) {
+    val k = c.pilot ?: return
+    val name = c.racer.name
+    val cheers = name !in outs && !c.afoot && c.leapFrom == null && c.cheerTo >= 0f && (now < c.cheerTo || name in podium)
+    if (k.anim?.state != (if (cheers) "riding" else "cheer") || now < c.cheerAsked) return
+    c.cheerAsked = now + 0.5f
+    if (cheers) ask(k, "cheer") else if (!c.afoot && c.leapFrom == null) ask(k, "ride")
 }
 
 // Onto their GT, which is at `p`: a leap from close by, else (back at a gate) at once.
@@ -298,6 +329,7 @@ onCreate { ctx ->
     ctx.saves.data["looks.catalog"] = HashMap<Any?, Any?>(sleds).also {
         it.putAll(mapOf("kid" to kidNames, "helmet" to listOf("Match") + colorNames, "hat" to hatNames, "hat.stars" to hatStars, "gear" to gearNames, "gear.stars" to gearStars))
     }
+    posing = ctx.scene.find("GarageCanvas") != null
     val trial = ctx.saves.data["mode"] == "timetrial" && !ctx.net.isOnline
     val online = ctx.net.isOnline && ctx.scene.find("Net_1") != null
     val names = if (online) ((ctx.net.shared["match"] as? Map<*, *>)?.get("crews") as? List<*> ?: listOf<Any?>()).indices.map { "Net_${it + 1}" }
@@ -342,6 +374,9 @@ onCreate { ctx ->
             act(c, "throw_${side(c.racer, b[3] - v.x, b[5] - v.z)}")
         }
     }
+    ctx.events.on("race.racer_finished") { n -> crewOf(n)?.let { finished(ctx, it) }; if (outs.isNotEmpty()) podium.add(n.toString()) }          // Last One Standing: the last one is the winner
+    ctx.events.on("standing.out") { m -> outs.add(of(m, "racer").toString()) }
+    ctx.events.on("race.finished") { m -> (of(m, "podium") as? List<*>)?.let { l -> podium.clear(); podium.addAll(l.map { it.toString() }) } }
     ctx.events.on("avalanche.caught") { n -> crewOf(n)?.let { if (it.afoot && it.t > 1f) { it.t = 0.2f; ask(it, "fall") } } }       // knocked down again
 }
 
@@ -353,6 +388,7 @@ onUpdate { ctx, dt ->
     for (c in crews) {
         drawSteering(ctx, c, dt)
         if (dt > 0f) lead(c)
+        cheer(c)
         if (c.afoot) drawWalk(c, dt) else c.leapFrom?.let { drawLeap(ctx, c, it, dt) }
         c.crouch += ((if (c.afoot) 0f else c.crouchTo) - c.crouch) * minOf(12f * dt, 1f)
         for (k in c.kids) {

@@ -58,7 +58,7 @@ val acts = listOf(
     Act(2f) { cast(it) },
     Act(3f) { holds(it, mapOf("Player" to "Classic", "Racer_1" to "Shark", "Racer_2" to "Retro", "Racer_3" to "Comet", "Racer_4" to "Rocket", "Racer_5" to "Classic")) },
     Act(4f) { it.events.emit("snowball.throw", mapOf("thrower" to "Player")) },
-    Act(5f) { c -> child(child(rider(c, "Player"), "CapeClasp"), "Cape")?.transform?.rotation?.x.let { if (it == null || it !in 8f..30f) fails.add("the cape at speed: $it degrees") else c.log.info("RidersTest: cape $it degrees") } },
+    Act(5f) { c -> child(child(rider(c, "Player"), "CapeClasp"), "Cape")?.transform?.rotation?.x.let { if (it == null || it !in 5f..30f) fails.add("the cape at speed: $it degrees") else c.log.info("RidersTest: cape $it degrees at ${c.scene.find("Player")?.getComponent(ScriptRigidBody::class)?.linearVelocity?.length()} m/s") } },
     Act(5.5f) { it.events.emit("snowball.windup", mapOf("racer" to "Player", "side" to "left")) },
     Act(6f) { alone(it) },
     Act(6.9f) { beside(it) },

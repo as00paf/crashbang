@@ -295,7 +295,8 @@ fun drawLeap(ctx: ScriptContext, c: Crew, from: Vector3f, dt: Float) {
 // The cape and the scarf's end in the wind of the ride: hanging when they stand still, lifted at speed, with a small wave. The pilot's cape hangs still in front of a copilot, or it would go into them.
 fun drawCloth(ctx: ScriptContext, c: Crew, i: Int, dt: Float) {
     if (dt <= 0f) return
-    val moved = (c.last.distance(c.racer.transform.position) / dt).let { if (it > 60f) c.wind else it }          // put somewhere else
+    val way = c.last.distance(c.racer.transform.position)                // by physics steps: nothing in one frame, a whole step in the next, which a fast frame would take for a great speed
+    val moved = if (way > 3f) c.wind else way / dt                       // further: put somewhere else
     c.last.set(c.racer.transform.position)
     c.wind += ((if (c.afoot) c.pace else moved) - c.wind) * minOf(4f * dt, 1f)
     val k = (c.wind / (ctx.properties["clothSpeed"]?.toFloatOrNull() ?: 25f)).coerceIn(0f, 1f)

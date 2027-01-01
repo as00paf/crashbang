@@ -288,6 +288,17 @@ SELECT["tina"] = STAND | LEANING | spine(-3, 6, 4, (0, -4, 4), (1, 3, 4)) | {"Le
 SELECT["dave"] = STAND | LEANING | spine(-3, 5, 4, (0, -4, 3), (1, 2, 4)) | {"LeftHand": hand((.400, -.270, 1.150), (-.25, -.90, .25), (-.95, .25, 0), (.60, .30, .65))} | fingers("Left", (82, 92), (-25, -10)) | \
     expression(2, .001, ((.005, -.003, .005),) * 2, rise=(.006, .006), low=(.12, .12))
 
+# Gab, Fred and Coco (CB-40): a wrench held up; a loose steering wheel at the hip; one beside the head, the other hand on the hip. What they hold: HELD in scene.py, its places come from these hands.
+APART = lambda m=1: {"up": .765, "Hips": (0, 0, 2 * m)} | both("Foot", foot((.150, 0, .115), (.42, -1, 0), knee=(.35, -2, .5)))
+SELECT["gab"] = STAND | APART() | spine(-3, -3, 2, (0, 4, 1), (1, 5, -2)) | {"LeftHand": hand((.385, -.255, 1.185), (-.25, -.90, .25), (-.95, .25, 0), (.60, .30, .65)),
+                "RightHand": hand((-.390, -.060, .845), (-.25, -.25, -1), (1, -.1, -.25), (-.9, .9, 1.0))} | fingers("Left", *FIST) | fingers("Right", (40, 50), (10, 15)) | \
+    expression(3, .001, ((.004, -.002, .004),) * 2, rise=(.008, .008), low=(.06, .06))
+SELECT["fred"] = STAND | APART(-1) | spine(-2, 3, -2, (0, -3, -2), (1, -4, 3)) | {"LeftHand": hand((.429, -.236, .961), (0, -1, 0), (-.95, 0, .30), (1, .5, .6))} | \
+    fingers("Left", (62, 76), (24, 30)) | fingers("Right", (30, 40), (8, 12)) | expression(mouth=((.006, -.003, .007), (.004, -.002, .005)), rise=(.004, .001), low=(.08, .08))
+SELECT["coco"] = STAND | APART() | spine(-3, 5, -4, (0, -4, -2), (2, -5, 4)) | {"LeftHand": hand((.396, -.226, 1.260), (0, -1, 0), (.50, 0, .85), (.9, .3, -.5)),
+                 "RightHand": hand((-.245, -.03, .865), (.75, -.45, -.45), (.6, .3, .7), (-.95, .35, 1.05))} | fingers("Left", (62, 76), (24, 30)) | fingers("Right", (30, 40), (10, 10)) | \
+    expression(2, .001, ((.006, -.003, .007), (.003, -.002, .003)), (0, 3), (.008, .002), low=(.14, .14))
+
 
 def everything():
     """{name: how to play it}; free: the hands that let go of the steering, and from which frame to which (None: all the time)."""

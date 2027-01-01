@@ -1,6 +1,6 @@
 # Riders (CB-33): plan and hand-over
 
-**State: Alex rides in the game (CB-16). Alex, Mel, Tina and Dave have the new head (CB-37, step 3), which waits for the human's look.** Pictures `docs/testing/CB-37.md`, frame time `docs/testing/CB-33.md`.
+**State: Alex rides in the game (CB-16). Seven kids are finished in one style: Alex, Mel, Tina, Dave (CB-37) and Gab, Fred, Coco (CB-40); all wait for the human's look.** Pictures `docs/testing/CB-37.md`, `docs/testing/CB-40.md`, frame time `docs/testing/CB-33.md`.
 Test scenes: `Test_Model_Rider` (the model), `Test_Model_Clips` (press Play: the clips follow one another). Everything below was tried in the engine unless it says otherwise.
 
 **Decided by the human**: the bigger head (28 % now) for all; the hat in a race, curls for a bare head; each kid keeps the colours of their suit, the garage colours helmet, hat and gear; Alex's glasses are
@@ -9,32 +9,40 @@ red; the garage colours the hat too; boots after classic pac boots. **By the lea
 
 **CB-37: Mel, Tina and Dave are finished too** (faces, full-size textures, all clips and steerings, night, a race of six). Scene `Test_Model_Crew`; pictures and frame time `docs/testing/CB-37.md`. Mel, Tina and Dave are not wired in the game.
 
-## Mel, Tina, Dave (CB-37)
+## Mel, Tina, Dave (CB-37), Gab, Fred, Coco (CB-40)
 
-Same skeleton, bone names, clips, controllers, grips, gloves, boots and expressions as Alex: **the game only picks a name**. For a `<kid>` of `alex`, `mel`, `tina`, `dave`:
+Same skeleton, bone names, clips, controllers, grips, gloves, boots and expressions as Alex: **the game only picks a name**. For a `<kid>` of `alex`, `mel`, `tina`, `dave`, `gab`, `fred`, `coco`:
 
 - Body: `Assets/Models/Riders/<kid>.glb`, material `rider_<kid>`. Place, clips, controller, IK chains and targets as for Alex ("On the sled").
 - On the head: one child entity a part, `<kid>_<part>.glb` with material `rider_<kid>_<part>`, hung as Alex's (socket `head`, offset (0, -0.17, -0.02), scale 1). Which parts, and their triangles:
 
 | | Body | In a race | Race total | Bare head | Under a helmet or another hat |
 |---|---|---|---|---|---|
-| Alex | 14,083 | `hat` 900, `hair_hat` 580, `lenses` 44 | **15,594** | `hair` 2,300, `lenses` | `hair_hat`, `lenses` |
-| Mel | 13,186 | `hat` 900, `hair_hat` 850, `goggles` 520 | **15,450** | `hair` 1,500 | `hair_hat` |
-| Tina | 13,300 | `hair` 1,420, `band` 330 | **15,047** | `hair` | `hair_hat` 1,100 |
-| Dave | 13,352 | `hat` 1,060, `hair_hat` 560, `goggles` 520 | **15,492** | `hair` 1,300 | `hair_hat` |
+| Alex | 14,085 | `hat` 898, `hair_hat` 569, `lenses` 44 | **15,596** | `hair` 2,272, `lenses` | `hair_hat`, `lenses` |
+| Mel | 13,184 | `hat` 894, `hair_hat` 850, `goggles` 520 | **15,448** | `hair` 1,500 | `hair_hat` |
+| Tina | 13,302 | `hair` 1,417, `band` 330 | **15,049** | `hair` | `hair_hat` 1,098 |
+| Dave | 13,350 | `hat` 1,060, `hair_hat` 560, `goggles` 520 | **15,490** | `hair` 1,293 | `hair_hat` |
+| Gab | 13,564 | `hat` 854, `hair_hat` 760, `goggles` 520 | **15,698** | `hair` 1,499 | `hair_hat` |
+| Fred | 13,568 | `hat` 852, `hair_hat` 1,072 | **15,492** | `hair` 1,894 | `hair_hat` |
+| Coco | 13,552 | `hat` 695, `hair_hat` 1,453 | **15,700** | `hair` 2,467 | `hair_hat` |
 
   Tina's sunglasses are an extra now: `glasses` 500 (frame) and `lenses` 44, hung like the rest; without them her eyes show.
 
 - **Materials of the glasses**: Alex's glass uses `rider_lenses` (not `rider_alex_lenses`); Tina's uses `rider_tina_lenses` (dark, `BLEND`), her frame `rider_tina_glasses` (a plain colour). No glass may cast a shadow (`RenderComponent.castShadow` false).
-- **The garage's colours**: give `mel_hat`, `dave_hat` or `tina_band` the material `rider_mel_hat_pale`, `rider_dave_hat_pale` or `rider_tina_band_pale` and set its `ScriptMaterial.color`, as with Alex's hat; the plain material has
+- **The garage's colours**: give `<kid>_hat` (Tina: `tina_band`) the material `rider_<kid>_hat_pale` (Tina: `rider_tina_band_pale`) and set its `ScriptMaterial.color`, as with Alex's hat; the plain material has
   the kid's own colours. Goggles, hair, sunglasses and suit keep theirs. On black the pattern of Mel's and Dave's hats is only faint.
 - **Resting faces**: a hint of Mel's lopsided smile, Tina's calm smile and heavier lids, and Dave's open grin are built into the mesh (`rest` in `face.py`); the clips' faces add to them, so a clip shows them all in character.
+- **Gab, Fred, Coco**: no glass and no glasses. Gab's goggles are a part of their own (`gab_goggles`, `rider_gab_goggles`). The belts, Fred's and Gab's tool bags, the patches and Coco's hoops are part of the body. Resting faces:
+  Gab's and Coco's open grins, Fred's small smile.
+- **In their hands on the character select only** (never in a race): `gab_wrench` 420 triangles (`rider_gab_wrench`), `kid_wheel` 1,100 with `rider_fred_wheel` or `rider_coco_wheel`. They go with the held poses `select_gab`, `select_fred`,
+  `select_coco`. Place them beside the rider, not on a bone (the pose is still): from the rider's feet, place and turn in the engine's axes: `gab_wrench` (0.325, 1.199, 0.292), turn (-14.4, 1.0, -3.8); `kid_wheel` for Fred (0.240, 1.021, 0.290), for Coco (0.496, 1.431, 0.280), no turn. `held` in `scene.py` computes them from the hand of the pose;
+  `Test_Model_Faces` shows them. If the pose is to move there, they must hang on the hand bone instead (not tried).
 - **`wink`**: a new held face clip (right eye), made for Mel, works on all. Like `grin` and `shout` it is a whole pose: over a riding clip it needs a layer with a mask of the face bones (not tried).
 - Tina's hoop shows on her right side only; the hair covers the left ear.
 
 **Confirmed by the lead**: Tina's knitted headband (the sheet has no hat for her), Alex's pac boots in each kid's colours, goggles as a part of their own with their own colours.
 
-**How they are built**: `wear.py` has what they share (suit cut by numbers, collars, long hair, knitted hat, goggles), `mel.py`, `tina.py`, `dave.py` what is their own (face numbers, resting face, colours, hair); `alex.py` builds all of them
+**How they are built**: `wear.py` has what they share (suit cut by numbers, collars, long hair, knitted hat, goggles), a script named for each kid what is their own (face numbers, resting face, colours, hair); `alex.py` builds all of them
 (`build`). One kid: `bash Tools/models/build.sh rider mel` (`QUICK=1` with `WSLENV=QUICK` while working).
 
 ## The head (CB-37, step 3: on all four kids)
@@ -167,6 +175,8 @@ Materials `rider_alex`, `rider_alex_hat`, `_hat_pale`, `_hair`, `_hair_hat`, `ri
     python3 Tools/models/riders/scene.py strips .work/p.jsonl kick_left && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/scene.py steerings .work/p.jsonl && skate batch . .work/p.jsonl --dry-run
     python3 Tools/models/riders/scene.py crew .work/s.jsonl && skate batch . .work/s.jsonl            # Test_Model_Crew; crew_photos [kid...] its pictures; steerings, strips, hats and tries (the game's controllers) take a kid's name too
+    python3 Tools/models/riders/scene.py heads .work/s.jsonl && skate batch . .work/s.jsonl           # Test_Model_Faces; heads_photos [line, select, night, kid...] its pictures
+    bash Tools/models/build.sh props                                                                # the wrench and the wheel
     python3 Tools/models/riders/scene.py crew_race .work/p.jsonl Bluebird && skate batch . .work/p.jsonl --dry-run      # six riders on the five sleds
 
     python3 Tools/models/riders/scene.py race .work/p.jsonl CrashBang && skate batch . .work/p.jsonl --dry-run
@@ -174,4 +184,4 @@ Materials `rider_alex`, `rider_alex_hat`, `_hat_pale`, `_hair`, `_hair_hat`, `ri
 
 ## Order after Alex
 
-Groups by what is new: Mel, Tina, Dave (slim, long hair, helmet cap); Gab, Fred, Coco (belts, patches); Marc, Ben (ear muffs, headphones); Phil last (the broad body, a jacket over jeans).
+Done: Mel, Tina, Dave; Gab, Fred, Coco. Left, by what is new: Marc, Ben (ear muffs, headphones); Phil last (the broad body, a jacket over jeans).

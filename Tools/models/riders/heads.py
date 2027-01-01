@@ -114,7 +114,7 @@ def weights(kid):
     top = fc.rise(1.334, 1.382, p[:, 2])
     for w in out.values():
         w *= top
-    return out | {"Head": head * top, "Neck": 1 - top}
+    return {n: fc.even(w) for n, w in (out | {"Head": head * top, "Neck": 1 - top}).items()}
 
 
 def unmoved(bone, pose_, p):

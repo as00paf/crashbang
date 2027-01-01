@@ -7,6 +7,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import alex as al
+import face as fc
 import shape as s
 import wear as w
 from wear import inside, near, over, rgb, start
@@ -76,6 +77,7 @@ def crop(p, hat=False):
     turn, z = w.way_round(p), p[..., 2]
     out = w.skull(p, .003 if hat else .008, 0 if hat else .016)
     if not hat:
+        out = s.blend(.02, out, fc.form(p, fc.KIDS["dave"], False) - .009)                    # at the temples the head is wider than the skull
         out = s.blend(.03, out, s.rope(p, [((-.060, -.092, 1.688), .026), ((.010, -.108, 1.702), .034), ((.072, -.084, 1.688), .026)]))
     out = s.blend(.03, out, s.stack(p, [(1.400, .070, .001, .078, .010), (1.435, .082, .001, .090, .010), (1.47, .098, .001, .112, .010), (1.52, .118, .01, .140, .012), (1.56, .124, .02, .147, .014)], 2))       # down the neck
     out = out + w.strands(turn, z, .0025 if hat else .0085, .0006, 1.8 * inside(1.62 - z, .03))

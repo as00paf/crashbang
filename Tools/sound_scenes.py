@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The sound effects of the scenes (CB-17): python3 Tools/sound_scenes.py put <out.jsonl> [Scene...], then skate batch . <out.jsonl>. Without scenes: every scene of the game.
-The entity `Sounds` with a child for every sound Sounds.kts plays, and in the races the zone `Hush`, which keeps the engine's own snow sounds out (a script cannot turn them down)."""
+The entity `Sounds` with a child for every sound Sounds.kts plays, and the surfaces whose own sounds under a sled are silent, as Sounds.kts plays ours."""
 import json
 import os
 import sys
@@ -23,6 +23,7 @@ def ops(scene, there):
         op("audio.addComponent", entity=f"Sounds/{name}", sound=files[0], bus=bus)
         fields = {"is3D": near is not None, "loops": loops, "playOnAwake": False, "priority": priority, "dopplerFactor": 0.0}
         if loops: fields |= {"volume": 0.0, "streamMode": "NEVER"}
+        if bus == "UI": fields["keepAcrossScenes"] = True          # a press that opens a scene is heard to its end
         if near is not None: fields |= {"minDistance": near, "maxDistance": 200.0 if near > 10 else 70.0}
         if len(files) > 1: fields["clips"] = files
         op("audio.editComponent", entity=f"Sounds/{name}", fields=fields)
@@ -42,17 +43,12 @@ def ops(scene, there):
         for i in (1, 2): source(f"{name}.{i}", [f"Effects/{name}_{k}" for k in range(1, n + 1)], "SFX", 7)
     for s in SHOUTS: source(s, [f"Voices/{s}"], "SFX", 7, 160)
     for s in SIGNALS: source(s, [f"Effects/{s}"], "SFX", None, 200)
-    op("entity.create", name="Hush")
-    op("component.add", entity="Hush", type="SurfaceZone")
-    op("component.set", entity="Hush", component="SurfaceZone", fields={"surface": "glass_shards", "mode": "REPLACE", "falloff": 0.0, "priority": 100})        # it has no rolling, sliding or landing sound
-    far = 50000 if "Standing" in scene else 4000
-    op("entity.transform", entity="Hush", scale=f"{far},{far},{far}")
     return out
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] != ["put"]: sys.exit(__doc__)
-    lines = []
+    lines = [{"op": "asset.saveSurface", "args": {"id": s, "fields": {"sounds": {"tyre": [], "skid": []}}}} for s in ("snow", "ice", "wood")]
     for scene in [a for a in sys.argv[3:] if not a.startswith("--")] or ["Title", *RACES]:
         with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
             there = [r["name"] for r in json.load(f)["children"] if r["name"] in ("Sounds", "Hush")]

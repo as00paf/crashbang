@@ -1153,7 +1153,7 @@ Replaces what is said above of simple shapes, `highHair`, `bareNape`, `FITS`, th
 
 ## CB-17: music and sounds (2026-12-31)
 
-Step 1: the music and the volumes. Step 2: the sound effects. Every file with its source: `docs/sounds.md`.
+Step 1: the music and the volumes. Step 2: the sound effects. Step 3 (2027-01-01): what the engine now does itself is out of the scripts. Every file with its source: `docs/sounds.md`.
 
 - **Source**: the five songs were made by the game's owner with **Google Flow Music** (free plan, December 2026); he allowed the loops in this public repo on 2026-12-31. Google claims no ownership; nothing was found that
   forbids or clearly allows commercial use on the free plan. Before the game is **sold**: clear it, or make them again on a paid plan. **Steam** wants AI content declared. The songs as he made them are not in the repo.
@@ -1166,15 +1166,16 @@ Step 1: the music and the volumes. Step 2: the sound effects. Every file with it
 | `day_1`, `day_2` | Gelato Drift, both takes | Bluebird Bowl, Greyrock Gulch, Yellowpine Pass, Frostbite Falls, and (assumption) Bunny Hill and Last One Standing |
 | `night_1`, `night_2` | Neon Arcade Nights, both takes | Mount CrashBang, the one night mountain |
 
-- **`Music.kts`** (entity `Music` in each scene, put there by `Tools/music_scenes.py`): the takes in turn, one a visit; in over 1 s, out over 0.4 s (`music.leave`: every script that opens another scene sends it and opens it after that);
-  **Pause**: the engine stops every sound while the game is paused and a script cannot start one (reported), so the song stops, then goes on where it was, rising from 30 %. Online, where nothing pauses, it sinks to 30 % while the menu is open. *Restart race* in the pause menu is the engine's: the music stops there without a fade, from its low level.
-- **The Garage is a page of `Title`** now, on `GarageCanvas`; the scene `Garage` is gone. A scene change stops every sound and a script can start one only from the beginning, so this is what keeps the menu song going (and the Garage opens at once).
+- **`Music.kts`** (entity `Music` in each scene, put there by `Tools/music_scenes.py`): the takes in turn, one a visit; in over 1 s, out over 0.4 s (`music.leave`: every script that opens another song's scene sends it and opens it after that), both with `fadeTo`.
+  **Keep across scenes** is on for every take: Restart race and Race again go on with the song (its `position` is above 0 in the new scene), and a song left from the pause menu fades out by itself. Without a working sound output `position` stays 0: the next take starts then.
+  **Pause**: the engine plays the song at half its volume (*Volume while paused*; 1 on the title). Online nothing pauses, so there `Music.kts` lowers it while the menu is open.
+- **The Garage is a page of `Title`** now, on `GarageCanvas`; the scene `Garage` is gone. It opens at once, and the menu song goes on.
   `Test_Garage`, `Test_Sleds` and `Test_GarageMix` are copies of Title with `startPage` `Garage`. `Tools/ui.py title` makes the Garage too. Back lands on the Garage button.
-- **Options**: *Volume* (everything), *Music* and *Effects*, ten percent a press; the last two are `volume.music` and `volume.effects` in the profile, 0 to 1. The engine gives scripts the master volume only, not the buses, so
-  `Music.kts` multiplies its source by the first and `Sounds.kts` its sources by the second. **Whoever adds a sound adds it to `Sounds.kts`**, or multiplies its volume by `volume.effects` too. The engine's own sounds cannot follow Effects (reported).
+- **Options**: *Volume* (everything), *Music* and *Effects*, ten percent a press; the last two are `ctx.game.musicVolume`, and `effectsVolume` with `uiVolume` (the blips). The engine applies them, its own sounds included, and keeps them for the next run (`game.settings.json`). No script
+  multiplies by them. `Title.kts` hands over the two values of a profile from before, once. **Whoever adds a sound adds it to `Sounds.kts`**, on the bus SFX or UI.
 - **Measuring what the game plays**: OpenAL can write to a file instead of the speakers: `ALSOFT_DRIVERS=wave` and an `ALSOFT_CONF` file with `[wave]` `file = ...`, both named in `WSLENV`, before `skate op project.play`.
 - **Leaving from the pause menu is at once**, without a fade: the game is still frozen behind it and no `onUpdate` would count the 0.4 s down (`pause-title` tests it).
-- **Tests**: `menu-mix`, `menu-volume` (windowed), `menu-garage`, `pause-title`, `nav-garage-*`; the exported game in `docs/testing/CB-17.md`.
+- **Tests**: `menu-mix`, `menu-volume` (windowed), `menu-garage`, `pause-title` (the blips of the pause menu too), `nav-garage-*`; by ear: `docs/testing/CB-17.md`.
 
 **The sound effects (step 2)**
 
@@ -1184,10 +1185,9 @@ Step 1: the music and the volumes. Step 2: the sound effects. Every file with it
 - **Signals and menus** sound like an old console (square and triangle waves, 16 steps of volume) and keep to D, G, A and E: the songs are in D, D minor, G minor and A minor, and those notes fit them all.
 - **`Sounds.kts`** (entity `Sounds` in every scene, put there by `Tools/sound_scenes.py`, one child a sound) plays everything. Its table `loud` is the mix: the files are all equally loud, so a number there is how loud the sound is. Its `gap` is the least time between two
   of a kind, the player's and the rivals' apart. What is further than 60 m from the camera is not played. What belongs to a racer goes along with them.
-- **Runners**: a script cannot change a sound's pitch, so the hiss gets brighter with speed by fading a second, bright loop in over the first. Four loops serve the nearest four rivals, online too: speed, carving and ground come from `Snow.kts` (`snow.riders`).
-- **The engine's own snow sounds are kept out** by the surface zone `Hush` over each run: mode `REPLACE` with the surface `glass_shards`, which has no rolling, sliding or landing sound. They could not follow Effects. Grip, trails and spray are not touched.
-  Silencing the project's copies in `Assets/Sounds/Surfaces` does nothing: the engine plays its own. A faint tyre skid of the engine is left (more than 20 dB under the music).
-- **While the game is paused** nothing can be played, so the pause menu of a race has no blips (reported).
+- **Runners**: the hiss gets brighter with speed by fading a second, bright loop in over the first (a source has a `pitch` now: one loop could do it). Four loops serve the nearest four rivals, online too: speed, carving and ground come from `Snow.kts` (`snow.riders`).
+- **The engine's own sounds under a sled are silenced** on snow, ice and wood: empty `tyre` and `skid` in `Assets/Data/Surfaces` (`asset.saveSurface`, in `Tools/sound_scenes.py`). The zones `Hush` are gone. A new surface a sled rides on needs the same.
+- **While the game is paused** only the menus' blips play, straight from the events, as no `onUpdate` runs. Their sources are kept across scenes, so the press that opens a scene is heard to its end.
 - **After `Tools/rebuild.sh`** a scene needs `Tools/music_scenes.py put` and `Tools/sound_scenes.py put` again.
 - **Tests**: `sounds` (Test_Sounds) and `menu-sounds`; the levels were measured in what the exported game plays.
 

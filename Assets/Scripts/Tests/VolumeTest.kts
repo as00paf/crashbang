@@ -1,5 +1,5 @@
 // TEST Volume, TEST Mix (Test_Volume): the volumes set in Options come back at the next start. Writes the slot as a run that chose
-// 40 %, music 30 % and effects 60 % left it, forgets the session's values, then opens Test_Board (a copy of Title): MenuTest.kts there checks it.
+// 40 %, music 30 % and effects 60 % left it before the engine kept the last two (Title.kts hands them over to ctx.game), forgets the session's values, then opens Test_Board (a copy of Title): MenuTest.kts there checks it.
 
 var frame = 0
 

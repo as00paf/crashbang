@@ -1,5 +1,5 @@
 {
-  "name": "The pause menu's Title screen opens the title, though the game is frozen",
+  "name": "The pause menu's Title screen opens the title, though the game is frozen; its buttons blip",
   "scene": "Test_Menus",
   "frames": 300,
   "input": [
@@ -37,6 +37,8 @@
   "expect": {
     "noErrors": true,
     "pass": [
+      "TEST PauseSounds: PASS menu_move",
+      "TEST PauseSounds: PASS menu_choose",
       "TEST Menu: PASS page Main focus PlayButton"
     ]
   }

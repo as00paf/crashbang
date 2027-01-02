@@ -13,7 +13,7 @@
 // Workarounds: each time the entity goes on, the engine adds its Frame rate and Display rows again, so they are destroyed
 // when the page closes; a pause menu shown by a script does not refresh its rows, so this script writes the Language
 // label, and the volume row is this script's (ctx.game.masterVolume) in place of the engine's slider.
-// Music and Effects (CB-17) are kept in the profile as "volume.music" and "volume.effects", 0 to 1: Music.kts, and every script that plays a sound, multiply by them.
+// Music and Effects (CB-17) are ctx.game.musicVolume, and effectsVolume with uiVolume (the menus' blips): the engine applies them and keeps them for the next run.
 // A scene opens `leaveTime` after its button, while the music fades out, and once Riders.kts and GtLooks.kts have loaded every rider and sled (CB-44): who is that fast reads "Loading" (at most `loadTime`).
 // Mountains: Bluebird Bowl opens once the tutorial is finished or skipped, every other one once the one before it was
 // finished in the top 3 of a race (Progress.kts). Loads the save slot `slot` at start (progress, unlocks, looks, ghosts).
@@ -124,15 +124,18 @@ fun go(ctx: ScriptContext, scene: String) {
 
 fun showVolume(ctx: ScriptContext) {
     text(ctx, "VolumeText")?.args = listOf(Math.round(ctx.game.masterVolume * 100).toString())
-    text(ctx, "MusicText")?.args = listOf(Math.round((number(ctx, "volume.music") ?: 1f) * 100).toString())
-    text(ctx, "EffectsText")?.args = listOf(Math.round((number(ctx, "volume.effects") ?: 1f) * 100).toString())
+    text(ctx, "MusicText")?.args = listOf(Math.round(ctx.game.musicVolume * 100).toString())
+    text(ctx, "EffectsText")?.args = listOf(Math.round(ctx.game.effectsVolume * 100).toString())
+}
+
+fun setMix(ctx: ScriptContext, name: String, v: Float) {
+    if (name == "music") ctx.game.musicVolume = v else { ctx.game.effectsVolume = v; ctx.game.uiVolume = v }
 }
 
 // Music or effects, ten percent a press.
 fun changeMix(ctx: ScriptContext, name: String, by: Int) {
-    val v = (Math.round((number(ctx, "volume.$name") ?: 1f) * 10) + by).coerceIn(0, 10) / 10f
-    ctx.saves.data["volume.$name"] = v
-    save(ctx)
+    val v = (Math.round((if (name == "music") ctx.game.musicVolume else ctx.game.effectsVolume) * 10) + by).coerceIn(0, 10) / 10f
+    setMix(ctx, name, v)
     showVolume(ctx)
     ctx.log.info("Title: $name ${Math.round(v * 100)}")
 }
@@ -251,6 +254,9 @@ onCreate { ctx ->
         ctx.events.emit("looks.changed", "profile")         // GtLooks.kts may have dressed the GT before the profile was here
     }
     restoreVolume(ctx, sessionVolume)
+    // A profile from before the engine kept these two: hand them over, once.
+    val old = listOf("music", "effects").filter { n -> number(ctx, "volume.$n")?.let { setMix(ctx, n, it) } != null }
+    if (old.isNotEmpty()) { for (n in old) ctx.saves.data["volume.$n"] = null; save(ctx) }
     val total = countStars(ctx)
     text(ctx, "StarsText")?.args = listOf(total.toString())
     ctx.log.info("Title: unlocked ${unlocked(ctx)}, $total stars, ${ctx.input.playerCount} gamepads")

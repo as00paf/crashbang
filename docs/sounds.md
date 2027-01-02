@@ -92,4 +92,4 @@ Also looked at: [BigSoundBank](https://bigsoundbank.com/licenses.html) (free to 
 
 ## From the engine
 
-`Assets/Sounds/Surfaces`, `Swim` and `Water` are the Skate engine's own sounds, copied into the project when it was made (each `.meta` names its source). In the races the surface zone `Hush` keeps the snow ones quiet; `Sounds.kts` plays ours instead.
+`Assets/Sounds/Surfaces`, `Swim` and `Water` are the Skate engine's own sounds, copied into the project when it was made (each `.meta` names its source). `Assets/Data/Surfaces` silences what the engine plays under a sled on snow, ice and wood; `Sounds.kts` plays ours instead.

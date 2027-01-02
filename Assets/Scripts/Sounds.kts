@@ -2,9 +2,10 @@
 // - Loops: the player's runners (glide, and rush on top with speed), carving and braking, ice, the wind, the avalanche, and the runners of the nearest rivals (ride).
 // - One-shots at a place: landings, snowballs, kicks, tackles, crashes and the kids' shouts. They go along with the racer they belong to.
 // - The race's signals and the menus' blips, NES-like, the same volume everywhere.
-// Rules: the player's Effects volume (ctx.saves.data["volume.effects"], 0 to 1, Title.kts) counts on top of every one; `gaps` keeps each from coming more than a few times a second, the player's own apart from
-// the rivals'; nothing beyond `far` m from the camera. The engine's own snow sounds are kept out by the surface zone `Hush`: they would not follow Effects.
-// A paused game plays nothing: what happens then is not made up for. Loops go on by themselves.
+// Rules: `gap` keeps each from coming more than a few times a second, the player's own apart from
+// the rivals'; nothing beyond `far` m from the camera. The player's Effects volume (ctx.game, Title.kts) is the engine's business.
+// The engine's own sounds of a sled on snow, ice and wood are silenced in Assets/Data/Surfaces (Tools/sound_scenes.py).
+// A paused game plays the menus' blips only: what happens then is not made up for. Loops stop and go on by themselves.
 // What the racers do on the snow comes from Snow.kts, so other players' GTs (NetRace.kts) sound too.
 // Shouts: kid 1 is the player's, 1 and 2 the rivals' in turn.
 // Events in: snow.riders, snow.landed, snowball.windup, snowball.thrown, snowball.burst, snowball.hit, gt.kicked, gt.knock, gt.stolen, gt.knocked_off, gt.reset, gt.flying, avalanche.caught, race.state, race.countdown,
@@ -56,7 +57,6 @@ var now = 0f
 var me = "Player"
 var camera: ScriptEntity? = null
 var avalanche: ScriptEntity? = null
-var effects = 1f
 var racingFor = -1f                        // s since GO, < 0 before it and after the finish
 var place = 0
 var newPlace = 0
@@ -67,7 +67,6 @@ var pageWas = "Main"                       // in the last frame: Title.kts may h
 var blip: String? = null                   // the menu sound of this frame
 var quietFor = 0.5f                        // after a click or a new page the focus moves by itself
 
-fun number(ctx: ScriptContext, key: String, def: Float) = (ctx.saves.data[key] as? Number)?.toFloat() ?: def
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 fun of(m: Any?, key: String) = (m as? Map<*, *>)?.get(key)
 fun racer(ctx: ScriptContext, name: String?) = if (name == null) null else entities.getOrPut(name) { ctx.scene.find(name) }
@@ -81,13 +80,14 @@ fun myName(ctx: ScriptContext): String {
 
 // A sound of `racer`, or at a place, or (neither) one without a place.
 fun play(ctx: ScriptContext, kind: String, racer: String? = null, at: Vector3f? = null, scale: Float = 1f) {
-    if (ctx.game.paused || effects <= 0f) return
+    val paused = ctx.game.paused
+    if (paused && !kind.startsWith("menu_")) return
     val who = racer(ctx, racer)
     val p = at ?: who?.transform?.position
     if (p != null && (camera?.transform?.position?.distance(p) ?: 0f) > prop(ctx, "far", 60f)) return
     val mine = racer == me || (racer == null && at == null)
     val key = if (mine) "$kind mine" else kind
-    if (now - (last[key] ?: -99f) < gap(kind, mine)) return
+    if (!paused && now - (last[key] ?: -99f) < gap(kind, mine)) return       // `now` stands still in a pause
     val voice = if (kind in shouts) (if (mine) "shout mine" else "shout") else null
     if (voice != null && now - (last[voice] ?: -99f) < 1f) return
     val kid = if (voice == null) "" else if (mine) "_1" else "_${1 + (racer ?: "").hashCode().and(1)}"
@@ -99,7 +99,7 @@ fun play(ctx: ScriptContext, kind: String, racer: String? = null, at: Vector3f? 
     val s = pool.firstOrNull { !it.source.isPlaying } ?: pool[i % pool.size]
     if (p != null) s.entity.transform.position.set(p)
     s.on = who.takeIf { at == null }
-    val volume = ((loud[kind] ?: 0.5f) * scale).coerceIn(0f, 1f) * effects
+    val volume = ((loud[kind] ?: 0.5f) * scale).coerceIn(0f, 1f)
     s.source.volume = volume
     s.source.stop()
     s.source.play()
@@ -110,7 +110,7 @@ fun soon(kind: String, racer: String?, t: Float, at: Vector3f? = null, scale: Fl
 
 fun hush(l: Loop, want: Float, dt: Float, fast: Float = 14f) {
     l.level += (want - l.level) * (1f - exp(-fast * dt))
-    l.source.volume = (l.level * effects).coerceIn(0f, 1f)
+    l.source.volume = l.level.coerceIn(0f, 1f)
 }
 
 fun runners(ctx: ScriptContext, dt: Float) {
@@ -169,7 +169,6 @@ onCreate { ctx ->
     me = myName(ctx)
     camera = ctx.scene.find("Camera")
     avalanche = ctx.scene.find("Avalanche")
-    effects = number(ctx, "volume.effects", 1f).coerceIn(0f, 1f)
     for (c in ctx.entity.children) {
         val s = c.getComponent(ScriptAudioSource::class) ?: continue
         val kind = c.name.substringBefore('.')                       // burst.1, burst.2: two of a kind may be heard at once
@@ -179,7 +178,7 @@ onCreate { ctx ->
         s.volume = 0f
         s.play()
     }
-    ctx.log.info("Sounds: ${shots.values.sumOf { it.size }} one-shots, ${loops.size + rides.size} loops, effects ${Math.round(effects * 100)} %")
+    ctx.log.info("Sounds: ${shots.values.sumOf { it.size }} one-shots, ${loops.size + rides.size} loops")
 
     ctx.events.on("snow.riders") { m -> (m as? Map<*, *>)?.let { riders = it } }
     ctx.events.emit("snow.ask", null)
@@ -229,10 +228,16 @@ onCreate { ctx ->
         if (of(r, "outcome") == null) play(ctx, "medal_${(of(r, "medal") ?: "none").toString().takeIf { "medal_$it" in loud } ?: "none"}")
     }
 
-    ctx.events.on("ui.focus_changed") { e -> if ((e as? ScriptUiFocusChange)?.to != null && blip == null) blip = "menu_move" }
+    // Paused, no onUpdate plays the blip: at once then. The menu that opens takes the focus from nothing: no blip.
+    ctx.events.on("ui.focus_changed") { e ->
+        val move = e as? ScriptUiFocusChange
+        if (move?.to == null) return@on
+        if (ctx.game.paused) { if (move.from != null) play(ctx, "menu_move") } else if (blip == null) blip = "menu_move"
+    }
     ctx.events.on("ui.clicked") { c ->
         val n = (c as ScriptUiClick).entity.name
-        if (blip != "menu_locked") blip = if (listOf("Back", "Leave", "Quit").any { it in n } || n == "Resume") "menu_back" else "menu_choose"
+        val kind = if (listOf("Back", "Leave", "Quit").any { it in n } || n == "Resume") "menu_back" else "menu_choose"
+        if (ctx.game.paused) play(ctx, kind) else if (blip != "menu_locked") blip = kind
     }
     ctx.events.on("menu.locked") { _ -> blip = "menu_locked" }
     ctx.events.on("title.page") { m -> page = of(m, "page").toString(); quietFor = 0.2f }
@@ -240,7 +245,6 @@ onCreate { ctx ->
 
 onUpdate { ctx, dt ->
     now += dt
-    effects = number(ctx, "volume.effects", 1f).coerceIn(0f, 1f)
     for (l in later.toList()) { l.t -= dt; if (l.t <= 0f) { later.remove(l); play(ctx, l.kind, l.racer, l.at, l.scale) } }
     for (n in fell) {
         if (now - (struck[n] ?: -99f) > 0.5f) play(ctx, "crash", n)

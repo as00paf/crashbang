@@ -21,7 +21,8 @@ def ops(scene, takes, there=False):
     for take in takes:
         op("entity.create", name=take, parent="Music")
         op("audio.addComponent", entity=f"Music/{take}", sound=f"Assets/Sounds/Music/{take}.ogg", bus="MUSIC")
-        op("audio.editComponent", entity=f"Music/{take}", fields={"is3D": False, "loops": True, "playOnAwake": False, "volume": 0.0, "priority": 250})
+        op("audio.editComponent", entity=f"Music/{take}", fields={"is3D": False, "loops": True, "playOnAwake": False, "volume": 0.0, "priority": 250, "keepAcrossScenes": True,
+                                                                     "pausedVolume": 1.0 if takes is MENU else 0.5})
     return out
 
 
@@ -32,7 +33,7 @@ if __name__ == "__main__":
     for scene in sys.argv[3:] or SCENES:
         with open(f"Scenes/{scene}.scene", encoding="utf-8") as f:
             there = any(r["name"] == "Music" for r in json.load(f)["children"])
-        lines += ops(scene, SCENES[scene], there)
+        lines += ops(scene, SCENES.get(scene, DAY), there)
     os.makedirs(os.path.dirname(sys.argv[2]) or ".", exist_ok=True)
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         f.writelines(json.dumps(x) + "\n" for x in lines)

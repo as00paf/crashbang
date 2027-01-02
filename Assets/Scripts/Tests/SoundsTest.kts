@@ -1,5 +1,5 @@
 // The sound effects (CB-17), in Test_Sounds (Bluebird Bowl, the player steers itself): what happens in a race makes its sound, the runners are heard on the snow and not in the air,
-// nothing comes more than a few times a second, and with Effects at 0 there is silence. Sounds.kts says what it plays (sound.played); what comes out of the speakers a script cannot hear.
+// nothing comes more than a few times a second, and the Effects volume is left to the engine: at 0 the scripts play on as loud as before. Sounds.kts says what it plays (sound.played); what comes out of the speakers a script cannot hear.
 // The timeline presses cb.throw and cb.jump; the brawl is sent by this script.
 
 var racing = false
@@ -10,9 +10,11 @@ var stepAt = 0f
 var over = false
 val heard = LinkedHashMap<String, ArrayList<Float>>()
 val since = LinkedHashSet<String>()           // since the last step
+var before = 0f
+var burstAt = 0f                              // how loud the last burst was asked to be
 val passed = LinkedHashSet<String>()
 var player: ScriptEntity? = null
-val need = listOf("count", "go", "throw", "burst", "land", "gate", "glide", "air", "kick", "ouch", "tackle", "whoa", "yahoo", "refill", "warning", "limit", "silence", "back")
+val need = listOf("count", "go", "throw", "burst", "land", "gate", "glide", "air", "kick", "ouch", "tackle", "whoa", "yahoo", "refill", "warning", "limit", "effects")
 var wheelsUp = 0f
 
 fun ok(ctx: ScriptContext, what: String) { if (passed.add(what)) ctx.log.info("TEST Sounds: $what at %.1f s".format(t)) }
@@ -28,6 +30,7 @@ onCreate { ctx ->
         val kind = (m as Map<*, *>)["kind"].toString()
         heard.getOrPut(kind) { ArrayList() }.add(clock)
         since.add(kind)
+        if (kind == "burst") burstAt = m["volume"] as Float
         ctx.log.info("SOUND %.2f $kind ${m["racer"] ?: "-"} %.2f".format(clock, m["volume"] as Float))
         if (kind in need) ok(ctx, kind)
         if (kind == "land_big") ok(ctx, "land")
@@ -50,19 +53,17 @@ onUpdate { ctx, dt ->
         4 -> if (t < stepAt + 1f) burst(ctx) else {
             val n = heard["burst"]?.size ?: 0
             if (n in 2..3) ok(ctx, "limit") else if ("limit" !in passed) ctx.log.error("TEST Sounds: FAIL, $n bursts in a second")
-            ctx.saves.data["volume.effects"] = 0.0
+            before = burstAt
+            ctx.game.effectsVolume = 0f
+            burstAt = 0f
             next(ctx, 5)
         }
-        // Two frames for the scripts to see it.
-        5 -> if (t > stepAt + 0.1f) { since.clear(); next(ctx, 6) }
-        6 -> if (t < stepAt + 1f) { burst(ctx); ctx.events.emit("race.countdown", 1) } else {
-            val loud = ctx.scene.find("Sounds")!!.children.filter { c -> c.getComponent(ScriptAudioSource::class)?.let { it.loops && it.volume > 0f } == true }.map { it.name }
-            if (since.isEmpty() && loud.isEmpty()) ok(ctx, "silence") else ctx.log.error("TEST Sounds: FAIL, heard with Effects at 0: $since $loud")
-            ctx.saves.data["volume.effects"] = 1.0
-            next(ctx, 7)
+        5 -> if (t < stepAt + 1f) burst(ctx) else {
+            val wind = volume(ctx, "wind")
+            if (burstAt == before && before > 0f && wind > 0.02f) ok(ctx, "effects") else ctx.log.error("TEST Sounds: FAIL, with Effects at 0 a burst is asked at $burstAt, not $before, the wind at $wind")
+            ctx.game.effectsVolume = 1f
+            next(ctx, 6)
         }
-        7 -> if (t > stepAt + 0.3f) { next(ctx, 8); burst(ctx) }
-        8 -> if ("burst" in since) { ok(ctx, "back"); next(ctx, 9) }
     }
     val left = need.filter { it !in passed }
     if (left.isNotEmpty() && t < 24f) return@onUpdate

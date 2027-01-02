@@ -78,10 +78,10 @@ fun showResults(ctx: ScriptContext) {
 
 fun go(ctx: ScriptContext, scene: String) {
     if (goTo.isNotEmpty()) return
-    if (ctx.game.paused) { ctx.scene.load(scene); return }        // from the pause menu: no onUpdate counts down, and the sound has stopped
+    if (ctx.game.paused) { ctx.scene.load(scene); return }        // from the pause menu: no onUpdate counts down; the engine fades the song out
     goTo = scene
     goIn = 0.4f
-    ctx.events.emit("music.leave", goIn)
+    if (scene != "again") ctx.events.emit("music.leave", goIn)           // the same race: its song goes on
 }
 fun prop(ctx: ScriptContext, name: String, def: Float) = ctx.properties[name]?.toFloatOrNull() ?: def
 

@@ -1,7 +1,7 @@
 // TEST Menu: each page of the home menu (Test_Board: a copy of Title with a fake leaderboard). Whenever Title.kts opens a
 // page, five frames later exactly that page's panel shows and its button has the focus; then it logs
 //   TEST Menu: PASS page <page> focus <button>
-// TEST Mix (CB-17): PASS music <n> effects <n>, whenever one of the two changes: the menu song is as loud as that asks, and Options shows it.
+// TEST Mix (CB-17): PASS music <n> effects <n>, whenever one of the two changes: the blips follow effects, no script turns the song down as well, and Options shows both.
 // TEST MenuSounds (CB-17): PASS <kind>, for every blip Sounds.kts plays.
 // The scenarios menu-*.scenario.json press the buttons and list the lines they expect.
 // Events in: title.page, sound.played.
@@ -13,7 +13,7 @@ var page = ""
 var button = ""
 var wait = 0
 var mix = "100 100"
-var mixIn = 0
+var mixIn = 0f
 
 fun ui(ctx: ScriptContext, name: String) = ctx.scene.find(name)?.getComponent(ScriptUiElement::class)
 
@@ -27,18 +27,24 @@ onCreate { ctx ->
     }
 }
 
-fun percent(ctx: ScriptContext, name: String) = Math.round(((ctx.saves.data["volume.$name"] as? Number)?.toFloat() ?: 1f) * 100)
+fun percent(ctx: ScriptContext, name: String) = Math.round((if (name == "music") ctx.game.musicVolume else ctx.game.effectsVolume) * 100)
 
-onUpdate { ctx, _ ->
+onUpdate { ctx, dt ->
     val now = "${percent(ctx, "music")} ${percent(ctx, "effects")}"
-    if (now != mix) { mix = now; mixIn = 90 }                       // the song has faded in by then
-    if (mixIn > 0 && --mixIn == 0) {
+    if (now != mix) { mix = now; mixIn = 1.5f }                     // the song has faded in by then; the first frame is a long one
+    if (mixIn > 0f) mixIn -= minOf(dt, 0.05f) else if (mixIn < 0f) {
+        mixIn = 0f
         val v = ctx.scene.find("menu")?.getComponent(ScriptAudioSource::class)?.volume ?: -1f
-        val want = 0.8f * percent(ctx, "music") / 100f
+        val want = 0.8f                                             // headless, where no fade runs, it stays at 0
+        val blips = Math.round(ctx.game.uiVolume * 100) == percent(ctx, "effects")
         val shown = listOf("MusicText", "EffectsText").map { ctx.scene.find(it)?.getComponent(ScriptUiText::class)?.args?.firstOrNull() }
         val wrong = page == "Options" && shown != mix.split(" ")
-        if (Math.abs(v - want) < 0.01f && !wrong) ctx.log.info("TEST Mix: PASS music ${percent(ctx, "music")} effects ${percent(ctx, "effects")}")
-        else ctx.log.error("TEST Mix: FAIL $mix: the song plays at $v, not $want; Options shows $shown")
+        if ((Math.abs(v - want) < 0.01f || v == 0f) && !wrong && blips) ctx.log.info("TEST Mix: PASS music ${percent(ctx, "music")} effects ${percent(ctx, "effects")}")
+        else ctx.log.error("TEST Mix: FAIL $mix: the song plays at $v, not $want; Options shows $shown; the blips at ${ctx.game.uiVolume}")
+        ctx.game.musicVolume = 1f                                   // one `skate test` keeps them for the next scenario
+        ctx.game.effectsVolume = 1f
+        ctx.game.uiVolume = 1f
+        mix = "100 100"
     }
     if (page.isEmpty()) {            // Title.kts opened its first page before this script existed
         page = "Main"

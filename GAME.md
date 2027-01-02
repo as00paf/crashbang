@@ -78,6 +78,16 @@ CB-2 builds the vertical slice (design §3). CB-3 grows it into the full game; m
 - ~~Headless runs and captures show the pause menu's Save / Load row, which this game hides~~: fixed in the engine; `nav-race` goes down past it now (CB-31).
 - The pause menu has a new **Camera** page (distance, height, field of view, invert) in every race. Hidden since CB-31.
 
+### CB-43, CB-44, CB-38: quality, loading ahead, and the sleds stay as they are (2027-01-01)
+
+- **MSAA** is not set in the project any more: it follows the graphics quality (2 samples at High, 4 at Ultra).
+- **The Title loads ahead** every kid (`Riders.kts`) and every sled part (`sledFiles` in `GtLooks.kts`): a new part goes into that list, a new kid comes by itself. Whoever leaves the Title asks `ahead.ask` and waits for
+  both `ahead.loaded` (at most `loadTime`), because a scene change stops what is still loading. Online the host does not wait: joining takes longer than loading.
+- **The countdown** takes at most 0.1 s a frame, or the opening of the scene is taken off it.
+- **Measured** with `Tools/start_time.py` (the exported game against an older commit). What still stands still at the start is the engine's scene change, about 2 s.
+- **Swapping models instead of hidden parts (CB-38) was built, measured and taken out**: `ScriptRenderer.setModel` shows the new model a frame later at the earliest, also when it is loaded. The first picture of a race stands
+  about 0.2 s, and it showed the Classic in place of the player's sled; in the Garage the parts changed in different frames. Try again when a loaded model shows at once. Numbers: `docs/testing/CB-38.md`.
+
 ## Questions for the human
 
 See section 5 of `docs/design.md` (all answered 2026-12-17); new ones at the end of this file (CB-3 milestone 2).
